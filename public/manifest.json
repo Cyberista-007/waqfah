@@ -4,8 +4,8 @@
   "description": "منصة شاملة لمحاضرات ودروس نخبة من العلماء. تصفح، استمع، وتعلم.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#113C2E",
+  "theme_color": "#113C2E",
   "orientation": "portrait",
   "icons": [
     {
