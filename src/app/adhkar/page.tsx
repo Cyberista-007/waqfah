@@ -6,7 +6,7 @@ import { Sun, Moon, Star, BookOpen, RefreshCw, Check, Heart, Fingerprint } from 
 import { cn } from '@/lib/utils';
 import { useReadingMode } from '@/components/reading-provider';
 import { ReadingModeToggle } from '@/components/reading-mode-toggle';
-import { DewAdhkar } from '@/components/adhkar/dew-adhkar';
+
 
 // ━━━━━━━━━━━ DATA ━━━━━━━━━━━
 
@@ -407,11 +407,6 @@ export default function AdhkarPage() {
             <ReadingModeToggle />
           </div>
         )}
-
-        {/* Dew Adhkar Section */}
-        <div className={cn(isReadingMode && "hidden")}>
-           <DewAdhkar />
-        </div>
 
         {/* Category Tabs */}
         <div className={cn("flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar", isReadingMode && "hidden")}>
