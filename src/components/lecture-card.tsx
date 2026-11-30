@@ -290,32 +290,37 @@ const LectureCardComponent = ({
             className="transition-transform duration-300 group-hover:scale-[1.03]"
           />
 
-          {/* Hover Play / Audio Overlay */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 z-20 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
-            <div className="flex items-center gap-2">
+          {/* Hover Play / Audio Dock (Bottom-Right, clear view of thumbnail) */}
+          <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+            <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 p-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 shadow-lg translate-y-1 group-hover:translate-y-0 transition-transform duration-200 pointer-events-auto">
+              {videoId && (
+                <button
+                  onClick={handleWatch}
+                  className="h-7 px-3 rounded-full bg-white text-slate-950 hover:bg-primary hover:text-primary-foreground text-[11px] font-black flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="مشاهدة الفيديو"
+                >
+                  <Play className="w-3 h-3 fill-current" />
+                  <span>فيديو</span>
+                </button>
+              )}
+
               <button
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   handlePlay();
                 }}
-                className="h-9 px-3.5 rounded-full bg-zinc-900/90 hover:bg-primary border border-white/25 hover:border-primary text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-colors cursor-pointer"
-                title="استماع (صوت)"
+                className={cn(
+                  "h-7 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer",
+                  videoId
+                    ? "text-white/90 hover:bg-white/20 hover:text-white"
+                    : "bg-white text-slate-950 hover:bg-primary hover:text-primary-foreground font-black"
+                )}
+                title="استماع صوتي"
               >
-                <Headphones className="w-3.5 h-3.5" />
+                <Headphones className="w-3 h-3" />
                 <span>صوت</span>
               </button>
-
-              {videoId && (
-                <button
-                  onClick={handleWatch}
-                  className="h-9 px-3.5 rounded-full bg-zinc-900/90 hover:bg-red-600 border border-white/25 hover:border-red-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-colors cursor-pointer"
-                  title="مشاهدة (فيديو)"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>فيديو</span>
-                </button>
-              )}
             </div>
           </div>
 
