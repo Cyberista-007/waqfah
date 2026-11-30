@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { collection, getDocs, limit, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import {
   ArrowLeft,
+  ArrowUpLeft,
   BookCheck,
   BookOpen,
   BookOpenCheck,
@@ -132,6 +133,7 @@ const CORE_SCIENCES = [
     desc: 'أصول الدين وأركان الإيمان الستة وثوابت الاعتقاد',
     icon: ShieldCheck,
     accent: '#3b82f6',
+    pastelClass: 'bento-pastel-sky',
     href: '/aqeedah',
   },
   {
@@ -139,6 +141,7 @@ const CORE_SCIENCES = [
     desc: 'مصنفات السنة النبوية المشرفة وشروحها المحققة',
     icon: BookOpen,
     accent: '#f59e0b',
+    pastelClass: 'bento-pastel-amber',
     href: '/hadith',
   },
   {
@@ -146,13 +149,15 @@ const CORE_SCIENCES = [
     desc: 'رحلة تفاعلية في حياة الحبيب المصطفى ﷺ وغزواته',
     icon: Compass,
     accent: '#f43f5e',
+    pastelClass: 'bento-pastel-peach',
     href: '/seerah',
   },
   {
     name: 'الفقه والتفسير',
     desc: 'أحكام العبادات والمعاملات وتدبر معاني التنزيل',
     icon: Layers,
-    accent: '#14b8a6',
+    accent: '#10b981',
+    pastelClass: 'bento-pastel-mint',
     href: '/search?category=الفقه',
   },
 ];
@@ -333,7 +338,7 @@ function SectionHeading({
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
       <div className="space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-black w-fit">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bento-pastel-mint border text-[11px] font-black w-fit">
           <Sparkles className="w-3 h-3" />
           <span>{badge}</span>
         </div>
@@ -349,10 +354,12 @@ function SectionHeading({
       {actionHref && actionLabel && (
         <Link
           href={actionHref}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-bold text-primary transition-colors self-start sm:self-auto shrink-0 shadow-sm"
+          className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-bold text-primary transition-colors self-start sm:self-auto shrink-0 shadow-sm"
         >
           <span>{actionLabel}</span>
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <span className="bento-arrow-btn !w-6 !h-6">
+            <ArrowUpLeft className="h-3 w-3" />
+          </span>
         </Link>
       )}
     </div>
@@ -547,11 +554,11 @@ function InspirationSlider() {
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative rounded-2xl bg-card border border-border p-7 sm:p-10 shadow-sm min-h-[180px]"
+      className="bento-card relative rounded-[24px] p-7 sm:p-10 min-h-[180px]"
     >
       <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10" dir="rtl">
-        <div className="shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center">
-          <Icon className="w-7 h-7 text-primary" />
+        <div className="shrink-0 w-14 h-14 md:w-16 md:h-16 rounded-2xl bento-pastel-mint border flex items-center justify-center">
+          <Icon className="w-7 h-7" />
         </div>
 
         <div className="flex-1 space-y-3 text-center md:text-right">
@@ -833,43 +840,43 @@ export function HomePageClient({
           actionLabel={t('شجرة العلوم', 'Sciences Tree')}
         />
 
-        {/* Primary Grid */}
+        {/* Primary Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" dir="rtl">
           <div className="md:col-span-2 lg:row-span-2">
-            <div className="flex flex-col justify-between h-full min-h-[280px] p-6 sm:p-7 rounded-3xl bg-card border border-border shadow-sm hover:border-emerald-500/40 transition-colors">
-              <div className="space-y-4">
+            <div className="bento-spotlight flex flex-col justify-between h-full min-h-[290px] p-6 sm:p-8">
+              <div className="space-y-4 relative z-10">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-500">
+                  <div className="w-12 h-12 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-[#BFEF45]">
                     <BookOpenCheck className="w-6 h-6" />
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-black">
+                  <span className="px-3.5 py-1 rounded-full bento-lime-pill text-[11px] font-black shadow-sm">
                     الركن الأعظم
                   </span>
                 </div>
                 <div className="space-y-2 pt-1">
-                  <h3 className="text-xl sm:text-2xl font-black font-headline text-foreground leading-tight">
+                  <h3 className="text-xl sm:text-2xl font-black font-headline text-white leading-tight">
                     القرآن الكريم والتدبر
                   </h3>
-                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed max-w-md font-medium">
+                  <p className="text-white/80 text-xs sm:text-sm leading-relaxed max-w-md font-medium">
                     تصفح المصحف الشامل مع التفسير الموضوعي، واستمع إلى البث المباشر لإذاعة القرآن الكريم وكبار القراء.
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2.5 pt-5">
-                <Button asChild className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 h-10 text-xs sm:text-sm">
+              <div className="flex flex-wrap gap-2.5 pt-6 relative z-10">
+                <Button asChild className="rounded-full bento-lime-pill hover:opacity-95 font-black px-5 h-10 text-xs sm:text-sm border-0 shadow-sm">
                   <Link href="/quran" prefetch={false} className="flex items-center gap-2">
                     <span>المصحف والتدبر</span>
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowUpLeft className="w-4 h-4" />
                   </Link>
                 </Button>
                 <Button
                   asChild
-                  variant="outline"
-                  className="rounded-full border-emerald-500/30 hover:bg-emerald-500/10 text-foreground font-bold px-4 h-10 text-xs sm:text-sm"
+                  variant="ghost"
+                  className="rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-bold px-4 h-10 text-xs sm:text-sm"
                 >
                   <Link href="/quran?view=radio" className="flex items-center gap-2">
-                    <Radio className="w-4 h-4 text-emerald-500" />
+                    <Radio className="w-4 h-4 text-[#BFEF45]" />
                     <span>إذاعة القرآن</span>
                   </Link>
                 </Button>
@@ -881,24 +888,24 @@ export function HomePageClient({
             const Icon = cat.icon;
             return (
               <Link key={cat.href} href={cat.href} className="block h-full group">
-                <div className="rounded-3xl bg-card border border-border p-5 h-full flex flex-col justify-between gap-4 shadow-sm hover:border-primary/40 hover:shadow-md transition-all">
+                <div className="bento-card p-5 h-full flex flex-col justify-between gap-4 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center"
-                      style={{
-                        backgroundColor: `${cat.accent}15`,
-                        border: `1px solid ${cat.accent}35`,
-                      }}
+                      className={cn(
+                        'w-11 h-11 rounded-2xl border flex items-center justify-center',
+                        cat.pastelClass
+                      )}
                     >
-                      <Icon className="w-5 h-5" style={{ color: cat.accent }} />
+                      <Icon className="w-5 h-5" />
                     </div>
-                    <ArrowLeft
-                      className="w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:-translate-x-1 transition-all"
-                      style={{ color: cat.accent }}
-                    />
+                    <span className="bento-arrow-btn">
+                      <ArrowUpLeft className="w-4 h-4" />
+                    </span>
                   </div>
                   <div className="space-y-1">
-                    <h3 className="font-black text-base sm:text-lg text-foreground font-headline">{cat.name}</h3>
+                    <h3 className="font-black text-base sm:text-lg text-foreground font-headline group-hover:text-primary transition-colors">
+                      {cat.name}
+                    </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed font-medium">
                       {cat.desc}
                     </p>
@@ -916,7 +923,7 @@ export function HomePageClient({
               name: 'ما لا يسع المسلم جهله',
               desc: 'العلوم والأساسيات العينية المفروضة والتأصيل الشرعي الميسر للمبتدئين',
               icon: BookOpenCheck,
-              accent: '#10b981',
+              pastelClass: 'bento-pastel-mint',
               href: '/essential-knowledge',
               image: '/images/essential_knowledge_cover.png',
             },
@@ -924,7 +931,7 @@ export function HomePageClient({
               name: 'المكتبة والكتب المشروحة',
               desc: 'المكتبة العلمية الرقمية للمتون والمؤلفات المعتمدة وشروحها الصوتية',
               icon: Library,
-              accent: '#f59e0b',
+              pastelClass: 'bento-pastel-amber',
               href: '/books',
               image: '/images/book_card_cover.png',
             },
@@ -932,8 +939,8 @@ export function HomePageClient({
             const Icon = spotlight.icon;
             return (
               <Link key={spotlight.href} href={spotlight.href} className="group block">
-                <div className="relative rounded-3xl bg-card border border-border p-5 sm:p-6 overflow-hidden flex items-center justify-between gap-4 min-h-[120px] shadow-sm hover:border-primary/40 hover:shadow-md transition-all">
-                  <div className="absolute inset-0 z-0 opacity-[0.07] group-hover:opacity-[0.13] transition-opacity duration-300">
+                <div className="bento-card relative p-5 sm:p-6 overflow-hidden flex items-center justify-between gap-4 min-h-[120px] hover:-translate-y-0.5">
+                  <div className="absolute inset-0 z-0 opacity-[0.06] group-hover:opacity-[0.12] transition-opacity duration-300">
                     <Image
                       src={spotlight.image}
                       alt={spotlight.name}
@@ -945,20 +952,23 @@ export function HomePageClient({
                   </div>
                   <div className="relative z-10 flex items-center gap-3.5">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
-                      style={{
-                        backgroundColor: `${spotlight.accent}15`,
-                        border: `1px solid ${spotlight.accent}35`,
-                      }}
+                      className={cn(
+                        'w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0',
+                        spotlight.pastelClass
+                      )}
                     >
-                      <Icon className="w-5 h-5" style={{ color: spotlight.accent }} />
+                      <Icon className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base sm:text-lg font-black font-headline text-foreground">{spotlight.name}</h3>
+                      <h3 className="text-base sm:text-lg font-black font-headline text-foreground group-hover:text-primary transition-colors">
+                        {spotlight.name}
+                      </h3>
                       <p className="text-xs text-muted-foreground font-medium max-w-md">{spotlight.desc}</p>
                     </div>
                   </div>
-                  <ArrowLeft className="relative z-10 w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:-translate-x-1 transition-all shrink-0" />
+                  <span className="bento-arrow-btn relative z-10">
+                    <ArrowUpLeft className="w-4 h-4" />
+                  </span>
                 </div>
               </Link>
             );
@@ -966,7 +976,7 @@ export function HomePageClient({
         </div>
 
         {/* Tabbed Compact Directory */}
-        <div className="mt-5 p-5 sm:p-6 rounded-3xl bg-card border border-border shadow-sm" dir="rtl">
+        <div className="mt-5 p-5 sm:p-6 bento-card" dir="rtl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/70">
             <div>
               <h3 className="text-base sm:text-lg font-black font-headline text-foreground">استكشف بقية الأقسام والأدوات</h3>
@@ -1035,7 +1045,7 @@ export function HomePageClient({
           5. MEDIA DISCOVERY: RECOMMENDED, SHORTS, STRIPS & LATEST
       ══════════════════════════════════════════════════════════════════ */}
       <div className="container mx-auto px-4 space-y-12">
-        <div className="py-7 px-4 sm:px-7 rounded-3xl bg-card border border-border shadow-sm space-y-10">
+        <div className="py-7 px-4 sm:px-7 bento-card rounded-[26px] space-y-10">
           <Suspense>
             <RecommendedLectures />
           </Suspense>
@@ -1093,23 +1103,35 @@ export function HomePageClient({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5" dir="rtl">
           {paths.map((path, idx) => {
             const IconComponent = iconMap[path.icon as string] || BookOpen;
+            const pastelStyles = ['bento-pastel-sky', 'bento-pastel-peach', 'bento-pastel-mint'];
+            const pastelClass = pastelStyles[idx % pastelStyles.length];
             return (
               <div
                 key={idx}
-                className="rounded-3xl bg-card border border-border p-6 flex flex-col justify-between relative overflow-hidden shadow-sm hover:border-primary/40 hover:shadow-md transition-all"
+                className={cn(
+                  'bento-card p-6 flex flex-col justify-between relative overflow-hidden hover:-translate-y-0.5',
+                  idx === 0 && 'border-primary/35'
+                )}
               >
-                <div className="absolute top-5 left-5 text-5xl font-black text-foreground/[0.04] select-none pointer-events-none">
+                <div className="absolute top-5 left-5 text-5xl font-black text-foreground/[0.04] tabular-nums select-none pointer-events-none">
                   0{idx + 1}
                 </div>
 
                 <div>
-                  <div
-                    className={cn(
-                      'w-12 h-12 rounded-2xl flex items-center justify-center mb-4 border bg-primary/10',
-                      path.border || 'border-primary/20'
+                  <div className="flex items-center justify-between mb-4">
+                    <div
+                      className={cn(
+                        'w-12 h-12 rounded-2xl flex items-center justify-center border',
+                        pastelClass
+                      )}
+                    >
+                      <IconComponent className="w-6 h-6" />
+                    </div>
+                    {idx === 0 && (
+                      <span className="px-3 py-1 rounded-full bento-lime-pill text-[10px] font-black">
+                        المسار الموصى به
+                      </span>
                     )}
-                  >
-                    <IconComponent className={cn('w-6 h-6', path.color || 'text-primary')} />
                   </div>
 
                   <h3 className="text-lg sm:text-xl font-black font-headline mb-2 text-foreground">{path.title}</h3>
@@ -1125,9 +1147,8 @@ export function HomePageClient({
                       <div key={i} className="flex items-center gap-2.5">
                         <span
                           className={cn(
-                            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-black border bg-muted/60 shrink-0',
-                            path.border || 'border-primary/25',
-                            path.color || 'text-primary'
+                            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-black border shrink-0 tabular-nums',
+                            pastelClass
                           )}
                         >
                           {i + 1}
@@ -1140,11 +1161,16 @@ export function HomePageClient({
 
                 <Button
                   asChild
-                  className="w-full mt-6 h-10 rounded-full font-black bg-muted hover:bg-primary text-foreground hover:text-primary-foreground border border-border hover:border-primary transition-colors text-xs sm:text-sm"
+                  className={cn(
+                    'w-full mt-6 h-10 rounded-full font-black transition-colors text-xs sm:text-sm',
+                    idx === 0
+                      ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                      : 'bg-muted hover:bg-primary text-foreground hover:text-primary-foreground border border-border hover:border-primary'
+                  )}
                 >
                   <Link href={getPathHref(path)} className="flex items-center justify-center gap-2">
                     <span>ابدأ المسار الآن</span>
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowUpLeft className="w-4 h-4" />
                   </Link>
                 </Button>
               </div>
@@ -1170,7 +1196,7 @@ export function HomePageClient({
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5" dir="rtl">
             {testimonials.map((tItem, idx) => (
-              <div key={idx} className="p-6 rounded-3xl bg-card border border-border shadow-sm relative flex flex-col justify-between">
+              <div key={idx} className="bento-card p-6 relative flex flex-col justify-between">
                 <Quote className="absolute top-5 left-5 w-7 h-7 text-primary/15" />
                 <div>
                   <div className="flex gap-1 mb-3">
@@ -1227,24 +1253,24 @@ export function HomePageClient({
       ══════════════════════════════════════════════════════════════════ */}
       <section className="container mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5" dir="rtl">
-          <div className="lg:col-span-7 rounded-3xl bg-card border border-primary/25 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black w-fit">
-                <HeartHandshake className="w-4 h-4" />
+          <div className="lg:col-span-7 bento-spotlight p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-3 relative z-10">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[#D9F99D] text-xs font-black w-fit">
+                <HeartHandshake className="w-4 h-4 text-[#BFEF45]" />
                 <span>{t('ساهم في الأجر', 'Share the Reward')}</span>
               </div>
-              <h2 className="text-xl sm:text-3xl font-black font-headline tracking-tight text-foreground">
-                {t('كن جزءاً من رحلة', 'Be part of spreading')} <span className="text-primary">{t('نشر العلم', 'knowledge')}</span>
+              <h2 className="text-xl sm:text-3xl font-black font-headline tracking-tight text-white">
+                {t('كن جزءاً من رحلة', 'Be part of spreading')} <span className="text-[#BFEF45]">{t('نشر العلم', 'knowledge')}</span>
               </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-sm text-white/80 font-medium leading-relaxed max-w-xl">
                 {t('ساهم في استكمال هذا المشروع الوقفي وتوسيع انتشاره ليصل العلم لكل طالب وراغب. وقفتك اليوم هي صدقة جارية وأجر مستمر.', 'Support this non-profit Islamic endowment so beneficial knowledge reaches every seeker worldwide.')}
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 relative z-10">
               <Button
                 asChild
                 size="lg"
-                className="h-11 px-6 rounded-full text-xs sm:text-sm font-black bg-primary text-primary-foreground"
+                className="h-11 px-6 rounded-full text-xs sm:text-sm font-black bento-lime-pill hover:opacity-95 border-0 shadow-sm"
               >
                 <Link href="/donations" prefetch={false} className="flex items-center gap-2">
                   <Heart className="w-4 h-4 fill-current" />
@@ -1254,20 +1280,20 @@ export function HomePageClient({
               <Button
                 asChild
                 size="lg"
-                variant="outline"
-                className="h-11 px-6 rounded-full text-xs sm:text-sm font-bold border-border hover:border-primary/50"
+                variant="ghost"
+                className="h-11 px-6 rounded-full text-xs sm:text-sm font-bold bg-white/12 hover:bg-white/20 border border-white/20 text-white"
               >
                 <Link href="/contact" prefetch={false} className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-primary" />
+                  <ShieldCheck className="w-4 h-4 text-[#BFEF45]" />
                   <span>{t('تطوع معنا', 'Volunteer')}</span>
                 </Link>
               </Button>
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-3xl bg-card border border-border p-6 sm:p-8 flex flex-col justify-between gap-5 shadow-sm">
+          <div className="lg:col-span-5 bento-card rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div className="space-y-2">
-              <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <div className="w-11 h-11 rounded-2xl bento-pastel-mint border flex items-center justify-center">
                 <Mail className="w-5 h-5" />
               </div>
               <h3 className="text-lg sm:text-xl font-black font-headline text-foreground">{t('ابقَ على اتصال بكل جديد', 'Stay Updated')}</h3>

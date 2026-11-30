@@ -25,9 +25,9 @@ export function PlanProgress({ percentage }: { percentage: number }) {
   return (
     <div className="relative w-40 h-40 flex items-center justify-center mx-auto">
       <svg className="w-full h-full -rotate-90">
-        <circle cx="80" cy="80" r={radius} stroke="currentColor" strokeWidth="8" fill="transparent" className="text-white/5" />
+        <circle cx="80" cy="80" r={radius} stroke="currentColor" strokeWidth="10" fill="transparent" className="text-muted" />
         <motion.circle
-          cx="80" cy="80" r={radius} stroke="currentColor" strokeWidth="8" fill="transparent"
+          cx="80" cy="80" r={radius} stroke="currentColor" strokeWidth="10" strokeLinecap="round" fill="transparent"
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset }}
@@ -36,8 +36,8 @@ export function PlanProgress({ percentage }: { percentage: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-black text-white">{percentage}%</span>
-        <span className="text-[8px] text-white/30 font-black uppercase tracking-[0.2em]">الإنجاز</span>
+        <span className="text-3xl font-black text-foreground tabular-nums">{percentage}%</span>
+        <span className="text-[10px] text-muted-foreground font-black">الإنجاز</span>
       </div>
     </div>
   );
@@ -47,39 +47,39 @@ export function SurahInfoModal({ surah, onClose }: { surah: SurahInfo; onClose: 
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/90 backdrop-blur-md" />
-        <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-[3rem] overflow-hidden shadow-3xl">
-          <div className="p-8 border-b border-white/5 flex items-center justify-between">
-            <h3 className="text-xl font-black text-white flex items-center gap-3"><Info className="w-5 h-5 text-primary" /> تفاصيل السورة</h3>
-            <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-xl transition-colors"><X className="w-5 h-5 text-white/40" /></button>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.94, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.94, opacity: 0, y: 16 }} className="relative w-full max-w-lg bg-card text-foreground border border-border rounded-[26px] overflow-hidden shadow-2xl" dir="rtl">
+          <div className="p-6 border-b border-border flex items-center justify-between">
+            <h3 className="text-lg font-black text-foreground flex items-center gap-2.5"><Info className="w-5 h-5 text-primary" /> تفاصيل السورة</h3>
+            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors cursor-pointer"><X className="w-5 h-5 text-muted-foreground" /></button>
           </div>
-          <div className="p-10 space-y-10">
+          <div className="p-7 space-y-6">
             <div className="text-center">
-              <h2 className="text-6xl font-black text-white mb-2">{surah.name}</h2>
-              <p className="text-primary font-bold tracking-[0.3em] uppercase text-xs">{surah.englishName}</p>
+              <h2 className="text-4xl sm:text-5xl font-black text-foreground mb-1.5">{surah.name}</h2>
+              <p className="text-primary font-bold tracking-[0.2em] uppercase text-xs">{surah.englishName}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-6 rounded-[2rem] bg-white/5 border border-white/5 text-center">
-                <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-2">مكان النزول</p>
-                <p className="text-xl font-black text-white">{surah.revelationType === 'Meccan' ? 'مكية 🕋' : 'مدنية 🕌'}</p>
+            <div className="grid grid-cols-2 gap-3.5">
+              <div className="p-5 rounded-2xl bento-pastel-amber border text-center">
+                <p className="text-[10px] font-black opacity-70 mb-1.5">مكان النزول</p>
+                <p className="text-lg font-black">{surah.revelationType === 'Meccan' ? 'مكية 🕋' : 'مدنية 🕌'}</p>
               </div>
-              <div className="p-6 rounded-[2rem] bg-white/5 border border-white/5 text-center">
-                <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-2">عدد الآيات</p>
-                <p className="text-xl font-black text-white">{surah.numberOfAyahs} آية</p>
+              <div className="p-5 rounded-2xl bento-pastel-mint border text-center">
+                <p className="text-[10px] font-black opacity-70 mb-1.5">عدد الآيات</p>
+                <p className="text-lg font-black tabular-nums">{surah.numberOfAyahs} آية</p>
               </div>
-              <div className="p-6 rounded-[2rem] bg-white/5 border border-white/5 text-center">
-                <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-2">ترتيب النزول</p>
-                <p className="text-xl font-black text-white">{surah.number}</p>
+              <div className="p-5 rounded-2xl bento-pastel-sky border text-center">
+                <p className="text-[10px] font-black opacity-70 mb-1.5">ترتيب السورة</p>
+                <p className="text-lg font-black tabular-nums">{surah.number}</p>
               </div>
-              <div className="p-6 rounded-[2rem] bg-white/5 border border-white/5 text-center">
-                <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-2">تاريخ القراءة</p>
-                <p className="text-xl font-black text-emerald-400">نشط الآن</p>
+              <div className="p-5 rounded-2xl bento-pastel-lavender border text-center">
+                <p className="text-[10px] font-black opacity-70 mb-1.5">حالة القراءة</p>
+                <p className="text-lg font-black">نشط الآن</p>
               </div>
             </div>
 
-            <div className="p-8 rounded-[2.5rem] bg-primary/10 border border-primary/20 text-center">
-              <p className="text-white/60 text-sm leading-relaxed">
+            <div className="p-5 rounded-2xl bg-muted/60 border border-border text-center">
+              <p className="text-muted-foreground text-sm leading-relaxed">
                 تعتبر {surah.name} من السور العظيمة في القرآن الكريم، وتتميز بمواضيعها الإيمانية العميقة وتشريعاتها الحكيمة.
               </p>
             </div>
@@ -528,36 +528,36 @@ export function ExamModal({ memorizedVerses, onClose, onComplete }: { memorizedV
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/95 backdrop-blur-xl" />
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative w-full max-w-2xl bg-[#0a0a0a] border border-white/10 rounded-[3.5rem] overflow-hidden shadow-4xl p-10 md:p-16 text-center">
-          <div className="mb-12">
-            <div className="w-20 h-20 bg-primary/20 rounded-[2rem] flex items-center justify-center mx-auto mb-6"><Trophy className="w-10 h-10 text-primary" /></div>
-            <h3 className="text-3xl font-black text-white">اختبار تثبيت الحفظ</h3>
-            <p className="text-white/40 text-sm mt-2">هل تتذكر الآية التالية؟</p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.94, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.94, opacity: 0 }} className="relative w-full max-w-2xl bg-card text-foreground border border-border rounded-[28px] overflow-hidden shadow-2xl p-8 md:p-12 text-center" dir="rtl">
+          <div className="mb-8">
+            <div className="w-16 h-16 bento-pastel-amber border rounded-2xl flex items-center justify-center mx-auto mb-4"><Trophy className="w-8 h-8" /></div>
+            <h3 className="text-2xl font-black text-foreground">اختبار تثبيت الحفظ</h3>
+            <p className="text-muted-foreground text-sm mt-1">هل تتذكر الآية التالية؟</p>
           </div>
 
-          <div className="space-y-10">
-            <div className="p-10 rounded-[2.5rem] bg-white/[0.03] border border-white/5 relative">
-              <div className="absolute -top-4 right-10 px-4 py-1 bg-primary/10 border border-primary/20 rounded-full text-[10px] font-black text-primary uppercase tracking-widest">الآية السابقة</div>
-              <p className="text-2xl md:text-3xl font-quran leading-relaxed text-white/60">"{currentExamVerse.arabic.split(' ').slice(0, -3).join(' ')}..."</p>
+          <div className="space-y-6">
+            <div className="p-7 rounded-[24px] bg-muted/50 border border-border relative">
+              <div className="inline-flex px-3.5 py-1 bento-pastel-mint border rounded-full text-[11px] font-black mb-4">الآية السابقة</div>
+              <p className="text-2xl md:text-3xl font-quran leading-relaxed text-foreground">"{currentExamVerse.arabic.split(' ').slice(0, -3).join(' ')}..."</p>
             </div>
 
             <AnimatePresence>
               {showAnswer ? (
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-10 rounded-[2.5rem] bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <p className="text-3xl md:text-4xl font-quran leading-relaxed text-emerald-400 mb-6">{currentExamVerse.arabic}</p>
-                  <div className="flex items-center justify-center gap-4">
-                    <button onClick={() => { onComplete(10); onClose(); }} className="px-8 py-4 bg-emerald-500 text-white rounded-2xl font-black text-sm hover:scale-105 transition-all">أجبت بشكل صحيح ✅</button>
-                    <button onClick={onClose} className="px-8 py-4 bg-white/5 text-white/40 rounded-2xl font-black text-sm hover:bg-white/10 transition-all">أحتاج للمراجعة 🔄</button>
+                <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="p-7 rounded-[24px] bento-pastel-mint border text-center">
+                  <p className="text-2xl md:text-3xl font-quran leading-relaxed mb-6">{currentExamVerse.arabic}</p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button onClick={() => { onComplete(10); onClose(); }} className="px-6 py-3 bg-primary text-primary-foreground rounded-full font-black text-xs hover:opacity-95 transition-all cursor-pointer">أجبت بشكل صحيح ✅</button>
+                    <button onClick={onClose} className="px-6 py-3 bg-card border border-border text-foreground rounded-full font-black text-xs hover:bg-muted transition-all cursor-pointer">أحتاج للمراجعة 🔄</button>
                   </div>
                 </motion.div>
               ) : (
-                <button onClick={() => setShowAnswer(true)} className="w-full h-24 rounded-[2.5rem] border-2 border-dashed border-white/10 text-white/20 font-black hover:border-primary/40 hover:text-primary transition-all text-xl">اضغط هنا لكشف الآية والتأكد</button>
+                <button onClick={() => setShowAnswer(true)} className="w-full h-20 rounded-[24px] border-2 border-dashed border-border text-muted-foreground font-black hover:border-primary hover:text-primary transition-all text-base cursor-pointer">اضغط هنا لكشف الآية والتأكد</button>
               )}
             </AnimatePresence>
           </div>
 
-          <button onClick={onClose} className="mt-12 text-white/20 hover:text-white transition-colors text-xs font-bold uppercase tracking-widest">إلغاء الاختبار</button>
+          <button onClick={onClose} className="mt-8 text-muted-foreground hover:text-foreground transition-colors text-xs font-bold cursor-pointer">إلغاء الاختبار</button>
         </motion.div>
       </div>
     </ModalPortal>
@@ -568,27 +568,27 @@ export function WordAnalysisModal({ analysis, onClose }: { analysis: any; onClos
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
-        <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="relative w-full max-w-sm bg-[#0a0a0a] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl p-8 text-center">
-          <div className="absolute top-4 right-4"><button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/40 hover:text-white transition-colors"><X className="w-4 h-4" /></button></div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="relative w-full max-w-sm bg-card text-foreground border border-border rounded-[26px] overflow-hidden shadow-2xl p-7 text-center" dir="rtl">
+          <div className="absolute top-4 left-4"><button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"><X className="w-4 h-4" /></button></div>
 
-          <h3 className="text-xs font-black text-white/30 uppercase tracking-[0.2em] mb-8">التحليل اللغوي للكلمة</h3>
+          <h3 className="text-xs font-black text-muted-foreground mb-6">التحليل اللغوي للكلمة</h3>
 
           {analysis.loading ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-4"><Loader2 className="w-8 h-8 text-primary animate-spin" /><p className="text-white/40 text-xs font-bold">جاري استخراج المعاني...</p></div>
+            <div className="py-12 flex flex-col items-center justify-center gap-4"><Loader2 className="w-8 h-8 text-primary animate-spin" /><p className="text-muted-foreground text-xs font-bold">جاري استخراج المعاني...</p></div>
           ) : analysis.error ? (
-            <div className="py-12"><p className="text-red-400 text-sm font-bold">عذراً، تعذر جلب معلومات الكلمة. تأكد من اتصالك بالإنترنت.</p></div>
+            <div className="py-12"><p className="text-destructive text-sm font-bold">عذراً، تعذر جلب معلومات الكلمة. تأكد من اتصالك بالإنترنت.</p></div>
           ) : analysis.wordData ? (
-            <div className="space-y-6">
-              <div className="p-8 rounded-[2rem] bg-white/[0.03] border border-white/5">
-                <p className="text-5xl font-quran text-primary leading-normal mb-4 drop-shadow-[0_0_15px_rgba(var(--primary),0.3)]">{analysis.wordData.text_uthmani}</p>
-                {analysis.wordData.transliteration?.text && <p className="text-white/40 text-[10px] font-mono tracking-widest uppercase">{analysis.wordData.transliteration.text}</p>}
+            <div className="space-y-5">
+              <div className="p-7 rounded-2xl bento-pastel-mint border">
+                <p className="text-4xl font-quran leading-normal mb-2">{analysis.wordData.text_uthmani}</p>
+                {analysis.wordData.transliteration?.text && <p className="opacity-70 text-xs font-mono">{analysis.wordData.transliteration.text}</p>}
               </div>
 
-              <div className="space-y-6 text-right">
-                <div className="bg-white/5 rounded-2xl p-5 border border-white/5">
-                  <p className="text-[10px] text-primary/60 font-black uppercase tracking-widest mb-2 flex items-center gap-2"><FileText className="w-3 h-3" /> المعنى (عربي)</p>
-                  <p className="text-lg font-bold text-white/90 leading-relaxed">{analysis.wordData.translation?.text || 'المعنى غير متوفر لهذه الكلمة'}</p>
+              <div className="text-right">
+                <div className="bg-muted/60 rounded-2xl p-4 border border-border">
+                  <p className="text-[11px] text-primary font-black mb-1.5 flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" /> المعنى (عربي)</p>
+                  <p className="text-base font-bold text-foreground leading-relaxed">{analysis.wordData.translation?.text || 'المعنى غير متوفر لهذه الكلمة'}</p>
                 </div>
               </div>
             </div>
@@ -603,24 +603,24 @@ export function CustomPlanModal({ onClose, customPagesInput, setCustomPagesInput
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/90 backdrop-blur-md" />
-        <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-md bg-[#0a0a0a] border border-white/10 rounded-[3rem] overflow-hidden shadow-3xl p-8" dir="rtl">
-          <div className="flex items-center justify-between pb-6 border-b border-white/5">
-            <h3 className="text-lg font-black text-white flex items-center gap-3"><Target className="w-5 h-5 text-primary" /> إنشاء خطة حفظ مخصصة</h3>
-            <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-xl transition-colors"><X className="w-4.5 h-4.5 text-white/40" /></button>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.94, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.94, opacity: 0, y: 16 }} className="relative w-full max-w-md bg-card text-foreground border border-border rounded-[26px] overflow-hidden shadow-2xl p-7" dir="rtl">
+          <div className="flex items-center justify-between pb-5 border-b border-border">
+            <h3 className="text-base font-black text-foreground flex items-center gap-2.5"><Target className="w-5 h-5 text-primary" /> إنشاء خطة حفظ مخصصة</h3>
+            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors cursor-pointer"><X className="w-4 h-4 text-muted-foreground" /></button>
           </div>
 
-          <div className="py-6 space-y-6">
-            <div className="flex bg-white/5 p-1 rounded-2xl border border-white/5">
-              <button onClick={() => setCustomPlanType('pages')} className={cn("flex-1 py-3 rounded-xl text-xs font-black transition-all", customPlanType === 'pages' ? "bg-primary text-primary-foreground" : "text-white/40 hover:text-white")}>حسب الورد اليومي (صفحات)</button>
-              <button onClick={() => setCustomPlanType('duration')} className={cn("flex-1 py-3 rounded-xl text-xs font-black transition-all", customPlanType === 'duration' ? "bg-primary text-primary-foreground" : "text-white/40 hover:text-white")}>حسب مدة الختم (أشهر)</button>
+          <div className="py-5 space-y-5">
+            <div className="flex bg-muted/60 p-1 rounded-full border border-border">
+              <button onClick={() => setCustomPlanType('pages')} className={cn("flex-1 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer", customPlanType === 'pages' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>حسب الورد اليومي (صفحات)</button>
+              <button onClick={() => setCustomPlanType('duration')} className={cn("flex-1 py-2.5 rounded-full text-xs font-black transition-all cursor-pointer", customPlanType === 'duration' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>حسب مدة الختم (أشهر)</button>
             </div>
 
             {customPlanType === 'pages' ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs text-white/60">عدد الصفحات يومياً:</span>
-                  <span className="text-sm font-black text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-xl">{customPagesInput} صفحات</span>
+                  <span className="text-xs font-bold text-muted-foreground">عدد الصفحات يومياً:</span>
+                  <span className="text-xs font-black bento-pastel-mint border px-3 py-1 rounded-full tabular-nums">{customPagesInput} صفحات</span>
                 </div>
                 <input
                   type="range"
@@ -629,13 +629,13 @@ export function CustomPlanModal({ onClose, customPagesInput, setCustomPagesInput
                   step="1"
                   value={customPagesInput}
                   onChange={(e) => setCustomPagesInput(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary"
+                  className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
                 />
-                <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-2 mt-4">
-                  <p className="text-[11px] font-tajawal text-white/50 leading-relaxed">
+                <div className="p-4 rounded-2xl bg-muted/50 border border-border space-y-2 mt-3">
+                  <p className="text-xs font-tajawal text-muted-foreground leading-relaxed">
                     بمعدل حفظ <strong className="text-primary font-black">{customPagesInput} صفحات</strong> يومياً، ستختم القرآن الكريم كاملاً في غضون:
                   </p>
-                  <div className="flex items-center gap-2 text-xs font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl w-fit">
+                  <div className="flex items-center gap-2 text-xs font-black bento-pastel-mint border px-3 py-1.5 rounded-full w-fit tabular-nums">
                     <Clock className="w-3.5 h-3.5" />
                     <span>~ {Math.round(604 / (customPagesInput * 30)) || 1} أشهر تقريباً</span>
                   </div>
@@ -644,8 +644,8 @@ export function CustomPlanModal({ onClose, customPagesInput, setCustomPagesInput
             ) : (
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs text-white/60">المدة المطلوبة للختم:</span>
-                  <span className="text-sm font-black text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-xl">{customDurationInput} أشهر</span>
+                  <span className="text-xs font-bold text-muted-foreground">المدة المطلوبة للختم:</span>
+                  <span className="text-xs font-black bento-pastel-mint border px-3 py-1 rounded-full tabular-nums">{customDurationInput} أشهر</span>
                 </div>
                 <input
                   type="range"
@@ -654,13 +654,13 @@ export function CustomPlanModal({ onClose, customPagesInput, setCustomPagesInput
                   step="1"
                   value={customDurationInput}
                   onChange={(e) => setCustomDurationInput(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary"
+                  className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
                 />
-                <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-2 mt-4">
-                  <p className="text-[11px] font-tajawal text-white/50 leading-relaxed">
+                <div className="p-4 rounded-2xl bg-muted/50 border border-border space-y-2 mt-3">
+                  <p className="text-xs font-tajawal text-muted-foreground leading-relaxed">
                     لتتمكن من الختم في غضون <strong className="text-primary font-black">{customDurationInput} أشهر</strong>، سيتوجب عليك يومياً حفظ:
                   </p>
-                  <div className="flex items-center gap-2 text-xs font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl w-fit">
+                  <div className="flex items-center gap-2 text-xs font-black bento-pastel-mint border px-3 py-1.5 rounded-full w-fit tabular-nums">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>~ {Math.round((604 / (customDurationInput * 30)) * 10) / 10} صفحة يومياً</span>
                   </div>
@@ -669,9 +669,9 @@ export function CustomPlanModal({ onClose, customPagesInput, setCustomPagesInput
             )}
           </div>
 
-          <div className="flex gap-3 pt-6 border-t border-white/5">
-            <button onClick={onSave} className="flex-1 py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-glow-primary">تفعيل الخطة المخصصة</button>
-            <button onClick={onClose} className="px-6 py-4 bg-white/5 text-white/60 rounded-2xl font-black text-xs hover:bg-white/10 transition-all">إلغاء</button>
+          <div className="flex gap-3 pt-5 border-t border-border">
+            <button onClick={onSave} className="flex-1 py-3 bg-primary text-primary-foreground rounded-full font-black text-xs hover:opacity-95 transition-all cursor-pointer">تفعيل الخطة المخصصة</button>
+            <button onClick={onClose} className="px-6 py-3 bg-muted text-foreground rounded-full font-black text-xs hover:bg-muted/80 transition-all cursor-pointer">إلغاء</button>
           </div>
         </motion.div>
       </div>
@@ -683,17 +683,17 @@ export function TajweedGuideModal({ onClose }: any) {
   const rules = [
     {
       title: 'أحكام النون الساكنة والتنوين', items: [
-        { name: 'الإظهار', desc: 'إخراج الحرف من مخرجه دون غنة. حروفه: (ء، هـ، ع، ح، غ، خ)', color: 'bg-blue-500/10 border-blue-500/20 text-blue-300' },
-        { name: 'الإدغام', desc: 'دمج النون في الحرف التالي بغنة أو بدونها. حروفه: (ي، ر، م، ل، و، ن)', color: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300' },
-        { name: 'الإقلاب', desc: 'قلب النون الساكنة أو التنوين ميماً مخفاة بغنة عند حرف (الباء)', color: 'bg-amber-500/10 border-amber-500/20 text-amber-300' },
-        { name: 'الإخفاء', desc: 'نطق الحرف بحالة بين الإظهار والإدغام مع الغنة. بقية الحروف الـ 15', color: 'bg-violet-500/10 border-violet-500/20 text-violet-300' }
+        { name: 'الإظهار', desc: 'إخراج الحرف من مخرجه دون غنة. حروفه: (ء، هـ، ع، ح، غ، خ)', color: 'bento-pastel-sky' },
+        { name: 'الإدغام', desc: 'دمج النون في الحرف التالي بغنة أو بدونها. حروفه: (ي، ر، م، ل، و، ن)', color: 'bento-pastel-mint' },
+        { name: 'الإقلاب', desc: 'قلب النون الساكنة أو التنوين ميماً مخفاة بغنة عند حرف (الباء)', color: 'bento-pastel-amber' },
+        { name: 'الإخفاء', desc: 'نطق الحرف بحالة بين الإظهار والإدغام مع الغنة. بقية الحروف الـ 15', color: 'bento-pastel-lavender' }
       ]
     },
     {
       title: 'المدود الأساسية', items: [
-        { name: 'المد الطبيعي', desc: 'مد بمقدار حركتين عند انعدام الهمز أو السكون بعد حرف المد', color: 'bg-rose-500/10 border-rose-500/20 text-rose-300' },
-        { name: 'المد المتصل', desc: 'أن يقع الهمز بعد حرف المد في كلمة واحدة، ويمد 4 أو 5 حركات واجبة', color: 'bg-purple-500/10 border-purple-500/20 text-purple-300' },
-        { name: 'المد المنفصل', desc: 'أن يقع حرف المد في كلمة والهمز في الكلمة التالية، ويمد 4 أو 5 حركات جائزة', color: 'bg-orange-500/10 border-orange-500/20 text-orange-300' }
+        { name: 'المد الطبيعي', desc: 'مد بمقدار حركتين عند انعدام الهمز أو السكون بعد حرف المد', color: 'bento-pastel-peach' },
+        { name: 'المد المتصل', desc: 'أن يقع الهمز بعد حرف المد في كلمة واحدة، ويمد 4 أو 5 حركات واجبة', color: 'bento-pastel-lavender' },
+        { name: 'المد المنفصل', desc: 'أن يقع حرف المد في كلمة والهمز في الكلمة التالية، ويمد 4 أو 5 حركات جائزة', color: 'bento-pastel-amber' }
       ]
     }
   ];
@@ -701,31 +701,31 @@ export function TajweedGuideModal({ onClose }: any) {
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/95 backdrop-blur-md" />
-        <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-2xl bg-[#0a0a0a] border border-white/10 rounded-[3rem] overflow-hidden shadow-4xl max-h-[85vh] flex flex-col" dir="rtl">
-          <div className="p-8 border-b border-white/5 flex items-center justify-between shrink-0">
-            <h3 className="text-xl font-black text-white flex items-center gap-3"><Star className="w-5 h-5 text-primary" /> دليل أحكام التجويد المبسط</h3>
-            <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-xl transition-colors"><X className="w-5 h-5 text-white/40" /></button>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.94, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.94, opacity: 0, y: 16 }} className="relative w-full max-w-2xl bg-card text-foreground border border-border rounded-[28px] overflow-hidden shadow-2xl max-h-[85vh] flex flex-col" dir="rtl">
+          <div className="p-6 border-b border-border flex items-center justify-between shrink-0">
+            <h3 className="text-lg font-black text-foreground flex items-center gap-2.5"><Star className="w-5 h-5 text-primary" /> دليل أحكام التجويد المبسط</h3>
+            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors cursor-pointer"><X className="w-5 h-5 text-muted-foreground" /></button>
           </div>
 
-          <div className="p-8 overflow-y-auto space-y-8 flex-1 custom-scrollbar">
+          <div className="p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
             {rules.map((section, idx) => (
-              <div key={idx} className="space-y-4">
-                <h4 className="text-xs font-black text-primary uppercase tracking-widest border-r-2 border-primary pr-3">{section.title}</h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div key={idx} className="space-y-3.5">
+                <h4 className="text-xs font-black text-primary border-r-2 border-primary pr-3">{section.title}</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {section.items.map((item, itemIdx) => (
                     <div
                       key={itemIdx}
                       className={cn(
-                        "p-5 border rounded-2xl space-y-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:border-white/20 select-none",
+                        "p-4 border rounded-2xl space-y-1.5 transition-all duration-200 hover:-translate-y-0.5 select-none",
                         item.color
                       )}
                     >
-                      <h5 className="font-bold text-sm flex items-center gap-2">
+                      <h5 className="font-black text-sm flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-current" />
                         {item.name}
                       </h5>
-                      <p className="text-white/70 text-[11px] leading-relaxed font-tajawal">{item.desc}</p>
+                      <p className="opacity-85 text-xs leading-relaxed font-tajawal">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -733,8 +733,8 @@ export function TajweedGuideModal({ onClose }: any) {
             ))}
           </div>
 
-          <div className="p-6 border-t border-white/5 bg-black/50 flex justify-end shrink-0">
-            <button onClick={onClose} className="px-8 py-3 bg-white text-black rounded-xl font-black text-xs hover:scale-105 transition-all">فهمت</button>
+          <div className="p-5 border-t border-border bg-muted/40 flex justify-end shrink-0">
+            <button onClick={onClose} className="px-7 py-2.5 bg-primary text-primary-foreground rounded-full font-black text-xs hover:opacity-95 transition-all cursor-pointer">فهمت</button>
           </div>
         </motion.div>
       </div>
@@ -752,46 +752,44 @@ export function TafseerChatModal({ verse, messages, isListLoading, connectionMod
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/90 backdrop-blur-md" />
-        <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-xl bg-[#0a0a0a] border border-white/10 rounded-[3rem] overflow-hidden shadow-4xl max-h-[85vh] flex flex-col" dir="rtl">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.94, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.94, opacity: 0, y: 16 }} className="relative w-full max-w-xl bg-card text-foreground border border-border rounded-[28px] overflow-hidden shadow-2xl max-h-[85vh] flex flex-col" dir="rtl">
 
           {/* Header */}
-          <div className="p-6 border-b border-white/5 flex items-center justify-between shrink-0">
+          <div className="p-5 border-b border-border flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-primary/20 flex items-center justify-center text-primary">
+              <div className="w-10 h-10 rounded-2xl bento-pastel-lavender border flex items-center justify-center">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div className="text-right">
-                <h3 className="text-sm font-black text-white">رفيق التفسير والتدبر الذكي 🤖</h3>
-                <p className="text-[10px] text-white/40">سورة {verse.surah} • آية {verse.ayahNumber}</p>
+                <h3 className="text-sm font-black text-foreground">رفيق التفسير والتدبر الذكي 🤖</h3>
+                <p className="text-[11px] text-muted-foreground font-bold">سورة {verse.surah} • آية {verse.ayahNumber}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span className={cn(
-                "px-2.5 py-1 rounded-full text-[9px] font-black border",
-                connectionMode === 'online'
-                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                  : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                "px-3 py-1 rounded-full text-[10px] font-black border",
+                connectionMode === 'online' ? "bento-pastel-mint" : "bento-pastel-amber"
               )}>
                 {connectionMode === 'online' ? "متصل بالذكاء الاصطناعي 🟢" : "وضع التدبر المحلي 🟠"}
               </span>
-              <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-xl transition-colors">
-                <X className="w-4.5 h-4.5 text-white/40" />
+              <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors cursor-pointer">
+                <X className="w-4 h-4 text-muted-foreground" />
               </button>
             </div>
           </div>
 
           {/* Chat Messages */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-4 custom-scrollbar bg-black/[0.15]">
+          <div className="flex-1 p-5 overflow-y-auto space-y-4 custom-scrollbar bg-muted/25">
             {messages.map((msg: any, idx: number) => {
               const isAssistant = msg.role === 'model' || msg.role === 'assistant';
               return (
-                <div key={idx} className={cn("flex gap-3 max-w-[85%] animate-in fade-in slide-in-from-top-2 duration-300", isAssistant ? "mr-0 ml-auto" : "ml-0 mr-auto flex-row-reverse")}>
-                  <div className={cn("w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs", isAssistant ? "bg-primary/20 text-primary" : "bg-white/10 text-white/80")}>
+                <div key={idx} className={cn("flex gap-3 max-w-[85%]", isAssistant ? "mr-0 ml-auto" : "ml-0 mr-auto flex-row-reverse")}>
+                  <div className={cn("w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs border", isAssistant ? "bento-pastel-mint" : "bg-card border-border")}>
                     {isAssistant ? '🤖' : '👤'}
                   </div>
-                  <div className={cn("p-4 rounded-3xl text-xs leading-relaxed", isAssistant ? "bg-white/[0.03] border border-white/5 text-white/80" : "bg-primary text-primary-foreground font-semibold")}>
+                  <div className={cn("p-4 rounded-2xl text-xs leading-relaxed", isAssistant ? "bg-card border border-border text-foreground shadow-sm" : "bg-primary text-primary-foreground font-semibold")}>
                     <p className="whitespace-pre-line font-tajawal">{msg.content}</p>
                   </div>
                 </div>
@@ -800,8 +798,8 @@ export function TafseerChatModal({ verse, messages, isListLoading, connectionMod
 
             {isListLoading && (
               <div className="flex gap-3 max-w-[85%] mr-0 ml-auto items-center animate-pulse">
-                <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center text-xs text-primary">🤖</div>
-                <div className="p-4 rounded-3xl bg-white/[0.03] border border-white/5 text-white/40 text-[11px] font-tajawal">جاري التدبر والتأمل في الآية...</div>
+                <div className="w-8 h-8 rounded-full bento-pastel-mint border flex items-center justify-center text-xs">🤖</div>
+                <div className="p-4 rounded-2xl bg-card border border-border text-muted-foreground text-xs font-tajawal">جاري التدبر والتأمل في الآية...</div>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -809,18 +807,18 @@ export function TafseerChatModal({ verse, messages, isListLoading, connectionMod
 
           {/* Prompt Recommendations */}
           {messages.length === 1 && (
-            <div className="p-4 bg-black/40 border-t border-white/5 space-y-2 shrink-0">
-              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest text-right mb-1">أسئلة مقترحة للتدبر:</p>
+            <div className="p-4 bg-muted/40 border-t border-border space-y-2 shrink-0">
+              <p className="text-[10px] font-black text-muted-foreground text-right mb-1">أسئلة مقترحة للتدبر:</p>
               <div className="flex flex-wrap gap-2 justify-start">
-                <button onClick={() => onSendMessage('ما البلاغة والإعجاز اللغوي في هذه الآية الكريمة؟')} className="px-3.5 py-2 rounded-2xl bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 hover:text-white hover:bg-white/10 hover:border-white/10 transition-all">✨ بلاغة الآية وإعجازها</button>
-                <button onClick={() => onSendMessage('ما هو سبب نزول هذه الآية الكريمة؟')} className="px-3.5 py-2 rounded-2xl bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 hover:text-white hover:bg-white/10 hover:border-white/10 transition-all">📜 سبب النزول</button>
-                <button onClick={() => onSendMessage('ما هي الدروس والعبر المستفادة من هذه الآية للعمل بها في حياتي؟')} className="px-3.5 py-2 rounded-2xl bg-white/5 border border-white/5 text-[10px] font-bold text-white/60 hover:text-white hover:bg-white/10 hover:border-white/10 transition-all">💡 الدروس والعبر</button>
+                <button onClick={() => onSendMessage('ما البلاغة والإعجاز اللغوي في هذه الآية الكريمة؟')} className="px-3.5 py-1.5 rounded-full bg-card border border-border text-[11px] font-bold text-foreground hover:border-primary/40 transition-all cursor-pointer">✨ بلاغة الآية وإعجازها</button>
+                <button onClick={() => onSendMessage('ما هو سبب نزول هذه الآية الكريمة؟')} className="px-3.5 py-1.5 rounded-full bg-card border border-border text-[11px] font-bold text-foreground hover:border-primary/40 transition-all cursor-pointer">📜 سبب النزول</button>
+                <button onClick={() => onSendMessage('ما هي الدروس والعبر المستفادة من هذه الآية للعمل بها في حياتي؟')} className="px-3.5 py-1.5 rounded-full bg-card border border-border text-[11px] font-bold text-foreground hover:border-primary/40 transition-all cursor-pointer">💡 الدروس والعبر</button>
               </div>
             </div>
           )}
 
           {/* Input Area */}
-          <div className="p-4 border-t border-white/5 bg-black/50 shrink-0 flex gap-2 items-center">
+          <div className="p-4 border-t border-border bg-card shrink-0 flex gap-2 items-center">
             <input
               type="text"
               placeholder="اكتب سؤالك الخاص حول تفسير الآية أو بلاغتها..."
@@ -828,14 +826,14 @@ export function TafseerChatModal({ verse, messages, isListLoading, connectionMod
               onChange={(e) => setChatInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onSendMessage()}
               disabled={isListLoading}
-              className="flex-1 bg-white/5 border border-white/5 rounded-2xl px-5 py-3.5 text-xs text-white placeholder:text-white/20 focus:outline-none focus:border-primary transition-all font-tajawal"
+              className="flex-1 bg-muted/50 border border-border rounded-full px-4 py-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-all font-tajawal"
             />
             <button
               onClick={() => onSendMessage()}
               disabled={isListLoading || !chatInput.trim()}
-              className="p-3.5 bg-primary text-primary-foreground rounded-2xl hover:scale-105 active:scale-95 disabled:opacity-20 disabled:scale-100 transition-all"
+              className="p-3 bg-primary text-primary-foreground rounded-full hover:opacity-95 disabled:opacity-30 transition-all cursor-pointer"
             >
-              <ArrowLeft className="w-5 h-5 transform rotate-180" />
+              <ArrowLeft className="w-4 h-4 transform rotate-180" />
             </button>
           </div>
 
@@ -852,28 +850,28 @@ export function QuickJumpModal({ onClose, surahs, quickJumpSurah, setQuickJumpSu
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/90 backdrop-blur-md" />
-        <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0, y: 20 }} className="relative w-full max-w-md bg-[#0a0a0a] border border-white/10 rounded-[3rem] overflow-hidden shadow-4xl p-8" dir="rtl">
-          <div className="flex items-center justify-between pb-6 border-b border-white/5 mb-6">
-            <h3 className="text-lg font-black text-white flex items-center gap-3">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <motion.div initial={{ scale: 0.94, opacity: 0, y: 16 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.94, opacity: 0, y: 16 }} className="relative w-full max-w-md bg-card text-foreground border border-border rounded-[26px] overflow-hidden shadow-2xl p-7" dir="rtl">
+          <div className="flex items-center justify-between pb-5 border-b border-border mb-5">
+            <h3 className="text-base font-black text-foreground flex items-center gap-2.5">
               <Sparkles className="w-5 h-5 text-primary" /> الانتقال السريع لآية كريمة
             </h3>
-            <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-xl transition-colors"><X className="w-5 h-5 text-white/40" /></button>
+            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors cursor-pointer"><X className="w-4 h-4 text-muted-foreground" /></button>
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-6">
+          <form onSubmit={onSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-white/40 uppercase tracking-widest block">اختر السورة:</label>
+              <label className="text-xs font-black text-muted-foreground block">اختر السورة:</label>
               <select
                 value={quickJumpSurah}
                 onChange={(e) => {
                   setQuickJumpSurah(Number(e.target.value));
                   setQuickJumpAyah('');
                 }}
-                className="w-full bg-[#0f0f0f] border border-white/10 rounded-2xl px-4 py-3.5 text-xs font-bold text-white outline-none focus:border-primary/40 transition-all cursor-pointer"
+                className="w-full bg-muted/60 border border-border rounded-2xl px-4 py-3 text-xs font-bold text-foreground outline-none focus:border-primary transition-all cursor-pointer"
               >
                 {surahs.map((s: any) => (
-                  <option key={s.number} value={s.number} className="bg-[#0c0c0c] text-white">
+                  <option key={s.number} value={s.number} className="bg-card text-foreground">
                     {s.number}. {s.name} ({s.englishName})
                   </option>
                 ))}
@@ -882,9 +880,9 @@ export function QuickJumpModal({ onClose, surahs, quickJumpSurah, setQuickJumpSu
 
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label className="text-[10px] font-black text-white/40 uppercase tracking-widest block">رقم الآية:</label>
+                <label className="text-xs font-black text-muted-foreground block">رقم الآية:</label>
                 {selectedSurahInfo && (
-                  <span className="text-[10px] font-bold text-white/30">السورة بها {maxAyahs} آية</span>
+                  <span className="text-[11px] font-bold text-muted-foreground tabular-nums">السورة بها {maxAyahs} آية</span>
                 )}
               </div>
               <input
@@ -894,22 +892,22 @@ export function QuickJumpModal({ onClose, surahs, quickJumpSurah, setQuickJumpSu
                 placeholder="اكتب رقم الآية... (مثال: 5)"
                 value={quickJumpAyah}
                 onChange={(e) => setQuickJumpAyah(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5 text-xs text-white placeholder:text-white/20 focus:outline-none focus:border-primary transition-all text-right font-bold"
+                className="w-full bg-muted/60 border border-border rounded-2xl px-4 py-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-all text-right font-bold"
                 required
               />
             </div>
 
-            <div className="flex gap-3 pt-4 border-t border-white/5">
+            <div className="flex gap-3 pt-4 border-t border-border">
               <button
                 type="submit"
-                className="flex-1 py-4 bg-primary text-primary-foreground rounded-2xl font-black text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-glow-primary flex items-center justify-center gap-2"
+                className="flex-1 py-3 bg-primary text-primary-foreground rounded-full font-black text-xs hover:opacity-95 transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>انتقل الآن ⚡</span>
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-4 bg-white/5 text-white/60 rounded-2xl font-black text-xs hover:bg-white/10 transition-all"
+                className="px-6 py-3 bg-muted text-foreground rounded-full font-black text-xs hover:bg-muted/80 transition-all cursor-pointer"
               >
                 إلغاء
               </button>

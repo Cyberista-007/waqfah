@@ -169,10 +169,16 @@ export function SpiritualPrescription() {
                   key={mood.id}
                   type="button"
                   onClick={() => handleMoodSelect(mood.id)}
-                  className="flex items-center justify-between p-4 sm:p-5 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all duration-200 hover:-translate-y-0.5 text-right cursor-pointer group"
+                  className="bento-card flex items-center justify-between p-4 sm:p-5 rounded-[22px] hover:-translate-y-0.5 text-right cursor-pointer group"
                 >
                   <div className="flex items-center gap-3.5 w-full">
-                    <div className="flex items-center justify-center w-11 h-11 rounded-xl border border-border bg-muted/70 shrink-0">
+                    <div
+                      className="flex items-center justify-center w-11 h-11 rounded-2xl border shrink-0"
+                      style={{
+                        backgroundColor: `${mood.hexColor}16`,
+                        borderColor: `${mood.hexColor}35`,
+                      }}
+                    >
                       <MoodIcon className={cn('w-5 h-5', mood.color)} />
                     </div>
                     <div className="flex flex-col flex-grow min-w-0">

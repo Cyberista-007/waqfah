@@ -119,11 +119,11 @@ export function FloatingRadioPlayer() {
           'w-[min(22.5rem,calc(100vw-2rem))]'
         )}
       >
-        <div className="relative overflow-hidden rounded-2xl border border-border/85 bg-card/95 text-card-foreground backdrop-blur-xl shadow-2xl">
+        <div className="relative overflow-hidden rounded-[24px] border border-border bg-card/95 text-card-foreground backdrop-blur-xl shadow-2xl">
           {/* Compact Top Bar */}
-          <div className="flex items-center gap-3 p-2.5 sm:p-3">
+          <div className="flex items-center gap-3 p-3">
             {/* Cover / Artwork Tile */}
-            <div className="relative h-11 w-11 rounded-xl overflow-hidden border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
+            <div className="relative h-11 w-11 rounded-2xl overflow-hidden border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
               {isBuffering ? (
                 <Loader2 className="h-4 w-4 text-primary animate-spin" />
               ) : hasImageIcon ? (
@@ -166,7 +166,7 @@ export function FloatingRadioPlayer() {
               <button
                 type="button"
                 onClick={togglePlay}
-                className="h-9 w-9 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                className="h-9 w-9 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                 title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
                 aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
               >
@@ -282,7 +282,7 @@ export function FloatingRadioPlayer() {
                           type="button"
                           onClick={() => setPlaybackRate(rate)}
                           className={cn(
-                            'px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border',
+                            'px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer border',
                             playbackRate === rate
                               ? 'bg-primary text-primary-foreground border-primary'
                               : 'bg-background/60 border-border text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -324,7 +324,7 @@ export function FloatingRadioPlayer() {
 
                     <Link
                       href={isPodcast ? '/podcasts' : '/radio'}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold transition-colors shrink-0"
+                      className="bento-lime-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black transition-all shrink-0"
                     >
                       <span>{isPodcast ? 'البودكاست' : 'الإذاعة'}</span>
                       <ExternalLink className="h-3 w-3" />

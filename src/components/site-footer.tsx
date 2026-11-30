@@ -19,13 +19,18 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Brand Column */}
           <div className="lg:col-span-5 space-y-6">
-            <Link href="/" prefetch={false} className="inline-block group">
-              <span className="text-4xl font-black font-headline tracking-tight text-foreground block mb-1.5 group-hover:text-primary transition-colors">
-                {t("وقـــفــــة", "WAQFAH")}
+            <Link href="/" prefetch={false} className="inline-flex items-center gap-3 group">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-black text-2xl shadow-sm group-hover:scale-105 transition-transform">
+                و
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.35em] text-muted-foreground block">
-                {t("للعلم الشرعي الموثوق", "AUTHENTIC ISLAMIC KNOWLEDGE")}
-              </span>
+              <div>
+                <span className="text-3xl font-black font-headline tracking-tight text-foreground block leading-none group-hover:text-primary transition-colors">
+                  {t("وقـــفــــة", "WAQFAH")}
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-muted-foreground block mt-1.5">
+                  {t("للعلم الشرعي الموثوق", "AUTHENTIC ISLAMIC KNOWLEDGE")}
+                </span>
+              </div>
             </Link>
 
             <p className="max-w-md text-sm sm:text-base text-muted-foreground leading-relaxed font-medium">
@@ -47,7 +52,7 @@ export function SiteFooter() {
                   key={i}
                   href="#"
                   aria-label={social.label}
-                  className={`w-10 h-10 flex items-center justify-center rounded-xl bg-muted/70 border border-border text-muted-foreground transition-colors duration-200 ${social.color}`}
+                  className={`w-10 h-10 flex items-center justify-center rounded-full bg-muted/60 border border-border text-muted-foreground transition-colors duration-200 ${social.color}`}
                 >
                   <social.icon className="w-4 h-4" />
                 </a>

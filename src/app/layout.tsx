@@ -33,8 +33,8 @@ import { LayoutClientWidgets } from '@/components/layout-client-widgets';
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f6f2' },
-    { media: '(prefers-color-scheme: dark)', color: '#0d0f12' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f7fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f1115' },
   ],
 };
 

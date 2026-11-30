@@ -11,7 +11,7 @@ import dynamic from 'next/dynamic';
 import { MaintenanceHandler } from '@/components/maintenance-handler';
 import type { AppearanceSettings } from '@/lib/types';
 import { FirebaseClientProvider } from '@/firebase';
-import { DEFAULT_DARK_THEME, isLightTheme, themes } from './theme-switcher';
+import { DEFAULT_LIGHT_THEME, isLightTheme, themes } from './theme-switcher';
 import { SearchProvider } from './search-provider';
 import { MoodProvider } from './mood-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -67,7 +67,7 @@ export function AppProviders({
     return (
         <ThemeProvider 
           attribute="class" 
-          defaultTheme={defaultTheme || DEFAULT_DARK_THEME}
+          defaultTheme={defaultTheme || DEFAULT_LIGHT_THEME}
           enableSystem={true}
           themes={themes.map(t => t.value)}
           value={{

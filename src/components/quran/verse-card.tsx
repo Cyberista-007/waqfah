@@ -129,13 +129,16 @@ export const VerseCard = React.memo(function VerseCard({
       id={`verse-${id}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
+      transition={{ delay: Math.min(index * 0.03, 0.3) }}
       className={cn(
-        "group relative border overflow-hidden p-6 md:p-10 transition-all duration-500",
-        isCinematicFocus ? "fixed inset-0 z-[500] rounded-none bg-black/95 backdrop-blur-3xl flex flex-col justify-center overflow-y-auto m-0 shadow-2xl" : "rounded-[2.5rem]",
-        !isCinematicFocus && isPlaying ? "bg-primary/20 border-primary/60 shadow-[0_0_50px_-10px_rgba(var(--primary),0.4)] scale-[1.02]" : "",
-        !isCinematicFocus && !isPlaying ? "bg-white/[0.03] border-white/5 hover:border-white/20 hover:bg-white/[0.05]" : "",
-        !isCinematicFocus && border
+        "group relative border overflow-hidden p-6 md:p-9 transition-all duration-300",
+        isCinematicFocus
+          ? "fixed inset-0 z-[500] rounded-none bg-zinc-950/95 text-white backdrop-blur-3xl flex flex-col justify-center overflow-y-auto m-0 shadow-2xl border-transparent"
+          : "bento-card rounded-[24px]",
+        !isCinematicFocus && isPlaying
+          ? "bg-primary/[0.06] border-primary/60 shadow-[0_14px_36px_-10px_rgba(var(--primary-rgb),0.2)]"
+          : "",
+        !isCinematicFocus && !isPlaying && border
       )}
       style={{
         contentVisibility: isCinematicFocus ? 'visible' : 'auto' as any,
@@ -143,43 +146,60 @@ export const VerseCard = React.memo(function VerseCard({
       }}
     >
       {verse.sajdah && (
-        <div className="absolute top-0 left-0 bg-primary px-4 py-1 rounded-br-2xl text-[8px] font-black uppercase tracking-widest text-primary-foreground flex items-center gap-1.5 z-20 shadow-lg">
+        <div className="absolute top-0 left-0 bento-lime-pill px-4 py-1.5 rounded-br-2xl text-[10px] font-black flex items-center gap-1.5 z-20 shadow-sm">
           <Star className="w-3 h-3 fill-current" /> سجدة تلاوة
         </div>
       )}
       {isVerseCurrentlyHidden && (
-        <div className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/20">
-          <EyeOff className="w-3 h-3 text-violet-400" />
-          <span className="text-[9px] font-black text-violet-300 uppercase tracking-widest">
+        <div className="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1 rounded-full bento-pastel-lavender border">
+          <EyeOff className="w-3 h-3" />
+          <span className="text-[10px] font-black">
             {isHideRevealMode ? "وضع الاختبار" : "إخفاء الآية"}
           </span>
         </div>
       )}
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-3">
-          <span className={cn("px-4 py-1.5 rounded-full text-[10px] font-black border bg-black/20", border, accentColor)}>{verse.surah}</span>
-          <span className="px-4 py-1.5 rounded-full text-[10px] font-black border border-white/5 bg-black/20 text-white/40">{verse.ayahNumber}</span>
-        </div>
+      <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
+          <span className="px-3.5 py-1 rounded-full text-xs font-black bento-pastel-mint border">
+            {verse.surah}
+          </span>
+          <span className={cn(
+            "px-3.5 py-1 rounded-full text-xs font-black border tabular-nums",
+            isCinematicFocus ? "border-white/15 bg-white/10 text-white/80" : "border-border bg-muted text-muted-foreground"
+          )}>
+            آية {verse.ayahNumber}
+          </span>
+        </div>
+        <div className="flex items-center gap-2.5">
           {isPlaying && (
-            <span className="text-[10px] font-bold text-primary animate-pulse ml-2 flex items-center gap-1">
-              <Music className="w-3 h-3" /> جاري التلاوة...
+            <span className="text-[11px] font-black text-primary animate-pulse flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+              <Music className="w-3.5 h-3.5" /> جاري التلاوة...
             </span>
           )}
           <button
             onClick={() => onPlay?.(verse)}
+            aria-label={isPlaying ? "إيقاف التلاوة" : "تشغيل التلاوة"}
             className={cn(
-              "w-12 h-12 rounded-2xl transition-all duration-300 flex items-center justify-center",
-              isPlaying ? "bg-primary text-primary-foreground shadow-glow-primary" : "bg-white/5 text-white/40 hover:bg-primary/20 hover:text-primary"
+              "w-11 h-11 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer",
+              isPlaying
+                ? "bento-lime-pill shadow-sm scale-105"
+                : isCinematicFocus
+                ? "bg-white/10 text-white hover:bg-primary hover:text-primary-foreground"
+                : "bg-muted border border-border text-foreground/75 hover:bg-primary hover:text-primary-foreground hover:border-primary"
             )}
           >
-            {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
           </button>
         </div>
       </div>
       <p
         dir="rtl"
-        className={cn("text-white/95 text-right transition-all duration-500 select-none", isReadingMode ? "text-4xl md:text-6xl" : "text-2xl md:text-3xl", fontClass)}
+        className={cn(
+          "text-right transition-all duration-300 select-none",
+          isCinematicFocus ? "text-white" : "text-foreground",
+          isReadingMode ? "text-4xl md:text-6xl" : "text-2xl md:text-3xl",
+          fontClass
+        )}
         style={{
           fontWeight: 'var(--quran-weight, 400)',
           wordSpacing: 'var(--quran-word-spacing, 0px)',
@@ -199,7 +219,7 @@ export const VerseCard = React.memo(function VerseCard({
           return (
             <motion.span
               key={i}
-              whileHover={{ scale: 1.15, textShadow: "0px 0px 20px rgba(var(--primary-rgb), 0.6)", y: -3, transition: { type: "spring", stiffness: 300, damping: 15 } }}
+              whileHover={{ scale: 1.08, y: -2, transition: { type: "spring", stiffness: 300, damping: 18 } }}
               onClick={() => {
                 if (isVerseCurrentlyHidden) {
                   toggleRevealWord(i);
@@ -210,19 +230,19 @@ export const VerseCard = React.memo(function VerseCard({
               onMouseEnter={(e: any) => {
                 if (isVerseCurrentlyHidden && !isRevealed) {
                   e.currentTarget.style.filter = 'blur(0px)';
-                  e.currentTarget.style.color = 'rgba(255,255,255,0.95)';
+                  e.currentTarget.style.opacity = '1';
                 }
               }}
               onMouseLeave={(e: any) => {
                 if (isVerseCurrentlyHidden && !isRevealed) {
                   e.currentTarget.style.filter = 'blur(6px)';
-                  e.currentTarget.style.color = 'rgba(255,255,255,0.15)';
+                  e.currentTarget.style.opacity = '0.25';
                 }
               }}
               className={cn(
-                "rounded-lg px-1.5 py-0.5 cursor-pointer transition-colors duration-300 inline-block",
+                "rounded-xl px-1.5 py-0.5 cursor-pointer transition-colors duration-200 inline-block",
                 isHidden
-                  ? "text-white/15 bg-white/5 hover:bg-violet-500/10"
+                  ? "opacity-25 bg-muted hover:bg-violet-500/15"
                   : "hover:text-primary hover:bg-primary/10"
               )}
               style={isHidden ? { filter: 'blur(6px)' } : {}}
@@ -233,69 +253,73 @@ export const VerseCard = React.memo(function VerseCard({
           );
         })}
       </p>
-      <div className="mt-8 pt-8 border-t border-white/5 flex flex-col gap-6">
+      <div className={cn("mt-7 pt-6 border-t flex flex-col gap-5", isCinematicFocus ? "border-white/10" : "border-border/70")}>
         {!isComparisonMode ? (
-          <div className="flex flex-col gap-3 max-w-2xl text-right">
-            <div className="flex items-start gap-4">
-              <Info className="w-4 h-4 text-white/20 mt-1 shrink-0" />
-              <p className={cn("text-white/50 text-sm leading-relaxed", isVerseCurrentlyHidden && "blur-sm hover:blur-none transition-all duration-300")}>{verse.tafseer}</p>
+          <div className="flex flex-col gap-3 max-w-3xl text-right">
+            <div className="flex items-start gap-3">
+              <div className="w-7 h-7 rounded-xl bento-pastel-mint border flex items-center justify-center shrink-0 mt-0.5">
+                <Info className="w-3.5 h-3.5" />
+              </div>
+              <p className={cn("text-sm leading-relaxed font-medium", isCinematicFocus ? "text-white/80" : "text-muted-foreground", isVerseCurrentlyHidden && "blur-sm hover:blur-none transition-all duration-300")}>{verse.tafseer}</p>
             </div>
             {verse.translation && (
-              <div className="flex items-start gap-4 border-t border-white/5 pt-2" dir={selectedTranslation?.lang === 'ur' ? 'rtl' : 'ltr'}>
-                <Languages className="w-4 h-4 text-emerald-400/40 mt-1 shrink-0" />
-                <p className="text-white/40 text-xs font-semibold leading-relaxed">{verse.translation}</p>
+              <div className={cn("flex items-start gap-3 border-t pt-3", isCinematicFocus ? "border-white/10" : "border-border/60")} dir={selectedTranslation?.lang === 'ur' ? 'rtl' : 'ltr'}>
+                <div className="w-7 h-7 rounded-xl bento-pastel-sky border flex items-center justify-center shrink-0 mt-0.5">
+                  <Languages className="w-3.5 h-3.5" />
+                </div>
+                <p className={cn("text-xs sm:text-sm font-semibold leading-relaxed", isCinematicFocus ? "text-white/70" : "text-foreground/80")}>{verse.translation}</p>
               </div>
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-right w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-right w-full">
             {/* Column 1: Primary Interpretation */}
-            <div className="flex flex-col gap-4 p-5 rounded-3xl bg-white/[0.02] border border-white/5">
-              <div className="flex items-center gap-2 pb-2 border-b border-white/5">
+            <div className="flex flex-col gap-3.5 p-5 rounded-2xl bg-muted/50 border border-border">
+              <div className="flex items-center gap-2 pb-2 border-b border-border/70">
                 <span className="w-2 h-2 rounded-full bg-primary" />
-                <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">التفسير والترجمة الأساسية</span>
+                <span className="text-[11px] font-black text-foreground">التفسير والترجمة الأساسية</span>
               </div>
 
               <div className="flex items-start gap-3">
-                <Info className="w-4 h-4 text-white/30 mt-1 shrink-0" />
+                <Info className="w-4 h-4 text-primary mt-1 shrink-0" />
                 <div>
-                  <p className="text-[10px] font-bold text-white/30 mb-1">تفسير الآية</p>
-                  <p className={cn("text-white/70 text-xs leading-relaxed font-tajawal", isVerseCurrentlyHidden && "blur-sm hover:blur-none transition-all duration-300")}>{verse.tafseer}</p>
+                  <p className="text-[10px] font-bold text-muted-foreground mb-1">تفسير الآية</p>
+                  <p className={cn("text-foreground/85 text-xs leading-relaxed font-tajawal", isVerseCurrentlyHidden && "blur-sm hover:blur-none transition-all duration-300")}>{verse.tafseer}</p>
                 </div>
               </div>
 
               {verse.translation && (
-                <div className="flex items-start gap-3 border-t border-white/5 pt-3" dir={selectedTranslation?.lang === 'ur' ? 'rtl' : 'ltr'}>
-                  <Languages className="w-4 h-4 text-emerald-400/30 mt-1 shrink-0" />
+                <div className="flex items-start gap-3 border-t border-border/60 pt-3" dir={selectedTranslation?.lang === 'ur' ? 'rtl' : 'ltr'}>
+                  <Languages className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-1 shrink-0" />
                   <div className="text-right">
-                    <p className="text-[10px] font-bold text-white/30 mb-1">الترجمة ({selectedTranslation?.name})</p>
-                    <p className="text-white/60 text-xs font-semibold leading-relaxed">{verse.translation}</p>
+                    <p className="text-[10px] font-bold text-muted-foreground mb-1">الترجمة ({selectedTranslation?.name})</p>
+                    <p className="text-foreground/80 text-xs font-semibold leading-relaxed">{verse.translation}</p>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Column 2: Secondary Interpretation (Comparison) */}
-            <div className="flex flex-col gap-4 p-5 rounded-3xl bg-amber-500/[0.02] border border-amber-500/10">
-              <div className="flex items-center gap-2 pb-2 border-b border-white/5">
+            <div className="flex flex-col gap-3.5 p-5 rounded-2xl bento-pastel-amber border">
+              <div className="flex items-center gap-2 pb-2 border-b border-current/15">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span className="text-[10px] font-black text-amber-400/50 uppercase tracking-widest">المقارنة الجانبية</span>
+                <span className="text-[11px] font-black">المقارنة الجانبية</span>
               </div>
 
               <div className="flex items-start gap-3">
-                <Info className="w-4 h-4 text-amber-400/30 mt-1 shrink-0" />
+                <Info className="w-4 h-4 mt-1 shrink-0 opacity-80" />
                 <div>
-                  <p className="text-[10px] font-bold text-amber-400/30 mb-1">التفسير المقارن ({selectedSecondaryTafseerName})</p>
-                  <p className={cn("text-white/70 text-xs leading-relaxed font-tajawal", isVerseCurrentlyHidden && "blur-sm hover:blur-none transition-all duration-300")}>{verse.secondaryTafseer || "لا يوجد تفسير مقارن متوفر"}</p>
+                  <p className="text-[10px] font-bold opacity-75 mb-1">التفسير المقارن ({selectedSecondaryTafseerName})</p>
+                  <p className={cn("text-xs leading-relaxed font-tajawal", isVerseCurrentlyHidden && "blur-sm hover:blur-none transition-all duration-300")}>{verse.secondaryTafseer || "لا يوجد تفسير مقارن متوفر"}</p>
                 </div>
               </div>
 
               {verse.secondaryTranslation && (
-                <div className="flex items-start gap-3 border-t border-white/5 pt-3" dir={selectedSecondaryTranslation?.lang === 'ur' ? 'rtl' : 'ltr'}>
-                  <Languages className="w-4 h-4 text-emerald-400/30 mt-1 shrink-0" />
+                <div className="flex items-start gap-3 border-t border-current/15 pt-3" dir={selectedSecondaryTranslation?.lang === 'ur' ? 'rtl' : 'ltr'}>
+                  <Languages className="w-4 h-4 mt-1 shrink-0 opacity-80" />
                   <div className="text-right">
-                    <p className="text-[10px] font-bold text-white/30 mb-1">الترجمة المقارنة ({selectedSecondaryTranslation?.name})</p>
-                    <p className="text-white/60 text-xs font-semibold leading-relaxed">{verse.secondaryTranslation}</p>
+                    <p className="text-[10px] font-bold opacity-75 mb-1">الترجمة المقارنة ({selectedSecondaryTranslation?.name})</p>
+                    <p className="text-xs font-semibold leading-relaxed">{verse.secondaryTranslation}</p>
                   </div>
                 </div>
               )}
@@ -304,56 +328,95 @@ export const VerseCard = React.memo(function VerseCard({
         )}
 
         {/* Actions Row */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mt-2 pt-4 border-t border-white/5 w-full">
-          {/* Smart AI Tafseer Companion Trigger Button */}
-          <button
-            onClick={(e: any) => { e.stopPropagation(); onChatClick?.(verse); }}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-600/30 to-indigo-600/30 text-violet-300 border border-violet-500/20 hover:from-violet-600/40 hover:to-indigo-600/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2.5 text-xs font-black"
-          >
-            <Sparkles className="w-4 h-4 text-violet-400 animate-pulse" />
-            <span>🤖 رفيق التدبر والتفسير الذكي</span>
-          </button>
+        <div className={cn("flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t w-full", isCinematicFocus ? "border-white/10" : "border-border/60")}>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Smart AI Tafseer Companion Trigger Button */}
+            <button
+              onClick={(e: any) => { e.stopPropagation(); onChatClick?.(verse); }}
+              className="px-4 py-2 rounded-full bento-pastel-lavender border hover:opacity-90 transition-all flex items-center gap-2 text-xs font-black cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>رفيق التدبر والتفسير الذكي</span>
+            </button>
 
-          {/* Cinematic Focus Mode Button */}
-          <button
-            onClick={(e: any) => { e.stopPropagation(); setIsCinematicFocus(!isCinematicFocus); }}
-            className={cn(
-              "px-5 py-3 rounded-2xl transition-all flex items-center gap-2.5 text-xs font-black border",
-              isCinematicFocus
-                ? "bg-amber-500/20 text-amber-400 border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.3)]"
-                : "bg-white/5 text-white/40 border-transparent hover:bg-white/10 hover:text-white"
-            )}
-          >
-            <Eye className={cn("w-4 h-4", isCinematicFocus && "animate-pulse")} />
-            <span>{isCinematicFocus ? 'إغلاق وضع التركيز' : 'التركيز السينمائي'}</span>
-          </button>
+            {/* Cinematic Focus Mode Button */}
+            <button
+              onClick={(e: any) => { e.stopPropagation(); setIsCinematicFocus(!isCinematicFocus); }}
+              className={cn(
+                "px-4 py-2 rounded-full transition-all flex items-center gap-2 text-xs font-bold border cursor-pointer",
+                isCinematicFocus
+                  ? "bento-lime-pill border-transparent"
+                  : "bg-muted/70 text-foreground/80 border-border hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{isCinematicFocus ? 'إغلاق التركيز' : 'وضع التركيز'}</span>
+            </button>
 
-          {/* Local Hide/Reveal Mode Toggle Button */}
-          <button
-            onClick={(e: any) => {
-              e.stopPropagation();
-              if (isHideRevealMode) {
-                setIsLocalRevealedOverride(!isLocalRevealedOverride);
-              } else {
-                setIsLocalHideActive(!isLocalHideActive);
-              }
-            }}
-            className={cn(
-              "px-5 py-3 rounded-2xl transition-all flex items-center gap-2.5 text-xs font-black border",
-              isVerseCurrentlyHidden
-                ? "bg-violet-500/20 text-violet-400 border-violet-500/40 shadow-[0_0_20px_rgba(139,92,246,0.3)]"
-                : "bg-white/5 text-white/40 border-transparent hover:bg-violet-500/10 hover:text-violet-300"
-            )}
-            title={isHideRevealMode ? "كشف الآية كاملة للمطابقة" : "إخفاء هذه الآية لاختبار الحفظ"}
-          >
-            {isVerseCurrentlyHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            <span>{isVerseCurrentlyHidden ? "كشف الآية" : "إخفاء الآية"}</span>
-          </button>
+            {/* Local Hide/Reveal Mode Toggle Button */}
+            <button
+              onClick={(e: any) => {
+                e.stopPropagation();
+                if (isHideRevealMode) {
+                  setIsLocalRevealedOverride(!isLocalRevealedOverride);
+                } else {
+                  setIsLocalHideActive(!isLocalHideActive);
+                }
+              }}
+              className={cn(
+                "px-4 py-2 rounded-full transition-all flex items-center gap-2 text-xs font-bold border cursor-pointer",
+                isVerseCurrentlyHidden
+                  ? "bento-pastel-lavender border"
+                  : isCinematicFocus
+                  ? "bg-white/10 text-white border-white/15"
+                  : "bg-muted/70 text-foreground/80 border-border hover:bg-muted hover:text-foreground"
+              )}
+              title={isHideRevealMode ? "كشف الآية كاملة للمطابقة" : "إخفاء هذه الآية لاختبار الحفظ"}
+            >
+              {isVerseCurrentlyHidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{isVerseCurrentlyHidden ? "كشف الآية" : "إخفاء الآية"}</span>
+            </button>
+          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button onClick={(e: any) => { e.stopPropagation(); onShare?.(verse); }} className="p-3 rounded-xl bg-white/5 text-white/40 hover:text-primary hover:bg-primary/10 transition-all flex items-center gap-2 text-xs font-bold"><ImageIcon className="w-4 h-4" /> مشاركة</button>
-            <button onClick={(e: any) => { e.stopPropagation(); onBookmark?.(verse); }} className={cn("p-3 rounded-xl transition-all", isBookmarked ? "bg-primary/20 text-primary" : "bg-white/5 text-white/40 hover:text-white")}><BookmarkCheck className={cn("w-4 h-4", isBookmarked && "fill-current")} /></button>
-            <button onClick={handleCopy} className="p-3 rounded-xl bg-white/5 text-white/40 hover:text-white transition-colors">{copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}</button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={(e: any) => { e.stopPropagation(); onShare?.(verse); }}
+              className={cn(
+                "px-3.5 py-2 rounded-full border transition-all flex items-center gap-1.5 text-xs font-bold cursor-pointer",
+                isCinematicFocus
+                  ? "bg-white/10 text-white border-white/15"
+                  : "bg-muted/70 border-border text-foreground/80 hover:border-primary/40 hover:text-primary"
+              )}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>بطاقة</span>
+            </button>
+            <button
+              onClick={(e: any) => { e.stopPropagation(); onBookmark?.(verse); }}
+              aria-label="حفظ الآية"
+              className={cn(
+                "w-9 h-9 rounded-full border flex items-center justify-center transition-all cursor-pointer",
+                isBookmarked
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : isCinematicFocus
+                  ? "bg-white/10 text-white border-white/15"
+                  : "bg-muted/70 border-border text-muted-foreground hover:text-primary"
+              )}
+            >
+              <BookmarkCheck className={cn("w-4 h-4", isBookmarked && "fill-current")} />
+            </button>
+            <button
+              onClick={handleCopy}
+              aria-label="نسخ الآية"
+              className={cn(
+                "w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer",
+                isCinematicFocus
+                  ? "bg-white/10 text-white border-white/15"
+                  : "bg-muted/70 border-border text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </div>

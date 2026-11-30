@@ -123,13 +123,13 @@ export function LatestLecturesSection({
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-border/60">
         <div>
-          <div className="luxury-badge bg-primary/10 text-primary border-primary/20 mb-3">
+          <div className="luxury-badge bento-pastel-mint border mb-3">
             <Clapperboard className="w-3.5 h-3.5" />
             <span>طرحٌ متجدد</span>
           </div>
-          <h2 className="text-3xl md:text-4xl font-black font-headline text-foreground tracking-tight flex items-center gap-3">
+          <h2 className="text-2xl md:text-3xl font-black font-headline text-foreground tracking-tight flex items-center gap-3">
             <span>أحدث المحاضرات</span>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+            <span className="text-xs font-black px-2.5 py-1 rounded-full bento-pastel-mint border tabular-nums">
               {selectedProgram ? channelLatest20.length : regularLectures.length}
             </span>
           </h2>

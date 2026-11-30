@@ -59,7 +59,7 @@ export function FeaturedProgramsSection({ programs }: FeaturedProgramsSectionPro
               href={`/programs/${program.slug}`}
               title={program.name}
               aria-label={program.name}
-              className="group relative block aspect-square rounded-2xl overflow-hidden border border-border/70 bg-card shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group relative block aspect-square rounded-[22px] overflow-hidden border border-border bg-card shadow-[0_6px_22px_-8px_rgba(15,23,42,0.06)] dark:shadow-[0_6px_22px_-8px_rgba(0,0,0,0.3)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ProgramArtwork
                 src={imageUrl}

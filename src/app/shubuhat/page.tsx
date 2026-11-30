@@ -54,7 +54,7 @@ function highlightText(text: string, highlight: string) {
     <span>
       {parts.map((part, i) => 
         regex.test(part) ? (
-          <mark key={i} className="bg-indigo-500/30 text-indigo-200 px-0.5 rounded font-bold">{part}</mark>
+          <mark key={i} className="bg-primary/20 text-primary px-0.5 rounded font-bold">{part}</mark>
         ) : (
           part
         )
@@ -65,16 +65,16 @@ function highlightText(text: string, highlight: string) {
 
 
 const CATEGORIES = [
-  { id: 'all', name: 'الكل', icon: Sparkles, color: 'text-white', bg: 'bg-white/5' },
-  { id: 'quran', name: 'القرآن الكريم', icon: BookOpen, color: 'text-emerald-400', bg: 'bg-emerald-500/10' },
-  { id: 'sunnah', name: 'السنة النبوية', icon: ScrollText, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  { id: 'aqeedah', name: 'العقيدة', icon: ShieldCheck, color: 'text-indigo-400', bg: 'bg-indigo-500/10' },
-  { id: 'sharia', name: 'الشريعة', icon: Scale, color: 'text-purple-400', bg: 'bg-purple-500/10' },
-  { id: 'prophethood', name: 'النبوة', icon: Lightbulb, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-  { id: 'history', name: 'التاريخ', icon: Library, color: 'text-rose-400', bg: 'bg-rose-500/10' },
-  { id: 'women', name: 'المرأة والأسرة', icon: Users, color: 'text-pink-400', bg: 'bg-pink-500/10' },
-  { id: 'science', name: 'العلم الحديث', icon: Atom, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-  { id: 'atheism', name: 'الإلحاد', icon: BrainCircuit, color: 'text-red-400', bg: 'bg-red-500/10' },
+  { id: 'all', name: 'الكل', icon: Sparkles, color: 'text-primary', bg: 'bg-primary/10' },
+  { id: 'quran', name: 'القرآن الكريم', icon: BookOpen, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/10' },
+  { id: 'sunnah', name: 'السنة النبوية', icon: ScrollText, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500/10' },
+  { id: 'aqeedah', name: 'العقيدة', icon: ShieldCheck, color: 'text-primary', bg: 'bg-primary/10' },
+  { id: 'sharia', name: 'الشريعة', icon: Scale, color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-500/10' },
+  { id: 'prophethood', name: 'النبوة', icon: Lightbulb, color: 'text-amber-600 dark:text-yellow-400', bg: 'bg-yellow-500/10' },
+  { id: 'history', name: 'التاريخ', icon: Library, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-500/10' },
+  { id: 'women', name: 'المرأة والأسرة', icon: Users, color: 'text-pink-600 dark:text-pink-400', bg: 'bg-pink-500/10' },
+  { id: 'science', name: 'العلم الحديث', icon: Atom, color: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-500/10' },
+  { id: 'atheism', name: 'الإلحاد', icon: BrainCircuit, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-500/10' },
 ];
 
 // Fallback data (first few entries while loading)
@@ -266,30 +266,30 @@ export default function ShubuhatPage() {
   };
 
   return (
-    <div className="min-h-screen text-foreground pb-24" dir="rtl">
-      {/* ── Clean Header Section ── */}
-      <section className="container mx-auto px-4 pt-8 pb-8 border-b border-border/60">
-        <div className="w-full text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
+    <div className="min-h-screen bg-background text-foreground pb-24" dir="rtl">
+      {/* ── Bento Spotlight Hero Section ── */}
+      <section className="container mx-auto px-4 pt-6 md:pt-10 pb-4">
+        <div className="bento-spotlight rounded-[28px] p-6 sm:p-10 text-center space-y-6">
+          <div className="bento-lime-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black relative z-10">
             <ShieldCheck className="w-4 h-4" /> الدفاع عن الثوابت الإسلامية
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-foreground">
-            حصن <span className="text-primary">اليقين</span>
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-white relative z-10">
+            حصن <span className="text-[#BFEF45]">اليقين</span>
           </h1>
 
-          <p className="text-sm md:text-base text-muted-foreground font-medium leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm md:text-base text-white/80 font-medium leading-relaxed max-w-2xl mx-auto relative z-10">
             منصة فكرية لتفكيك الشبهات المعاصرة والرد عليها بمنهجية علمية وعقلية رصينة.
           </p>
 
           {/* Stats Row */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 relative z-10">
             {[
-              { label: 'شبهة مفندة', value: shubuhatData.length, icon: ShieldCheck, color: 'text-primary' },
-              { label: 'تصنيف علمي', value: 10, icon: Library, color: 'text-emerald-500' },
+              { label: 'شبهة مفندة', value: shubuhatData.length, icon: ShieldCheck },
+              { label: 'تصنيف علمي', value: 10, icon: Library },
             ].map((stat, idx) => (
-              <div key={idx} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-card border border-border text-xs font-bold shadow-sm">
-                <stat.icon className={cn("w-4 h-4", stat.color)} />
+              <div key={idx} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-bold backdrop-blur-md">
+                <stat.icon className="w-4 h-4 text-[#BFEF45]" />
                 <span>{stat.value} {stat.label}</span>
               </div>
             ))}
@@ -299,23 +299,22 @@ export default function ShubuhatPage() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative max-w-xl mx-auto group mt-4"
+            className="relative max-w-2xl mx-auto group mt-4 z-10"
           >
-            <div className="absolute inset-0 bg-indigo-500/20 blur-[60px] opacity-0 group-focus-within:opacity-100 transition-opacity duration-500" />
             <div className="relative flex items-center">
-              <Search className="absolute right-6 w-6 h-6 text-white/30 group-focus-within:text-indigo-400 transition-colors" />
+              <Search className="absolute right-5 w-5 h-5 text-white/60 group-focus-within:text-[#BFEF45] transition-colors" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ابحث عن شبهة، كلمة مفتاحية، أو موضوع..."
-                className="w-full h-16 pl-6 pr-16 bg-white/[0.03] border border-white/10 rounded-2xl text-lg font-medium text-white placeholder:text-white/20 focus:outline-none focus:border-indigo-500/50 focus:bg-white/[0.05] transition-all backdrop-blur-xl shadow-2xl"
+                className="w-full h-14 pl-6 pr-14 bg-white/10 border border-white/20 rounded-full text-base font-medium text-white placeholder:text-white/55 focus:outline-none focus:border-[#BFEF45] focus:bg-white/15 transition-all backdrop-blur-xl shadow-lg"
               />
             </div>
 
             {/* Quick search tags */}
             <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
-              <span className="text-white/40 font-bold">مواضيع شائعة:</span>
+              <span className="text-white/70 font-bold">مواضيع شائعة:</span>
               {[
                 'حفظ القرآن',
                 'النهي عن النفخ',
@@ -327,7 +326,7 @@ export default function ShubuhatPage() {
                 <button
                   key={tag}
                   onClick={() => setSearchQuery(tag)}
-                  className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/5 text-white/60 hover:bg-indigo-500/20 hover:text-indigo-300 hover:border-indigo-500/30 transition-all font-medium"
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-white/85 hover:bg-[#BFEF45] hover:text-[#0D2E22] hover:border-transparent transition-all font-bold"
                 >
                   {tag}
                 </button>
@@ -335,7 +334,7 @@ export default function ShubuhatPage() {
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition-all font-bold"
+                  className="px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-white hover:bg-rose-500/30 transition-all font-bold"
                 >
                   إعادة تعيين ✕
                 </button>
@@ -346,32 +345,32 @@ export default function ShubuhatPage() {
       </section>
 
       {/* 🧭 Categories Browser */}
-      <section className="container mx-auto w-full px-4 mt-8">
-        <div className="flex flex-wrap items-center justify-center gap-3">
+      <section className="container mx-auto w-full px-4 mt-4">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
           {CATEGORIES.map((cat, i) => {
             const isActive = activeCategory === cat.id;
             const count = categoryCounts[cat.id] || 0;
             return (
               <motion.button
                 key={cat.id}
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.1 * i }}
+                transition={{ delay: 0.04 * i }}
                 onClick={() => setActiveCategory(cat.id)}
                 className={cn(
-                  "flex items-center gap-3 px-6 py-4 rounded-2xl text-sm font-bold transition-all border shadow-lg relative group overflow-hidden",
+                  "flex items-center gap-2.5 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all border group",
                   isActive
-                    ? "bg-white text-black border-transparent shadow-white/20"
-                    : "bg-white/5 border-white/5 text-white/50 hover:bg-white/10 hover:text-white"
+                    ? "bento-lime-pill border-transparent shadow-sm"
+                    : "bg-card border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
-                <cat.icon className={cn("w-5 h-5", isActive ? "text-black" : cat.color)} />
+                <cat.icon className={cn("w-4 h-4", isActive ? "text-[#0D2E22]" : cat.color)} />
                 <span>{cat.name}</span>
                 <span className={cn(
-                  "text-xs px-2 py-0.5 rounded-full font-black",
+                  "text-[11px] px-2 py-0.5 rounded-full font-black",
                   isActive 
-                    ? "bg-black/10 text-black" 
-                    : "bg-white/10 text-white/60 group-hover:bg-white/20 group-hover:text-white"
+                    ? "bg-[#0D2E22]/15 text-[#0D2E22]" 
+                    : "bg-muted text-muted-foreground"
                 )}>
                   {count}
                 </span>
@@ -382,7 +381,7 @@ export default function ShubuhatPage() {
       </section>
 
       {/* 🛡️ Advanced Shubuhat Grid / Master-Detail Accordion */}
-      <section className="container mx-auto w-full px-4 mt-20 relative z-10">
+      <section className="container mx-auto w-full px-4 mt-10 relative z-10">
         <AnimatePresence mode="popLayout">
           {isLoading ? (
             <motion.div
@@ -390,15 +389,15 @@ export default function ShubuhatPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="space-y-6"
+              className="space-y-4"
             >
               {[1, 2, 3].map((i) => (
-                <div key={i} className="w-full h-[120px] rounded-[2.5rem] bg-white/[0.02] border border-white/5 animate-pulse flex items-center p-8 md:p-10 gap-6">
-                  <div className="w-[72px] h-[72px] rounded-[1.5rem] bg-white/5 shrink-0" />
-                  <div className="flex-1 space-y-4">
-                    <div className="w-24 h-3 bg-white/5 rounded-full" />
-                    <div className="w-2/3 h-6 bg-white/10 rounded-full" />
-                    <div className="w-1/3 h-4 bg-white/5 rounded-full hidden md:block" />
+                <div key={i} className="bento-card w-full h-[120px] rounded-[24px] animate-pulse flex items-center p-6 md:p-8 gap-6">
+                  <div className="w-16 h-16 rounded-2xl bg-muted shrink-0" />
+                  <div className="flex-1 space-y-3">
+                    <div className="w-24 h-3 bg-muted rounded-full" />
+                    <div className="w-2/3 h-6 bg-muted rounded-full" />
+                    <div className="w-1/3 h-4 bg-muted rounded-full hidden md:block" />
                   </div>
                 </div>
               ))}
@@ -409,15 +408,15 @@ export default function ShubuhatPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="text-center py-20"
+              className="bento-card rounded-[28px] text-center py-20"
             >
-              <Fingerprint className="w-20 h-20 mx-auto text-white/10 mb-6" />
-              <h3 className="text-2xl font-black text-white/50">لم نجد شبهات تطابق بحثك</h3>
-              <p className="text-white/30 mt-2">حاول استخدام كلمات مفتاحية مختلفة</p>
+              <Fingerprint className="w-16 h-16 mx-auto text-muted-foreground/40 mb-5" />
+              <h3 className="text-2xl font-black text-foreground">لم نجد شبهات تطابق بحثك</h3>
+              <p className="text-muted-foreground mt-2 text-sm">حاول استخدام كلمات مفتاحية مختلفة</p>
             </motion.div>
           ) : (
             <>
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {pagedShubuhat.map((item, index) => {
                 const category = CATEGORIES.find(c => c.id === item.categoryId);
                 const isExpanded = expandedId === item.id;
@@ -427,62 +426,57 @@ export default function ShubuhatPage() {
                 return (
                   <motion.div
                     layout
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ delay: Math.min(index * 0.03, 0.4) }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ delay: Math.min(index * 0.03, 0.3) }}
                     key={item.id}
                     className={cn(
-                      "group rounded-[2.5rem] border transition-all duration-500 overflow-hidden relative",
-                      isExpanded
-                        ? "bg-zinc-900/80 border-indigo-500/40 shadow-[0_0_80px_-15px_rgba(99,102,241,0.25)]"
-                        : "bg-white/[0.02] border-white/5 hover:border-white/10 hover:bg-white/[0.04] hover:shadow-2xl"
+                      "bento-card group rounded-[24px] transition-all duration-300 overflow-hidden relative",
+                      isExpanded && "border-primary/40 shadow-lg"
                     )}
                   >
-                    {/* Hover Glow Effect */}
-                    {!isExpanded && <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.02] to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />}
-
                     <button
                       onClick={() => toggleAccordion(item.id)}
-                      className="w-full text-right p-8 md:p-10 flex items-start gap-6 relative z-10"
+                      className="w-full text-right p-6 md:p-8 flex items-start gap-5 relative z-10"
                     >
-                      <div className={cn("shrink-0 p-5 rounded-[1.5rem] border", isExpanded ? "border-indigo-500/30" : "border-transparent", category?.bg)}>
-                        {category && <category.icon className={cn("w-8 h-8", category.color)} />}
+                      <div className={cn("shrink-0 p-4 rounded-2xl border border-border", category?.bg)}>
+                        {category && <category.icon className={cn("w-7 h-7", category.color)} />}
                       </div>
                       
-                      <div className="flex-1 space-y-3 pt-2">
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] font-black uppercase tracking-widest opacity-60 mb-4">
+                      <div className="flex-1 space-y-2.5 pt-1">
+                        <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-black tracking-wide text-muted-foreground mb-2">
                           <span className={category?.color}>{category?.name}</span>
-                          <span className="w-1 h-1 rounded-full bg-white/20" />
+                          <span className="w-1 h-1 rounded-full bg-border" />
                           {item.isVerified && (
                             <>
-                              <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> موثق علمياً</span>
-                              <span className="w-1 h-1 rounded-full bg-white/20" />
+                              <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> موثق علمياً</span>
+                              <span className="w-1 h-1 rounded-full bg-border" />
                             </>
                           )}
                           {item.tags && item.tags.map((tag: string, tIndex: number) => (
                             <React.Fragment key={tag}>
-                              <span className="text-white/60">{tag}</span>
-                              {tIndex < item.tags.length - 1 && <span className="w-1 h-1 rounded-full bg-white/20" />}
+                              <span className="text-muted-foreground">{tag}</span>
+                              {tIndex < item.tags.length - 1 && <span className="w-1 h-1 rounded-full bg-border" />}
                             </React.Fragment>
                           ))}
                         </div>
-                        <h2 className={cn("text-2xl md:text-4xl font-black leading-tight text-white transition-colors", isExpanded ? "text-indigo-300" : "group-hover:text-indigo-200")}>
+                        <h2 className={cn("text-xl md:text-3xl font-black leading-tight text-foreground transition-colors", isExpanded ? "text-primary" : "group-hover:text-primary")}>
                           {highlightText(item.question, searchQuery)}
                         </h2>
                         {!isExpanded && (
-                          <p className="text-white/40 text-lg md:text-xl leading-relaxed mt-4 line-clamp-2 font-medium">
+                          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mt-3 line-clamp-2 font-medium">
                             {highlightText(item.summary, searchQuery)}
                           </p>
                         )}
                       </div>
 
-                      <div className="shrink-0 pt-4 hidden md:block">
+                      <div className="shrink-0 pt-2 hidden md:block">
                         <div className={cn(
-                          "w-14 h-14 rounded-full flex items-center justify-center border transition-all duration-500",
-                          isExpanded ? "bg-indigo-500 text-white border-transparent rotate-180 shadow-lg shadow-indigo-500/20" : "bg-white/5 border-white/10 text-white/40 group-hover:bg-white/10 group-hover:scale-110"
+                          "w-12 h-12 rounded-full flex items-center justify-center border transition-all duration-300",
+                          isExpanded ? "bento-lime-pill border-transparent rotate-180 shadow-sm" : "bg-muted/50 border-border text-muted-foreground group-hover:bg-muted group-hover:scale-105"
                         )}>
-                          <ChevronDown className="w-6 h-6" />
+                          <ChevronDown className="w-5 h-5" />
                         </div>
                       </div>
                     </button>
@@ -495,18 +489,18 @@ export default function ShubuhatPage() {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="px-8 md:px-10 pb-10">
+                          <div className="px-6 md:px-8 pb-8">
                             {/* Inner Tabs for Answer Structuring */}
-                            <div className="flex items-center gap-2 mb-8 border-b border-white/10 pb-4">
+                            <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
                                 <button 
                                   onClick={() => setActiveTabMapping(prev => ({ ...prev, [item.id]: 'answer' }))}
-                                  className={cn("px-6 py-2 rounded-xl text-sm font-bold transition-all", activeTab === 'answer' ? "bg-indigo-500/20 text-indigo-400" : "text-white/40 hover:text-white")}
+                                  className={cn("px-5 py-2 rounded-full text-sm font-bold transition-all", activeTab === 'answer' ? "bento-lime-pill shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}
                                 >
                                   التفنيد والرد
                                 </button>
                                 <button 
                                   onClick={() => setActiveTabMapping(prev => ({ ...prev, [item.id]: 'sources' }))}
-                                  className={cn("px-6 py-2 rounded-xl text-sm font-bold transition-all", activeTab === 'sources' ? "bg-emerald-500/20 text-emerald-400" : "text-white/40 hover:text-white")}
+                                  className={cn("px-5 py-2 rounded-full text-sm font-bold transition-all", activeTab === 'sources' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}
                                 >
                                   المصادر والمراجع
                                 </button>
@@ -519,34 +513,34 @@ export default function ShubuhatPage() {
                                       initial={{ opacity: 0, x: 20 }}
                                       animate={{ opacity: 1, x: 0 }}
                                       exit={{ opacity: 0, x: -20 }}
-                                      className="flex gap-6 items-start"
+                                      className="flex gap-5 items-start"
                                     >
-                                      <div className="shrink-0 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 hidden md:block">
-                                        <Lightbulb className="w-6 h-6 text-indigo-400" />
+                                      <div className="shrink-0 p-3.5 rounded-2xl bg-primary/10 border border-primary/20 hidden md:block">
+                                        <Lightbulb className="w-6 h-6 text-primary" />
                                       </div>
                                       <div className="flex-1">
-                                        <div className="space-y-6">
+                                        <div className="space-y-5">
                                           {item.answer.split('\n\n').map((paragraph: string, pIndex: number) => (
-                                            <p key={pIndex} className="text-xl md:text-2xl leading-[2.2] text-white/80 font-medium font-tajawal selection:bg-indigo-500/40">
+                                            <p key={pIndex} className="text-lg md:text-xl leading-[2.1] text-foreground/90 font-medium font-tajawal selection:bg-primary/25">
                                               {highlightText(paragraph, searchQuery)}
                                             </p>
                                           ))}
                                         </div>
 
-                                        <div className="mt-12 p-6 rounded-2xl bg-white/[0.02] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
-                                          <span className="text-white/60 font-bold text-lg">هل كان هذا التفنيد مقنعاً ومفيداً لك؟</span>
+                                        <div className="mt-8 p-5 rounded-2xl bg-muted/40 border border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                                          <span className="text-foreground font-bold text-base">هل كان هذا التفنيد مقنعاً ومفيداً لك؟</span>
                                           <div className="flex gap-3">
                                             <Button 
                                               variant="outline" 
                                               onClick={(e) => { e.stopPropagation(); handleHelpful(item.id, 'up'); }}
-                                              className={cn("rounded-xl border-white/10 hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30", helpfulState[item.id] === 'up' && "bg-emerald-500/20 text-emerald-400 border-emerald-500/30")}
+                                              className={cn("rounded-full border-border hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/30", helpfulState[item.id] === 'up' && "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30")}
                                             >
                                               <ThumbsUp className="w-4 h-4 ml-2" /> نعم، مقنع
                                             </Button>
                                             <Button 
                                               variant="outline" 
                                               onClick={(e) => { e.stopPropagation(); handleHelpful(item.id, 'down'); }}
-                                              className={cn("rounded-xl border-white/10 hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/30", helpfulState[item.id] === 'down' && "bg-rose-500/20 text-rose-400 border-rose-500/30")}
+                                              className={cn("rounded-full border-border hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30", helpfulState[item.id] === 'down' && "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30")}
                                             >
                                               <ThumbsDown className="w-4 h-4 ml-2" /> غير مقنع
                                             </Button>
@@ -562,17 +556,17 @@ export default function ShubuhatPage() {
                                       initial={{ opacity: 0, x: 20 }}
                                       animate={{ opacity: 1, x: 0 }}
                                       exit={{ opacity: 0, x: -20 }}
-                                      className="flex gap-6 items-start"
+                                      className="flex gap-5 items-start"
                                     >
-                                      <div className="shrink-0 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 hidden md:block">
-                                        <BookMarked className="w-6 h-6 text-emerald-400" />
+                                      <div className="shrink-0 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 hidden md:block">
+                                        <BookMarked className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
                                       </div>
                                       <div className="flex-1">
-                                        <h3 className="text-lg font-black text-emerald-400 mb-6">مصادر التوثيق والاستزادة:</h3>
-                                        <ul className="space-y-4">
+                                        <h3 className="text-lg font-black text-emerald-600 dark:text-emerald-400 mb-5">مصادر التوثيق والاستزادة:</h3>
+                                        <ul className="space-y-3.5">
                                             {item.sources && item.sources.map((source: string, sIdx: number) => (
-                                                <li key={sIdx} className="flex items-center gap-4 text-xl text-white/70 font-medium">
-                                                    <Quote className="w-5 h-5 text-emerald-500/40" />
+                                                <li key={sIdx} className="flex items-center gap-3 text-base md:text-lg text-foreground/85 font-medium">
+                                                    <Quote className="w-5 h-5 text-primary/50 shrink-0" />
                                                     {source}
                                                 </li>
                                             ))}
@@ -583,28 +577,28 @@ export default function ShubuhatPage() {
                             </AnimatePresence>
                             
                             {/* Actions Footer */}
-                            <div className="mt-12 pt-8 border-t border-white/5 flex flex-wrap items-center justify-between gap-4">
-                                <div className="flex items-center gap-4 text-white/30 text-xs font-bold uppercase tracking-widest">
+                            <div className="mt-8 pt-6 border-t border-border flex flex-wrap items-center justify-between gap-4">
+                                <div className="flex items-center gap-4 text-muted-foreground text-xs font-bold uppercase tracking-widest">
                                     <span>تمت المشاهدة {item.views} مرة</span>
                                 </div>
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2.5">
                                   <Button 
                                     onClick={(e) => { e.stopPropagation(); handleCopy(item.answer); }}
-                                    className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-8 h-12 font-bold shadow-lg shadow-indigo-600/20 hover:scale-105 transition-all"
+                                    className="bento-lime-pill rounded-full px-6 h-11 font-black shadow-sm hover:scale-[1.02] transition-all"
                                   >
                                     <ShieldAlert className="w-4 h-4 ml-2" /> نسخ الرد
                                   </Button>
-                                  <Button variant="ghost" className="hidden sm:flex border border-white/10 hover:bg-white/10 text-white rounded-xl px-6 h-12 font-bold">
+                                  <Button variant="outline" className="hidden sm:flex rounded-full px-5 h-11 font-bold">
                                     <MessageSquareWarning className="w-4 h-4 ml-2" /> إبلاغ عن شبهة
                                   </Button>
                                   <Button 
                                     onClick={(e) => { e.stopPropagation(); handleShare(item); }}
-                                    variant="outline" className="border-white/10 hover:bg-white/10 text-white rounded-xl h-12 w-12 p-0"
+                                    variant="outline" className="rounded-full h-11 w-11 p-0"
                                     title="مشاركة الشبهة"
                                   >
                                     <Share2 className="w-4 h-4" />
                                   </Button>
-                                  <Button variant="outline" className="border-white/10 hover:bg-white/10 text-white rounded-xl h-12 w-12 p-0">
+                                  <Button variant="outline" className="rounded-full h-11 w-11 p-0">
                                     <BookMarked className="w-4 h-4" />
                                   </Button>
                                 </div>
@@ -612,8 +606,8 @@ export default function ShubuhatPage() {
 
                             {/* Related Shubuhat */}
                             {relatedItems.length > 0 && (
-                              <div className="mt-8 pt-8 border-t border-white/5">
-                                <h4 className="text-sm font-black uppercase tracking-widest text-white/40 mb-4 flex items-center gap-2"><Library className="w-4 h-4"/> شبهات ذات صلة</h4>
+                              <div className="mt-6 pt-6 border-t border-border">
+                                <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2"><Library className="w-4 h-4 text-primary"/> شبهات ذات صلة</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                   {relatedItems.map(related => (
                                     <button 
@@ -622,10 +616,10 @@ export default function ShubuhatPage() {
                                         window.scrollTo({ top: 400, behavior: 'smooth' });
                                         toggleAccordion(related.id);
                                       }}
-                                      className="text-right p-5 rounded-[1.5rem] bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 transition-all group/related"
+                                      className="text-right p-4 rounded-2xl bg-muted/40 hover:bg-muted/70 border border-border transition-all group/related"
                                     >
-                                      <h5 className="text-white/80 font-bold mb-2 group-hover/related:text-indigo-400 transition-colors line-clamp-1 text-lg">{related.question}</h5>
-                                      <p className="text-white/40 text-sm line-clamp-2 font-medium">{related.summary}</p>
+                                      <h5 className="text-foreground font-bold mb-1.5 group-hover/related:text-primary transition-colors line-clamp-1 text-base">{related.question}</h5>
+                                      <p className="text-muted-foreground text-xs sm:text-sm line-clamp-2 font-medium">{related.summary}</p>
                                     </button>
                                   ))}
                                 </div>
@@ -645,14 +639,14 @@ export default function ShubuhatPage() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex flex-col items-center gap-3 mt-12"
+                className="flex flex-col items-center gap-3 mt-10"
               >
-                <p className="text-white/30 text-sm">
+                <p className="text-muted-foreground text-sm font-medium">
                   عرض {pagedShubuhat.length} من {filteredShubuhat.length} شبهة
                 </p>
                 <Button
                   onClick={() => setPage(p => p + 1)}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl px-10 h-14 font-bold text-lg shadow-lg shadow-indigo-600/20 hover:scale-105 transition-all"
+                  className="bento-lime-pill rounded-full px-10 h-12 font-black text-base shadow-sm hover:scale-[1.02] transition-all"
                 >
                   تحميل المزيد
                 </Button>
@@ -669,12 +663,12 @@ export default function ShubuhatPage() {
         animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-8 left-8 z-50 bg-indigo-600 text-white rounded-full p-3 md:p-4 shadow-[0_0_40px_-5px_rgba(99,102,241,0.5)] flex items-center gap-3 border border-indigo-400/30 group transition-all"
+        className="bento-spotlight fixed bottom-8 left-8 z-50 text-white rounded-full p-2.5 md:p-3 shadow-2xl flex items-center gap-3 group transition-all"
       >
-        <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+        <div className="bento-lime-pill w-10 h-10 rounded-full flex items-center justify-center">
           <MessageSquarePlus className="w-5 h-5 group-hover:scale-110 transition-transform" />
         </div>
-        <span className="font-bold text-lg hidden sm:block pr-2 pl-2">اسأل خبيراً</span>
+        <span className="font-black text-sm sm:text-base hidden sm:block pr-1 pl-3">اسأل خبيراً</span>
       </motion.button>
     </div>
   );

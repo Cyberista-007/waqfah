@@ -780,319 +780,317 @@ export default function HadithHubPage() {
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-amber-500/30 pb-24">
-      {/* 🔮 Clean Theme-Aware Header Section */}
-      <section className="relative mx-4 sm:mx-8 mt-4 sm:mt-8 py-12 md:py-16 px-4 sm:px-8 overflow-hidden border border-border rounded-3xl shadow-sm bg-card/85">
-        <div className="container relative z-10 mx-auto max-w-7xl">
-          <div className="flex flex-col gap-12 items-center">
-            <div className="w-full space-y-6 text-center flex flex-col items-center">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-bold">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 pb-24">
+      {/* 🔮 Bento Spotlight Header Section */}
+      <section className="container mx-auto max-w-7xl px-4 sm:px-6 pt-6 sm:pt-8">
+        <div className="bento-spotlight relative py-10 md:py-14 px-5 sm:px-8 overflow-hidden rounded-[28px] text-white">
+          <div className="flex flex-col gap-10 items-center relative z-10">
+            <div className="w-full space-y-5 text-center flex flex-col items-center">
+              <div className="bento-lime-pill inline-flex items-center gap-2 px-4 py-1.5 text-xs font-black">
                 <Sparkles className="w-3.5 h-3.5" /> موسوعة السنة النبوية الشاملة
               </div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-foreground">
-                كُنوز <span className="text-amber-500">الوَحي</span>
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-white">
+                كُنوز <span className="text-[#BFEF45]">الوَحي</span>
               </h1>
 
-              <p className="text-sm md:text-lg text-muted-foreground font-medium leading-relaxed max-w-2xl mx-auto">
+              <p className="text-sm md:text-lg text-white/80 font-medium leading-relaxed max-w-2xl mx-auto">
                 منصة رقمية تفاعلية لجَمع وتصنيف السُّنة النبوية المطهَّرة من الكتب الستة بدقة عالية وتجربة قراءة مريحة.
               </p>
 
               {/* Stats Bento */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 w-full max-w-4xl mx-auto">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-4 w-full max-w-4xl mx-auto">
                 {STATS.map((stat, i) => (
                   <motion.div
                     key={stat.label}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.05 * i }}
-                    className="p-5 rounded-2xl bg-background/70 border border-border hover:border-amber-500/30 transition-colors group"
+                    className="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md hover:bg-white/15 transition-colors group"
                   >
-                    <stat.icon className={cn("w-5 h-5 mb-3 mx-auto", stat.color)} />
-                    <div className="text-xl font-black text-foreground">{stat.value}</div>
-                    <div className="text-xs font-bold text-muted-foreground mt-1">{stat.label}</div>
+                    <stat.icon className="w-5 h-5 mb-2.5 mx-auto text-[#BFEF45]" />
+                    <div className="text-xl font-black text-white tabular-nums">{stat.value}</div>
+                    <div className="text-xs font-bold text-white/75 mt-1">{stat.label}</div>
                   </motion.div>
                 ))}
               </div>
             </div>
+          </div>
+        </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 w-full max-w-6xl mx-auto items-stretch">
-              {/* Daily Hadith card */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="lg:col-span-3 relative"
-              >
-                <div className="relative p-6 md:p-10 rounded-3xl bg-background/80 border border-border space-y-8 overflow-hidden group h-full flex flex-col justify-between">
-                  <Quote className="absolute top-10 left-10 w-32 h-32 text-white/[0.03] group-hover:scale-110 transition-transform" />
+        {/* Featured Bento Row: Daily Hadith + Trivia Challenge */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mt-6 items-stretch">
+          {/* Daily Hadith card */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="lg:col-span-3 relative"
+          >
+            <div className="bento-card relative p-6 md:p-8 rounded-[26px] space-y-6 overflow-hidden group h-full flex flex-col justify-between">
+              <Quote className="absolute top-8 left-8 w-28 h-28 text-primary/[0.06] group-hover:scale-110 transition-transform pointer-events-none" />
 
-                  <div className="flex justify-between items-center relative z-10">
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={handleCopy}
-                        variant="ghost" size="icon" className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all"
-                        title="نسخ الحديث"
+              <div className="flex flex-wrap justify-between items-center gap-3 relative z-10">
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    onClick={handleCopy}
+                    variant="ghost" size="icon" className="w-9 h-9 rounded-full bg-muted/50 border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all"
+                    title="نسخ الحديث"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={toggleFavorite}
+                    variant="ghost" size="icon" className={cn("w-9 h-9 rounded-full border transition-all", isFavorite ? "text-rose-500 bg-rose-500/10 border-rose-500/25 animate-pulse" : "bg-muted/50 border-border text-muted-foreground hover:bg-muted hover:text-rose-500")}
+                    title="إضافة للمفضلة"
+                  >
+                    <Heart className={cn("w-4 h-4", isFavorite && "fill-current")} />
+                  </Button>
+                  <Button
+                    onClick={handleShare}
+                    variant="ghost" size="icon" className="w-9 h-9 rounded-full bg-muted/50 border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all"
+                    title="مشاركة الحديث"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    onClick={togglePlayDaily}
+                    variant="ghost" size="icon" className={cn("w-9 h-9 rounded-full border transition-all", isPlayingDaily ? "text-primary bg-primary/10 border-primary/25" : "bg-muted/50 border-border text-muted-foreground hover:bg-muted hover:text-primary")}
+                    title={isPlayingDaily ? "إيقاف القراءة" : "استماع صوتي للحديث"}
+                  >
+                    {isPlayingDaily ? (
+                      <span className="flex items-center justify-center gap-0.5">
+                        <span className="w-1 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                        <span className="w-1 h-4 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                        <span className="w-1 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
+                      </span>
+                    ) : (
+                      <Volume2 className="w-4 h-4" />
+                    )}
+                  </Button>
+                  <HadithMemorizer 
+                    text={dailyHadith.text}
+                    reference={`${dailyHadith.book} - حديث رقم: ${dailyHadith.number}`}
+                  />
+                  <ImanCardGenerator 
+                    title={`حديث اليوم - ${dailyHadith.book}`}
+                    content={dailyHadith.text}
+                    source={`${dailyHadith.book} - حديث رقم: ${dailyHadith.number}`}
+                    trigger={
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="w-9 h-9 rounded-full bg-muted/50 border border-border hover:bg-muted text-muted-foreground hover:text-primary transition-all"
+                        title="تحميل كبطاقة دعوية"
                       >
-                        <Copy className="w-4 h-4 opacity-40 hover:opacity-100" />
+                        <Sparkles className="w-4 h-4 text-primary" />
                       </Button>
-                      <Button
-                        onClick={toggleFavorite}
-                        variant="ghost" size="icon" className={cn("w-10 h-10 rounded-xl bg-white/5 border border-white/5 transition-all", isFavorite ? "text-rose-500 bg-rose-500/10 border-rose-500/20 animate-pulse" : "hover:bg-white/10 opacity-40")}
-                        title="إضافة للمفضلة"
-                      >
-                        <Heart className={cn("w-4 h-4", isFavorite && "fill-current")} />
-                      </Button>
-                      <Button
-                        onClick={handleShare}
-                        variant="ghost" size="icon" className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all"
-                        title="مشاركة الحديث"
-                      >
-                        <Share2 className="w-4 h-4 opacity-40 hover:opacity-100" />
-                      </Button>
-                      <Button
-                        onClick={togglePlayDaily}
-                        variant="ghost" size="icon" className={cn("w-10 h-10 rounded-xl bg-white/5 border border-white/5 transition-all", isPlayingDaily ? "text-amber-500 bg-amber-500/10 border-amber-500/20" : "hover:bg-white/10 opacity-40")}
-                        title={isPlayingDaily ? "إيقاف القراءة" : "استماع صوتي للحديث"}
-                      >
-                        {isPlayingDaily ? (
-                          <span className="flex items-center justify-center gap-0.5">
-                            <span className="w-1 h-3 bg-amber-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                            <span className="w-1 h-4 bg-amber-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-                            <span className="w-1 h-3 bg-amber-500 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
-                          </span>
-                        ) : (
-                          <Volume2 className="w-4 h-4" />
-                        )}
-                      </Button>
-                      <HadithMemorizer 
-                        text={dailyHadith.text}
-                        reference={`${dailyHadith.book} - حديث رقم: ${dailyHadith.number}`}
-                      />
-                      <ImanCardGenerator 
-                        title={`حديث اليوم - ${dailyHadith.book}`}
-                        content={dailyHadith.text}
-                        source={`${dailyHadith.book} - حديث رقم: ${dailyHadith.number}`}
-                        trigger={
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 hover:bg-white/10 transition-all text-white/40 hover:text-white"
-                            title="تحميل كبطاقة دعوية"
-                          >
-                            <Sparkles className="w-4 h-4 text-amber-500 animate-pulse" />
-                          </Button>
-                        }
-                      />
-                    </div>
-                    <span className="px-4 py-1.5 rounded-xl bg-gradient-to-l from-amber-600 to-amber-400 text-[10px] font-black text-black uppercase tracking-widest shadow-lg shadow-amber-500/20">حديث اليوم</span>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={dailyHadith.text}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      className="relative z-10 flex-1 flex items-center justify-center py-6"
-                    >
-                      <p className={cn(
-                        "text-xl md:text-2xl font-bold font-headline leading-[2.2] text-center text-white transition-all group-hover:text-amber-200",
-                        refreshing && "opacity-50 blur-sm"
-                      )}>
-                        «{dailyHadith.text}»
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  <div className="flex justify-between items-center relative z-10 pt-4 border-t border-white/5">
-                    <div className="flex gap-4 items-center opacity-40 text-[10px] font-black uppercase tracking-widest">
-                      <div className="flex items-center gap-2"><Book className="w-4 h-4" /> {dailyHadith.book}</div>
-                      <div className="flex items-center gap-2 text-emerald-400"><ShieldCheck className="w-4 h-4" /> {dailyHadith.grade}</div>
-                    </div>
-                    <Button
-                      onClick={fetchRandomHadith}
-                      disabled={refreshing}
-                      className="px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white/40 hover:text-white transition-all font-black text-xs border border-white/5 group-hover:border-amber-500/30"
-                    >
-                      <RefreshCw className={cn("w-4 h-4 ml-3", refreshing && "animate-spin")} /> تجديد
-                    </Button>
-                  </div>
+                    }
+                  />
                 </div>
-              </motion.div>
+                <span className="bento-lime-pill px-4 py-1 text-[11px] font-black">حديث اليوم</span>
+              </div>
 
-              {/* Trivia Challenge card */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.15 }}
-                className="lg:col-span-2 relative"
-              >
-                <div className="relative p-6 md:p-8 rounded-3xl bg-background/80 border border-border h-full flex flex-col justify-between overflow-hidden group">
-                  <div className="absolute top-10 left-10 w-24 h-24 text-amber-500/[0.03] pointer-events-none">
-                    <Trophy className="w-full h-full" />
-                  </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={dailyHadith.text}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="relative z-10 flex-1 flex items-center justify-center py-4"
+                >
+                  <p className={cn(
+                    "text-xl md:text-2xl font-bold font-headline leading-[2.1] text-center text-foreground transition-all",
+                    refreshing && "opacity-50 blur-sm"
+                  )}>
+                    «{dailyHadith.text}»
+                  </p>
+                </motion.div>
+              </AnimatePresence>
 
-                  <div className="flex justify-between items-center relative z-10 mb-6">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <button className="flex items-center gap-2 text-amber-400 hover:text-amber-300 transition-colors bg-white/5 border border-white/5 hover:border-amber-500/30 px-3 py-1.5 rounded-xl">
-                          <Trophy className="w-4 h-4 animate-pulse animate-duration-1000" />
-                          <span className="text-[10px] font-black uppercase tracking-widest">النقاط: {triviaScore} • الأوسمة 🎖️</span>
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-md bg-zinc-950/95 border border-white/10 text-white rounded-[2.5rem] p-8 text-right">
-                        <DialogHeader className="pb-4 border-b border-white/5">
-                          <DialogTitle className="text-2xl font-black flex items-center gap-2 justify-end">
-                            <span>خزانة <span className="text-amber-500">أوسمتك المعرفية</span></span>
-                            <Award className="w-6 h-6 text-amber-500 animate-bounce" />
-                          </DialogTitle>
-                        </DialogHeader>
-                        <div className="py-4 space-y-4 max-h-[50vh] overflow-y-auto no-scrollbar" dir="rtl">
-                          {BADGES.map((badge) => {
-                            const isUnlocked = triviaScore >= badge.req;
-                            const BadgeIcon = badge.icon;
-                            return (
-                              <div 
-                                key={badge.id}
-                                className={cn(
-                                  "p-4 rounded-2xl border flex items-center gap-4 transition-all justify-between",
-                                  isUnlocked 
-                                    ? "bg-white/5 border-white/10 shadow-lg" 
-                                    : "bg-black/40 border-white/5 opacity-40"
-                                )}
-                              >
-                                <div className="flex items-center gap-3 text-right">
-                                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border", badge.color)}>
-                                    <BadgeIcon className="w-5 h-5" />
-                                  </div>
-                                  <div className="text-right">
-                                    <h4 className="text-sm font-black text-white">{badge.name}</h4>
-                                    <p className="text-[10px] text-white/40 mt-0.5">{badge.desc}</p>
-                                  </div>
-                                </div>
-                                <div className="text-left shrink-0">
-                                  {isUnlocked ? (
-                                    <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[9px] font-black">مفتوح 🔓</span>
-                                  ) : (
-                                    <span className="px-2.5 py-1 rounded-md bg-white/5 border border-white/5 text-white/30 text-[9px] font-black">مغلق 🔒 ({badge.req}ن)</span>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                    <span className="px-4 py-1.5 rounded-xl bg-gradient-to-l from-emerald-600 to-emerald-400 text-[10px] font-black text-black uppercase tracking-widest shadow-lg shadow-emerald-500/20">تحدي السنة</span>
-                  </div>
+              <div className="flex flex-wrap justify-between items-center gap-3 relative z-10 pt-4 border-t border-border">
+                <div className="flex flex-wrap gap-4 items-center text-muted-foreground text-xs font-bold">
+                  <div className="flex items-center gap-1.5"><Book className="w-4 h-4 text-primary" /> {dailyHadith.book}</div>
+                  <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"><ShieldCheck className="w-4 h-4" /> {dailyHadith.grade}</div>
+                </div>
+                <Button
+                  onClick={fetchRandomHadith}
+                  disabled={refreshing}
+                  variant="outline"
+                  className="px-5 h-9 rounded-full font-black text-xs gap-2"
+                >
+                  <RefreshCw className={cn("w-3.5 h-3.5", refreshing && "animate-spin")} /> تجديد
+                </Button>
+              </div>
+            </div>
+          </motion.div>
 
-                  <div className="relative z-10 flex-1 flex flex-col justify-between gap-6">
-                    <div>
-                      <span className="text-[9px] font-black text-white/40 uppercase tracking-widest">سؤال {triviaIndex + 1} / {TRIVIA_QUESTIONS.length}</span>
-                      <h3 className="text-base font-bold text-white leading-relaxed mt-2 text-right">{TRIVIA_QUESTIONS[triviaIndex].q}</h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3">
-                      {TRIVIA_QUESTIONS[triviaIndex].options.map((option, idx) => {
-                        let btnStyle = "bg-white/5 border-white/5 text-white/70 hover:bg-white/10";
-                        if (showTriviaFeedback) {
-                          if (idx === TRIVIA_QUESTIONS[triviaIndex].correct) {
-                            btnStyle = "bg-emerald-500/20 border-emerald-500/40 text-emerald-400";
-                          } else if (idx === selectedOption) {
-                            btnStyle = "bg-rose-500/20 border-rose-500/40 text-rose-400";
-                          } else {
-                            btnStyle = "bg-white/5 border-white/5 opacity-30 text-white/55";
-                          }
-                        }
+          {/* Trivia Challenge card */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.15 }}
+            className="lg:col-span-2 relative"
+          >
+            <div className="bento-card relative p-6 md:p-7 rounded-[26px] h-full flex flex-col justify-between overflow-hidden group">
+              <div className="flex justify-between items-center relative z-10 mb-5">
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button className="flex items-center gap-2 text-amber-600 dark:text-amber-400 hover:bg-amber-500/15 transition-colors bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full">
+                      <Trophy className="w-4 h-4" />
+                      <span className="text-[11px] font-black tabular-nums">النقاط: {triviaScore} • الأوسمة 🎖️</span>
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-md bg-card border border-border text-card-foreground rounded-[28px] p-7 text-right">
+                    <DialogHeader className="pb-4 border-b border-border">
+                      <DialogTitle className="text-xl font-black flex items-center gap-2 justify-end text-foreground">
+                        <span>خزانة <span className="text-primary">أوسمتك المعرفية</span></span>
+                        <Award className="w-5 h-5 text-primary" />
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4 space-y-3.5 max-h-[50vh] overflow-y-auto no-scrollbar" dir="rtl">
+                      {BADGES.map((badge) => {
+                        const isUnlocked = triviaScore >= badge.req;
+                        const BadgeIcon = badge.icon;
                         return (
-                          <button
-                            key={idx}
-                            onClick={() => handleAnswer(idx)}
-                            disabled={showTriviaFeedback}
+                          <div 
+                            key={badge.id}
                             className={cn(
-                              "w-full py-3 px-4 rounded-2xl border text-right font-black text-xs transition-all flex items-center justify-between gap-3",
-                              btnStyle
+                              "p-4 rounded-2xl border flex items-center gap-4 transition-all justify-between",
+                              isUnlocked 
+                                ? "bg-muted/40 border-primary/25 shadow-sm" 
+                                : "bg-muted/20 border-border opacity-55"
                             )}
                           >
-                            <span>{option}</span>
-                            {showTriviaFeedback && idx === TRIVIA_QUESTIONS[triviaIndex].correct && (
-                              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                            )}
-                            {showTriviaFeedback && idx === selectedOption && idx !== TRIVIA_QUESTIONS[triviaIndex].correct && (
-                              <X className="w-4 h-4 text-rose-400 shrink-0" />
-                            )}
-                          </button>
+                            <div className="flex items-center gap-3 text-right">
+                              <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border", badge.color)}>
+                                <BadgeIcon className="w-5 h-5" />
+                              </div>
+                              <div className="text-right">
+                                <h4 className="text-sm font-black text-foreground">{badge.name}</h4>
+                                <p className="text-[11px] text-muted-foreground mt-0.5">{badge.desc}</p>
+                              </div>
+                            </div>
+                            <div className="text-left shrink-0">
+                              {isUnlocked ? (
+                                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[10px] font-black">مفتوح 🔓</span>
+                              ) : (
+                                <span className="px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground text-[10px] font-black tabular-nums">مغلق 🔒 ({badge.req}ن)</span>
+                              )}
+                            </div>
+                          </div>
                         );
                       })}
                     </div>
-                  </div>
+                  </DialogContent>
+                </Dialog>
+                <span className="px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[11px] font-black text-primary">تحدي السنة</span>
+              </div>
 
-                  <div className="flex justify-between items-center relative z-10 pt-6 mt-6 border-t border-white/5">
-                    <span className="text-[10px] text-white/30 font-medium">الأسئلة المجابة: {answeredCount}</span>
-                    {showTriviaFeedback ? (
-                      <Button
-                        onClick={handleNextQuestion}
-                        className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-black text-xs transition-all flex items-center gap-2"
-                      >
-                        السؤال التالي <ArrowLeft className="w-3.5 h-3.5" />
-                      </Button>
-                    ) : (
-                      <span className="text-[10px] text-amber-500/60 font-bold max-w-[200px] text-left truncate" title={TRIVIA_QUESTIONS[triviaIndex].hint}>
-                        💡 تلميح: {TRIVIA_QUESTIONS[triviaIndex].hint}
-                      </span>
-                    )}
-                  </div>
+              <div className="relative z-10 flex-1 flex flex-col justify-between gap-5">
+                <div>
+                  <span className="text-[11px] font-black text-muted-foreground tabular-nums">سؤال {triviaIndex + 1} / {TRIVIA_QUESTIONS.length}</span>
+                  <h3 className="text-base font-black text-foreground leading-relaxed mt-1.5 text-right">{TRIVIA_QUESTIONS[triviaIndex].q}</h3>
                 </div>
-              </motion.div>
+
+                <div className="grid grid-cols-1 gap-2.5">
+                  {TRIVIA_QUESTIONS[triviaIndex].options.map((option, idx) => {
+                    let btnStyle = "bg-muted/40 border-border text-foreground hover:bg-muted hover:border-primary/30";
+                    if (showTriviaFeedback) {
+                      if (idx === TRIVIA_QUESTIONS[triviaIndex].correct) {
+                        btnStyle = "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400";
+                      } else if (idx === selectedOption) {
+                        btnStyle = "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-400";
+                      } else {
+                        btnStyle = "bg-muted/20 border-border opacity-45 text-muted-foreground";
+                      }
+                    }
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => handleAnswer(idx)}
+                        disabled={showTriviaFeedback}
+                        className={cn(
+                          "w-full py-3 px-4 rounded-2xl border text-right font-bold text-xs transition-all flex items-center justify-between gap-3",
+                          btnStyle
+                        )}
+                      >
+                        <span>{option}</span>
+                        {showTriviaFeedback && idx === TRIVIA_QUESTIONS[triviaIndex].correct && (
+                          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        )}
+                        {showTriviaFeedback && idx === selectedOption && idx !== TRIVIA_QUESTIONS[triviaIndex].correct && (
+                          <X className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center relative z-10 pt-5 mt-5 border-t border-border">
+                <span className="text-[11px] text-muted-foreground font-bold tabular-nums">الأسئلة المجابة: {answeredCount}</span>
+                {showTriviaFeedback ? (
+                  <Button
+                    onClick={handleNextQuestion}
+                    className="px-5 py-2 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs transition-all flex items-center gap-2"
+                  >
+                    السؤال التالي <ArrowLeft className="w-3.5 h-3.5" />
+                  </Button>
+                ) : (
+                  <span className="text-[11px] text-primary font-bold max-w-[200px] text-left truncate" title={TRIVIA_QUESTIONS[triviaIndex].hint}>
+                    💡 تلميح: {TRIVIA_QUESTIONS[triviaIndex].hint}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* 🛸 Global Explorer Section */}
-      <section className="container mx-auto px-4 mt-20">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-16 px-6 py-4 rounded-[3rem] bg-white/5 border border-white/5">
-          <div className="flex flex-wrap gap-2 p-2 bg-[#0a0a0a] rounded-2xl border border-white/5">
+      <section className="container mx-auto max-w-7xl px-4 sm:px-6 mt-12">
+        <div className="bento-card flex flex-col lg:flex-row items-center justify-between gap-6 mb-10 p-4 sm:p-5 rounded-[26px]">
+          <div className="flex flex-wrap gap-1.5 p-1.5 bg-muted/50 rounded-full border border-border">
             <button
               onClick={() => setActiveTab('books')}
-              className={cn("px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all", activeTab === 'books' ? "bg-white text-black shadow-xl" : "text-white/40 hover:text-white")}
+              className={cn("px-5 py-2.5 rounded-full text-xs font-black transition-all", activeTab === 'books' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
             >
               دواوين السنة
             </button>
             <button
               onClick={() => setActiveTab('favorites')}
-              className={cn("px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2", activeTab === 'favorites' ? "bg-white text-black shadow-xl" : "text-white/40 hover:text-white")}
+              className={cn("px-5 py-2.5 rounded-full text-xs font-black transition-all flex items-center gap-2", activeTab === 'favorites' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
             >
               المفضلة
               {favorites.length > 0 && (
-                <span className={cn("px-1.5 py-0.5 rounded-full text-[9px] font-black", activeTab === 'favorites' ? "bg-black text-white" : "bg-white/10 text-white/60")}>
+                <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-black tabular-nums", activeTab === 'favorites' ? "bg-primary-foreground/20 text-primary-foreground" : "bg-background text-foreground")}>
                   {favorites.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('narrators')}
-              className={cn("px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all", activeTab === 'narrators' ? "bg-white text-black shadow-xl" : "text-white/40 hover:text-white")}
+              className={cn("px-5 py-2.5 rounded-full text-xs font-black transition-all", activeTab === 'narrators' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
             >
               رواة الحديث
             </button>
             
             <button
               onClick={() => setActiveTab('notes')}
-              className={cn("px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2", activeTab === 'notes' ? "bg-white text-black shadow-xl" : "text-white/40 hover:text-white")}
+              className={cn("px-5 py-2.5 rounded-full text-xs font-black transition-all flex items-center gap-2", activeTab === 'notes' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
             >
               تأملاتي وملاحظاتي 📝
             </button>
             <button
               onClick={() => setActiveTab('about')}
-              className={cn("px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all", activeTab === 'about' ? "bg-white text-black shadow-xl" : "text-white/40 hover:text-white")}
+              className={cn("px-5 py-2.5 rounded-full text-xs font-black transition-all", activeTab === 'about' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
             >
               حول الموسوعة
             </button>
           </div>
 
-          <div className="flex-1 max-w-xl group relative">
-            <Search className="absolute right-6 top-1/2 -translate-y-1/2 w-5 h-5 text-white/20 group-focus-within:text-amber-500 transition-colors" />
+          <div className="flex-1 w-full max-w-xl group relative">
+            <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
             <input
               type="text"
               value={searchQuery}
@@ -1111,7 +1109,7 @@ export default function HadithHubPage() {
                     ? "البحث في ملاحظاتك وتأملاتك..."
                     : "بحث..."
                 }
-              className="w-full h-14 pr-16 pl-16 rounded-2xl bg-black/40 border border-white/10 focus:border-amber-500/50 outline-none transition-all font-bold text-center"
+              className="w-full h-12 pr-12 pl-12 rounded-full bg-muted/40 border border-border text-foreground placeholder:text-muted-foreground focus:border-primary/50 outline-none transition-all font-bold text-xs sm:text-sm text-right"
             />
             <button
               onClick={() => {
@@ -1139,22 +1137,23 @@ export default function HadithHubPage() {
                 recognition.start();
               }}
               className={cn(
-                "absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl flex items-center justify-center transition-all",
-                isListening ? "bg-red-500 text-white animate-pulse" : "bg-white/5 text-white/40 hover:bg-white/10 hover:text-white"
+                "absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-all",
+                isListening ? "bg-rose-500 text-white animate-pulse" : "bg-background border border-border text-muted-foreground hover:text-primary"
               )}
+              title="بحث صوتي"
             >
-              <Mic className="w-5 h-5" />
+              <Mic className="w-4 h-4" />
             </button>
             {activeTab === 'books' && (
-              <div className="flex justify-center gap-2 mt-4 mb-2">
+              <div className="flex justify-center gap-2 mt-3">
                 <button
                   type="button"
                   onClick={() => setSearchMode('chapters')}
                   className={cn(
-                    "px-4 py-1.5 rounded-full text-[10px] font-black transition-all border",
+                    "px-4 py-1.5 rounded-full text-[11px] font-black transition-all border",
                     searchMode === 'chapters'
-                      ? "bg-amber-500 text-black border-amber-500 shadow-glow-primary"
-                      : "bg-white/5 text-white/50 border-white/5 hover:bg-white/10 hover:text-white"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
                   )}
                 >
                   📖 بحث في الأبواب
@@ -1163,10 +1162,10 @@ export default function HadithHubPage() {
                   type="button"
                   onClick={() => setSearchMode('hadiths')}
                   className={cn(
-                    "px-4 py-1.5 rounded-full text-[10px] font-black transition-all border flex items-center gap-1.5",
+                    "px-4 py-1.5 rounded-full text-[11px] font-black transition-all border flex items-center gap-1.5",
                     searchMode === 'hadiths'
-                      ? "bg-amber-500 text-black border-amber-500 shadow-glow-primary"
-                      : "bg-white/5 text-white/50 border-white/5 hover:bg-white/10 hover:text-white"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
                   )}
                 >
                   📜 بحث في الأحاديث
@@ -1180,17 +1179,17 @@ export default function HadithHubPage() {
                   initial={{ opacity: 0, y: 10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className="absolute top-full left-0 right-0 mt-4 p-6 rounded-[2rem] bg-zinc-900/95 border border-white/10 shadow-2xl z-[100] backdrop-blur-2xl max-h-[480px] overflow-y-auto no-scrollbar"
+                  className="bento-card absolute top-full left-0 right-0 mt-3 p-5 rounded-[24px] shadow-2xl z-[100] max-h-[480px] overflow-y-auto no-scrollbar"
                 >
                   {searchMode === 'chapters' ? (
                     <>
                       {globalResults.length === 0 ? (
-                        <div className="text-center py-10 text-white/30 text-xs font-bold">
+                        <div className="text-center py-10 text-muted-foreground text-xs font-bold">
                           لم نجد أبواباً تطابق بحثك.
                         </div>
                       ) : (
                         <>
-                          <div className="text-[10px] font-black uppercase tracking-widest text-white/20 mb-4 px-4">نتائج البحث في الأبواب ({globalResults.length})</div>
+                          <div className="text-[11px] font-black text-muted-foreground mb-3 px-3">نتائج البحث في الأبواب ({globalResults.length})</div>
                           <div className="grid grid-cols-1 gap-2">
                             {globalResults.map((res: any, i: number) => (
                               <Link key={`${res.bookId}-${res.sectionId}`} href={`/hadith/${res.bookId}?section=${res.sectionId}`}>
@@ -1198,18 +1197,18 @@ export default function HadithHubPage() {
                                   initial={{ opacity: 0, x: -10 }}
                                   animate={{ opacity: 1, x: 0 }}
                                   transition={{ delay: i * 0.03 }}
-                                  className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/5 border border-transparent hover:border-white/5 transition-all group"
+                                  className="flex items-center justify-between p-3.5 rounded-2xl hover:bg-muted/60 border border-transparent hover:border-border transition-all group"
                                 >
-                                  <div className="flex items-center gap-4">
-                                    <div className={cn("w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center font-black text-xs", res.bookMeta?.color)}>
+                                  <div className="flex items-center gap-3.5">
+                                    <div className={cn("w-10 h-10 rounded-xl bg-muted flex items-center justify-center font-black text-xs", res.bookMeta?.color)}>
                                       {res.sectionId}
                                     </div>
                                     <div className="text-right">
-                                      <div className="text-sm font-bold text-white group-hover:text-amber-500 transition-colors">{res.sectionName}</div>
-                                      <div className="text-[10px] text-white/40">{res.bookMeta?.name}</div>
+                                      <div className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{res.sectionName}</div>
+                                      <div className="text-[11px] text-muted-foreground">{res.bookMeta?.name}</div>
                                     </div>
                                   </div>
-                                  <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-amber-500 transition-all -translate-x-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-0" />
+                                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-all" />
                                 </motion.div>
                               </Link>
                             ))}
@@ -1221,16 +1220,16 @@ export default function HadithHubPage() {
                     <>
                       {loadingGlobalHadiths ? (
                         <div className="flex flex-col items-center justify-center py-12 space-y-3">
-                          <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
-                          <div className="text-xs font-black text-white/50 animate-pulse">جاري تحميل وتدقيق قاعدة بيانات الأحاديث الشريفة...</div>
+                          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                          <div className="text-xs font-black text-muted-foreground animate-pulse">جاري تحميل وتدقيق قاعدة بيانات الأحاديث الشريفة...</div>
                         </div>
                       ) : matchingGlobalHadiths.length === 0 ? (
-                        <div className="text-center py-12 text-white/30 text-xs font-bold">
+                        <div className="text-center py-12 text-muted-foreground text-xs font-bold">
                           لم نجد أحاديث تطابق بحثك.
                         </div>
                       ) : (
                         <>
-                          <div className="text-[10px] font-black uppercase tracking-widest text-white/20 mb-4 px-4">نتائج البحث في نصوص الأحاديث ({matchingGlobalHadiths.length})</div>
+                          <div className="text-[11px] font-black text-muted-foreground mb-3 px-3">نتائج البحث في نصوص الأحاديث ({matchingGlobalHadiths.length})</div>
                           <div className="grid grid-cols-1 gap-3">
                             {matchingGlobalHadiths.map((res: any, i: number) => {
                               const snippet = getHadithSnippet(res.text || res.arabic || "", searchQuery);
@@ -1243,15 +1242,15 @@ export default function HadithHubPage() {
                                     initial={{ opacity: 0, x: -10 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: i * 0.03 }}
-                                    className="p-5 rounded-2xl hover:bg-white/5 border border-white/5 hover:border-amber-500/20 transition-all group text-right space-y-3"
+                                    className="p-4 rounded-2xl hover:bg-muted/50 border border-border hover:border-primary/30 transition-all group text-right space-y-2.5"
                                   >
                                     <div className="flex justify-between items-center">
-                                      <span className={cn("px-2.5 py-1 rounded-lg bg-white/5 border border-white/5 text-[9px] font-black", res.color)}>
+                                      <span className={cn("px-2.5 py-0.5 rounded-full bg-muted border border-border text-[10px] font-black", res.color)}>
                                         {res.bookName} • حديث رقم {res.hadithnumber}
                                       </span>
-                                      <ArrowLeft className="w-4 h-4 text-white/20 group-hover:text-amber-500 transition-all translate-x-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-0" />
+                                      <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-all" />
                                     </div>
-                                    <p className="text-xs font-semibold text-white/70 leading-relaxed font-sans line-clamp-2 group-hover:text-white transition-colors" dir="rtl">
+                                    <p className="text-xs font-semibold text-foreground/85 leading-relaxed font-sans line-clamp-2 group-hover:text-foreground transition-colors" dir="rtl">
                                       {highlightSnippet(snippet, searchQuery)}
                                     </p>
                                   </motion.div>
@@ -1266,12 +1265,12 @@ export default function HadithHubPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <div className="flex flex-wrap gap-2 justify-center mt-3">
+            <div className="flex flex-wrap gap-1.5 justify-center mt-2.5">
               {['النية', 'العلم', 'الصبر', 'التقوى', 'الصدق'].map(keyword => (
                 <button
                   key={keyword}
                   onClick={() => { setSearchQuery(keyword); setShowResults(true); }}
-                  className="px-3 py-1.5 rounded-full bg-white/5 border border-white/5 text-[9px] font-black text-white/30 hover:bg-amber-500/10 hover:text-amber-500 hover:border-amber-500/20 transition-all"
+                  className="px-3 py-1 rounded-full bg-muted/40 border border-border text-[10px] font-bold text-muted-foreground hover:bg-primary/10 hover:text-primary hover:border-primary/25 transition-all"
                 >
                   # {keyword}
                 </button>
@@ -1284,19 +1283,19 @@ export default function HadithHubPage() {
             {activeTab === 'notes' ? (
               <motion.div
                 key="notes-grid"
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -30 }}
+                exit={{ opacity: 0, y: -20 }}
                 className="space-y-8"
               >
                 {Object.keys(hadithNotes).length === 0 ? (
-                  <div className="text-center py-20 bg-white/[0.02] border border-dashed border-white/10 rounded-[3rem] space-y-6">
-                    <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto text-white/20">
-                      <BookOpen className="w-10 h-10 animate-bounce" />
+                  <div className="bento-card text-center py-20 border-dashed rounded-[28px] space-y-5">
+                    <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto text-primary">
+                      <BookOpen className="w-8 h-8" />
                     </div>
                     <div className="space-y-2 text-center">
-                      <h3 className="text-2xl font-black">لا توجد تأملات أو ملاحظات محفوظة</h3>
-                      <p className="text-sm text-white/40 max-w-md mx-auto leading-relaxed">
+                      <h3 className="text-xl font-black text-foreground">لا توجد تأملات أو ملاحظات محفوظة</h3>
+                      <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
                         عند قراءة الأحاديث في الموسوعة، يمكنك النقر على زر الملاحظة لتدوين تأملاتك وملاحظاتك العلمية حولها لتظهر في هذا القسم الخاص بك.
                       </p>
                     </div>
@@ -1312,32 +1311,32 @@ export default function HadithHubPage() {
                       .map(([key, item]) => {
                         const [bookId, hadithId] = key.split('_');
                         return (
-                          <div key={key} className="p-8 rounded-[2.5rem] bg-zinc-900/50 border border-white/10 backdrop-blur-3xl flex flex-col justify-between overflow-hidden relative group text-right">
-                            <div className="space-y-6">
-                              <div className="flex justify-between items-center pb-4 border-b border-white/5">
-                                <span className="text-xs font-black text-amber-500">{item.bookName} - حديث رقم {hadithId}</span>
+                          <div key={key} className="bento-card p-6 sm:p-7 rounded-[26px] flex flex-col justify-between overflow-hidden relative group text-right">
+                            <div className="space-y-5">
+                              <div className="flex justify-between items-center pb-3 border-b border-border">
+                                <span className="text-xs font-black text-primary">{item.bookName} - حديث رقم {hadithId}</span>
                                 <Link 
                                   href={`/hadith/${bookId}?hadith=${hadithId}`}
-                                  className="text-[10px] font-black text-white/40 hover:text-white transition-colors bg-white/5 px-3 py-1 rounded-xl flex items-center gap-1"
+                                  className="text-[11px] font-bold text-muted-foreground hover:text-primary transition-colors bg-muted/60 px-3 py-1 rounded-full border border-border flex items-center gap-1"
                                 >
                                   عرض الحديث 🔗
                                 </Link>
                               </div>
-                              <p className="text-xs text-white/60 italic leading-relaxed bg-black/25 p-4 rounded-xl border border-white/5 max-h-24 overflow-y-auto no-scrollbar">
+                              <p className="text-xs text-muted-foreground italic leading-relaxed bg-muted/35 p-4 rounded-2xl border border-border max-h-24 overflow-y-auto no-scrollbar">
                                 « {item.hadithText} »
                               </p>
-                              <div className="space-y-2">
-                                <div className="text-[10px] font-black text-amber-500/80">تأملاتي وملاحظاتي:</div>
-                                <p className="text-sm font-bold text-white leading-relaxed whitespace-pre-line">
+                              <div className="space-y-1.5">
+                                <div className="text-[11px] font-black text-primary">تأملاتي وملاحظاتي:</div>
+                                <p className="text-sm font-bold text-foreground leading-relaxed whitespace-pre-line">
                                   {item.note}
                                 </p>
                               </div>
                             </div>
-                            <div className="flex justify-end pt-6 mt-6 border-t border-white/5">
+                            <div className="flex justify-end pt-5 mt-5 border-t border-border">
                               <Button
                                 onClick={() => deleteNote(key)}
                                 variant="ghost"
-                                className="px-4 py-2 rounded-xl text-xs font-black text-red-400 hover:bg-red-500/10 hover:text-red-400"
+                                className="px-4 py-2 rounded-full text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
                               >
                                 حذف الملاحظة
                               </Button>
@@ -1351,19 +1350,19 @@ export default function HadithHubPage() {
             ) : activeTab === 'favorites' ? (
             <motion.div
               key="favorites-grid"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
+              exit={{ opacity: 0, y: -20 }}
               className="space-y-8"
             >
               {filteredFavorites.length === 0 ? (
-                <div className="text-center py-20 bg-white/[0.02] border border-dashed border-white/10 rounded-[3rem] space-y-6">
-                  <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto text-white/20">
-                    <Heart className="w-10 h-10" />
+                <div className="bento-card text-center py-20 border-dashed rounded-[28px] space-y-5">
+                  <div className="w-16 h-16 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto text-rose-500">
+                    <Heart className="w-8 h-8" />
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-2xl font-black">لا توجد أحاديث محفوظة</h3>
-                    <p className="text-white/40 max-w-md mx-auto text-sm">
+                    <h3 className="text-xl font-black text-foreground">لا توجد أحاديث محفوظة</h3>
+                    <p className="text-muted-foreground max-w-md mx-auto text-xs sm:text-sm">
                       {searchQuery 
                         ? "لم نجد نتائج تطابق بحثك في الأحاديث المحفوظة."
                         : "لم تقم بإضافة أي أحاديث للمفضلة حتى الآن. تصفح الكتب واضغط على زر القلب لحفظ أحاديثك المفضلة هنا."}
@@ -1372,30 +1371,30 @@ export default function HadithHubPage() {
                   {!searchQuery && (
                     <Button 
                       onClick={() => setActiveTab('books')}
-                      className="px-8 py-4 bg-white text-black hover:bg-white/90 rounded-2xl font-black text-xs"
+                      className="px-7 h-11 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full font-black text-xs"
                     >
                       تصفح دواوين السنة
                     </Button>
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {filteredFavorites.map((fav) => (
                     <motion.div 
                       key={`${fav.bookId}-${fav.hadithnumber}`} 
                       layout
                       initial={{ opacity: 0, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="p-8 md:p-10 rounded-[3rem] bg-zinc-900 border border-white/5 flex flex-col justify-between space-y-8 relative overflow-hidden group hover:border-amber-500/20 transition-all"
+                      className="bento-card p-6 md:p-8 rounded-[26px] flex flex-col justify-between space-y-6 relative overflow-hidden group hover:border-primary/35 transition-all"
                     >
-                      <Quote className="absolute top-10 left-10 w-24 h-24 text-white/[0.02]" />
+                      <Quote className="absolute top-8 left-8 w-20 h-20 text-primary/[0.05] pointer-events-none" />
                       
                       <div className="flex justify-between items-center relative z-10">
-                        <span className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black text-white/60">
+                        <span className="px-3.5 py-1 rounded-full bg-muted/60 border border-border text-[10px] font-black text-foreground tabular-nums">
                           {fav.bookName} • حديث رقم {fav.hadithnumber}
                         </span>
                         
-                        <div className="flex gap-2">
+                        <div className="flex gap-1.5">
                           <Button 
                             onClick={() => {
                               const textToCopy = `«${fav.text}»\n\n📚 المصدر: ${fav.bookName}\n🔢 رقم الحديث: ${fav.hadithnumber}\n\nتم النسخ من تطبيق "وقفة"`;
@@ -1404,7 +1403,7 @@ export default function HadithHubPage() {
                             }} 
                             variant="ghost" 
                             size="icon" 
-                            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-white"
+                            className="w-8 h-8 rounded-full bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground"
                           >
                             <Copy className="w-3.5 h-3.5" />
                           </Button>
@@ -1412,7 +1411,7 @@ export default function HadithHubPage() {
                             onClick={() => removeFavorite(fav)} 
                             variant="ghost" 
                             size="icon" 
-                            className="w-8 h-8 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/10"
+                            className="w-8 h-8 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/15"
                             title="إزالة من المفضلة"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1420,17 +1419,17 @@ export default function HadithHubPage() {
                         </div>
                       </div>
 
-                      <p className="text-lg md:text-xl font-bold font-headline leading-loose text-right text-white/85 group-hover:text-white transition-colors relative z-10">
+                      <p className="text-lg md:text-xl font-bold font-headline leading-loose text-right text-foreground relative z-10">
                         «{fav.text}»
                       </p>
 
-                      <div className="flex justify-between items-center pt-4 border-t border-white/5 relative z-10">
-                        <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1.5">
+                      <div className="flex justify-between items-center pt-4 border-t border-border relative z-10">
+                        <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
                           <ShieldCheck className="w-3.5 h-3.5" /> {fav.grade || 'صحيح'}
                         </span>
                         <Link 
                           href={`/hadith/${fav.bookId}`}
-                          className="text-[10px] font-black text-amber-500 hover:underline flex items-center gap-1"
+                          className="text-[11px] font-black text-primary hover:underline flex items-center gap-1"
                         >
                           عرض في الكتاب <ArrowLeft className="w-3 h-3" />
                         </Link>
@@ -1443,28 +1442,28 @@ export default function HadithHubPage() {
           ) : activeTab === 'narrators' ? (
             <motion.div
               key="narrators-grid-container"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              className="space-y-12"
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-10"
             >
               {/* Narrators Statistics */}
-              <div className="p-8 md:p-10 rounded-[3rem] bg-zinc-900/40 border border-white/5 space-y-6">
+              <div className="bento-card p-6 md:p-8 rounded-[28px] space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-1.5 h-6 rounded-full bg-emerald-500" />
-                  <h3 className="text-xl font-black text-white">إحصائيات مرويات الصحابة رضي الله عنهم</h3>
+                  <div className="w-1.5 h-6 rounded-full bg-primary" />
+                  <h3 className="text-lg sm:text-xl font-black text-foreground">إحصائيات مرويات الصحابة رضي الله عنهم</h3>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                   {NARRATORS.map(n => {
                     const cleanCount = parseInt(n.count.replace(/[^0-9]/g, ''));
                     const percentage = Math.round((cleanCount / 5374) * 100);
                     return (
-                      <div key={n.id} className="p-5 rounded-2xl bg-black/30 border border-white/5 flex flex-col justify-between gap-3">
-                        <div className="text-xs text-white/50 font-bold truncate">{n.name.split(' ')[0] + ' ' + (n.name.split(' ')[1] || '')}</div>
+                      <div key={n.id} className="p-4 rounded-2xl bg-muted/35 border border-border flex flex-col justify-between gap-3">
+                        <div className="text-xs text-muted-foreground font-bold truncate">{n.name.split(' ')[0] + ' ' + (n.name.split(' ')[1] || '')}</div>
                         <div>
-                          <div className="text-lg font-black text-white">{n.count.split(' ')[0]}</div>
-                          <div className="w-full h-1 bg-white/5 rounded-full mt-2 overflow-hidden">
-                            <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${percentage}%` }} />
+                          <div className="text-lg font-black text-foreground tabular-nums">{n.count.split(' ')[0]}</div>
+                          <div className="w-full h-1.5 bg-muted rounded-full mt-2 overflow-hidden">
+                            <div className="h-full bg-primary rounded-full" style={{ width: `${percentage}%` }} />
                           </div>
                         </div>
                       </div>
@@ -1474,36 +1473,36 @@ export default function HadithHubPage() {
               </div>
 
               {/* Narrators Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredNarrators.map((narrator) => (
                   <motion.div
                     key={narrator.id}
-                    whileHover={{ y: -5 }}
+                    whileHover={{ y: -4 }}
                     onClick={() => setSelectedNarrator(narrator)}
-                    className="group cursor-pointer p-8 rounded-[3rem] bg-zinc-900 border border-white/5 hover:border-amber-500/30 transition-all flex flex-col justify-between min-h-[250px] relative overflow-hidden"
+                    className="bento-card group cursor-pointer p-6 sm:p-7 rounded-[26px] hover:border-primary/40 transition-all flex flex-col justify-between min-h-[230px] relative overflow-hidden"
                   >
-                    <div className={cn("absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500", narrator.bg)} />
-                    
-                    <div className="relative z-10 flex justify-between items-start mb-6">
-                      <div className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black text-white/40 uppercase tracking-widest">
+                    <div className="relative z-10 flex justify-between items-start mb-5">
+                      <div className="px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-black text-primary">
                         {narrator.count}
                       </div>
-                      <Users className="w-5 h-5 text-white/10 group-hover:text-amber-500/30 transition-colors" />
+                      <Users className="w-5 h-5 text-muted-foreground/40 group-hover:text-primary transition-colors" />
                     </div>
 
                     <div className="relative z-10 space-y-2">
-                      <h3 className="text-2xl font-black text-white group-hover:text-amber-500 transition-colors">
+                      <h3 className="text-xl font-black text-foreground group-hover:text-primary transition-colors">
                         {narrator.name}
                       </h3>
-                      <p className="text-xs text-white/40 font-bold">{narrator.title}</p>
-                      <p className="text-white/20 text-xs leading-relaxed line-clamp-2 mt-2">
+                      <p className="text-xs text-primary font-bold">{narrator.title}</p>
+                      <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2 mt-1">
                         {narrator.bio}
                       </p>
                     </div>
 
-                    <div className="relative z-10 flex items-center justify-between pt-6 mt-6 border-t border-white/5 text-[10px] font-black text-white/40 group-hover:text-amber-500 transition-colors">
+                    <div className="relative z-10 flex items-center justify-between pt-5 mt-5 border-t border-border text-[11px] font-black text-muted-foreground group-hover:text-primary transition-colors">
                       <span>استكشف سيرة الراوي</span>
-                      <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+                      <span className="bento-arrow-btn w-8 h-8">
+                        <ArrowLeft className="w-4 h-4" />
+                      </span>
                     </div>
                   </motion.div>
                 ))}
@@ -1512,39 +1511,49 @@ export default function HadithHubPage() {
           ) : activeTab === 'books' ? (
             <motion.div
               key="books-thematic-container"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              className="space-y-16"
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-12"
             >
               {/* Thematic Topics */}
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-1.5 h-6 rounded-full bg-amber-500" />
-                  <h3 className="text-2xl font-black font-headline text-white">التصنيف الموضوعي السريع</h3>
+                  <div className="w-1.5 h-6 rounded-full bg-primary" />
+                  <h3 className="text-xl sm:text-2xl font-black font-headline text-foreground">التصنيف الموضوعي السريع</h3>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {THEMATIC_TOPICS.map((topic) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {THEMATIC_TOPICS.map((topic, tIdx) => (
                     <motion.button
                       key={topic.title}
-                      whileHover={{ scale: 1.03, y: -4 }}
+                      whileHover={{ y: -3 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         setSearchQuery(topic.query);
                         setShowResults(true);
-                        window.scrollTo({ top: 600, behavior: 'smooth' });
+                        window.scrollTo({ top: 520, behavior: 'smooth' });
                       }}
-                      className="p-6 rounded-[2.5rem] bg-zinc-900/40 border border-white/5 hover:border-amber-500/20 text-right flex flex-col justify-between min-h-[140px] transition-all hover:bg-white/[0.01] group"
+                      className={cn(
+                        "bento-card p-5 rounded-[24px] hover:border-primary/40 text-right flex flex-col justify-between min-h-[140px] transition-all group",
+                        tIdx % 4 === 0 ? "hover:bg-primary/[0.03]" : ""
+                      )}
                     >
                       <div className="flex justify-between items-center w-full">
-                        <span className="p-3 rounded-xl bg-amber-500/10 text-amber-500">
+                        <span className={cn(
+                          "p-3 rounded-2xl text-foreground border border-border/40",
+                          tIdx % 4 === 0 ? "bento-pastel-mint" :
+                          tIdx % 4 === 1 ? "bento-pastel-amber" :
+                          tIdx % 4 === 2 ? "bento-pastel-lavender" : "bento-pastel-sky"
+                        )}>
                           <topic.icon className="w-5 h-5" />
                         </span>
-                        <ArrowLeft className="w-4 h-4 text-white/20 group-hover:text-amber-500 group-hover:-translate-x-1 transition-all" />
+                        <span className="bento-arrow-btn w-8 h-8">
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                        </span>
                       </div>
-                      <div>
-                        <h4 className="text-lg font-black text-white group-hover:text-amber-500 transition-colors">{topic.title}</h4>
-                        <p className="text-[11px] text-white/40 mt-1 font-medium">{topic.desc}</p>
+                      <div className="mt-4">
+                        <h4 className="text-base font-black text-foreground group-hover:text-primary transition-colors">{topic.title}</h4>
+                        <p className="text-[11px] text-muted-foreground mt-1 font-medium">{topic.desc}</p>
                       </div>
                     </motion.button>
                   ))}
@@ -1552,69 +1561,65 @@ export default function HadithHubPage() {
               </div>
 
               {/* Books Grid */}
-              <div className="space-y-6">
+              <div className="space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-1.5 h-6 rounded-full bg-amber-500" />
-                  <h3 className="text-2xl font-black font-headline text-white">دواوين السنة النبوية</h3>
+                  <div className="w-1.5 h-6 rounded-full bg-primary" />
+                  <h3 className="text-xl sm:text-2xl font-black font-headline text-foreground">دواوين السنة النبوية</h3>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {MAIN_BOOKS.map((book) => (
                     <Link key={book.id} href={`/hadith/${book.id}`}>
                       <motion.div
-                        whileHover={{ y: -10 }}
-                        className="group p-1 bg-gradient-to-br from-white/10 via-transparent to-white/5 rounded-[3rem] h-full"
+                        whileHover={{ y: -5 }}
+                        className="bento-card group h-full p-6 sm:p-7 rounded-[26px] hover:border-primary/40 overflow-hidden flex flex-col justify-between space-y-6 transition-all"
                       >
-                        <div className="relative h-full p-10 rounded-[2.8rem] bg-[#0d0d0d] border border-white/5 overflow-hidden flex flex-col justify-between space-y-8">
-                          <div className={cn("absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500", book.bg)} />
+                        <div className="flex justify-between items-start">
+                          <div className={cn("w-14 h-14 rounded-2xl bg-muted/60 flex items-center justify-center border border-border group-hover:scale-105 transition-transform", book.color)}>
+                            <BookOpen className="w-7 h-7" />
+                          </div>
+                          <div className="flex flex-col items-end gap-1.5">
+                            {(book as any).isNew && (
+                              <span className="bento-lime-pill px-3 py-0.5 text-[10px] font-black">جديد</span>
+                            )}
+                            <span className="px-3 py-1 rounded-full bg-muted/60 border border-border text-[10px] font-bold text-muted-foreground">
+                              {book.tag}
+                            </span>
+                          </div>
+                        </div>
 
-                          <div className="relative z-10 flex justify-between items-start">
-                            <div className={cn("w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center border border-white/5 group-hover:scale-110 transition-transform", book.color)}>
-                              <BookOpen className="w-8 h-8" />
+                        <div className="space-y-2.5">
+                          <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight group-hover:text-primary transition-colors">
+                            {book.name}
+                          </h2>
+                          <div className="text-xs font-bold text-primary">{book.author}</div>
+                          <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2">
+                            {book.desc}
+                          </p>
+                        </div>
+
+                        {/* Read Progress Bar */}
+                        {mounted && progressMap[book.id] > 0 && (
+                          <div className="space-y-2 bg-muted/35 border border-border p-3.5 rounded-2xl">
+                            <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground">
+                              <span>نسبة قراءة الكتاب</span>
+                              <span className="font-black text-primary tabular-nums">{progressMap[book.id]}%</span>
                             </div>
-                            <div className="flex flex-col items-end gap-2">
-                              {(book as any).isNew && (
-                                <span className="px-3 py-1 rounded-full bg-amber-500 text-[8px] font-black uppercase text-black animate-pulse shadow-lg shadow-amber-500/20">جديد</span>
-                              )}
-                              <span className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-widest text-white/40">
-                                {book.tag}
-                              </span>
+                            <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                              <div 
+                                className="h-full transition-all duration-500 bg-primary rounded-full"
+                                style={{ width: `${progressMap[book.id]}%` }}
+                              />
                             </div>
                           </div>
+                        )}
 
-                          <div className="relative z-10 space-y-4">
-                            <h2 className="text-4xl font-black text-white tracking-tighter group-hover:text-amber-500 transition-colors">
-                              {book.name}
-                            </h2>
-                            <div className="text-sm font-bold text-white/40">{book.author}</div>
-                            <p className="text-white/20 text-xs leading-relaxed font-medium line-clamp-2">
-                              {book.desc}
-                            </p>
+                        <div className="flex items-center justify-between pt-4 border-t border-border">
+                          <div className="flex flex-col">
+                            <span className="text-[10px] font-bold text-muted-foreground">عدد الأحاديث</span>
+                            <span className="text-lg font-black text-foreground tabular-nums">{book.count}</span>
                           </div>
-
-                          {/* Read Progress Bar */}
-                          {mounted && progressMap[book.id] > 0 && (
-                            <div className="relative z-10 space-y-2 mt-2 bg-white/[0.02] border border-white/5 p-4 rounded-2xl">
-                              <div className="flex justify-between items-center text-[9px] font-black text-white/30 uppercase tracking-wider">
-                                <span>نسبة قراءة الكتاب</span>
-                                <span className={cn("font-bold", book.color)}>{progressMap[book.id]}%</span>
-                              </div>
-                              <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-                                <div 
-                                  className={cn("h-full transition-all duration-500 bg-gradient-to-l", book.color?.replace('text-', 'from-') || 'from-primary', "to-white")}
-                                  style={{ width: `${progressMap[book.id]}%` }}
-                                />
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="relative z-10 flex items-center justify-between pt-6 border-t border-white/5">
-                            <div className="flex flex-col">
-                              <span className="text-[10px] font-black uppercase tracking-widest text-white/20">عدد الأحاديث</span>
-                              <span className={cn("text-xl font-black", book.color)}>{book.count}</span>
-                            </div>
-                            <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-black transition-all">
-                              <ArrowRight className="w-5 h-5" />
-                            </div>
+                          <div className="bento-arrow-btn w-11 h-11">
+                            <ArrowLeft className="w-4 h-4" />
                           </div>
                         </div>
                       </motion.div>
@@ -1628,28 +1633,34 @@ export default function HadithHubPage() {
               key="about-info"
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="grid grid-cols-1 lg:grid-cols-2 gap-12"
+              className="grid grid-cols-1 lg:grid-cols-2 gap-8"
             >
-              <div className="p-16 rounded-[4rem] bg-white/5 border border-white/5 space-y-10">
-                <h2 className="text-5xl font-black font-headline">عن الموسوعة الشاملة</h2>
-                <p className="text-xl text-white/40 leading-loose">
+              <div className="bento-card p-8 sm:p-10 rounded-[28px] space-y-6">
+                <h2 className="text-3xl font-black font-headline text-foreground">عن الموسوعة الشاملة</h2>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                   تعد هذه الموسوعة مشروعاً رقمياً طموحاً يهدف إلى رقمنة السنة النبوية الشريفة باستخدام أحدث تقنيات الويب، مع التركيز التام على دقة المصادر من "الكتب الستة"، وتصنيفها بطريقة تسهل على الباحث والقارئ الوصول إلى المعلومة الصحيحة بيسر وسهولة.
                 </p>
-                <div className="space-y-6">
+                <div className="space-y-3">
                   {['فحص وتدقيق يدوي وبرمجي للأحاديث', 'دعم درجات الصحة والضعف', 'دليل موضوعي وفقهي شامل', 'مشاركة وتنزيل بصيغ متعددة'].map((item, i) => (
-                    <div key={i} className="flex items-center gap-4 text-emerald-500 font-bold">
-                      <Zap className="w-5 h-5 fill-current" /> {item}
+                    <div key={i} className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 text-sm font-bold">
+                      <Zap className="w-4 h-4 fill-current shrink-0" /> {item}
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="p-16 rounded-[4rem] bg-amber-500/[0.03] border border-amber-500/10 space-y-10 border-dashed">
-                <h3 className="text-3xl font-black uppercase tracking-widest text-amber-500">منهجية التحقيق</h3>
-                <p className="text-white/40 leading-loose">
-                  تعتمد الموسوعة على "أمهات الكتب الحديثية" بإسنادها الكامل، مع استعراض أحكام كبار المحدثين في العصر الحديث مثل الشيخ الألباني رحمه الله، مما يجعلها مرجعاً موثوقاً لطالب العلم وللمسلم غير المتخصص على حد سواء.
-                </p>
-                <button className="h-16 px-10 rounded-2xl bg-amber-500 text-black font-black hover:scale-105 transition-transform flex items-center gap-4">
-                  تحميل الدليل المنهجي للموسوعة <Zap className="w-5 h-5" />
+              <div className="bento-spotlight p-8 sm:p-10 rounded-[28px] space-y-6 text-white flex flex-col justify-between">
+                <div className="space-y-4 relative z-10">
+                  <span className="bento-lime-pill inline-block px-3.5 py-1 text-xs font-black">منهجية التحقيق</span>
+                  <h3 className="text-2xl sm:text-3xl font-black text-white">أمهات الكتب الحديثة</h3>
+                  <p className="text-white/80 text-sm sm:text-base leading-relaxed">
+                    تعتمد الموسوعة على "أمهات الكتب الحديثية" بإسنادها الكامل، مع استعراض أحكام كبار المحدثين في العصر الحديث مثل الشيخ الألباني رحمه الله، مما يجعلها مرجعاً موثوقاً لطالب العلم وللمسلم غير المتخصص على حد سواء.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setActiveTab('books')}
+                  className="bento-lime-pill self-start h-11 px-7 rounded-full font-black text-xs hover:opacity-95 transition-all flex items-center gap-2 relative z-10"
+                >
+                  تصفح دواوين السنة <ArrowLeft className="w-4 h-4" />
                 </button>
               </div>
             </motion.div>
@@ -1664,30 +1675,27 @@ export default function HadithHubPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/85 backdrop-blur-xl z-[1000] flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/75 backdrop-blur-xl z-[1000] flex items-center justify-center p-4"
             onClick={() => setSelectedNarrator(null)}
           >
             <motion.div
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
-              className="w-full max-w-2xl bg-zinc-950/95 border border-white/10 rounded-[3rem] p-8 md:p-12 text-right relative overflow-hidden max-h-[90vh] overflow-y-auto shadow-2xl"
+              className="bento-card w-full max-w-2xl rounded-[28px] p-6 sm:p-8 text-right relative overflow-hidden max-h-[90vh] overflow-y-auto shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Decorative backgrounds */}
-              <div className="absolute top-0 left-0 w-64 h-64 bg-amber-500/10 rounded-full blur-[80px] pointer-events-none" />
-              
-              <div className="flex justify-between items-start mb-8 pb-4 border-b border-white/10 relative z-10">
+              <div className="flex justify-between items-start mb-6 pb-4 border-b border-border relative z-10">
                 <div className="space-y-1">
-                  <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                  <span className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-black">
                     {selectedNarrator.count}
                   </span>
-                  <h2 className="text-3xl font-black text-white mt-2">{selectedNarrator.name}</h2>
-                  <p className="text-white/40 text-xs font-bold">{selectedNarrator.fullName}</p>
+                  <h2 className="text-2xl sm:text-3xl font-black text-foreground mt-2">{selectedNarrator.name}</h2>
+                  <p className="text-muted-foreground text-xs font-bold">{selectedNarrator.fullName}</p>
                 </div>
                 <button
                   onClick={() => setSelectedNarrator(null)}
-                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center hover:bg-white/10 text-white/60 hover:text-white transition-all font-black text-sm"
+                  className="w-9 h-9 rounded-full bg-muted border border-border flex items-center justify-center hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all font-black text-sm"
                 >
                   ✕
                 </button>
@@ -1695,21 +1703,21 @@ export default function HadithHubPage() {
 
               <div className="space-y-6 relative z-10">
                 <div className="space-y-2">
-                  <h4 className="text-[10px] font-black text-amber-500 uppercase tracking-widest">نبذة تعريفية</h4>
-                  <p className="text-white/70 text-sm leading-relaxed font-medium">
+                  <h4 className="text-xs font-black text-primary">نبذة تعريفية</h4>
+                  <p className="text-foreground/85 text-sm leading-relaxed font-medium">
                     {selectedNarrator.bio}
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  <h4 className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">محطات تاريخية وحقائق</h4>
+                <div className="space-y-3">
+                  <h4 className="text-xs font-black text-emerald-600 dark:text-emerald-400">محطات تاريخية وحقائق</h4>
                   <div className="grid grid-cols-1 gap-3">
                     {selectedNarrator.details.map((detail, idx) => (
-                      <div key={idx} className="flex gap-4 p-4 rounded-2xl bg-white/[0.02] border border-white/5 items-start">
-                        <div className="w-6 h-6 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-xs font-black shrink-0">
+                      <div key={idx} className="flex gap-3.5 p-4 rounded-2xl bg-muted/35 border border-border items-start">
+                        <div className="w-6 h-6 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center text-primary text-xs font-black shrink-0 tabular-nums">
                           {idx + 1}
                         </div>
-                        <p className="text-white/60 text-xs leading-relaxed font-bold">
+                        <p className="text-foreground/85 text-xs leading-relaxed font-semibold">
                           {detail}
                         </p>
                       </div>
@@ -1718,10 +1726,10 @@ export default function HadithHubPage() {
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/10 flex justify-end relative z-10">
+              <div className="mt-8 pt-5 border-t border-border flex justify-end relative z-10">
                 <Button
                   onClick={() => setSelectedNarrator(null)}
-                  className="px-8 py-3 bg-white text-black hover:bg-white/90 rounded-2xl font-black text-xs"
+                  className="px-7 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full font-black text-xs"
                 >
                   إغلاق النافذة
                 </Button>
@@ -1732,19 +1740,19 @@ export default function HadithHubPage() {
       </AnimatePresence>
 
       {/* 💎 Footer Navigation Hints */}
-      <section className="container mx-auto px-4 mt-40">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-right">
-          <div className="space-y-4 opacity-40 hover:opacity-100 transition-opacity">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500">سهولة الوصول</div>
-            <p className="text-sm font-medium">بحث متقدم بالأرقام والمواضيع والأبواب</p>
+      <section className="container mx-auto max-w-7xl px-4 sm:px-6 mt-16">
+        <div className="bento-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-right">
+          <div className="space-y-2">
+            <div className="text-xs font-black text-primary">سهولة الوصول</div>
+            <p className="text-sm text-muted-foreground font-medium">بحث متقدم بالأرقام والمواضيع والأبواب</p>
           </div>
-          <div className="space-y-4 opacity-40 hover:opacity-100 transition-opacity">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500">التوثيق العلمي</div>
-            <p className="text-sm font-medium">عرض درجات الأحاديث من المصادر المعتمدة</p>
+          <div className="space-y-2">
+            <div className="text-xs font-black text-emerald-600 dark:text-emerald-400">التوثيق العلمي</div>
+            <p className="text-sm text-muted-foreground font-medium">عرض درجات الأحاديث من المصادر المعتمدة</p>
           </div>
-          <div className="space-y-4 opacity-40 hover:opacity-100 transition-opacity">
-            <div className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500">المشاركة الذكية</div>
-            <p className="text-sm font-medium">إمكانية نسخ الأحاديث مع تخريجها الكامل</p>
+          <div className="space-y-2">
+            <div className="text-xs font-black text-amber-600 dark:text-amber-400">المشاركة الذكية</div>
+            <p className="text-sm text-muted-foreground font-medium">إمكانية نسخ الأحاديث مع تخريجها الكامل</p>
           </div>
         </div>
       </section>

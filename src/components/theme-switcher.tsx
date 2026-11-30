@@ -29,16 +29,16 @@ export function isLightTheme(theme?: string | null): boolean {
 
 export const themes = [
   {
-    name: "الوضع النهاري الافتراضي ☀️",
+    name: "الوضع النهاري الافتراضي — Bento الزمردي ☀️",
     value: "theme-default-light",
-    colors: ["#f7f6f2", "#1d8655", "#ffffff"],
-    desc: "ورقي ناصع مريح للقراءة والنهار — متوازن وعالي الوضوح",
+    colors: ["#f6f7fb", "#165a40", "#bef264"],
+    desc: "خلفية فاتحة هادئة ببطاقات بيضاء صافية ولمسات زمردية وليمونية — أسلوب Bento العصري",
   },
   {
-    name: "الوضع الليلي الافتراضي 🌙",
+    name: "الوضع الليلي الافتراضي — Obsidian Bento 🌙",
     value: "theme-default-dark",
-    colors: ["#0d0f12", "#29d685", "#14171c"],
-    desc: "داكن متزن وهادئ للعين ليلاً — افتراضي أنيق وعالي التباين",
+    colors: ["#0f1115", "#27ce83", "#bef264"],
+    desc: "فحمي داكن مريح للعين مع لمسات زمردية وليمونية عالية التباين",
   },
   {
     name: "Deep Slate",

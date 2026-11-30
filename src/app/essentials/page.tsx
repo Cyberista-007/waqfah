@@ -468,38 +468,36 @@ export default function EssentialsPage() {
 
   return (
     <div className="min-h-screen pb-24 overflow-x-hidden relative bg-background text-foreground selection:bg-primary selection:text-primary-foreground print:bg-white print:text-black">
-      {/* 🏛️ Clean Hero Section */}
-      <section className="relative py-16 flex flex-col items-center justify-center text-center px-4 border-b border-border/60 print:hidden">
-
+      {/* 🏛️ Bento Spotlight Hero Section */}
+      <section className="container mx-auto px-4 pt-6 md:pt-10 pb-8 print:hidden">
         <motion.div 
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 space-y-12 max-w-5xl mx-auto"
+          transition={{ duration: 0.6 }}
+          className="bento-spotlight rounded-[28px] p-7 sm:p-10 md:p-12 text-center space-y-8 max-w-5xl mx-auto"
         >
-          <div className="inline-flex items-center gap-3 px-6 py-2.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-xl text-primary text-xs font-black uppercase tracking-[0.3em] shadow-glow-primary">
-            <Trophy className="w-5 h-5 fill-primary text-primary animate-bounce" />
+          <div className="bento-lime-pill inline-flex items-center gap-2.5 px-5 py-2 rounded-full text-xs font-black relative z-10">
+            <Trophy className="w-4 h-4 fill-current" />
             منهج طالب العلم المبتدئ الشامل
           </div>
           
-          <div className="space-y-6">
-            <h1 className="text-6xl md:text-8xl font-black font-headline tracking-tighter text-white leading-tight">
-              ما لا يسع <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-emerald-400 to-violet-400 animate-gradient font-extrabold">المسلم</span> جهله
+          <div className="space-y-4 relative z-10">
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-headline tracking-tight text-white leading-tight">
+              ما لا يسع <span className="text-[#BFEF45]">المسلم</span> جهله
             </h1>
           </div>
 
-          <p className="text-xl md:text-2xl text-white/50 max-w-3xl mx-auto font-medium leading-relaxed italic">
+          <p className="text-base md:text-xl text-white/80 max-w-3xl mx-auto font-medium leading-relaxed relative z-10">
             تعلم أركان عقيدتك، فقه طهارتك وصلاتك، وآداب دينك من خلال منهجية تفاعلية مدعومة بالأسئلة والمشغلات الصوتية.
           </p>
           
           {/* 📊 Immersive Progress Tracker */}
-          <div className="max-w-2xl mx-auto pt-8">
-            <div className="flex justify-between items-end mb-4">
+          <div className="max-w-2xl mx-auto pt-2 relative z-10">
+            <div className="flex justify-between items-end mb-3">
               <div className="flex flex-col items-start text-right">
-                <span className="text-[10px] font-black uppercase tracking-widest text-white/30">الرتبة العلمية الحالية</span>
-                <span className="text-2xl font-black text-white flex items-center gap-2">
-                  <Award className={cn("w-6 h-6", progressPercent === 100 ? "text-yellow-400 animate-spin-slow" : "text-primary")} />
+                <span className="text-[11px] font-black uppercase tracking-widest text-white/65">الرتبة العلمية الحالية</span>
+                <span className="text-lg sm:text-2xl font-black text-white flex items-center gap-2">
+                  <Award className={cn("w-6 h-6", progressPercent === 100 ? "text-yellow-300 animate-spin-slow" : "text-[#BFEF45]")} />
                   {progressPercent === 100 
                     ? "عالم بالأساسيات ومجاز 🎓" 
                     : progressPercent >= 75 
@@ -510,49 +508,41 @@ export default function EssentialsPage() {
                 </span>
               </div>
               <div className="flex flex-col items-end">
-                <span className="text-5xl font-black text-primary tracking-tighter drop-shadow-glow-primary">{progressPercent}%</span>
+                <span className="text-4xl sm:text-5xl font-black text-[#BFEF45] tracking-tighter">{progressPercent}%</span>
               </div>
             </div>
-            <div className="h-5 w-full bg-white/5 rounded-full overflow-hidden border border-white/10 p-1">
+            <div className="h-4 w-full bg-white/15 rounded-full overflow-hidden border border-white/15 p-0.5">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${progressPercent}%` }}
-                className="h-full bg-gradient-to-r from-primary via-emerald-400 to-violet-500 rounded-full relative"
-              >
-                <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.25)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.25)_50%,rgba(255,255,255,0.25)_75%,transparent_75%,transparent)] bg-[length:25px_25px] animate-shimmer" />
-              </motion.div>
+                className="h-full bg-[#BFEF45] rounded-full relative"
+              />
             </div>
           </div>
         </motion.div>
-        
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 opacity-35 animate-bounce">
-          <div className="w-1 h-14 rounded-full bg-gradient-to-b from-primary to-transparent" />
-        </div>
       </section>
 
       {/* 🧭 Qibla Compass & Badges Dashboard */}
-      <div className="container px-4 mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 mb-24 items-stretch print:hidden">
+      <div className="container px-4 mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 mb-14 items-stretch print:hidden">
         {/* Qibla Compass Panel */}
         <div className="lg:col-span-1 h-full">
           <QiblaCompass />
         </div>
 
         {/* Dynamic Achievements Dashboard */}
-        <div className="lg:col-span-2 p-10 bg-white/[0.02] border border-white/5 rounded-[2.5rem] flex flex-col justify-between relative overflow-hidden backdrop-blur-2xl">
-          <div className="absolute -top-10 -right-10 w-48 h-48 bg-primary/5 rounded-full blur-3xl" />
-          <div className="space-y-6">
-            <h3 className="text-2xl font-black flex items-center gap-2">
+        <div className="bento-card lg:col-span-2 p-7 md:p-9 rounded-[28px] flex flex-col justify-between relative overflow-hidden">
+          <div className="space-y-4">
+            <h3 className="text-2xl font-black flex items-center gap-2.5 text-foreground">
               <Award className="w-6 h-6 text-primary" />
               لوحة الأوسمة والمكتسبات
             </h3>
-            <p className="text-white/40 text-sm leading-relaxed">
+            <p className="text-muted-foreground text-sm leading-relaxed">
               عند إتمامك لجميع عناصر كل قسم بالكامل وحل أسئلة الفهم، سيتم تفعيل وسام الشرف الخاص بذلك العلم. اجمع الأوسمة الأربعة للحصول على الإجازة الشرفية للمنهج.
             </p>
           </div>
 
           {/* Badges Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 my-8">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 my-7">
             {sections.map(section => {
               const sectionItemIds = section.items.map(i => i.id);
               const isSectionDone = sectionItemIds.every(id => completed.includes(id));
@@ -561,27 +551,27 @@ export default function EssentialsPage() {
                 <div 
                   key={section.id} 
                   className={cn(
-                    "flex flex-col items-center justify-center p-5 rounded-2xl border text-center transition-all duration-500 relative group/badge",
+                    "flex flex-col items-center justify-center p-4 rounded-2xl border text-center transition-all duration-300 relative group/badge",
                     isSectionDone 
-                      ? "bg-gradient-to-br bg-white/[0.04] border-primary/20 shadow-lg shadow-primary/5 scale-105" 
-                      : "bg-white/[0.01] border-white/5 opacity-40 hover:opacity-60"
+                      ? "bento-pastel-mint border-primary/30 shadow-sm scale-[1.02]" 
+                      : "bg-muted/40 border-border opacity-70 hover:opacity-100"
                   )}
                 >
                   <div className={cn(
-                    "w-16 h-16 rounded-2xl flex items-center justify-center mb-3 shadow-xl transition-all duration-500",
+                    "w-14 h-14 rounded-2xl flex items-center justify-center mb-3 shadow-sm transition-all duration-300",
                     isSectionDone 
-                      ? "bg-gradient-to-br " + section.color + " text-white animate-pulse" 
-                      : "bg-white/5 text-white/20"
+                      ? "bg-gradient-to-br " + section.color + " text-white" 
+                      : "bg-card border border-border text-muted-foreground"
                   )}>
-                    <section.icon className="w-8 h-8" />
+                    <section.icon className="w-7 h-7" />
                   </div>
-                  <span className={cn("text-xs font-black", isSectionDone ? "text-white" : "text-white/40")}>{section.badge}</span>
-                  <p className="text-[9px] font-bold text-muted-foreground mt-1">
+                  <span className={cn("text-xs font-black", isSectionDone ? "text-foreground" : "text-muted-foreground")}>{section.badge}</span>
+                  <p className="text-[10px] font-bold text-muted-foreground mt-1">
                     {isSectionDone ? "مكتمل ومكتسب ✅" : "قيد الإنجاز ⏳"}
                   </p>
                   
                   {isSectionDone && (
-                    <div className="absolute top-1.5 right-1.5 bg-yellow-400 text-black p-0.5 rounded-full">
+                    <div className="bento-lime-pill absolute top-2 right-2 p-1 rounded-full">
                       <Check className="w-3 h-3 font-black" />
                     </div>
                   )}
@@ -590,14 +580,14 @@ export default function EssentialsPage() {
             })}
           </div>
 
-          <div className="flex justify-between items-center pt-4 border-t border-white/5">
-            <span className="text-xs text-white/40 font-bold">الأوسمة المجمعة: {sections.filter(s => s.items.map(i => i.id).every(id => completed.includes(id))).length} / 4</span>
+          <div className="flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-border">
+            <span className="text-xs text-muted-foreground font-bold">الأوسمة المجمعة: {sections.filter(s => s.items.map(i => i.id).every(id => completed.includes(id))).length} / 4</span>
             {progressPercent === 100 ? (
-              <Button onClick={() => setShowCertificate(true)} className="rounded-xl font-black bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black text-xs px-5 py-2.5 shadow-lg shadow-yellow-500/10">
+              <Button onClick={() => setShowCertificate(true)} className="bento-lime-pill rounded-full font-black text-xs px-5 py-2.5 shadow-sm">
                 🎓 عرض وتحميل الإجازة العلمية
               </Button>
             ) : (
-              <span className="text-xs text-primary font-bold animate-pulse">أكمل المنهج 100% لتفعيل شهادتك</span>
+              <span className="text-xs text-primary font-bold">أكمل المنهج 100% لتفعيل شهادتك</span>
             )}
           </div>
         </div>
@@ -630,55 +620,55 @@ export default function EssentialsPage() {
                     <motion.div 
                       initial={{ scale: 0, rotate: -45 }}
                       animate={{ scale: 1, rotate: 0 }}
-                      className="absolute -top-6 -right-6 z-40 bg-gradient-to-br from-yellow-400 to-orange-500 p-4 rounded-3xl shadow-2xl shadow-yellow-500/20 border-4 border-zinc-950 print:hidden"
+                      className="bento-lime-pill absolute -top-4 -right-4 z-40 p-3.5 rounded-2xl shadow-lg border-4 border-background print:hidden"
                     >
-                      <Trophy className="w-8 h-8 text-black" />
-                      <div className="absolute -bottom-8 right-0 whitespace-nowrap bg-zinc-900 text-yellow-500 text-[10px] font-black px-3 py-1 rounded-full border border-yellow-500/20 uppercase tracking-widest">{section.badge}</div>
+                      <Trophy className="w-6 h-6" />
+                      <div className="absolute -bottom-7 right-0 whitespace-nowrap bg-primary text-primary-foreground text-[10px] font-black px-3 py-0.5 rounded-full shadow-sm">{section.badge}</div>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 <Card className={cn(
-                  "h-full border-white/5 bg-white/[0.02] backdrop-blur-3xl rounded-[3rem] overflow-hidden transition-all duration-700 relative print:bg-white print:border-black/10 print:text-black",
-                  isCompleted ? "border-primary/40 bg-primary/5" : "hover:border-white/20"
+                  "bento-card h-full rounded-[28px] overflow-hidden transition-all duration-300 relative print:bg-white print:border-black/10 print:text-black",
+                  isCompleted && "border-primary/40"
                 )}>
-                  <CardContent className="p-8 md:p-12 space-y-10">
+                  <CardContent className="p-6 md:p-9 space-y-7">
                     <div className="flex items-start justify-between">
-                      <div className="space-y-4">
-                        <div className={cn("inline-flex p-4 rounded-[2rem] bg-gradient-to-br shadow-2xl print:hidden", section.color)}>
-                          <section.icon className="w-10 h-10 text-white" />
+                      <div className="space-y-3">
+                        <div className={cn("inline-flex p-3.5 rounded-2xl bg-gradient-to-br shadow-md print:hidden", section.color)}>
+                          <section.icon className="w-8 h-8 text-white" />
                         </div>
-                        <h2 className="text-4xl font-black font-headline text-white print:text-black">{section.title}</h2>
+                        <h2 className="text-3xl font-black font-headline text-foreground print:text-black">{section.title}</h2>
                       </div>
-                      <div className="text-6xl font-black text-white/5 font-mono select-none print:text-black/5">0{idx + 1}</div>
+                      <div className="text-5xl font-black text-muted-foreground/20 font-mono select-none print:text-black/10">0{idx + 1}</div>
                     </div>
 
-                    <p className="text-lg text-white/40 font-medium leading-relaxed italic print:text-black/60">{section.description}</p>
+                    <p className="text-base text-muted-foreground font-medium leading-relaxed print:text-black/60">{section.description}</p>
 
-                    <div className="grid grid-cols-1 gap-4 pt-4">
+                    <div className="grid grid-cols-1 gap-3.5 pt-2">
                       {section.items.map((item) => {
                         const isItemDone = completed.includes(item.id);
                         return (
                           <div key={item.id} className="relative group/item print:border-b print:pb-3">
                             <div
                               className={cn(
-                                "w-full flex items-center justify-between p-6 rounded-[1.5rem] border transition-all duration-500 text-right pr-16 pl-14",
+                                "w-full flex items-center justify-between p-5 rounded-2xl border transition-all duration-300 text-right pr-14 pl-5",
                                 isItemDone 
-                                  ? "bg-primary/10 border-primary/20 text-white print:text-black" 
-                                  : "bg-white/5 border-white/5 text-white/60 hover:bg-white/10 hover:border-white/10 print:bg-transparent print:text-black"
+                                  ? "bg-primary/10 border-primary/25 text-foreground print:text-black" 
+                                  : "bg-muted/40 border-border text-foreground/85 hover:bg-muted/70 print:bg-transparent print:text-black"
                               )}
                             >
-                              <span className="text-lg font-black">{item.title}</span>
+                              <span className="text-base sm:text-lg font-black">{item.title}</span>
                               
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2">
                                 {/* TTS speaker button */}
                                 <button 
                                   onClick={(e) => { e.stopPropagation(); playTTS(item.detail, item.id); }}
                                   className={cn(
-                                    "p-2 rounded-xl transition-all print:hidden",
+                                    "p-2 rounded-full transition-all print:hidden",
                                     speakingId === item.id 
-                                      ? "bg-primary/20 text-primary animate-pulse" 
-                                      : "bg-white/5 text-white/30 hover:text-white hover:bg-white/10"
+                                      ? "bg-primary text-primary-foreground animate-pulse" 
+                                      : "bg-card border border-border text-muted-foreground hover:text-primary"
                                   )}
                                   title="استمع إلى الشرح الصوتي الميسر"
                                 >
@@ -689,77 +679,75 @@ export default function EssentialsPage() {
                                   <DialogTrigger asChild>
                                     <button 
                                       onClick={() => startQuiz(item)}
-                                      className="p-2 rounded-xl bg-white/5 text-white/20 hover:text-primary hover:bg-primary/10 transition-all opacity-0 group-hover/item:opacity-100 print:hidden"
+                                      className="p-2 rounded-full bg-card border border-border text-muted-foreground hover:text-primary hover:border-primary/40 transition-all print:hidden"
                                     >
-                                      <Info className="w-5 h-5" />
+                                      <Info className="w-4 h-4" />
                                     </button>
                                   </DialogTrigger>
-                                  <DialogContent className="bg-zinc-950 border-white/10 max-w-lg rounded-[2.5rem] p-8 text-right overflow-hidden shadow-2xl relative">
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl" />
-                                    
+                                  <DialogContent className="bg-card text-foreground border-border max-w-lg rounded-[28px] p-7 text-right overflow-hidden shadow-2xl relative">
                                     {!quizActive ? (
-                                      <div className="space-y-6">
-                                        <div className={cn("w-16 h-16 rounded-2xl bg-gradient-to-br flex items-center justify-center shadow-lg", section.color)}>
-                                          <Info className="w-8 h-8 text-white" />
+                                      <div className="space-y-5">
+                                        <div className={cn("w-14 h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center shadow-md", section.color)}>
+                                          <Info className="w-7 h-7 text-white" />
                                         </div>
-                                        <DialogTitle className="text-3xl font-black font-headline text-white">{item.title}</DialogTitle>
-                                        <DialogDescription className="text-lg text-white/70 leading-relaxed font-medium">
+                                        <DialogTitle className="text-2xl sm:text-3xl font-black font-headline text-foreground">{item.title}</DialogTitle>
+                                        <DialogDescription className="text-base text-muted-foreground leading-relaxed font-medium">
                                           {item.detail}
                                         </DialogDescription>
                                         
-                                        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
-                                          <Button variant="outline" className="rounded-2xl h-14 font-bold border-white/10 hover:bg-white/5" asChild>
+                                        <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border">
+                                          <Button variant="outline" className="rounded-full h-12 font-bold" asChild>
                                             <a href={item.link}><Video className="ml-2 w-4 h-4 text-rose-500" /> درس مرئي</a>
                                           </Button>
-                                          <Button className="rounded-2xl h-14 font-bold" asChild>
-                                            <Link href="/books"><BookIcon className="ml-2 w-4 h-4 text-amber-500" /> كتاب إضافي</Link>
+                                          <Button className="rounded-full h-12 font-bold" asChild>
+                                            <Link href="/books"><BookIcon className="ml-2 w-4 h-4" /> كتاب إضافي</Link>
                                           </Button>
                                         </div>
 
                                         <Button 
                                           onClick={() => setQuizActive(true)}
-                                          className="w-full rounded-2xl h-14 font-black bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white mt-4 shadow-lg shadow-violet-500/10 flex items-center justify-center gap-2"
+                                          className="bento-lime-pill w-full rounded-full h-12 font-black mt-2 shadow-sm flex items-center justify-center gap-2"
                                         >
                                           <HelpCircle className="w-5 h-5" />
                                           🎯 خض تحدي الفهم لفتح هذا القسم
                                         </Button>
                                       </div>
                                     ) : (
-                                      <div className="space-y-6">
-                                        <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                                          <DialogTitle className="text-2xl font-black font-headline text-white flex items-center gap-2">
-                                            <HelpCircle className="w-6 h-6 text-violet-400" />
+                                      <div className="space-y-5">
+                                        <div className="flex items-center justify-between border-b border-border pb-4">
+                                          <DialogTitle className="text-xl font-black font-headline text-foreground flex items-center gap-2">
+                                            <HelpCircle className="w-5 h-5 text-primary" />
                                             سؤال تحدي الفهم
                                           </DialogTitle>
                                           <Button 
                                             variant="ghost" 
                                             onClick={() => setQuizActive(false)} 
-                                            className="text-xs text-white/40 hover:text-white"
+                                            className="text-xs text-muted-foreground hover:text-foreground rounded-full"
                                           >
                                             ← العودة للشرح
                                           </Button>
                                         </div>
 
-                                        <p className="text-lg font-bold text-white/90 leading-relaxed mb-4">
+                                        <p className="text-base font-bold text-foreground leading-relaxed">
                                           {item.quiz.question}
                                         </p>
 
-                                        <div className="space-y-3">
+                                        <div className="space-y-2.5">
                                           {item.quiz.options.map((opt: string, oIdx: number) => (
                                             <button
                                               key={oIdx}
                                               onClick={() => handleOptionClick(oIdx)}
                                               className={cn(
-                                                "w-full text-right p-4 rounded-xl border text-sm font-semibold transition-all duration-300",
+                                                "w-full text-right p-4 rounded-2xl border text-sm font-semibold transition-all duration-300",
                                                 quizAnswered
                                                   ? oIdx === item.quiz.correctIndex
-                                                    ? "bg-emerald-500/20 border-emerald-500 text-emerald-300"
+                                                    ? "bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-300"
                                                     : selectedOption === oIdx
-                                                    ? "bg-rose-500/20 border-rose-500 text-rose-300"
-                                                    : "bg-white/[0.01] border-white/5 text-white/40"
+                                                    ? "bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300"
+                                                    : "bg-muted/30 border-border text-muted-foreground"
                                                   : selectedOption === oIdx
-                                                  ? "bg-violet-500/20 border-violet-500 text-violet-300 scale-[1.02]"
-                                                  : "bg-white/5 border-white/5 text-white/70 hover:bg-white/10 hover:border-white/10"
+                                                  ? "bg-primary/15 border-primary text-primary scale-[1.01]"
+                                                  : "bg-muted/40 border-border text-foreground hover:bg-muted/70"
                                               )}
                                               disabled={quizAnswered}
                                             >
@@ -767,9 +755,9 @@ export default function EssentialsPage() {
                                                 <span>{opt}</span>
                                                 <div className={cn(
                                                   "w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 mr-3",
-                                                  selectedOption === oIdx ? "border-violet-400 bg-violet-400/20" : "border-white/10"
+                                                  selectedOption === oIdx ? "border-primary bg-primary/20" : "border-border"
                                                 )}>
-                                                  {selectedOption === oIdx && <div className="w-2.5 h-2.5 rounded-full bg-violet-400" />}
+                                                  {selectedOption === oIdx && <div className="w-2.5 h-2.5 rounded-full bg-primary" />}
                                                 </div>
                                               </div>
                                             </button>
@@ -782,10 +770,10 @@ export default function EssentialsPage() {
                                               initial={{ opacity: 0, y: 10 }}
                                               animate={{ opacity: 1, y: 0 }}
                                               className={cn(
-                                                "p-4 rounded-xl border flex items-start gap-3 mt-4 text-xs leading-relaxed",
+                                                "p-4 rounded-2xl border flex items-start gap-3 text-xs leading-relaxed",
                                                 quizCorrect 
-                                                  ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-400" 
-                                                  : "bg-rose-500/5 border-rose-500/10 text-rose-400"
+                                                  ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400" 
+                                                  : "bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-400"
                                               )}
                                             >
                                               {quizCorrect ? (
@@ -803,12 +791,12 @@ export default function EssentialsPage() {
                                           )}
                                         </AnimatePresence>
 
-                                        <div className="pt-4 border-t border-white/5 flex gap-3">
+                                        <div className="pt-4 border-t border-border flex gap-3">
                                           {!quizAnswered ? (
                                             <Button 
                                               onClick={() => submitQuizAnswer(item, section.id)}
                                               disabled={selectedOption === null}
-                                              className="w-full rounded-xl h-12 font-black bg-violet-600 hover:bg-violet-500 text-white"
+                                              className="bento-lime-pill w-full rounded-full h-12 font-black"
                                             >
                                               إرسال الإجابة وتدقيقها
                                             </Button>
@@ -822,10 +810,8 @@ export default function EssentialsPage() {
                                                   setQuizActive(false);
                                                 }
                                               }}
-                                              className={cn(
-                                                "w-full rounded-xl h-12 font-black",
-                                                quizCorrect ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-white/10 hover:bg-white/15 text-white"
-                                              )}
+                                              variant={quizCorrect ? "default" : "outline"}
+                                              className="w-full rounded-full h-12 font-black"
                                             >
                                               {quizCorrect ? "إغلاق التحدي" : "حاول مجدداً"}
                                             </Button>
@@ -842,12 +828,12 @@ export default function EssentialsPage() {
                             <div 
                               onClick={(e) => { e.stopPropagation(); toggleItemDirectly(item.id, section.id); }}
                               className={cn(
-                                "absolute right-5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer z-10 print:hidden",
-                                isItemDone ? "bg-primary border-primary scale-110" : "border-white/10 hover:border-primary/40"
+                                "absolute right-4 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer z-10 print:hidden",
+                                isItemDone ? "bento-lime-pill border-transparent scale-110" : "border-border hover:border-primary/50"
                               )}
                               title="اضغط للتأشير مباشرة دون خوض التحدي"
                             >
-                              {isItemDone && <CheckCircle2 className="w-5 h-5 text-black font-bold" />}
+                              {isItemDone && <CheckCircle2 className="w-4 h-4 font-bold" />}
                             </div>
 
                             {/* Print layout Checkbox placeholder */}
@@ -870,31 +856,30 @@ export default function EssentialsPage() {
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="mt-32 p-12 md:p-20 rounded-[4rem] bg-gradient-to-br from-primary via-emerald-500 to-violet-600 text-center space-y-10 relative overflow-hidden shadow-[0_0_100px_rgba(var(--primary-rgb),0.25)] print:hidden"
+            className="bento-spotlight mt-20 p-10 md:p-16 rounded-[32px] text-center space-y-8 relative overflow-hidden print:hidden"
           >
-            <Sparkles className="absolute -top-20 -left-20 w-80 h-80 text-white/10 animate-spin-slow pointer-events-none" />
-            <div className="inline-flex p-8 rounded-[3rem] bg-white text-black shadow-2xl scale-125">
-              <GraduationCap className="w-20 h-20" />
+            <div className="bento-lime-pill inline-flex p-6 rounded-[24px] shadow-xl">
+              <GraduationCap className="w-16 h-16" />
             </div>
-            <div className="space-y-4">
-              <h2 className="text-5xl md:text-7xl font-black font-headline text-black italic uppercase leading-none">تم إنجاز المنهج بالكامل!</h2>
-              <p className="text-xl text-black font-black uppercase tracking-widest opacity-85">أهلاً ومرحباً بك في ركاب طلبة العلم</p>
+            <div className="space-y-3">
+              <h2 className="text-4xl md:text-6xl font-black font-headline text-white leading-none">تم إنجاز المنهج بالكامل!</h2>
+              <p className="text-lg text-[#BFEF45] font-black uppercase tracking-widest">أهلاً ومرحباً بك في ركاب طلبة العلم</p>
             </div>
-            <p className="text-xl md:text-2xl text-black/75 max-w-3xl mx-auto font-bold leading-relaxed">
+            <p className="text-lg md:text-xl text-white/85 max-w-3xl mx-auto font-bold leading-relaxed">
               "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ"
               <br />
-              <span className="opacity-70 text-lg md:text-xl font-semibold mt-4 block">
+              <span className="text-white/75 text-base md:text-lg font-semibold mt-3 block">
                 لقد أتممت دراسة أساسيات العقيدة والطهارت والصلوات والأخلاق والآداب، واجتزت جميع تحديات الفهم بنجاح. أنت الآن مهيأ للانتقال للمسارات المتقدمة.
               </span>
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-10">
-              <Button size="lg" className="rounded-2xl px-12 h-20 text-2xl font-black bg-zinc-950 text-white hover:bg-zinc-900 shadow-2xl" asChild>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
+              <Button size="lg" className="bento-lime-pill rounded-full px-10 h-14 text-lg font-black shadow-lg" asChild>
                 <Link href="/lectures">ابدأ المسار المتقدم</Link>
               </Button>
               <Button 
                 size="lg" 
                 variant="outline" 
-                className="rounded-2xl px-12 h-20 text-2xl font-black border-black/20 bg-transparent text-black hover:bg-black/10 transition-all" 
+                className="rounded-full px-10 h-14 text-lg font-black border-white/25 bg-white/10 text-white hover:bg-white/20 transition-all" 
                 onClick={() => setShowCertificate(true)}
               >
                 تحميل شهادة الإنجاز والإجازة
@@ -911,33 +896,33 @@ export default function EssentialsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-2xl flex items-center justify-center p-4 md:p-8 overflow-y-auto"
+            className="fixed inset-0 z-[120] bg-black/70 backdrop-blur-xl flex items-center justify-center p-4 md:p-8 overflow-y-auto"
           >
-            <div className="max-w-4xl w-full bg-zinc-950 border border-white/10 rounded-[3rem] p-8 md:p-12 space-y-8 relative shadow-3xl text-right my-8 print:border-none print:bg-white print:text-black print:p-0 print:my-0">
+            <div className="max-w-4xl w-full bg-card text-foreground border border-border rounded-[28px] p-6 md:p-10 space-y-6 relative shadow-2xl text-right my-8 print:border-none print:bg-white print:text-black print:p-0 print:my-0">
               <div className="absolute top-6 left-6 z-[130] print:hidden">
                 <Button 
-                  variant="ghost" 
+                  variant="outline" 
                   onClick={() => setShowCertificate(false)} 
-                  className="rounded-full w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 text-white hover:bg-white/10"
+                  className="rounded-full w-11 h-11 flex items-center justify-center"
                 >
                   ✕
                 </Button>
               </div>
 
               <div className="space-y-4 print:hidden">
-                <h3 className="text-3xl font-black text-white">تحميل إجازتك العلمية الشرفية</h3>
-                <p className="text-white/50 text-sm">أدخل اسمك الكريم في الحقل أدناه ليتم وضعه على الشهادة تلقائياً، ثم قم بطباعتها أو حفظها كملف PDF.</p>
-                <div className="flex gap-4 items-center">
+                <h3 className="text-2xl sm:text-3xl font-black text-foreground">تحميل إجازتك العلمية الشرفية</h3>
+                <p className="text-muted-foreground text-sm">أدخل اسمك الكريم في الحقل أدناه ليتم وضعه على الشهادة تلقائياً، ثم قم بطباعتها أو حفظها كملف PDF.</p>
+                <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                   <input
                     type="text"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="اكتب اسمك الثلاثي هنا..."
-                    className="flex-1 bg-white/5 border border-white/10 rounded-2xl h-14 px-6 text-lg font-bold text-white focus:outline-none focus:border-primary transition-all"
+                    className="flex-1 bg-muted/40 border border-border rounded-full h-12 px-5 text-base font-bold text-foreground focus:outline-none focus:border-primary transition-all"
                   />
                   <Button 
                     onClick={() => window.print()} 
-                    className="rounded-2xl h-14 px-8 font-black bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-black flex items-center gap-2"
+                    className="bento-lime-pill rounded-full h-12 px-7 font-black flex items-center justify-center gap-2"
                   >
                     <Printer className="w-5 h-5" />
                     طباعة الشهادة
@@ -945,52 +930,52 @@ export default function EssentialsPage() {
                 </div>
               </div>
 
-              {/* 📜 The Certificate Design Block */}
-              <div id="certificate-print-area" className="border-8 border-double border-yellow-500/40 p-8 md:p-14 bg-gradient-to-b from-[#0b0c10] to-[#12131a] rounded-[2rem] text-center space-y-8 relative overflow-hidden shadow-2xl print:bg-white print:text-black print:border-yellow-600 print:rounded-none print:shadow-none">
+              {/* 📜 The Certificate Design Block (Intentional Deep Emerald Diploma Theme) */}
+              <div id="certificate-print-area" className="border-8 border-double border-amber-400/50 p-8 md:p-12 bg-gradient-to-b from-[#0D2E22] to-[#081C15] text-white rounded-[24px] text-center space-y-7 relative overflow-hidden shadow-2xl print:bg-white print:text-black print:border-yellow-600 print:rounded-none print:shadow-none">
                 {/* Islamic Calligraphic Background Seal */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none text-[30vw] font-headline select-none text-yellow-500 print:text-black/5">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none text-[26vw] font-headline select-none text-amber-300 print:text-black/5">
                   العلم
                 </div>
 
-                <div className="flex items-center justify-between border-b border-yellow-500/20 pb-6 print:border-yellow-600/30">
-                  <span className="text-xs font-black text-yellow-500/60 uppercase tracking-widest font-mono">ID: {completed.length}/{totalItems}-ESS</span>
+                <div className="flex items-center justify-between border-b border-amber-400/20 pb-5 print:border-yellow-600/30">
+                  <span className="text-xs font-black text-[#BFEF45] uppercase tracking-widest font-mono print:text-yellow-700">ID: {completed.length}/{totalItems}-ESS</span>
                   <div className="text-right">
                     <h4 className="text-xl font-black text-white font-headline tracking-wide print:text-black">منصة وقفة</h4>
-                    <p className="text-[10px] text-white/40 font-bold print:text-black/40">تنمية وتأهيل المسلم المعاصر</p>
+                    <p className="text-[11px] text-white/60 font-bold print:text-black/50">تنمية وتأهيل المسلم المعاصر</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <span className="inline-flex p-4 rounded-full bg-yellow-500/10 text-yellow-400 animate-pulse print:bg-yellow-600/10 print:text-yellow-700">
-                    <GraduationCap className="w-16 h-16" />
+                  <span className="inline-flex p-4 rounded-full bg-amber-400/15 text-amber-300 print:bg-yellow-600/10 print:text-yellow-700">
+                    <GraduationCap className="w-14 h-14" />
                   </span>
-                  <h2 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500 font-headline tracking-wide leading-normal print:bg-none print:text-yellow-700">
+                  <h2 className="text-3xl md:text-5xl font-black text-amber-300 font-headline tracking-wide leading-normal print:text-yellow-700">
                     شهادة إجازة وإنجاز
                   </h2>
                 </div>
 
-                <div className="space-y-6 max-w-2xl mx-auto py-6">
-                  <p className="text-lg md:text-xl text-white/60 font-semibold print:text-black/60">يَشهد مجلس إدارة منصة وقفة العلمية بأن طالب العلم:</p>
-                  <h3 className="text-4xl md:text-6xl font-black font-headline text-white border-b-2 border-dashed border-yellow-500/30 py-4 max-w-xl mx-auto print:text-black print:border-black/30">
+                <div className="space-y-5 max-w-2xl mx-auto py-4">
+                  <p className="text-base md:text-xl text-white/75 font-semibold print:text-black/60">يَشهد مجلس إدارة منصة وقفة العلمية بأن طالب العلم:</p>
+                  <h3 className="text-3xl md:text-5xl font-black font-headline text-white border-b-2 border-dashed border-amber-400/40 py-3 max-w-xl mx-auto print:text-black print:border-black/30">
                     {studentName || "طالب العلم"}
                   </h3>
-                  <p className="text-lg md:text-xl text-white/70 leading-relaxed font-semibold print:text-black/70">
+                  <p className="text-base md:text-lg text-white/80 leading-relaxed font-semibold print:text-black/70">
                     قد أتم بنجاح دراسة واجتياز اختبارات منهج <br/>
-                    <strong className="text-yellow-400 font-black text-2xl print:text-yellow-700">"ما لا يسع المسلم جهله"</strong> <br/>
+                    <strong className="text-[#BFEF45] font-black text-xl print:text-yellow-700">"ما لا يسع المسلم جهله"</strong> <br/>
                     والذي يشتمل على الأصول المقررة في: العقيدة الإسلامية الصحيحة، فقه الطهارة الكبرى والصغرى، فقه أركان الصلاة ومبطلاتها، والآداب والأخلاق الشرعية والمعاملات الحسنة.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 pt-10 border-t border-yellow-500/20 max-w-xl mx-auto print:border-yellow-600/30">
+                <div className="grid grid-cols-2 pt-8 border-t border-amber-400/20 max-w-xl mx-auto print:border-yellow-600/30">
                   <div className="flex flex-col items-center">
-                    <span className="text-xs text-white/40 font-bold print:text-black/40">تاريخ الإجازة</span>
+                    <span className="text-xs text-white/60 font-bold print:text-black/50">تاريخ الإجازة</span>
                     <span className="text-sm font-black text-white mt-1 print:text-black">
                       {new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })}
                     </span>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="text-xs text-white/40 font-bold print:text-black/40">الختم والمصادقة</span>
-                    <div className="w-16 h-16 rounded-full border-4 border-double border-yellow-500/40 flex items-center justify-center bg-yellow-500/10 text-yellow-500 font-headline font-black text-sm rotate-12 mt-2 animate-spin-slow print:border-yellow-600 print:text-yellow-700">
+                    <span className="text-xs text-white/60 font-bold print:text-black/50">الختم والمصادقة</span>
+                    <div className="w-16 h-16 rounded-full border-4 border-double border-amber-400/50 flex items-center justify-center bg-amber-400/15 text-amber-300 font-headline font-black text-sm rotate-12 mt-2 print:border-yellow-600 print:text-yellow-700">
                       معتمد
                     </div>
                   </div>

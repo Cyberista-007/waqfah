@@ -273,7 +273,7 @@ const LectureCardComponent = ({
 
   return (
     <TooltipProvider delayDuration={100}>
-      <article className="relative w-full group flex flex-col">
+      <article className="relative w-full h-full group flex flex-col rounded-[22px] bg-card border border-border p-2.5 shadow-[0_6px_22px_-8px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_22px_-8px_rgba(0,0,0,0.3)] hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(15,23,42,0.09)] transition-all duration-200">
         {/* Thumbnail */}
         <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-muted">
           <Link
@@ -321,14 +321,14 @@ const LectureCardComponent = ({
 
           {/* Top-right Audio-only indicator */}
           {!videoId && (
-            <div className="absolute top-2.5 right-2.5 z-30 flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md pointer-events-none bg-primary text-primary-foreground">
+            <div className="absolute top-2.5 right-2.5 z-30 flex items-center gap-1 text-[10px] font-black px-2.5 py-0.5 rounded-full pointer-events-none bg-primary text-primary-foreground shadow-sm">
               <span>🎧 صوت</span>
             </div>
           )}
 
           {/* Optional New badge top-left */}
           {isNew && (
-            <div className="absolute top-2.5 left-2.5 z-30 px-2 py-0.5 bg-primary text-primary-foreground text-[10px] font-black rounded-md pointer-events-none">
+            <div className="absolute top-2.5 left-2.5 z-30 px-2.5 py-0.5 bento-lime-pill text-[10px] font-black rounded-full pointer-events-none shadow-sm">
               جديد
             </div>
           )}
@@ -336,11 +336,10 @@ const LectureCardComponent = ({
           {/* Duration badge */}
           {lecture.duration > 0 && (
             <div
-              className="absolute bottom-2.5 left-2.5 z-30 text-[11px] font-bold px-2.5 py-0.5 rounded-lg tabular-nums pointer-events-none shadow-sm"
+              className="absolute bottom-2.5 left-2.5 z-30 text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums pointer-events-none shadow-sm"
               style={{
                 backgroundColor: 'rgba(9, 9, 11, 0.84)',
                 color: '#ffffff',
-                borderRadius: '8px',
               }}
             >
               {formatDuration(lecture.duration)}
@@ -359,7 +358,7 @@ const LectureCardComponent = ({
         </div>
 
         {/* Clean Info Below Thumbnail */}
-        <div className="mt-3 px-0.5 flex items-start justify-between gap-2.5">
+        <div className="mt-3 px-1 pb-1 flex items-start justify-between gap-2.5">
           {/* Channel / Program Logo */}
           {lecture.programSlug && (
             <Link

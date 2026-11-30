@@ -122,8 +122,8 @@ export function VerseOfTheDay() {
   return (
     <section className="container px-4 sm:px-6 lg:px-12 py-8 md:py-12">
       <div className="max-w-4xl mx-auto">
-        {/* Clean Editorial Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-muted/60 border border-border rounded-full mb-7 max-w-lg mx-auto">
+        {/* Clean Bento Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-card border border-border rounded-full mb-7 max-w-lg mx-auto shadow-sm">
           {[
             { id: 'verse', label: 'آية اليوم', icon: Sparkles },
             { id: 'hadith', label: 'حديث اليوم', icon: BookOpen },
@@ -138,10 +138,10 @@ export function VerseOfTheDay() {
                 type="button"
                 onClick={() => setActiveTab(tab.id as any)}
                 className={cn(
-                  'flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-colors cursor-pointer',
+                  'flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
                   isActive
                     ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                 )}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -151,14 +151,14 @@ export function VerseOfTheDay() {
           })}
         </div>
 
-        <div className="relative p-7 sm:p-10 md:p-12 rounded-2xl border border-border bg-card shadow-sm">
+        <div className="bento-card relative p-7 sm:p-10 md:p-12 rounded-[26px]">
           <div className="flex flex-col items-center text-center">
-            <div className="w-11 h-11 rounded-xl bg-muted border border-border flex items-center justify-center mb-5">
+            <div className="w-12 h-12 rounded-2xl bento-pastel-mint border flex items-center justify-center mb-5">
               <Quote className={cn('w-5 h-5', item.accent)} />
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-muted border border-border text-muted-foreground text-[11px] font-black mb-5">
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bento-pastel-mint border text-[11px] font-black mb-5">
+              <Sparkles className="w-3.5 h-3.5" />
               {activeTab === 'verse' && 'آيةٌ تتدبّرها اليَوْم'}
               {activeTab === 'hadith' && 'حديثٌ شريف نقتدي به'}
               {activeTab === 'dua' && 'دعاءٌ مأثور نرجوه'}

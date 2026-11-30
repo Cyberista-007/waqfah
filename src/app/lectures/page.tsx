@@ -201,40 +201,40 @@ function LecturesListPageClient() {
   return (
     <div className="min-h-screen pb-20" dir="rtl">
       <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-8">
-        {/* ── 1. CLEAN PAGE HEADER ── */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/60">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
+        {/* ── 1. BENTO SPOTLIGHT HEADER ── */}
+        <header className="bento-spotlight p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 relative z-10">
+            <div className="bento-lime-pill inline-flex items-center gap-2 px-3.5 py-1 text-xs font-black">
               <Sparkles className="w-3.5 h-3.5" />
               <span>مكتبة وقفة الصوتية والمرئية</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-foreground tracking-tight">
-              مكتبة <span className="text-primary">المحاضرات</span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
+              مكتبة <span className="text-[#BFEF45]">المحاضرات</span>
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
+            <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               تصفح جميع الدروس العلمية والمحاضرات الصوتية والمرئية لنخبة من العلماء والدعاة.
             </p>
           </div>
 
           {/* Live Stats Pills */}
-          <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-              <Clapperboard className="w-4 h-4 text-primary" />
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold relative z-10 tabular-nums">
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <Clapperboard className="w-4 h-4 text-[#BFEF45]" />
               <span>{allLectures?.length || 0} محاضرة</span>
             </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-              <ListVideo className="w-4 h-4 text-emerald-500" />
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <ListVideo className="w-4 h-4 text-[#BFEF45]" />
               <span>{allSeries?.length || 0} سلسلة</span>
             </div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-              <Clock className="w-4 h-4 text-amber-500" />
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <Clock className="w-4 h-4 text-[#BFEF45]" />
               <span>{totalHours}+ ساعة علم</span>
             </div>
           </div>
         </header>
 
         {/* ── 2. SEARCH & FILTER TOOLBAR ── */}
-        <section className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-3.5 md:p-4 shadow-sm space-y-3">
+        <section className="bento-card p-4 sm:p-5 space-y-3">
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1 lg:max-w-md">
@@ -280,7 +280,7 @@ function LecturesListPageClient() {
               </div>
 
               {/* Sort Segmented Control */}
-              <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-xl overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full overflow-x-auto no-scrollbar">
                 {[
                   { value: "newest", label: "الأحدث" },
                   { value: "most_popular", label: "الأكثر مشاهدة" },
@@ -292,7 +292,7 @@ function LecturesListPageClient() {
                       key={option.value}
                       onClick={() => handleFilterChange("sort", option.value)}
                       className={cn(
-                        "relative px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap flex-1 sm:flex-none text-center",
+                        "relative px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap flex-1 sm:flex-none text-center",
                         isActive
                           ? "text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
@@ -301,7 +301,7 @@ function LecturesListPageClient() {
                       {isActive && (
                         <motion.div
                           layoutId="activeSortTab"
-                          className="absolute inset-0 bg-primary rounded-lg shadow-sm"
+                          className="absolute inset-0 bg-primary rounded-full shadow-sm"
                           transition={{ type: "spring", stiffness: 400, damping: 30 }}
                         />
                       )}

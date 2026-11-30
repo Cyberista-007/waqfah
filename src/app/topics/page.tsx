@@ -42,19 +42,19 @@ export default function TopicsPage() {
   }, [topics, searchQuery]);
 
   return (
-    <div className="min-h-screen pb-20" dir={isRtl ? 'rtl' : 'ltr'}>
-      <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-8">
-        {/* Clean Header */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/60">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
+    <div className="min-h-screen bg-background text-foreground pb-20" dir={isRtl ? 'rtl' : 'ltr'}>
+      <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-6">
+        {/* Bento Spotlight Header */}
+        <header className="bento-spotlight rounded-[24px] md:rounded-[28px] p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-3 relative z-10">
+            <div className="bento-lime-pill inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black">
               <Layers className="w-3.5 h-3.5" />
               <span>{t('التصنيفات والموضوعات', 'Topics & Pathways')}</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-foreground tracking-tight">
-              {t('مسارات', 'Learning')} <span className="text-primary">{t('التعلم', 'Topics')}</span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
+              {t('مسارات', 'Learning')} <span className="text-[#BFEF45]">{t('التعلم', 'Topics')}</span>
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
+            <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
                 'رحلات معرفية منظمة في شتى العلوم الشرعية وبناء الشخصية المسلمة.',
                 'Organized knowledge pathways across Islamic sciences and spiritual growth.'
@@ -62,19 +62,19 @@ export default function TopicsPage() {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground text-xs font-bold shadow-sm self-start md:self-auto">
-            <Route className="w-4 h-4 text-primary" />
+          <div className="relative z-10 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md text-white text-xs font-bold self-start md:self-auto">
+            <Route className="w-4 h-4 text-[#BFEF45]" />
             <span>{topics?.length || 0} {t('مسار وموضوع', 'Topics')}</span>
           </div>
         </header>
 
         {/* Search Bar */}
-        <section className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-3.5 md:p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <section className="bento-card rounded-[22px] p-3.5 md:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 sm:max-w-md">
             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
               placeholder={t('ابحث في الموضوعات...', 'Search topics...')}
-              className="pr-10 pl-9 h-11 bg-background border-border rounded-xl text-sm font-medium"
+              className="pr-10 pl-9 h-11 bg-muted/40 border-border rounded-full text-sm font-medium"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -87,7 +87,7 @@ export default function TopicsPage() {
               </button>
             )}
           </div>
-          <div className="text-xs text-muted-foreground font-semibold px-1">
+          <div className="text-xs text-muted-foreground font-semibold px-2">
             {t('المعروض:', 'Showing:')} <strong className="text-foreground">{filteredTopics.length}</strong>
           </div>
         </section>
@@ -103,7 +103,7 @@ export default function TopicsPage() {
                 <Link
                   key={topic.id}
                   href={`/topics/${topic.slug}`}
-                  className="group flex flex-col rounded-2xl overflow-hidden bg-card/80 border border-border hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg"
+                  className="bento-card group flex flex-col rounded-[24px] overflow-hidden"
                 >
                   <div className="relative aspect-video overflow-hidden bg-muted">
                     <Image
@@ -114,14 +114,14 @@ export default function TopicsPage() {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                    <div className="absolute top-2.5 right-2.5 bg-black/60 backdrop-blur-md border border-white/15 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                      <Sparkles className="w-3 h-3 text-amber-400" />
-                      <span className="text-[10px] font-bold text-white">{t('مسار علمي', 'Pathway')}</span>
+                    <div className="bento-lime-pill absolute top-3 right-3 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                      <Sparkles className="w-3 h-3" />
+                      <span className="text-[10px] font-black">{t('مسار علمي', 'Pathway')}</span>
                     </div>
                   </div>
 
                   <div className="p-4 flex-1 flex flex-col gap-2">
-                    <h2 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                    <h2 className="text-lg font-black text-foreground group-hover:text-primary transition-colors line-clamp-1">
                       {topic.name}
                     </h2>
                     {topic.description && (
@@ -130,12 +130,14 @@ export default function TopicsPage() {
                       </p>
                     )}
 
-                    <div className="mt-auto pt-3 border-t border-border/50 flex items-center justify-between text-xs">
+                    <div className="mt-auto pt-3 border-t border-border/60 flex items-center justify-between text-xs">
                       <span className="inline-flex items-center gap-1.5 font-bold text-primary">
                         <GraduationCap className="w-3.5 h-3.5" />
                         <span>{t('استعراض المحتوى', 'Explore topic')}</span>
                       </span>
-                      <Route className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                      <span className="bento-arrow-btn w-7 h-7">
+                        <Route className="w-3.5 h-3.5" />
+                      </span>
                     </div>
                   </div>
                 </Link>
@@ -143,7 +145,7 @@ export default function TopicsPage() {
             })}
           </div>
         ) : (
-          <div className="text-center py-20 bg-card/50 border border-dashed border-border rounded-3xl space-y-4">
+          <div className="bento-card text-center py-20 border-dashed rounded-[28px] space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-muted flex items-center justify-center">
               <Layers className="w-7 h-7 text-muted-foreground" />
             </div>
@@ -151,7 +153,7 @@ export default function TopicsPage() {
               {searchQuery ? t('لا توجد موضوعات مطابقة', 'No matching topics') : t('لا توجد موضوعات مضافة حالياً', 'No topics available yet')}
             </p>
             {searchQuery && (
-              <Button variant="outline" onClick={() => setSearchQuery('')} className="rounded-xl font-bold">
+              <Button variant="outline" onClick={() => setSearchQuery('')} className="rounded-full font-bold">
                 {t('مسح البحث', 'Clear search')}
               </Button>
             )}

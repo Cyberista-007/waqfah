@@ -759,8 +759,8 @@ export default function FloatingVideoPlayer() {
                     isExpanded
                         ? "fixed inset-0 z-[100] flex flex-col bg-background/95 backdrop-blur-2xl p-4 sm:p-6 md:p-8 overflow-y-auto"
                         : cn(
-                              "z-[100] bg-[#0a0a0a] rounded-2xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.9)] group select-none transition-shadow duration-300",
-                              activeHandle === 'move' ? "cursor-grabbing shadow-[0_35px_80px_rgba(0,0,0,1)]" : "cursor-grab shadow-2xl"
+                              "z-[100] bg-[#0a0a0a] rounded-[24px] border border-white/15 overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.85)] group select-none transition-shadow duration-300",
+                              activeHandle === 'move' ? "cursor-grabbing shadow-[0_35px_80px_rgba(0,0,0,0.95)]" : "cursor-grab shadow-2xl"
                           )
                 )}
                 onMouseDown={!isExpanded ? (e) => handleResizeStart(e, 'move') : undefined}

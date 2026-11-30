@@ -629,22 +629,23 @@ export default function MemorizePage() {
   const activeVerse = selectedMatn.verses[activeVerseIndex];
 
   return (
-    <div className="min-h-screen text-foreground py-10 px-4 md:px-8 max-w-6xl mx-auto" dir="rtl">
-      {/* Header */}
-      <header className="text-center mb-10 space-y-3 pb-6 border-b border-border/60">
-        <div className="inline-flex p-3 rounded-2xl bg-primary/10 border border-primary/20 text-primary">
-          <BookOpen className="h-8 w-8 text-primary" />
+    <div className="min-h-screen bg-background text-foreground py-8 px-4 md:px-8 max-w-6xl mx-auto space-y-8" dir="rtl">
+      {/* Bento Spotlight Header */}
+      <header className="bento-spotlight rounded-[28px] p-6 sm:p-8 text-center space-y-3">
+        <div className="bento-lime-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black relative z-10">
+          <BookOpen className="h-4 w-4" />
+          <span>التحفيظ المنهجي للمتون</span>
         </div>
-        <h1 className="text-3xl md:text-5xl font-black font-headline text-foreground">
-          حافظ وقارئ المتون التفاعلي
+        <h1 className="text-3xl md:text-5xl font-black font-headline text-white relative z-10">
+          حافظ وقارئ <span className="text-[#BFEF45]">المتون التفاعلي</span>
         </h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+        <p className="text-white/80 max-w-2xl mx-auto text-sm md:text-base leading-relaxed relative z-10">
           أداة حفظ مرنة وصوتية لتعلم المنظومات والمتون الشرعية، تدعم إخفاء الشطور لاختبار الحفظ، التكرار، والوقوف على غريب الألفاظ.
         </p>
       </header>
 
       {/* Matn Selection Bar */}
-      <div className="flex flex-wrap gap-4 justify-center mb-10">
+      <div className="flex flex-wrap gap-3 justify-center">
         {matnsData.map((matn) => {
           const isSelected = selectedMatn.id === matn.id;
           const prog = getMatnProgress(matn);
@@ -657,24 +658,24 @@ export default function MemorizePage() {
                 setActiveVerseIndex(0);
               }}
               className={cn(
-                "py-4 px-6 rounded-2xl border transition-all duration-300 text-right flex flex-col gap-1.5 relative overflow-hidden group min-w-[200px]",
+                "bento-card py-4 px-5 rounded-[20px] transition-all duration-300 text-right flex flex-col gap-1.5 relative overflow-hidden group min-w-[210px]",
                 isSelected 
-                  ? "border-primary bg-primary/5 text-white" 
-                  : "border-white/5 bg-white/[0.01] text-muted-foreground hover:border-white/10 hover:bg-white/[0.02]"
+                  ? "border-primary bg-primary/10 shadow-sm" 
+                  : "hover:border-primary/40"
               )}
             >
-              <div className="flex justify-between items-center w-full">
-                <span className="font-black text-sm text-white group-hover:text-amber-400 transition-colors">
+              <div className="flex justify-between items-center w-full gap-2">
+                <span className={cn("font-black text-sm transition-colors", isSelected ? "text-primary" : "text-foreground group-hover:text-primary")}>
                   {matn.title}
                 </span>
-                <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded-full text-muted-foreground">
+                <span className={cn("text-[10px] px-2.5 py-0.5 rounded-full font-bold", isSelected ? "bento-lime-pill" : "bg-muted text-muted-foreground")}>
                   {matn.category}
                 </span>
               </div>
-              <span className="text-[10px] text-muted-foreground">{matn.author}</span>
+              <span className="text-[11px] text-muted-foreground">{matn.author}</span>
               
               {/* Progress bar */}
-              <div className="w-full bg-white/5 h-1 rounded-full mt-2 overflow-hidden">
+              <div className="w-full bg-muted h-1.5 rounded-full mt-2 overflow-hidden">
                 <div 
                   className="bg-emerald-500 h-full transition-all duration-500" 
                   style={{ width: `${prog}%` }}
@@ -686,23 +687,23 @@ export default function MemorizePage() {
       </div>
 
       {/* Main Study Arena */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* Playback & Study Dashboard */}
         <div className="lg:col-span-8 space-y-6">
           
           {/* Header Info & Audio Player */}
-          <div className="glass-card rounded-[2.5rem] p-6 border border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="bento-card rounded-[24px] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="space-y-1">
-              <h3 className="text-xl font-black text-white">{selectedMatn.title}</h3>
+              <h3 className="text-xl font-black text-foreground">{selectedMatn.title}</h3>
               <p className="text-muted-foreground text-xs font-semibold">{selectedMatn.description}</p>
             </div>
             
             {/* Audio Controls */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 onClick={handleRestartAudio}
-                className="p-3 rounded-xl bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-colors"
+                className="p-3 rounded-full bg-muted/50 border border-border text-foreground hover:bg-muted transition-colors"
                 title="إعادة تشغيل الصوت"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -710,7 +711,7 @@ export default function MemorizePage() {
               
               <button
                 onClick={handleAudioPlayToggle}
-                className="py-3 px-6 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center gap-2 shadow-glow-primary-sm hover:opacity-90 transition-opacity"
+                className="bento-lime-pill py-2.5 px-5 rounded-full font-black text-xs flex items-center gap-2 shadow-sm hover:opacity-95 transition-opacity"
               >
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 <span>{isPlaying ? 'إيقاف مؤقت' : 'استماع للمنظومة'}</span>
@@ -720,13 +721,13 @@ export default function MemorizePage() {
 
           {/* Verses Arena */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-white/5 pb-4">
-              <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                <ListMusic className="h-5 w-5 text-amber-500" /> قائمة أبيات النظم:
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+              <h4 className="text-lg font-black text-foreground flex items-center gap-2">
+                <ListMusic className="h-5 w-5 text-primary" /> قائمة أبيات النظم:
               </h4>
 
               {/* Hide/Show Mode selectors */}
-              <div className="flex items-center bg-white/5 border border-white/5 p-1 rounded-xl gap-1">
+              <div className="flex items-center bg-muted/40 border border-border p-1 rounded-full gap-1">
                 {[
                   { mode: 'show', label: 'إظهار الكل', icon: Eye },
                   { mode: 'hideFirst', label: 'إخفاء الصدر', icon: EyeOff },
@@ -737,10 +738,10 @@ export default function MemorizePage() {
                     key={item.mode}
                     onClick={() => setHideMode(item.mode as any)}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center gap-1.5",
+                      "px-3 py-1.5 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5",
                       hideMode === item.mode 
-                        ? "bg-primary text-primary-foreground font-black" 
-                        : "text-muted-foreground hover:text-white"
+                        ? "bento-lime-pill font-black shadow-sm" 
+                        : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     <item.icon className="w-3.5 h-3.5" />
@@ -761,15 +762,15 @@ export default function MemorizePage() {
                     key={verse.number}
                     onClick={() => setActiveVerseIndex(index)}
                     className={cn(
-                      "p-5 rounded-2xl border transition-all duration-300 relative overflow-hidden flex flex-col gap-4 cursor-pointer",
+                      "bento-card p-5 rounded-[22px] transition-all duration-300 relative overflow-hidden flex flex-col gap-4 cursor-pointer",
                       isActive 
-                        ? "border-primary bg-primary/[0.03] shadow-lg scale-[1.01]" 
-                        : "border-white/5 bg-white/[0.01] hover:border-white/10 hover:bg-white/[0.02]"
+                        ? "border-primary bg-primary/5 shadow-md" 
+                        : "hover:border-primary/40"
                     )}
                   >
                     {/* Verse numbers and controls */}
-                    <div className="flex justify-between items-center w-full border-b border-white/5 pb-2 text-[10px] text-muted-foreground">
-                      <span className="font-bold font-mono">البيت رقم {verse.number}</span>
+                    <div className="flex justify-between items-center w-full border-b border-border/60 pb-2.5 text-[11px] text-muted-foreground">
+                      <span className="font-bold font-mono text-primary">البيت رقم {verse.number}</span>
                       
                       <button
                         onClick={(e) => {
@@ -777,19 +778,19 @@ export default function MemorizePage() {
                           toggleVerseMemorized(verse.number);
                         }}
                         className={cn(
-                          "px-3 py-1 rounded-full text-[10px] font-bold border transition-colors flex items-center gap-1",
+                          "px-3 py-1 rounded-full text-[11px] font-bold border transition-colors flex items-center gap-1",
                           isDone 
-                            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
-                            : "bg-white/5 border-white/10 text-muted-foreground hover:border-white/20 hover:text-white"
+                            ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400" 
+                            : "bg-muted/50 border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
                         )}
                       >
-                        <CheckCircle className="w-3 h-3" />
+                        <CheckCircle className="w-3.5 h-3.5" />
                         <span>{isDone ? 'تم الحفظ' : 'تعليم كمحفوظ'}</span>
                       </button>
                     </div>
 
                     {/* The Poem Verse Columns */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-center text-lg md:text-xl font-bold py-2 text-white leading-loose relative">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-center text-lg md:text-xl font-bold py-2 text-foreground leading-loose relative">
                       
                       {/* First Half (الصدر) */}
                       <div className="relative group">
@@ -800,8 +801,8 @@ export default function MemorizePage() {
                           {verse.firstHalf}
                         </span>
                         {(hideMode === 'hideFirst' || hideMode === 'hideAll') && (
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40 group-hover:opacity-0 transition-opacity">
-                            <span className="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded text-muted-foreground">انقر للاستكشاف</span>
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-60 group-hover:opacity-0 transition-opacity">
+                            <span className="text-[10px] bg-muted border border-border px-2.5 py-0.5 rounded-full text-muted-foreground">انقر للاستكشاف</span>
                           </div>
                         )}
                       </div>
@@ -815,8 +816,8 @@ export default function MemorizePage() {
                           {verse.secondHalf}
                         </span>
                         {(hideMode === 'hideSecond' || hideMode === 'hideAll') && (
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40 group-hover:opacity-0 transition-opacity">
-                            <span className="text-[10px] bg-white/5 border border-white/10 px-2 py-0.5 rounded text-muted-foreground">انقر للاستكشاف</span>
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-60 group-hover:opacity-0 transition-opacity">
+                            <span className="text-[10px] bg-muted border border-border px-2.5 py-0.5 rounded-full text-muted-foreground">انقر للاستكشاف</span>
                           </div>
                         )}
                       </div>
@@ -834,31 +835,31 @@ export default function MemorizePage() {
 
         {/* Info & Meanings Sidebar */}
         <div className="lg:col-span-4">
-          <div className="glass-card rounded-[2.5rem] p-6 border border-white/5 space-y-6 text-right sticky top-6">
+          <div className="bento-card rounded-[24px] p-6 space-y-5 text-right sticky top-6">
             
-            <div className="flex items-center gap-2.5 pb-4 border-b border-white/5">
-              <Info className="h-5 w-5 text-amber-500" />
-              <h4 className="text-lg font-black text-white">معاني وإيضاح البيت</h4>
+            <div className="flex items-center gap-2.5 pb-4 border-b border-border">
+              <Info className="h-5 w-5 text-primary" />
+              <h4 className="text-lg font-black text-foreground">معاني وإيضاح البيت</h4>
             </div>
 
             {/* General meaning */}
             <div className="space-y-2">
-              <span className="text-[10px] font-bold text-muted-foreground block">المعنى العام للبيت:</span>
-              <p className="text-white/80 text-sm leading-relaxed font-semibold">
+              <span className="text-[11px] font-bold text-muted-foreground block">المعنى العام للبيت:</span>
+              <p className="text-foreground/90 text-sm leading-relaxed font-semibold">
                 {activeVerse.meaning}
               </p>
             </div>
 
             {/* Vocabulary meaning */}
-            <div className="space-y-4 pt-2">
-              <span className="text-[10px] font-bold text-muted-foreground block">غريب الألفاظ والمفردات:</span>
+            <div className="space-y-3 pt-2">
+              <span className="text-[11px] font-bold text-muted-foreground block">غريب الألفاظ والمفردات:</span>
               
               {activeVerse.vocabulary && activeVerse.vocabulary.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {activeVerse.vocabulary.map((vocab, i) => (
-                    <div key={i} className="p-3.5 rounded-xl bg-white/[0.01] border border-white/5 space-y-1">
-                      <span className="text-xs font-black text-amber-400 block">{vocab.word}</span>
-                      <p className="text-muted-foreground text-[11px] leading-relaxed">
+                    <div key={i} className="p-3.5 rounded-2xl bg-muted/40 border border-border space-y-1">
+                      <span className="text-xs font-black text-primary block">{vocab.word}</span>
+                      <p className="text-muted-foreground text-xs leading-relaxed">
                         {vocab.meaning}
                       </p>
                     </div>
@@ -870,10 +871,10 @@ export default function MemorizePage() {
             </div>
 
             {/* Quick helper tip */}
-            <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/10 text-amber-400/90 text-xs leading-relaxed flex items-start gap-3">
-              <Sparkles className="w-5 h-5 flex-shrink-0 mt-0.5 animate-pulse" />
+            <div className="bento-pastel-mint p-4 rounded-2xl border border-emerald-500/20 text-foreground text-xs leading-relaxed flex items-start gap-3">
+              <Sparkles className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold block mb-1">نصيحة الحفظ المنهجي:</span>
+                <span className="font-black text-primary block mb-1">نصيحة الحفظ المنهجي:</span>
                 كرر قراءة البيت 5 مرات مع إغماض عينيك، ثم قم بتفعيل "إخفاء الشطور" واختبر نفسك حتى تتقنه تماماً قبل الانتقال للبيت التالي.
               </div>
             </div>

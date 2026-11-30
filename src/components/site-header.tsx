@@ -237,10 +237,10 @@ export function SiteHeader() {
       >
         <div
           className={cn(
-            "mx-auto transition-all duration-200",
+            "mx-auto transition-all duration-200 backdrop-blur-md",
             scrolled
-              ? "max-w-[1440px] rounded-2xl border border-border bg-background/95 shadow-md px-3 sm:px-5"
-              : "w-full border-b border-border/80 bg-background/95 px-3 sm:px-8"
+              ? "max-w-[1440px] rounded-[22px] border border-border bg-card/95 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.1)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.45)] px-3 sm:px-5"
+              : "w-full border-b border-border/80 bg-card/90 px-3 sm:px-8"
           )}
         >
           <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3">
@@ -251,7 +251,7 @@ export function SiteHeader() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-9 w-9 rounded-xl border-border/80 bg-card/60 hover:bg-muted hover:border-primary/40 hover:text-primary shrink-0"
+                    className="h-9 w-9 rounded-full border-border bg-background/80 hover:bg-muted hover:border-primary/40 hover:text-primary shrink-0"
                     aria-label={t("فتح القائمة الجانبية للتنقل", "Open navigation menu")}
                   >
                     <Menu className="h-4 w-4" />
@@ -398,19 +398,22 @@ export function SiteHeader() {
                 href="/"
                 className="flex items-center gap-2 shrink-0 whitespace-nowrap group"
               >
-                <span className="text-2xl font-black font-headline tracking-tight text-foreground group-hover:text-primary transition-colors">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-base shadow-sm group-hover:scale-105 transition-transform">
+                  و
+                </span>
+                <span className="text-xl sm:text-2xl font-black font-headline tracking-tight text-foreground group-hover:text-primary transition-colors">
                   {t("وقفة", "WAQFAH")}
                 </span>
               </Link>
 
               {/* Back & Forward Navigation Controls (Desktop/Tablet) */}
-              <div className="hidden sm:flex items-center rounded-xl border border-border/80 bg-muted/40 p-0.5 shrink-0">
+              <div className="hidden sm:flex items-center rounded-full border border-border bg-muted/50 p-0.5 shrink-0">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   onClick={() => router.back()}
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary hover:bg-background"
+                  className="h-8 w-8 rounded-full text-muted-foreground hover:text-primary hover:bg-card"
                   title={t("رجوع", "Back")}
                   aria-label={t("رجوع", "Back")}
                 >
@@ -421,7 +424,7 @@ export function SiteHeader() {
                   variant="ghost"
                   size="icon"
                   onClick={() => router.forward()}
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary hover:bg-background"
+                  className="h-8 w-8 rounded-full text-muted-foreground hover:text-primary hover:bg-card"
                   title={t("للأمام", "Forward")}
                   aria-label={t("للأمام", "Forward")}
                 >
@@ -433,9 +436,9 @@ export function SiteHeader() {
             {/* Center Zone: Bounded, Non-Overlapping Primary Links */}
             <nav
               aria-label={t("التنقل الرئيسي", "Primary navigation")}
-              className="hidden lg:flex flex-1 min-w-0 overflow-x-auto px-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              className="hidden lg:flex flex-1 min-w-0 justify-center px-1"
             >
-              <div className="mx-auto flex w-max items-center justify-center gap-1">
+              <div className="flex items-center justify-center gap-0.5 rounded-full bg-muted/45 border border-border/80 p-1">
                 {PRIMARY_NAV_ITEMS.map((item) => {
                   const active = isRouteActive(item.href)
                   const isXlOnly = item.href === "/pathways"
@@ -445,14 +448,14 @@ export function SiteHeader() {
                       href={item.href}
                       prefetch={false}
                       className={cn(
-                        isXlOnly ? "hidden xl:inline-flex" : "inline-flex",
-                        "items-center gap-1.5 px-2.5 py-1.5 xl:px-3 xl:py-2 rounded-xl text-[13px] xl:text-sm font-bold whitespace-nowrap shrink-0 transition-colors",
+                        isXlOnly ? "hidden 2xl:inline-flex" : "inline-flex",
+                        "items-center gap-1.5 px-2.5 py-1.5 xl:px-3 rounded-full text-xs xl:text-[13px] font-bold whitespace-nowrap shrink-0 transition-all",
                         active
-                          ? "bg-primary/12 text-primary border border-primary/25"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-card/80"
                       )}
                     >
-                      <item.icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
+                      <item.icon className={cn("h-3.5 w-3.5 shrink-0", active && "text-current")} />
                       <span>{t(item.label, item.enLabel)}</span>
                       {item.isLive && (
                         <span className="relative flex h-2 w-2 shrink-0">
@@ -469,13 +472,13 @@ export function SiteHeader() {
                   href="/programs"
                   prefetch={false}
                   className={cn(
-                    "hidden 2xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap shrink-0 transition-colors",
+                    "hidden 2xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-bold whitespace-nowrap shrink-0 transition-all",
                     isRouteActive("/programs")
-                      ? "bg-primary/12 text-primary border border-primary/25"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent"
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-card/80"
                   )}
                 >
-                  <Podcast className="h-4 w-4 shrink-0" />
+                  <Podcast className="h-3.5 w-3.5 shrink-0" />
                   <span>{t("البرامج", "Programs")}</span>
                 </Link>
 
@@ -484,9 +487,9 @@ export function SiteHeader() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="h-9 px-2.5 xl:px-3 rounded-xl text-[13px] xl:text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-muted/60 gap-1.5 whitespace-nowrap shrink-0"
+                      className="h-8 px-2.5 xl:px-3 rounded-full text-xs xl:text-[13px] font-bold text-muted-foreground hover:text-foreground hover:bg-card/80 gap-1 whitespace-nowrap shrink-0"
                     >
-                      <Grid2x2 className="h-4 w-4" />
+                      <Grid2x2 className="h-3.5 w-3.5" />
                       <span>{t("الأقسام", "Sections")}</span>
                       <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                     </Button>
@@ -582,7 +585,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={openSearch}
-                className="hidden xl:flex items-center justify-between gap-2.5 h-9 w-44 2xl:w-56 rounded-xl border border-border/80 bg-muted/50 hover:bg-muted hover:border-primary/40 px-3 text-xs text-muted-foreground transition-colors whitespace-nowrap shrink-0 group"
+                className="hidden xl:flex items-center justify-between gap-2 h-9 w-36 2xl:w-52 rounded-full border border-border bg-muted/50 hover:bg-muted hover:border-primary/40 px-3 text-xs text-muted-foreground transition-colors whitespace-nowrap shrink-0 group cursor-pointer"
                 aria-label={t("بحث", "Search")}
               >
                 <span className="flex items-center gap-2 min-w-0">
@@ -591,7 +594,7 @@ export function SiteHeader() {
                     {t("ابحث في وقفة...", "Search Waqfah...")}
                   </span>
                 </span>
-                <kbd className="hidden 2xl:inline-flex h-5 items-center gap-0.5 rounded border border-border bg-background px-1.5 font-mono text-[10px] font-semibold text-muted-foreground shrink-0">
+                <kbd className="hidden 2xl:inline-flex h-5 items-center gap-0.5 rounded-full border border-border bg-card px-2 font-mono text-[10px] font-semibold text-muted-foreground shrink-0">
                   ⌘K
                 </kbd>
               </button>
@@ -601,7 +604,7 @@ export function SiteHeader() {
                 variant="outline"
                 size="icon"
                 onClick={openSearch}
-                className="xl:hidden h-9 w-9 rounded-xl border-border/80 bg-card/60 hover:bg-muted hover:text-primary shrink-0"
+                className="xl:hidden h-9 w-9 rounded-full border-border bg-background/80 hover:bg-muted hover:text-primary shrink-0"
                 aria-label={t("بحث", "Search")}
               >
                 <Search className="h-4 w-4" />
@@ -611,17 +614,17 @@ export function SiteHeader() {
 
               {/* Mobile Quick Day/Night Toggle */}
               <div className="md:hidden shrink-0">
-                <ThemeToggle className="h-9 w-9 rounded-xl border border-border/80 bg-card/60 text-foreground hover:bg-muted" />
+                <ThemeToggle className="h-9 w-9 rounded-full border border-border bg-background/80 text-foreground hover:bg-muted" />
               </div>
 
               {/* Unified Compact Utility Bar (Day/Night, Themes, Language, Collapse Header) */}
-              <div className="hidden md:flex items-center rounded-xl border border-border/80 bg-muted/40 p-0.5 shrink-0">
-                <ThemeToggle />
+              <div className="hidden md:flex items-center rounded-full border border-border bg-muted/45 p-0.5 shrink-0">
+                <ThemeToggle className="rounded-full" />
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsThemeSwitcherOpen(true)}
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary hover:bg-background"
+                  className="h-8 w-8 rounded-full text-muted-foreground hover:text-primary hover:bg-card"
                   title={t("المظهر والثيمات", "Theme & Appearance")}
                   aria-label={t("المظهر والثيمات", "Theme & Appearance")}
                 >
@@ -631,7 +634,7 @@ export function SiteHeader() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsLanguageSwitcherOpen(true)}
-                  className="h-8 px-2 rounded-lg text-[11px] font-black text-muted-foreground hover:text-primary hover:bg-background"
+                  className="h-8 px-2.5 rounded-full text-[11px] font-black text-muted-foreground hover:text-primary hover:bg-card"
                   title={t("تغيير اللغة", "Change Language")}
                   aria-label={t("تغيير اللغة", "Change Language")}
                 >
@@ -641,7 +644,7 @@ export function SiteHeader() {
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsHeaderHidden(true)}
-                  className="h-8 w-8 rounded-lg text-muted-foreground hover:text-primary hover:bg-background"
+                  className="h-8 w-8 rounded-full text-muted-foreground hover:text-primary hover:bg-card"
                   title={t("إخفاء الشريط العلوي", "Hide Header")}
                   aria-label={t("إخفاء الشريط العلوي", "Hide Header")}
                 >
@@ -654,31 +657,31 @@ export function SiteHeader() {
                 asChild
                 variant="outline"
                 size="sm"
-                className="hidden sm:inline-flex h-9 px-3 rounded-xl border-primary/35 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground font-bold whitespace-nowrap shrink-0 transition-colors"
+                className="hidden sm:inline-flex h-9 px-3.5 rounded-full border-primary/30 bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground font-bold whitespace-nowrap shrink-0 transition-colors"
               >
                 <Link href="/donations" prefetch={false} className="inline-flex items-center gap-1.5">
-                  <Heart className="h-3.5 w-3.5 fill-primary/20" />
+                  <Heart className="h-3.5 w-3.5 fill-primary/20 text-primary group-hover:text-current" />
                   <span>{t("ادعمنا", "Donate")}</span>
                 </Link>
               </Button>
 
               {/* Auth / Profile */}
               {isUserLoading ? (
-                <Skeleton className="h-9 w-9 rounded-xl shrink-0" />
+                <Skeleton className="h-9 w-9 rounded-full shrink-0" />
               ) : user ? (
                 <DropdownMenu dir={isRtl ? "rtl" : "ltr"}>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-9 w-9 rounded-xl border-border/80 p-0 overflow-hidden shrink-0"
+                      className="h-9 w-9 rounded-full border-border p-0 overflow-hidden shrink-0"
                     >
-                      <Avatar className="h-9 w-9 rounded-xl">
+                      <Avatar className="h-9 w-9 rounded-full">
                         <AvatarImage
                           src={user.photoURL || undefined}
                           alt={user.displayName || "User"}
                         />
-                        <AvatarFallback className="rounded-xl text-xs font-bold">
+                        <AvatarFallback className="rounded-full text-xs font-bold">
                           {getInitials(user.displayName)}
                         </AvatarFallback>
                       </Avatar>

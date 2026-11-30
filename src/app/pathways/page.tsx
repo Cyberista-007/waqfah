@@ -81,17 +81,17 @@ export default function PathwaysPage() {
   return (
     <div className="min-h-screen pb-20" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-10 max-w-6xl">
-        {/* Clean Header */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/60">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
+        {/* Bento Spotlight Header */}
+        <header className="bento-spotlight p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-3 relative z-10">
+            <div className="bento-lime-pill inline-flex items-center gap-2 px-3.5 py-1 text-xs font-black">
               <Layers className="w-3.5 h-3.5" />
               <span>{t('مسارات التعلم الممنهجة', 'Structured Learning Pathways')}</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-foreground tracking-tight">
-              {t('رحلة العلم', 'Knowledge')} <span className="text-primary">{t('والإيمان', 'Pathways')}</span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
+              {t('رحلة العلم', 'Knowledge')} <span className="text-[#BFEF45]">{t('والإيمان', 'Pathways')}</span>
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
+            <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
                 '«من سلك طريقاً يلتمس فيه علماً سهّل الله له به طريقاً إلى الجنة»',
                 'Step-by-step guided tracks designed to build grounded knowledge systematically.'
@@ -99,22 +99,27 @@ export default function PathwaysPage() {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground text-xs font-bold shadow-sm self-start md:self-auto">
-            <BookOpen className="w-4 h-4 text-primary" />
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold backdrop-blur-md self-start md:self-auto relative z-10 tabular-nums">
+            <BookOpen className="w-4 h-4 text-[#BFEF45]" />
             <span>{PATHWAYS.length} {t('مسارات رئيسية', 'Core Tracks')}</span>
           </div>
         </header>
 
         {/* Pathways List */}
-        <div className="space-y-8">
-          {PATHWAYS.map((path) => (
+        <div className="space-y-6">
+          {PATHWAYS.map((path, pIdx) => (
             <section
               key={path.id}
-              className="bg-card/80 backdrop-blur-xl border border-border rounded-3xl p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+              className="bento-card rounded-[28px] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
             >
               {/* Summary Column */}
               <div className="lg:col-span-5 space-y-5">
-                <div className={cn('w-14 h-14 rounded-2xl border flex items-center justify-center', path.accent)}>
+                <div className={cn(
+                  'w-14 h-14 rounded-2xl border flex items-center justify-center',
+                  pIdx === 0 ? 'bento-pastel-sky border-border/50 text-foreground' :
+                  pIdx === 1 ? 'bento-pastel-peach border-border/50 text-foreground' :
+                  'bento-pastel-mint border-border/50 text-foreground'
+                )}>
                   <path.icon className="w-7 h-7" />
                 </div>
 
@@ -132,14 +137,14 @@ export default function PathwaysPage() {
                 </p>
 
                 <div className="space-y-1.5 pt-2">
-                  <div className="flex justify-between text-xs font-bold">
+                  <div className="flex justify-between text-xs font-bold tabular-nums">
                     <span className="text-muted-foreground">{t('نسبة الإنجاز', 'Track Progress')}</span>
                     <span className="text-primary">{path.progress}%</span>
                   </div>
                   <Progress value={path.progress} className="h-2" />
                 </div>
 
-                <Button asChild className="w-full h-11 rounded-xl font-bold gap-2">
+                <Button asChild className="w-full h-11 rounded-full font-black gap-2">
                   <Link href={path.href}>
                     <span>{t('استعراض مواد المسار', 'Explore Track Materials')}</span>
                     <ArrowLeft className="w-4 h-4" />
@@ -155,18 +160,18 @@ export default function PathwaysPage() {
                     className={cn(
                       'p-4 rounded-2xl border flex items-center justify-between gap-3 transition-colors',
                       mod.status === 'completed'
-                        ? 'bg-emerald-500/5 border-emerald-500/25'
+                        ? 'bg-emerald-500/8 border-emerald-500/25'
                         : mod.status === 'active'
-                          ? 'bg-primary/5 border-primary/25'
-                          : 'bg-muted/30 border-border opacity-70'
+                          ? 'bg-primary/8 border-primary/25'
+                          : 'bg-muted/30 border-border opacity-75'
                     )}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={cn(
-                          'w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0',
+                          'w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0',
                           mod.status === 'completed'
-                            ? 'bg-emerald-500/15 text-emerald-500'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                             : mod.status === 'active'
                               ? 'bg-primary/15 text-primary'
                               : 'bg-muted text-muted-foreground'
@@ -185,7 +190,7 @@ export default function PathwaysPage() {
                         <h3 className="font-bold text-sm text-foreground truncate">
                           {isAr ? mod.titleAr : mod.titleEn}
                         </h3>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground tabular-nums">
                           {mod.lectures} {t('محاضرة', 'Lectures')}
                         </p>
                       </div>
@@ -196,7 +201,7 @@ export default function PathwaysPage() {
                       size="sm"
                       variant={mod.status === 'locked' ? 'ghost' : 'outline'}
                       disabled={mod.status === 'locked'}
-                      className="rounded-xl font-bold shrink-0"
+                      className="rounded-full font-bold shrink-0 px-4"
                     >
                       {mod.status === 'locked' ? (
                         <span>{t('قريباً', 'Locked')}</span>

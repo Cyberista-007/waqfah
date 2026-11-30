@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowUpDown,
+  ArrowUpLeft,
   BookOpen,
   BookOpenCheck,
   Compass,
@@ -54,14 +55,14 @@ type SegmentMode = 'lectures' | 'series';
 type SortMode = 'latest' | 'popular';
 
 const QUICK_PORTALS = [
-  { href: '/quran', label: 'المصحف', icon: BookOpenCheck, color: 'text-emerald-500 bg-emerald-500/10' },
-  { href: '/books', label: 'الكتب', icon: BookOpen, color: 'text-amber-500 bg-amber-500/10' },
-  { href: '/hadith', label: 'الحديث', icon: Layers, color: 'text-blue-500 bg-blue-500/10' },
-  { href: '/adhkar', label: 'الأذكار', icon: Headphones, color: 'text-cyan-500 bg-cyan-500/10' },
-  { href: '/seerah', label: 'السيرة', icon: Compass, color: 'text-rose-500 bg-rose-500/10' },
-  { href: '/aqeedah', label: 'العقيدة', icon: ShieldCheck, color: 'text-indigo-500 bg-indigo-500/10' },
-  { href: '/podcasts', label: 'البودكاست', icon: Mic2, color: 'text-violet-500 bg-violet-500/10' },
-  { href: '/radio', label: 'الإذاعة', icon: Radio, color: 'text-teal-500 bg-teal-500/10' },
+  { href: '/quran', label: 'المصحف', icon: BookOpenCheck, color: 'bento-pastel-mint border' },
+  { href: '/books', label: 'الكتب', icon: BookOpen, color: 'bento-pastel-amber border' },
+  { href: '/hadith', label: 'الحديث', icon: Layers, color: 'bento-pastel-sky border' },
+  { href: '/adhkar', label: 'الأذكار', icon: Headphones, color: 'bento-pastel-lavender border' },
+  { href: '/seerah', label: 'السيرة', icon: Compass, color: 'bento-pastel-peach border' },
+  { href: '/aqeedah', label: 'العقيدة', icon: ShieldCheck, color: 'bento-pastel-sky border' },
+  { href: '/podcasts', label: 'البودكاست', icon: Mic2, color: 'bento-pastel-lavender border' },
+  { href: '/radio', label: 'الإذاعة', icon: Radio, color: 'bento-pastel-mint border' },
 ];
 
 const DESKTOP_EXTRA_CIRCLES = [
@@ -130,15 +131,15 @@ export function MobileHomeView({
       className="container mx-auto w-full max-w-full overflow-x-clip px-4 pt-3 md:pt-6 pb-2 space-y-5 md:space-y-6"
       dir="rtl"
     >
-      {/* 1. Greeting Header + Search Bar + Filter Button (Unified Mobile & Desktop) */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:rounded-3xl md:bg-card md:border md:border-border md:px-6 md:py-4 md:shadow-sm">
+      {/* 1. Greeting Header + Search Bar + Filter Button (Unified Bento Workspace Header) */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:bento-card md:rounded-[24px] md:px-6 md:py-4">
         {/* Greeting + Hijri Date */}
         <div className="flex items-center justify-between md:justify-start gap-3">
           <Link
             href={user ? '/profile' : '/auth/login'}
-            className="flex items-center gap-3 min-w-0"
+            className="flex items-center gap-3 min-w-0 group"
           >
-            <div className="w-11 h-11 md:w-12 md:h-12 rounded-full overflow-hidden border-2 border-primary/25 bg-primary/10 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 md:w-12 md:h-12 rounded-full overflow-hidden border-2 border-primary/30 bg-primary/10 flex items-center justify-center shrink-0">
               {user?.photoURL ? (
                 <img
                   src={user.photoURL}
@@ -160,14 +161,14 @@ export function MobileHomeView({
                   </span>
                 )}
               </div>
-              <p className="text-sm md:text-base font-black font-headline text-foreground truncate mt-1">
+              <p className="text-sm md:text-base font-black font-headline text-foreground truncate mt-1 group-hover:text-primary transition-colors">
                 {userName}
               </p>
             </div>
           </Link>
 
           {hijriDate && (
-            <div className="px-3 py-1.5 rounded-full bg-card md:bg-muted/60 border border-border text-[11px] font-bold text-primary shrink-0 shadow-sm md:shadow-none">
+            <div className="px-3.5 py-1.5 rounded-full bento-pastel-mint border text-[11px] font-black shrink-0">
               {hijriDate}
             </div>
           )}
@@ -178,7 +179,7 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={openSearch}
-            className="flex-1 h-11 rounded-2xl bg-card md:bg-muted/40 border border-border px-3.5 flex items-center gap-2.5 text-right shadow-sm md:shadow-none hover:border-primary/40 active:scale-[0.99] transition-all cursor-pointer"
+            className="flex-1 h-11 rounded-full bg-card md:bg-muted/50 border border-border px-4 flex items-center gap-2.5 text-right shadow-sm md:shadow-none hover:border-primary/40 active:scale-[0.99] transition-all cursor-pointer"
           >
             <Search className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
@@ -191,7 +192,7 @@ export function MobileHomeView({
               <button
                 type="button"
                 aria-label="تصفية سريعة وأقسام المنصة"
-                className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
+                className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
               >
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
@@ -312,27 +313,31 @@ export function MobileHomeView({
         })}
       </div>
 
-      {/* 3. Highlight Action Banner + Desktop Quick Portals Card */}
+      {/* 3. Signature Bento Hero Spotlight + Desktop Quick Portals Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-gradient-to-l from-primary via-primary to-primary/80 text-primary-foreground p-5 sm:p-7 shadow-md flex items-center justify-between gap-4">
-          <div className="space-y-2.5 relative z-10 flex-1">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary-foreground/15 border border-primary-foreground/25 text-[11px] font-bold">
-              وقف علمي رقمي • بلا إعلانات
+        <div className="lg:col-span-7 bento-spotlight p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-3 relative z-10 flex-1">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-black text-[#D9F99D]">
+              <span className="w-2 h-2 rounded-full bg-[#BFEF45]" />
+              <span>وقف علمي رقمي • بلا إعلانات</span>
             </span>
-            <h1 className="text-base sm:text-2xl font-black font-headline leading-snug">
+            <h1 className="text-xl sm:text-3xl font-black font-headline leading-snug text-white">
               ابدأ مسارك العلمي{' '}
-              <span className="underline decoration-primary-foreground/50">مجاناً</span>
+              <span className="text-[#BFEF45]">مجاناً</span>
             </h1>
-            <p className="text-[11px] sm:text-sm font-medium text-primary-foreground/85 leading-relaxed max-w-lg">
+            <p className="text-xs sm:text-sm font-medium text-white/80 leading-relaxed max-w-lg">
               منهجية واضحة في القرآن الكريم والحديث النبوي والعقيدة والتزكية لنخبة من العلماء والمشايخ.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <Button
                 asChild
                 size="sm"
-                className="h-9 sm:h-10 rounded-full px-5 bg-background text-foreground hover:bg-background/90 font-black text-xs sm:text-sm shadow-sm"
+                className="h-10 rounded-full px-5 bento-lime-pill hover:opacity-95 font-black text-xs sm:text-sm shadow-sm border-0"
               >
-                <Link href="/pathways">ابدأ رحلتك الآن</Link>
+                <Link href="/pathways" className="inline-flex items-center gap-2">
+                  <span>ابدأ رحلتك الآن</span>
+                  <ArrowUpLeft className="w-4 h-4" />
+                </Link>
               </Button>
               {onOpenAbout && (
                 <Button
@@ -340,7 +345,7 @@ export function MobileHomeView({
                   size="sm"
                   variant="ghost"
                   onClick={onOpenAbout}
-                  className="hidden sm:inline-flex h-10 rounded-full px-4 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground font-bold text-xs sm:text-sm cursor-pointer"
+                  className="hidden sm:inline-flex h-10 rounded-full px-4 bg-white/12 hover:bg-white/20 text-white border border-white/15 font-bold text-xs sm:text-sm cursor-pointer"
                 >
                   التعريف بـ وقفة
                 </Button>
@@ -348,31 +353,62 @@ export function MobileHomeView({
             </div>
           </div>
 
-          <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl bg-primary-foreground/15 border border-primary-foreground/25 flex items-center justify-center shrink-0 relative z-10">
-            <GraduationCap className="w-8 h-8 sm:w-12 sm:h-12 text-primary-foreground" />
+          {/* Mini Bento KPI Cluster (Donezo / Eduplex inspired stats) */}
+          <div className="relative z-10 flex sm:flex-col gap-2.5 shrink-0">
+            <div className="flex-1 sm:w-40 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 text-right">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-white/75">المحاضرات</span>
+                <GraduationCap className="w-4 h-4 text-[#BFEF45]" />
+              </div>
+              <div className="text-2xl font-black text-white tabular-nums mt-1">
+                {latestLectures.length.toLocaleString('ar-EG')}+
+              </div>
+            </div>
+            <div className="flex-1 sm:w-40 rounded-2xl bg-black/20 border border-white/10 p-3.5 text-right">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-white/75">
+                <span>السلاسل والبرامج</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-[#BFEF45]/20 text-[#BFEF45] text-[10px] font-black">
+                  متجدد
+                </span>
+              </div>
+              <div className="text-xl font-black text-[#D9F99D] tabular-nums mt-1">
+                {(latestSeries.length + topPrograms.length).toLocaleString('ar-EG')}
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Desktop Quick Portals Card (beside Promo Banner) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between rounded-3xl bg-card border border-border p-5 shadow-sm space-y-3">
+        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bento-card rounded-[24px] p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-black font-headline text-foreground">بوابات المنصة</h2>
-            <Link href="/sciences-tree" className="text-xs font-bold text-primary hover:underline">
-              شجرة العلوم
+            <div>
+              <h2 className="text-base font-black font-headline text-foreground">بوابات المنصة</h2>
+              <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
+                وصول سريع لأقسام العلم والتزكية
+              </p>
+            </div>
+            <Link
+              href="/sciences-tree"
+              className="group inline-flex items-center gap-1.5 text-xs font-black text-primary"
+            >
+              <span>شجرة العلوم</span>
+              <span className="bento-arrow-btn !w-7 !h-7">
+                <ArrowUpLeft className="w-3.5 h-3.5" />
+              </span>
             </Link>
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2.5">
             {QUICK_PORTALS.map((portal) => {
               const Icon = portal.icon;
               return (
                 <Link
                   key={portal.href}
                   href={portal.href}
-                  className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-muted/60 transition-colors group"
+                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-muted/40 hover:bg-muted border border-transparent hover:border-border transition-all group"
                 >
                   <div
                     className={cn(
-                      'w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform',
+                      'w-10 h-10 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform',
                       portal.color
                     )}
                   >

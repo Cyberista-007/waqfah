@@ -49,7 +49,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen, Copy, Share2, Check, Search, X,
   Layers, Heart, Star, Bookmark, LayoutGrid, Sparkles,
-  Play, Pause, Volume2, Settings2, ArrowLeft, ArrowRight, ArrowUpDown,
+  Play, Pause, Volume2, Settings2, ArrowLeft, ArrowRight, ArrowUpDown, ArrowUpLeft,
   Maximize2, Minimize2, Languages, History, Info,
   User, ChevronDown, Music, Quote, Download, Image as ImageIcon, ImagePlus,
   Palette, Edit3, Smartphone, Trophy, Target, CheckCircle2, Clock,
@@ -1546,66 +1546,12 @@ export default function QuranPage() {
   };
 
   return (
-    <div className="min-h-screen pb-40">
+    <div className="min-h-screen pb-40 bg-background text-foreground">
       <div className="fixed top-0 left-0 w-full h-1 z-[250] pointer-events-none">
-        <motion.div className="h-full bg-primary shadow-glow-primary" style={{ width: `${scrollProgress}%` }} />
+        <motion.div className="h-full bg-primary" style={{ width: `${scrollProgress}%` }} />
       </div>
 
       <audio ref={audioRef} preload="none" onEnded={handleAudioEnded} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} />
-
-      {/* ═══════════════════ FIXED TOP BAR ═══════════════════ */}
-      <div className="fixed top-1 left-1/2 -translate-x-1/2 z-[200] w-[98%] max-w-7xl">
-        <div className="bg-white/[0.02] backdrop-blur-2xl border border-white/5 rounded-[2rem] shadow-[0_10px_50px_-10px_rgba(0,0,0,0.8)] px-4 md:px-6">
-          <div className="flex items-center justify-between h-16 gap-3">
-            {/* Right: View Mode & Tajweed */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={() => setIsTajweedGuideOpen(true)}
-                className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1e1b4b]/40 text-purple-300 border border-purple-900/30 hover:bg-[#1e1b4b]/60 hover:text-white transition-all text-[9px] font-black"
-              >
-                📖 التجويد
-              </button>
-              <button
-                onClick={() => setIsTypographyPanelOpen(p => !p)}
-                className={cn(
-                  "flex items-center gap-1 px-2.5 py-2 rounded-xl transition-all text-[9px] font-black border",
-                  isTypographyPanelOpen
-                    ? "bg-primary/20 border-primary/45 text-primary shadow-[0_0_15px_rgba(var(--primary-rgb),0.2)]"
-                    : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white"
-                )}
-                title="تغيير حجم الخط والتباعد"
-              >
-                <span>Aa حجم الخط</span>
-              </button>
-              <div className={cn("flex bg-white/5 border border-white/10 rounded-xl p-1", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-                <button onClick={() => setViewMode('ayah')} className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black transition-all", viewMode === 'ayah' ? "bg-primary text-primary-foreground shadow-glow-primary" : "text-white/30 hover:text-white")}>آيات</button>
-                <button onClick={() => setViewMode('page')} className={cn("px-3 py-1.5 rounded-lg text-[10px] font-black transition-all", viewMode === 'page' ? "bg-primary text-primary-foreground shadow-glow-primary" : "text-white/30 hover:text-white")}>صفحة</button>
-              </div>
-            </div>
-
-            {/* Center: Main Tabs */}
-            <div className={cn("flex items-center gap-1.5 flex-1 justify-center overflow-x-auto no-scrollbar", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-              {['full', 'plan', 'luminous', 'radio'].map((v: any) => (
-                <button
-                  key={v}
-                  onClick={() => setView(v as any)}
-                  className={cn(
-                    "px-4 md:px-6 py-2 rounded-xl font-black text-[10px] md:text-xs transition-all border relative overflow-hidden whitespace-nowrap",
-                    view === v ? "bg-white text-black border-white shadow-glow-white" : "bg-white/5 text-white/30 border-white/5 hover:bg-white/10"
-                  )}
-                >
-                  {v === 'full' ? 'المصحف كاملاً' : v === 'luminous' ? 'المصحف المضيء' : v === 'plan' ? 'خطة الحفظ' : 'إذاعة القرآن'}
-                </button>
-              ))}
-            </div>
-
-            {/* Left: Reading Mode */}
-            <div className="shrink-0">
-              <ReadingModeToggle />
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* ── Quran Nav Drawer ── */}
       <QuranNavDrawer
@@ -1622,22 +1568,22 @@ export default function QuranPage() {
         onSelectBookmark={(id: string | number) => { /* scroll to verse */ }}
       />
 
-      {/* ── 3 Floating Nav Strip Buttons ── */}
-      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-[390] flex flex-col gap-1" dir="ltr">
+      {/* ── 3 Floating Bento Nav Strip Buttons ── */}
+      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-[190] flex flex-col gap-1.5" dir="ltr">
         {/* Strip 1 — السور */}
         <button
           onClick={() => { setNavDrawerTab('surahs'); setNavDrawerOpen(true); }}
-          className="group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 bg-[#1a1208] border border-amber-900/40 border-r-0 hover:bg-[#2a1e0a] shadow-xl"
+          className="group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 bg-card border border-border border-r-0 hover:border-amber-500/40 shadow-md cursor-pointer"
           title="قائمة السور"
         >
-          <span className="text-[10px] font-black text-amber-400/80 group-hover:text-amber-300 whitespace-nowrap max-w-0 group-hover:max-w-[60px] overflow-hidden transition-all duration-300 pl-3">
+          <span className="text-[10px] font-black text-amber-600 dark:text-amber-400 whitespace-nowrap max-w-0 group-hover:max-w-[60px] overflow-hidden transition-all duration-300 pl-3">
             السور
           </span>
-          <div className="w-9 h-12 flex items-center justify-center shrink-0">
+          <div className="w-9 h-11 flex items-center justify-center shrink-0">
             <div className="flex flex-col gap-[3px]">
-              <span className="block w-4 h-[2px] bg-amber-500/70 rounded-full group-hover:bg-amber-400 transition-colors" />
-              <span className="block w-4 h-[2px] bg-amber-500/70 rounded-full group-hover:bg-amber-400 transition-colors" />
-              <span className="block w-4 h-[2px] bg-amber-500/70 rounded-full group-hover:bg-amber-400 transition-colors" />
+              <span className="block w-4 h-[2px] bg-amber-500 rounded-full" />
+              <span className="block w-4 h-[2px] bg-amber-500 rounded-full" />
+              <span className="block w-4 h-[2px] bg-amber-500 rounded-full" />
             </div>
           </div>
         </button>
@@ -1645,17 +1591,17 @@ export default function QuranPage() {
         {/* Strip 2 — الأجزاء */}
         <button
           onClick={() => { setNavDrawerTab('juz'); setNavDrawerOpen(true); }}
-          className="group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 bg-[#0a1810] border border-emerald-900/40 border-r-0 hover:bg-[#0e2416] shadow-xl"
+          className="group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 bg-card border border-border border-r-0 hover:border-emerald-500/40 shadow-md cursor-pointer"
           title="قائمة الأجزاء"
         >
-          <span className="text-[10px] font-black text-emerald-400/80 group-hover:text-emerald-300 whitespace-nowrap max-w-0 group-hover:max-w-[60px] overflow-hidden transition-all duration-300 pl-3">
+          <span className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap max-w-0 group-hover:max-w-[60px] overflow-hidden transition-all duration-300 pl-3">
             الأجزاء
           </span>
-          <div className="w-9 h-12 flex items-center justify-center shrink-0">
+          <div className="w-9 h-11 flex items-center justify-center shrink-0">
             <div className="flex flex-col gap-[3px]">
-              <span className="block w-4 h-[2px] bg-emerald-500/70 rounded-full group-hover:bg-emerald-400 transition-colors" />
-              <span className="block w-3 h-[2px] bg-emerald-500/70 rounded-full group-hover:bg-emerald-400 transition-colors" />
-              <span className="block w-4 h-[2px] bg-emerald-500/70 rounded-full group-hover:bg-emerald-400 transition-colors" />
+              <span className="block w-4 h-[2px] bg-emerald-500 rounded-full" />
+              <span className="block w-3 h-[2px] bg-emerald-500 rounded-full" />
+              <span className="block w-4 h-[2px] bg-emerald-500 rounded-full" />
             </div>
           </div>
         </button>
@@ -1663,14 +1609,14 @@ export default function QuranPage() {
         {/* Strip 3 — علامات */}
         <button
           onClick={() => { setNavDrawerTab('bookmarks'); setNavDrawerOpen(true); }}
-          className="group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 bg-[#150a18] border border-purple-900/40 border-r-0 hover:bg-[#1e1020] shadow-xl"
+          className="group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 bg-card border border-border border-r-0 hover:border-violet-500/40 shadow-md cursor-pointer"
           title="العلامات المرجعية"
         >
-          <span className="text-[10px] font-black text-purple-400/80 group-hover:text-purple-300 whitespace-nowrap max-w-0 group-hover:max-w-[60px] overflow-hidden transition-all duration-300 pl-3">
+          <span className="text-[10px] font-black text-violet-600 dark:text-violet-400 whitespace-nowrap max-w-0 group-hover:max-w-[60px] overflow-hidden transition-all duration-300 pl-3">
             علامات
           </span>
-          <div className="w-9 h-12 flex items-center justify-center shrink-0">
-            <Bookmark className="w-3.5 h-3.5 text-purple-500/70 group-hover:text-purple-400 transition-colors" />
+          <div className="w-9 h-11 flex items-center justify-center shrink-0">
+            <Bookmark className="w-3.5 h-3.5 text-violet-500" />
           </div>
         </button>
       </div>
@@ -1710,18 +1656,18 @@ export default function QuranPage() {
       <button
         onClick={() => setIsTypographyPanelOpen(p => !p)}
         className={cn(
-          "fixed right-0 bottom-36 z-[390] group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 border border-r-0 shadow-xl",
+          "fixed right-0 bottom-36 z-[190] group flex items-center gap-0 overflow-hidden rounded-l-2xl transition-all duration-300 hover:gap-2 border border-r-0 shadow-md cursor-pointer",
           isTypographyPanelOpen
-            ? "bg-primary/20 border-primary/50 text-primary"
-            : "bg-[#0a120a] border-emerald-900/40 hover:bg-[#0f1f0f] text-emerald-400/80 hover:text-emerald-300"
+            ? "bg-primary border-primary text-primary-foreground"
+            : "bg-card border-border hover:border-primary/40 text-primary"
         )}
         title="لوحة تحكم الخطوط"
       >
         <span className="text-[10px] font-black whitespace-nowrap max-w-0 group-hover:max-w-[80px] overflow-hidden transition-all duration-300 pl-3">
           الخطوط
         </span>
-        <div className="w-9 h-12 flex items-center justify-center shrink-0">
-          <span className="text-base font-black">Aa</span>
+        <div className="w-9 h-11 flex items-center justify-center shrink-0">
+          <span className="text-sm font-black">Aa</span>
         </div>
       </button>
 
@@ -1733,23 +1679,23 @@ export default function QuranPage() {
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 40, scale: 0.95 }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="fixed right-12 bottom-16 z-[389] w-80 bg-[#0a0a0a]/95 backdrop-blur-2xl border border-white/10 rounded-[2rem] shadow-[0_30px_80px_-15px_rgba(0,0,0,0.9)] overflow-hidden"
+            className="fixed right-12 bottom-16 z-[189] w-80 bg-card/95 text-foreground backdrop-blur-2xl border border-border rounded-[24px] shadow-2xl overflow-hidden"
             dir="rtl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-white/[0.02]">
-              <h3 className="text-sm font-black text-white flex items-center gap-2.5">
-                <span className="text-xl">Aa</span>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-muted/40">
+              <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+                <span className="w-7 h-7 rounded-xl bento-pastel-mint border flex items-center justify-center text-xs font-black">Aa</span>
                 <span>محرّك الخط القرآني</span>
               </h3>
-              <button onClick={() => setIsTypographyPanelOpen(false)} className="p-1.5 rounded-xl bg-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-all">
+              <button onClick={() => setIsTypographyPanelOpen(false)} className="p-1.5 rounded-full bg-muted text-muted-foreground hover:text-foreground transition-all cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Live Preview */}
-            <div className="mx-5 mt-5 p-4 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent border border-primary/10 text-right">
-              <p className="text-[9px] font-black text-white/20 uppercase tracking-widest mb-2">معاينة مباشرة</p>
+            <div className="mx-5 mt-4 p-4 rounded-2xl bento-pastel-mint border text-right">
+              <p className="text-[10px] font-black opacity-70 mb-1.5">معاينة مباشرة</p>
               <span
                 dir="rtl"
                 style={{
@@ -1759,98 +1705,82 @@ export default function QuranPage() {
                   letterSpacing: `${typoLetterSpacing}em`,
                   wordSpacing: `${typoWordSpacing}px`
                 }}
-                className="text-white/90 leading-loose block"
+                className="leading-loose block"
               >
                 بِسْمِ اللَّهِ
               </span>
             </div>
 
             {/* Controls */}
-            <div className="p-5 flex flex-col gap-5">
-
-              {/* Font Size */}
-              <div className="flex flex-col gap-2">
+            <div className="p-5 flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">حجم الخط</span>
-                  <span className="text-xs font-black text-primary bg-primary/10 px-2 py-0.5 rounded-lg">{typoFontSize}px</span>
+                  <span className="text-[11px] font-black text-muted-foreground">حجم الخط</span>
+                  <span className="text-xs font-black text-primary bg-primary/10 px-2 py-0.5 rounded-full tabular-nums">{typoFontSize}px</span>
                 </div>
                 <input
                   type="range" min={20} max={72} step={2}
                   value={typoFontSize}
                   onChange={e => setTypoFontSize(Number(e.target.value))}
-                  className="w-full accent-primary h-1.5 rounded-full cursor-pointer bg-white/10"
+                  className="w-full accent-primary h-1.5 rounded-full cursor-pointer bg-muted"
                 />
-                <div className="flex justify-between text-[9px] text-white/20 font-black">
-                  <span>20px</span><span>72px</span>
-                </div>
               </div>
 
-              {/* Font Weight */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">سماكة الخط</span>
-                  <span className="text-xs font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-lg">{typoFontWeight}</span>
+                  <span className="text-[11px] font-black text-muted-foreground">سماكة الخط</span>
+                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full tabular-nums">{typoFontWeight}</span>
                 </div>
                 <input
                   type="range" min={100} max={900} step={100}
                   value={typoFontWeight}
                   onChange={e => setTypoFontWeight(Number(e.target.value))}
-                  className="w-full accent-amber-400 h-1.5 rounded-full cursor-pointer bg-white/10"
+                  className="w-full accent-amber-500 h-1.5 rounded-full cursor-pointer bg-muted"
                 />
-                <div className="flex justify-between text-[9px] text-white/20 font-black">
-                  <span>رفيع</span><span>عادي</span><span>عريض</span>
-                </div>
               </div>
 
-              {/* Line Height */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">تباعد الأسطر</span>
-                  <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg">{typoLineHeight.toFixed(1)}</span>
+                  <span className="text-[11px] font-black text-muted-foreground">تباعد الأسطر</span>
+                  <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full tabular-nums">{typoLineHeight.toFixed(1)}</span>
                 </div>
                 <input
                   type="range" min={1.2} max={4.0} step={0.1}
                   value={typoLineHeight}
                   onChange={e => setTypoLineHeight(Number(e.target.value))}
-                  className="w-full accent-emerald-400 h-1.5 rounded-full cursor-pointer bg-white/10"
+                  className="w-full accent-emerald-500 h-1.5 rounded-full cursor-pointer bg-muted"
                 />
-                <div className="flex justify-between text-[9px] text-white/20 font-black">
-                  <span>مضغوط</span><span>متسع</span>
-                </div>
               </div>
 
-              {/* Word Spacing */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">تباعد الكلمات</span>
-                  <span className="text-xs font-black text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-lg">{typoWordSpacing}px</span>
+                  <span className="text-[11px] font-black text-muted-foreground">تباعد الكلمات</span>
+                  <span className="text-xs font-black text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-full tabular-nums">{typoWordSpacing}px</span>
                 </div>
                 <input
                   type="range" min={0} max={30} step={1}
                   value={typoWordSpacing}
                   onChange={e => setTypoWordSpacing(Number(e.target.value))}
-                  className="w-full accent-violet-400 h-1.5 rounded-full cursor-pointer bg-white/10"
+                  className="w-full accent-violet-500 h-1.5 rounded-full cursor-pointer bg-muted"
                 />
               </div>
 
-              {/* Letter Spacing (Kashida) */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">تمديد الحروف (كشيدة)</span>
-                  <span className="text-xs font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-lg">{typoLetterSpacing.toFixed(2)}em</span>
+                  <span className="text-[11px] font-black text-muted-foreground">تمديد الحروف (كشيدة)</span>
+                  <span className="text-xs font-black text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full tabular-nums">{typoLetterSpacing.toFixed(2)}em</span>
                 </div>
                 <input
                   type="range" min={0} max={0.3} step={0.01}
                   value={typoLetterSpacing}
                   onChange={e => setTypoLetterSpacing(Number(e.target.value))}
-                  className="w-full accent-rose-400 h-1.5 rounded-full cursor-pointer bg-white/10"
+                  className="w-full accent-rose-500 h-1.5 rounded-full cursor-pointer bg-muted"
                 />
               </div>
 
-              {/* Reset */}
               <button
                 onClick={() => { setTypoFontWeight(400); setTypoLineHeight(2.3); setTypoWordSpacing(0); setTypoLetterSpacing(0); setTypoFontSize(32); }}
-                className="w-full py-2.5 rounded-2xl bg-white/5 border border-white/10 text-white/40 hover:text-white hover:bg-white/10 transition-all text-xs font-black mt-1"
+                className="w-full py-2.5 rounded-full bg-muted border border-border text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-all text-xs font-black mt-1 cursor-pointer"
               >
                 ↺ إعادة الضبط الافتراضي
               </button>
@@ -1859,422 +1789,515 @@ export default function QuranPage() {
         )}
       </AnimatePresence>
 
-      <div className="container relative z-10 px-4 pt-24">
-        {/* ═══ Contextual Toolbar ═══ */}
-        <div className={cn("mb-10 p-4 rounded-[2rem] bg-white/[0.02] border border-white/5 transition-all", (isReadingMode || view === 'radio') && "opacity-0 h-0 overflow-hidden mb-0 pointer-events-none")}>
-          <div className="flex flex-wrap items-center gap-4 justify-center">
-            {/* Tafseer Selector */}
-            <div className={cn("relative group transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-2 pr-4 hover:bg-white/10 cursor-pointer">
-                <div className="text-right"><p className="text-[8px] font-black text-white/30 uppercase tracking-widest">التفسير الحالي</p><p className="text-xs font-bold text-white">{selectedTafseer.name}</p></div>
-                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary"><FileText className="w-5 h-5" /></div>
-                <ChevronDown className="w-4 h-4 text-white/20 mr-2" />
-              </div>
-              <div className="absolute top-[90%] right-0 pt-3 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
-                <div className="bg-card border border-border rounded-2xl p-2 shadow-xl">
-                  {TAFSEERS.map(t => (<button key={t.id} onClick={() => setSelectedTafseer(t)} className={cn("w-full text-right p-4 rounded-xl text-xs font-bold transition-all", selectedTafseer.id === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>{t.name}</button>))}
-                </div>
-              </div>
-            </div>
-
-            {/* Translation Selector */}
-            <div className={cn("relative group transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-2 pr-4 hover:bg-white/10 cursor-pointer">
-                <div className="text-right"><p className="text-[8px] font-black text-white/30 uppercase tracking-widest">الترجمة الحالية</p><p className="text-xs font-bold text-white">{selectedTranslation.name}</p></div>
-                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary"><Languages className="w-5 h-5" /></div>
-                <ChevronDown className="w-4 h-4 text-white/20 mr-2" />
-              </div>
-              <div className="absolute top-[90%] right-0 pt-3 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
-                <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-2 shadow-3xl backdrop-blur-3xl">
-                  {TRANSLATIONS.map(t => (<button key={t.id} onClick={() => setSelectedTranslation(t)} className={cn("w-full text-right p-4 rounded-xl text-xs font-bold transition-all", selectedTranslation.id === t.id ? "bg-primary text-primary-foreground" : "text-white/40 hover:bg-white/5 hover:text-white")}>{t.name}</button>))}
-                </div>
-              </div>
-            </div>
-
-            {/* Script Selector */}
-            <div className={cn("relative group transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-2 pr-4 hover:bg-white/10 cursor-pointer">
-                <div className="text-right"><p className="text-[8px] font-black text-white/30 uppercase tracking-widest">نوع الرسم</p><p className="text-xs font-bold text-white">{selectedScript.name}</p></div>
-                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary"><AlignRight className="w-5 h-5" /></div>
-                <ChevronDown className="w-4 h-4 text-white/20 mr-2" />
-              </div>
-              <div className="absolute top-[90%] right-0 pt-3 w-64 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[75]">
-                <div className="bg-[#0a0a0a] border border-white/10 rounded-2xl p-2 shadow-3xl backdrop-blur-3xl">
-                  {SCRIPTS.map(s => (<button key={s.id} onClick={() => setSelectedScript(s)} className={cn("w-full text-right p-4 rounded-xl text-xs font-bold transition-all flex items-center justify-between", selectedScript.id === s.id ? "bg-primary text-primary-foreground" : "text-white/40 hover:bg-white/5 hover:text-white")}><span>{s.name}</span>{selectedScript.id === s.id && <Check className="w-3 h-3" />}</button>))}
-                </div>
-              </div>
-            </div>
-
-            {/* Comparison Mode Toggle */}
-            <div className={cn("relative transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
+      <div className="container mx-auto relative z-10 px-4 pt-5 md:pt-7 space-y-6" dir="rtl">
+        {/* ═══════════════════ BENTO WORKSPACE NAVIGATION BAR ═══════════════════ */}
+        <div className="bento-card rounded-[24px] p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          {/* Right: Main Mode Pills */}
+          <div className={cn("flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-full bg-muted/55 border border-border/80 w-fit max-w-full", isReadingMode && "opacity-0 pointer-events-none")}>
+            {['full', 'plan', 'luminous', 'radio'].map((v: any) => (
               <button
-                onClick={() => setIsComparisonMode(!isComparisonMode)}
+                key={v}
+                onClick={() => setView(v as any)}
                 className={cn(
-                  "flex items-center gap-3 border rounded-2xl p-2 pr-4 transition-all hover:bg-white/10 cursor-pointer text-right",
-                  isComparisonMode
-                    ? "bg-amber-500/20 border-amber-500/30 text-amber-300 hover:bg-amber-500/30"
-                    : "bg-white/5 border-white/10 text-white hover:bg-white/10"
+                  "px-4 sm:px-5 py-2 rounded-full font-black text-xs transition-all whitespace-nowrap cursor-pointer",
+                  view === v
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-card/80"
                 )}
-                title="تفعيل مقارنة التراجم والتفاسير جنبًا إلى جنب"
               >
-                <div className="text-right">
-                  <p className="text-[8px] font-black opacity-55 uppercase tracking-widest">شاشة المقارنة</p>
-                  <p className="text-xs font-bold">{isComparisonMode ? "مقارنة نشطة" : "مقارنة مغلقة"}</p>
-                </div>
-                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-colors", isComparisonMode ? "bg-amber-500/30 text-amber-300" : "bg-primary/20 text-primary")}>
-                  <LayoutGrid className="w-5 h-5" />
-                </div>
+                {v === 'full' ? 'المصحف كاملاً' : v === 'luminous' ? 'المصحف المضيء' : v === 'plan' ? 'خطة الحفظ' : 'إذاعة القرآن'}
               </button>
+            ))}
+          </div>
+
+          {/* Left: View Mode, Font, Tajweed & Reading Toggle */}
+          <div className="flex flex-wrap items-center gap-2 justify-between lg:justify-end">
+            <div className={cn("flex bg-muted/55 border border-border rounded-full p-1", isReadingMode && "opacity-0 pointer-events-none")}>
+              <button onClick={() => setViewMode('ayah')} className={cn("px-3.5 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer", viewMode === 'ayah' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>آيات</button>
+              <button onClick={() => setViewMode('page')} className={cn("px-3.5 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer", viewMode === 'page' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>صفحة</button>
             </div>
 
-            {/* Memorization Test Mode Toggle */}
-            <div className={cn("relative transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-              <button
-                onClick={() => setIsHideRevealMode(!isHideRevealMode)}
-                className={cn(
-                  "flex items-center gap-3 border rounded-2xl p-2 pr-4 transition-all hover:bg-white/10 cursor-pointer text-right",
-                  isHideRevealMode
-                    ? "bg-violet-500/20 border-violet-500/30 text-violet-300 hover:bg-violet-500/30"
-                    : "bg-white/5 border-white/10 text-white hover:bg-white/10"
-                )}
-                title="تفعيل وضع اختبار الحفظ (إخفاء/إظهار الكلمات)"
-              >
-                <div className="text-right">
-                  <p className="text-[8px] font-black opacity-55 uppercase tracking-widest">اختبار الحفظ</p>
-                  <p className="text-xs font-bold">{isHideRevealMode ? "وضع الإخفاء نشط" : "وضع الإخفاء مغلق"}</p>
-                </div>
-                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-colors", isHideRevealMode ? "bg-violet-500/30 text-violet-300" : "bg-primary/20 text-primary")}>
-                  <EyeOff className="w-5 h-5" />
-                </div>
-              </button>
-            </div>
+            <button
+              onClick={() => setIsTypographyPanelOpen(p => !p)}
+              className={cn(
+                "flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-all text-xs font-black border cursor-pointer",
+                isTypographyPanelOpen
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-muted/60 border-border text-foreground hover:border-primary/40"
+              )}
+              title="تغيير حجم الخط والتباعد"
+            >
+              <span>Aa حجم الخط</span>
+            </button>
 
-            {isComparisonMode && (
-              <>
-                {/* Secondary Tafseer Selector */}
-                <div className={cn("relative group transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-                  <div className="flex items-center gap-3 bg-amber-500/5 border border-amber-500/20 rounded-2xl p-2 pr-4 hover:bg-amber-500/10 cursor-pointer">
-                    <div className="text-right">
-                      <p className="text-[8px] font-black text-amber-400/50 uppercase tracking-widest">التفسير المقارن</p>
-                      <p className="text-xs font-bold text-amber-300">{selectedSecondaryTafseer.name}</p>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-300"><FileText className="w-5 h-5" /></div>
-                    <ChevronDown className="w-4 h-4 text-amber-300/40 mr-2" />
-                  </div>
-                  <div className="absolute top-[90%] right-0 pt-3 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
-                    <div className="bg-[#0a0a0a] border border-amber-500/25 rounded-2xl p-2 shadow-3xl backdrop-blur-3xl">
-                      {TAFSEERS.map(t => (
-                        <button
-                          key={t.id}
-                          onClick={() => setSelectedSecondaryTafseer(t)}
-                          className={cn(
-                            "w-full text-right p-4 rounded-xl text-xs font-bold transition-all",
-                            selectedSecondaryTafseer.id === t.id ? "bg-amber-500 text-black font-black" : "text-white/40 hover:bg-white/5 hover:text-white"
-                          )}
-                        >
-                          {t.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+            <button
+              onClick={() => setIsTajweedGuideOpen(true)}
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bento-pastel-lavender border hover:opacity-90 transition-all text-xs font-black cursor-pointer"
+            >
+              <span>📖 التجويد</span>
+            </button>
 
-                {/* Secondary Translation Selector */}
-                <div className={cn("relative group transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-                  <div className="flex items-center gap-3 bg-amber-500/5 border border-amber-500/20 rounded-2xl p-2 pr-4 hover:bg-amber-500/10 cursor-pointer">
-                    <div className="text-right">
-                      <p className="text-[8px] font-black text-amber-400/50 uppercase tracking-widest">الترجمة المقارنة</p>
-                      <p className="text-xs font-bold text-amber-300">{selectedSecondaryTranslation.name}</p>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-300"><Languages className="w-5 h-5" /></div>
-                    <ChevronDown className="w-4 h-4 text-amber-300/40 mr-2" />
-                  </div>
-                  <div className="absolute top-[90%] right-0 pt-3 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
-                    <div className="bg-[#0a0a0a] border border-amber-500/25 rounded-2xl p-2 shadow-3xl backdrop-blur-3xl">
-                      {TRANSLATIONS.map(t => (
-                        <button
-                          key={t.id}
-                          onClick={() => setSelectedSecondaryTranslation(t)}
-                          className={cn(
-                            "w-full text-right p-4 rounded-xl text-xs font-bold transition-all",
-                            selectedSecondaryTranslation.id === t.id ? "bg-amber-500 text-black font-black" : "text-white/40 hover:bg-white/5 hover:text-white"
-                          )}
-                        >
-                          {t.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-
-
-            {/* Reciter Selector */}
-            <div className={cn("relative group transition-all", isReadingMode && "opacity-0 scale-95 pointer-events-none")}>
-              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl p-2 pr-4 hover:bg-white/10 cursor-pointer">
-                <div className="text-right"><p className="text-[8px] font-black text-white/30 uppercase tracking-widest">القارئ الحالي</p><p className="text-xs font-bold text-white">{selectedReciter.name}</p></div>
-                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-xl">{selectedReciter.icon}</div>
-                <ChevronDown className="w-4 h-4 text-white/20 mr-2" />
-              </div>
-              <div className="absolute top-[90%] left-0 pt-3 w-64 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[70]">
-                <div className="bg-[#0a0a0a] border border-white/10 rounded-[2rem] p-3 shadow-3xl backdrop-blur-3xl">
-                  <div className="grid gap-1">{RECITERS.map(r => (<button key={r.id} onClick={() => setSelectedReciter(r)} className={cn("flex items-center justify-between p-4 rounded-2xl transition-all", selectedReciter.id === r.id ? "bg-primary/20 text-primary" : "hover:bg-white/5 text-white/40 hover:text-white")}><span className="font-bold text-sm">{r.name}</span><span className="text-lg">{r.icon}</span></button>))}</div>
-                </div>
-              </div>
-            </div>
+            <ReadingModeToggle />
           </div>
         </div>
 
-        {/* ── Recent Surahs ── */}
-        {!isReadingMode && !selectedSurah && view !== 'radio' && recentSurahs.length > 0 && (
-          <div className="w-full mb-10 overflow-hidden">
-            <p className="text-[10px] font-black text-white/20 uppercase tracking-widest mb-4 flex items-center gap-2 px-4"><History className="w-3.5 h-3.5" /> استكمل قراءتك</p>
-            <div className="flex gap-3 overflow-x-auto no-scrollbar px-4">
-              {recentSurahs.map(num => {
-                const surah = surahs.find(s => s.number === num);
-                if (!surah) return null;
-                return (<button key={num} onClick={() => loadSurah(num)} className="flex items-center gap-4 bg-white/5 border border-white/10 px-6 py-4 rounded-2xl hover:bg-white/10 hover:border-primary/20 transition-all whitespace-nowrap"><span className="w-8 h-8 rounded-lg bg-primary/20 text-primary text-[10px] font-black flex items-center justify-center">{num}</span><span className="font-bold text-sm">{surah.name}</span></button>);
-              })}
+        {/* ═══ Contextual Bento Settings Strip ═══ */}
+        <div className={cn("bento-card rounded-[24px] p-3.5 sm:p-4 transition-all", (isReadingMode || view === 'radio') && "hidden")}>
+          <div className="flex flex-wrap items-center gap-2.5 justify-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-2.5 justify-center">
+              {/* Tafseer Selector */}
+              <div className="relative group">
+                <div className="flex items-center gap-2.5 bg-muted/50 border border-border rounded-2xl px-3 py-2 hover:border-primary/40 cursor-pointer transition-colors">
+                  <div className="w-8 h-8 rounded-xl bento-pastel-mint border flex items-center justify-center"><FileText className="w-4 h-4" /></div>
+                  <div className="text-right">
+                    <p className="text-[9px] font-black text-muted-foreground">التفسير</p>
+                    <p className="text-xs font-bold text-foreground">{selectedTafseer.name}</p>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                </div>
+                <div className="absolute top-[92%] right-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
+                  <div className="bg-popover border border-border rounded-2xl p-2 shadow-xl">
+                    {TAFSEERS.map(t => (<button key={t.id} onClick={() => setSelectedTafseer(t)} className={cn("w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer", selectedTafseer.id === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>{t.name}</button>))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Translation Selector */}
+              <div className="relative group">
+                <div className="flex items-center gap-2.5 bg-muted/50 border border-border rounded-2xl px-3 py-2 hover:border-primary/40 cursor-pointer transition-colors">
+                  <div className="w-8 h-8 rounded-xl bento-pastel-sky border flex items-center justify-center"><Languages className="w-4 h-4" /></div>
+                  <div className="text-right">
+                    <p className="text-[9px] font-black text-muted-foreground">الترجمة</p>
+                    <p className="text-xs font-bold text-foreground">{selectedTranslation.name}</p>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                </div>
+                <div className="absolute top-[92%] right-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
+                  <div className="bg-popover border border-border rounded-2xl p-2 shadow-xl">
+                    {TRANSLATIONS.map(t => (<button key={t.id} onClick={() => setSelectedTranslation(t)} className={cn("w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer", selectedTranslation.id === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>{t.name}</button>))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Script Selector */}
+              <div className="relative group">
+                <div className="flex items-center gap-2.5 bg-muted/50 border border-border rounded-2xl px-3 py-2 hover:border-primary/40 cursor-pointer transition-colors">
+                  <div className="w-8 h-8 rounded-xl bento-pastel-amber border flex items-center justify-center"><AlignRight className="w-4 h-4" /></div>
+                  <div className="text-right">
+                    <p className="text-[9px] font-black text-muted-foreground">نوع الرسم</p>
+                    <p className="text-xs font-bold text-foreground">{selectedScript.name}</p>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                </div>
+                <div className="absolute top-[92%] right-0 pt-2 w-64 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[75]">
+                  <div className="bg-popover border border-border rounded-2xl p-2 shadow-xl">
+                    {SCRIPTS.map(s => (<button key={s.id} onClick={() => setSelectedScript(s)} className={cn("w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer", selectedScript.id === s.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}><span>{s.name}</span>{selectedScript.id === s.id && <Check className="w-3.5 h-3.5" />}</button>))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Reciter Selector */}
+              <div className="relative group">
+                <div className="flex items-center gap-2.5 bg-muted/50 border border-border rounded-2xl px-3 py-2 hover:border-primary/40 cursor-pointer transition-colors">
+                  <div className="w-8 h-8 rounded-xl bento-pastel-peach border flex items-center justify-center text-base">{selectedReciter.icon}</div>
+                  <div className="text-right">
+                    <p className="text-[9px] font-black text-muted-foreground">القارئ</p>
+                    <p className="text-xs font-bold text-foreground">{selectedReciter.name}</p>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                </div>
+                <div className="absolute top-[92%] left-0 pt-2 w-64 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[70]">
+                  <div className="bg-popover border border-border rounded-2xl p-2 shadow-xl">
+                    <div className="grid gap-1">{RECITERS.map(r => (<button key={r.id} onClick={() => setSelectedReciter(r)} className={cn("flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all cursor-pointer", selectedReciter.id === r.id ? "bg-primary text-primary-foreground" : "hover:bg-muted text-muted-foreground hover:text-foreground")}><span className="font-bold text-xs">{r.name}</span><span className="text-base">{r.icon}</span></button>))}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Comparison & Memorization Toggles */}
+            <div className="flex flex-wrap items-center gap-2 justify-center">
+              <button
+                onClick={() => setIsComparisonMode(!isComparisonMode)}
+                className={cn(
+                  "flex items-center gap-2.5 border rounded-2xl px-3.5 py-2 transition-all cursor-pointer text-right",
+                  isComparisonMode
+                    ? "bento-pastel-amber border"
+                    : "bg-muted/50 border-border text-foreground hover:border-primary/40"
+                )}
+                title="تفعيل مقارنة التراجم والتفاسير جنبًا إلى جنب"
+              >
+                <LayoutGrid className="w-4 h-4 shrink-0" />
+                <span className="text-xs font-black">{isComparisonMode ? "مقارنة نشطة" : "شاشة المقارنة"}</span>
+              </button>
+
+              <button
+                onClick={() => setIsHideRevealMode(!isHideRevealMode)}
+                className={cn(
+                  "flex items-center gap-2.5 border rounded-2xl px-3.5 py-2 transition-all cursor-pointer text-right",
+                  isHideRevealMode
+                    ? "bento-pastel-lavender border"
+                    : "bg-muted/50 border-border text-foreground hover:border-primary/40"
+                )}
+                title="تفعيل وضع اختبار الحفظ (إخفاء/إظهار الكلمات)"
+              >
+                <EyeOff className="w-4 h-4 shrink-0" />
+                <span className="text-xs font-black">{isHideRevealMode ? "اختبار الحفظ نشط" : "اختبار الحفظ"}</span>
+              </button>
             </div>
           </div>
-        )}
 
-        {/* ── Dashboard Bento Grid ── */}
-        {!isReadingMode && !selectedSurah && view === 'plan' && (
-          <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="w-full mb-16 grid grid-cols-1 md:grid-cols-3 gap-6">
-
-            {/* Memorization Progress (Large, spans 2 columns) */}
-            <div className="md:col-span-2 bg-card border border-border rounded-3xl p-8 md:p-10 relative overflow-hidden group hover:border-primary/30 transition-all cursor-default shadow-sm">
-              <div className="absolute top-0 left-0 h-1 bg-gradient-to-r from-primary to-emerald-400 w-full opacity-50 group-hover:opacity-100 transition-opacity" />
-
-              <div className="relative z-10 flex flex-col justify-between h-full gap-10">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-6">
-                    <div className="w-16 h-16 rounded-[1.5rem] bg-gradient-to-br from-primary/30 to-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform shadow-glow-primary border border-primary/20"><Trophy className="w-8 h-8 text-primary" /></div>
-                    <div>
-                      <h3 className="text-2xl font-black text-white mb-2">إنجاز الحفظ</h3>
-                      <p className="text-white/40 text-sm font-bold flex items-center gap-2">
-                        المصحف كاملاً
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
-                        114 سورة
-                      </p>
-                    </div>
+          {isComparisonMode && (
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-3 pt-3 border-t border-border/70">
+              {/* Secondary Tafseer Selector */}
+              <div className="relative group">
+                <div className="flex items-center gap-2.5 bento-pastel-amber border rounded-2xl px-3 py-2 cursor-pointer">
+                  <FileText className="w-4 h-4" />
+                  <div className="text-right">
+                    <p className="text-[9px] font-black opacity-75">التفسير المقارن</p>
+                    <p className="text-xs font-bold">{selectedSecondaryTafseer.name}</p>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl border border-white/5 bg-white/5 flex items-center justify-center text-white/30 group-hover:text-primary group-hover:bg-primary/10 transition-all cursor-help relative" title="النسبة المئوية لما أتممت حفظه من إجمالي سور القرآن الكريم.">
-                    <Info className="w-5 h-5" />
-                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-60" />
                 </div>
-
-                <div className="space-y-5">
-                  <div className="flex items-end justify-between">
-                    <span className="text-6xl font-black text-primary drop-shadow-[0_0_15px_rgba(var(--primary),0.3)]">{memorizationStats.percentage}%</span>
-                    <span className="text-sm font-black text-white/40 uppercase tracking-widest mb-2 bg-white/5 px-4 py-2 rounded-full border border-white/5">تم حفظ {memorizationStats.completed} سورة</span>
-                  </div>
-                  <div className="h-5 bg-black rounded-full overflow-hidden border border-white/10 relative p-1 shadow-inner">
-                    <motion.div initial={{ width: 0 }} animate={{ width: `${memorizationStats.percentage}%` }} className="h-full bg-gradient-to-r from-primary to-emerald-400 shadow-glow-primary rounded-full relative overflow-hidden">
-                      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30 mix-blend-overlay" />
-                    </motion.div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Daily Streak Card (Square) */}
-            <div className="bg-gradient-to-br from-[#1c0a00] to-[#0a0400] border border-orange-500/20 rounded-[3rem] p-8 relative overflow-hidden group hover:border-orange-500/40 hover:shadow-[0_0_50px_-15px_rgba(249,115,22,0.3)] transition-all cursor-default flex flex-col justify-center items-center text-center shadow-3xl">
-              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')] opacity-10 mix-blend-overlay pointer-events-none" />
-
-              <div className="w-24 h-24 rounded-full bg-gradient-to-t from-orange-500/10 to-orange-500/30 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-500 shadow-[0_0_30px_rgba(249,115,22,0.3)] border border-orange-500/20 relative">
-                <Flame className="w-12 h-12 text-orange-500 drop-shadow-[0_0_20px_rgba(249,115,22,1)] z-10" />
-                <div className="absolute inset-0 bg-orange-500/20 rounded-full blur-xl animate-pulse" />
-              </div>
-
-              <h4 className="text-5xl font-black text-white mb-2 drop-shadow-md">{streak}</h4>
-              <p className="text-orange-500/80 text-[10px] font-black uppercase tracking-[0.3em]">أيام متتالية</p>
-
-              {/* Tooltip / Motivation */}
-              <div className="absolute bottom-6 px-5 py-2.5 bg-orange-500/10 backdrop-blur-md rounded-full border border-orange-500/20 text-[10px] font-black text-orange-200 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0 shadow-xl">
-                حافظ على وردك اليومي 🔥
-              </div>
-            </div>
-
-            {/* Quick Access / Plan Cards */}
-            <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-[#0a0a0a] border border-white/5 rounded-[2rem] p-6 flex items-center justify-between group hover:bg-white/[0.03] hover:border-white/10 transition-all cursor-pointer shadow-xl" onClick={() => setView('plan')}>
-                <div className="flex items-center gap-5">
-                  <div className="w-14 h-14 rounded-[1rem] bg-blue-500/10 border border-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors shadow-inner"><Target className="w-6 h-6 text-blue-400" /></div>
-                  <div>
-                    <h4 className="text-white font-black text-sm mb-1">الخطة الحالية</h4>
-                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">ختمة في سنة</p>
-                  </div>
-                </div>
-                <div className="w-10 h-10 rounded-full border border-white/5 flex items-center justify-center group-hover:bg-white/5 transition-colors">
-                  <ChevronLeft className="w-5 h-5 text-white/20 group-hover:text-blue-400 transition-colors" />
-                </div>
-              </div>
-
-              <div className="bg-[#0a0a0a] border border-white/5 rounded-[2rem] p-6 flex items-center justify-between group hover:bg-white/[0.03] hover:border-white/10 transition-all cursor-pointer shadow-xl" onClick={() => { setNavDrawerOpen(true); setNavDrawerTab('bookmarks'); }}>
-                <div className="flex items-center gap-5">
-                  <div className="w-14 h-14 rounded-[1rem] bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:bg-emerald-500/20 transition-colors shadow-inner"><BookmarkCheck className="w-6 h-6 text-emerald-400" /></div>
-                  <div>
-                    <h4 className="text-white font-black text-sm mb-1">الآيات المحفوظة</h4>
-                    <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest">راجع وردك اليومي</p>
-                  </div>
-                </div>
-                <div className="w-10 h-10 rounded-full border border-white/5 flex items-center justify-center group-hover:bg-white/5 transition-colors">
-                  <ChevronLeft className="w-5 h-5 text-white/20 group-hover:text-emerald-400 transition-colors" />
-                </div>
-              </div>
-            </div>
-
-          </motion.div>
-        )}
-
-        {/* ── Daily Verse ── */}
-        {!isReadingMode && !selectedSurah && view === 'full' && (
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="w-full mb-20 group">
-            <div className="relative rounded-[3.5rem] p-1.5 bg-gradient-to-br from-primary/30 via-primary/5 to-transparent border border-primary/10">
-              <div className="bg-[#050505]/80 backdrop-blur-3xl rounded-[3.4rem] p-10 md:p-14 overflow-hidden relative">
-                <Quote className="absolute -top-10 -left-10 w-40 h-40 text-primary/5 -rotate-12" />
-                <div className="relative z-10 flex flex-col items-center text-center">
-                  <div className="px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.3em] mb-10">آيـة الـيـوم الملهمة</div>
-                  {dailyVerse ? (
-                    <>
-                      <p
-                        className={cn("text-3xl md:text-5xl text-white/90 mb-10 text-center", selectedScript.font)}
-                        style={{ lineHeight: '2.5', paddingTop: '0.5rem', paddingBottom: '0.5rem' }}
+                <div className="absolute top-[92%] right-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
+                  <div className="bg-popover border border-border rounded-2xl p-2 shadow-xl">
+                    {TAFSEERS.map(t => (
+                      <button
+                        key={t.id}
+                        onClick={() => setSelectedSecondaryTafseer(t)}
+                        className={cn(
+                          "w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer",
+                          selectedSecondaryTafseer.id === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
                       >
-                        {dailyVerse.arabic}
-                      </p>
-                      <div className="flex flex-col items-center gap-4">
-                        <p className="text-white/40 text-sm leading-relaxed max-w-2xl italic">"{dailyVerse.tafseer}"</p>
-                        <div className="h-px w-20 bg-primary/20 my-2" />
-                        <span className="text-primary font-black text-xs uppercase tracking-widest font-tajawal">
-                          سورة {dailyVerse.surah} • آية {dailyVerse.ayahNumber}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-4 mt-10">
-                        <button onClick={() => handleShare(dailyVerse)} className="w-14 h-14 rounded-2xl bg-white/5 text-white/40 flex items-center justify-center hover:text-primary transition-all"><ImageIcon className="w-6 h-6" /></button>
-                        <button onClick={() => handlePlayVerse(dailyVerse)} className="w-20 h-20 rounded-[2.5rem] bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 transition-transform shadow-glow-primary">{currentAudio?.id === dailyVerse.id && isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 fill-current" />}</button>
-                        <button className="w-14 h-14 rounded-2xl bg-white/5 text-white/40 flex items-center justify-center hover:text-white transition-all"><Share2 className="w-6 h-6" /></button>
-                      </div>
-                    </>
-                  ) : <Loader2 className="w-10 h-10 text-primary animate-spin" />}
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+              </div>
+
+              {/* Secondary Translation Selector */}
+              <div className="relative group">
+                <div className="flex items-center gap-2.5 bento-pastel-amber border rounded-2xl px-3 py-2 cursor-pointer">
+                  <Languages className="w-4 h-4" />
+                  <div className="text-right">
+                    <p className="text-[9px] font-black opacity-75">الترجمة المقارنة</p>
+                    <p className="text-xs font-bold">{selectedSecondaryTranslation.name}</p>
+                  </div>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                </div>
+                <div className="absolute top-[92%] right-0 pt-2 w-56 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-[80]">
+                  <div className="bg-popover border border-border rounded-2xl p-2 shadow-xl">
+                    {TRANSLATIONS.map(t => (
+                      <button
+                        key={t.id}
+                        onClick={() => setSelectedSecondaryTranslation(t)}
+                        className={cn(
+                          "w-full text-right px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer",
+                          selectedSecondaryTranslation.id === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ── Plan View Summary Bento Grid ── */}
+        {!isReadingMode && !selectedSurah && view === 'plan' && (
+          <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="w-full grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* Memorization Progress (Spans 2 columns) */}
+            <div className="md:col-span-2 bento-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bento-pastel-mint border flex items-center justify-center shrink-0">
+                    <Trophy className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl sm:text-2xl font-black text-foreground">إنجاز الحفظ</h3>
+                    <p className="text-muted-foreground text-xs sm:text-sm font-bold flex items-center gap-2 mt-0.5">
+                      <span>المصحف كاملاً</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-border" />
+                      <span className="tabular-nums">114 سورة</span>
+                    </p>
+                  </div>
+                </div>
+                <span className="px-3.5 py-1 rounded-full bento-pastel-mint border text-xs font-black tabular-nums">
+                  تم حفظ {memorizationStats.completed} سورة
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-end justify-between">
+                  <span className="text-4xl sm:text-5xl font-black text-primary tabular-nums">{memorizationStats.percentage}%</span>
+                  <span className="text-xs font-bold text-muted-foreground">معدل الإتمام</span>
+                </div>
+                <div className="h-3.5 bg-muted rounded-full overflow-hidden border border-border p-0.5">
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${memorizationStats.percentage}%` }} className="h-full bg-primary rounded-full" />
+                </div>
+              </div>
+            </div>
+
+            {/* Daily Streak Spotlight Card */}
+            <div className="bento-spotlight p-6 sm:p-8 flex flex-col justify-center items-center text-center gap-3">
+              <div className="w-16 h-16 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-[#BFEF45] relative z-10">
+                <Flame className="w-8 h-8" />
+              </div>
+              <h4 className="text-4xl sm:text-5xl font-black text-white tabular-nums relative z-10">{streak}</h4>
+              <p className="text-[#D9F99D] text-xs font-black relative z-10">أيام متتالية</p>
+              <span className="px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-white/85 relative z-10">
+                حافظ على وردك اليومي 🔥
+              </span>
+            </div>
+
+            {/* Quick Access Cards */}
+            <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="bento-card p-5 flex items-center justify-between group cursor-pointer" onClick={() => setView('plan')}>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bento-pastel-sky border flex items-center justify-center"><Target className="w-5 h-5" /></div>
+                  <div>
+                    <h4 className="text-foreground font-black text-sm">الخطة الحالية</h4>
+                    <p className="text-muted-foreground text-xs font-bold mt-0.5">متابعة الورد اليومي</p>
+                  </div>
+                </div>
+                <span className="bento-arrow-btn"><ArrowUpLeft className="w-4 h-4" /></span>
+              </div>
+
+              <div className="bento-card p-5 flex items-center justify-between group cursor-pointer" onClick={() => { setNavDrawerOpen(true); setNavDrawerTab('bookmarks'); }}>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bento-pastel-mint border flex items-center justify-center"><BookmarkCheck className="w-5 h-5" /></div>
+                  <div>
+                    <h4 className="text-foreground font-black text-sm">الآيات المحفوظة</h4>
+                    <p className="text-muted-foreground text-xs font-bold mt-0.5">راجع علاماتك المرجعية</p>
+                  </div>
+                </div>
+                <span className="bento-arrow-btn"><ArrowUpLeft className="w-4 h-4" /></span>
               </div>
             </div>
           </motion.div>
         )}
 
-        {/* ── Search ── */}
-        <div className={cn("w-full mb-16 space-y-8", (isReadingMode || view === 'radio') && "opacity-0 h-0 overflow-hidden mb-0 transition-all pointer-events-none")}>
-          <div className="relative group">
-            <Search className="absolute right-6 top-1/2 -translate-y-1/2 w-5 h-5 text-white/20 group-focus-within:text-primary transition-colors" />
-            <input
-              type="text"
-              placeholder={view === 'full' ? "ابحث عن سورة، جزء، أو رقم..." : "ابحث في الآيات المختارة..."}
-              value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full h-20 bg-white/5 border border-white/10 rounded-[2.5rem] ps-16 pe-16 text-xl text-white outline-none focus:border-primary/30 focus:bg-white/[0.08] transition-all shadow-inner"
-            />
-            <button
-              onClick={() => {
-                // Stop if already listening
-                if (isListening) {
-                  voiceRecognitionRef.current?.stop();
-                  setIsListening(false);
-                  return;
-                }
+        {/* ── Hero Bento Row: Daily Verse Spotlight + Quick Actions & Resume ── */}
+        {!isReadingMode && !selectedSurah && view === 'full' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* 8-col Spotlight Daily Verse */}
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-8 bento-spotlight p-6 sm:p-9 flex flex-col justify-between gap-6">
+              <div className="flex items-center justify-between gap-3 relative z-10">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bento-lime-pill text-xs font-black shadow-sm">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>آية اليوم الملهمة</span>
+                </span>
+                {dailyVerse && (
+                  <span className="px-3.5 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-bold text-[#D9F99D]">
+                    سورة {dailyVerse.surah} • آية {dailyVerse.ayahNumber}
+                  </span>
+                )}
+              </div>
 
-                // Check browser support
-                const SpeechRecognitionAPI =
-                  (window as any).SpeechRecognition ||
-                  (window as any).webkitSpeechRecognition;
-
-                if (!SpeechRecognitionAPI) {
-                  alert('متصفحك لا يدعم البحث الصوتي. يُرجى استخدام Chrome أو Edge.');
-                  return;
-                }
-
-                const recognition = new SpeechRecognitionAPI();
-                voiceRecognitionRef.current = recognition;
-                recognition.lang = 'ar-SA';
-                recognition.continuous = false;
-                recognition.interimResults = true;
-                recognition.maxAlternatives = 1;
-
-                recognition.onstart = () => setIsListening(true);
-
-                recognition.onresult = (e: any) => {
-                  const result = e.results[e.resultIndex];
-                  const transcript = result[0].transcript;
-                  setSearchQuery(transcript);
-                  if (result.isFinal) {
-                    setIsListening(false);
-                  }
-                };
-
-                recognition.onerror = (e: any) => {
-                  console.warn('Voice search error:', e.error);
-                  setIsListening(false);
-                };
-
-                recognition.onend = () => {
-                  setIsListening(false);
-                };
-
-                try {
-                  recognition.start();
-                } catch (err) {
-                  console.warn('Failed to start voice search:', err);
-                  setIsListening(false);
-                }
-              }}
-              className={cn(
-                "absolute left-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl flex items-center justify-center transition-all overflow-hidden",
-                isListening
-                  ? "bg-primary text-white shadow-[0_0_20px_rgba(var(--primary-rgb),0.5)] scale-110"
-                  : "bg-primary/10 text-primary border border-primary/20 hover:scale-110 hover:bg-primary/20"
-              )}
-              title={isListening ? 'إيقاف الاستماع' : 'بحث صوتي باللغة العربية'}
-            >
-              {isListening ? (
-                <div className="flex gap-[3px] items-center">
-                  {[0, 0.1, 0.2].map((delay, i) => (
-                    <motion.div
-                      key={i}
-                      className="w-[3px] bg-white rounded-full"
-                      animate={{ height: [6, 16, 6] }}
-                      transition={{ repeat: Infinity, duration: 0.6, delay, ease: 'easeInOut' }}
-                    />
-                  ))}
+              {dailyVerse ? (
+                <div className="space-y-4 relative z-10 text-right">
+                  <p
+                    className={cn("text-2xl sm:text-3xl md:text-4xl text-white leading-[1.9]", selectedScript.font)}
+                  >
+                    {dailyVerse.arabic}
+                  </p>
+                  <p className="text-white/80 text-xs sm:text-sm leading-relaxed max-w-2xl font-medium">
+                    «{dailyVerse.tafseer}»
+                  </p>
                 </div>
               ) : (
-                <Mic className="w-5 h-5" />
+                <div className="py-10 flex justify-center relative z-10">
+                  <Loader2 className="w-8 h-8 text-[#BFEF45] animate-spin" />
+                </div>
               )}
-            </button>
-          </div>
 
-          <div className="flex flex-col items-center gap-6">
-            {searchHistory.length > 0 && searchQuery.length === 0 && (
-              <div className="flex flex-wrap gap-2 justify-center px-4 animate-in fade-in slide-in-from-top-2">
-                <span className="text-[10px] font-black text-white/10 uppercase tracking-[0.2em] w-full text-center mb-1">عمليات البحث الأخيرة</span>
-                {searchHistory.map(h => (
-                  <button key={h} onClick={() => setSearchQuery(h)} className="px-5 py-2 rounded-xl bg-white/[0.03] border border-white/5 text-[10px] font-bold text-white/40 hover:text-primary hover:bg-primary/10 transition-all flex items-center gap-2">
-                    <Clock className="w-3 h-3 opacity-30" /> {h}
+              {dailyVerse && (
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 relative z-10">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={() => handlePlayVerse(dailyVerse)}
+                      className="h-11 px-5 rounded-full bento-lime-pill hover:opacity-95 font-black text-xs sm:text-sm flex items-center gap-2 shadow-sm cursor-pointer transition-opacity"
+                    >
+                      {currentAudio?.id === dailyVerse.id && isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
+                      <span>{currentAudio?.id === dailyVerse.id && isPlaying ? 'إيقاف التلاوة' : 'استماع للآية'}</span>
+                    </button>
+                    <button
+                      onClick={() => handleShare(dailyVerse)}
+                      className="h-11 px-4 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                      title="تصميم بطاقة للآية"
+                    >
+                      <ImageIcon className="w-4 h-4 text-[#BFEF45]" />
+                      <span>بطاقة مشاركة</span>
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => loadSurah(dailyVerse.surahNumber || 1)}
+                    className="h-10 px-4 rounded-full bg-black/25 hover:bg-black/35 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <span>فتح السورة</span>
+                    <ArrowUpLeft className="w-3.5 h-3.5 text-[#BFEF45]" />
                   </button>
-                ))}
-              </div>
-            )}
+                </div>
+              )}
+            </motion.div>
 
-            <div className="flex flex-wrap gap-2 justify-center px-4">
+            {/* 4-col Quick Stats, Quick Jump & Resume Reading Bento Card */}
+            <div className="lg:col-span-4 bento-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-black text-foreground">مصحف وقفة التفاعلي</h2>
+                    <p className="text-[11px] text-muted-foreground font-medium mt-0.5">القراءة والتفسير والتسميع الذكي</p>
+                  </div>
+                  <button
+                    onClick={() => setIsQuickJumpOpen(true)}
+                    className="w-10 h-10 rounded-full bento-lime-pill flex items-center justify-center shadow-sm hover:opacity-90 cursor-pointer"
+                    title="الانتقال السريع لآية"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-3.5 rounded-2xl bento-pastel-mint border">
+                    <span className="text-[10px] font-black opacity-75 block">إجمالي السور</span>
+                    <span className="text-2xl font-black tabular-nums mt-0.5 block">114</span>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bento-pastel-amber border">
+                    <span className="text-[10px] font-black opacity-75 block">نسبة الحفظ</span>
+                    <span className="text-2xl font-black tabular-nums mt-0.5 block">{memorizationStats.percentage}%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Continue Reading / Quick Jump */}
+              <div className="space-y-2.5 pt-3 border-t border-border/70">
+                <div className="flex items-center justify-between text-xs font-black text-muted-foreground">
+                  <span className="flex items-center gap-1.5"><History className="w-3.5 h-3.5 text-primary" /> استكمل قراءتك</span>
+                  <button onClick={() => setIsQuickJumpOpen(true)} className="text-primary hover:underline text-[11px] cursor-pointer">
+                    انتقال سريع ⚡
+                  </button>
+                </div>
+
+                {recentSurahs.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {recentSurahs.slice(0, 4).map(num => {
+                      const surah = surahs.find(s => s.number === num);
+                      if (!surah) return null;
+                      return (
+                        <button
+                          key={num}
+                          onClick={() => loadSurah(num)}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-muted/70 hover:bg-primary hover:text-primary-foreground border border-border text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <span className="w-5 h-5 rounded-full bg-primary/15 text-primary text-[10px] font-black flex items-center justify-center tabular-nums">{num}</span>
+                          <span>{surah.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => loadSurah(1)}
+                    className="w-full py-2.5 rounded-full bg-primary text-primary-foreground font-black text-xs flex items-center justify-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
+                  >
+                    <span>ابدأ بقراءة سورة الفاتحة</span>
+                    <ArrowUpLeft className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Bento Search Bar ── */}
+        <div className={cn("w-full space-y-4", (isReadingMode || view === 'radio') && "hidden")}>
+          <div className="bento-card rounded-[24px] p-3 sm:p-4 space-y-3">
+            <div className="relative flex items-center gap-2.5">
+              <div className="relative flex-1">
+                <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder={view === 'full' ? "ابحث عن سورة، آية، جزء، أو رقم..." : "ابحث في الآيات المختارة..."}
+                  value={searchQuery}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  className="w-full h-12 bg-muted/50 border border-border rounded-full ps-14 pe-11 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-all font-medium"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => handleSearchChange('')}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    aria-label="مسح البحث"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => {
+                  if (isListening) {
+                    voiceRecognitionRef.current?.stop();
+                    setIsListening(false);
+                    return;
+                  }
+                  const SpeechRecognitionAPI =
+                    (window as any).SpeechRecognition ||
+                    (window as any).webkitSpeechRecognition;
+                  if (!SpeechRecognitionAPI) {
+                    alert('متصفحك لا يدعم البحث الصوتي. يُرجى استخدام Chrome أو Edge.');
+                    return;
+                  }
+                  const recognition = new SpeechRecognitionAPI();
+                  voiceRecognitionRef.current = recognition;
+                  recognition.lang = 'ar-SA';
+                  recognition.continuous = false;
+                  recognition.interimResults = true;
+                  recognition.maxAlternatives = 1;
+                  recognition.onstart = () => setIsListening(true);
+                  recognition.onresult = (e: any) => {
+                    const result = e.results[e.resultIndex];
+                    const transcript = result[0].transcript;
+                    setSearchQuery(transcript);
+                    if (result.isFinal) setIsListening(false);
+                  };
+                  recognition.onerror = () => setIsListening(false);
+                  recognition.onend = () => setIsListening(false);
+                  try {
+                    recognition.start();
+                  } catch {
+                    setIsListening(false);
+                  }
+                }}
+                className={cn(
+                  "w-12 h-12 rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer border",
+                  isListening
+                    ? "bg-primary text-primary-foreground border-primary animate-pulse"
+                    : "bento-pastel-mint border hover:opacity-90"
+                )}
+                title={isListening ? 'إيقاف الاستماع' : 'بحث صوتي باللغة العربية'}
+              >
+                <Mic className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
               {['الجنة', 'الصبر', 'الرحمة', 'القلب', 'الاستغفار', 'التوكل'].map(keyword => (
                 <button
                   key={keyword}
                   onClick={() => setSearchQuery(keyword)}
-                  className="px-4 py-1.5 rounded-full bg-white/5 border border-white/5 text-[10px] font-black text-white/30 hover:bg-primary/10 hover:text-primary hover:border-primary/20 transition-all"
+                  className="px-3.5 py-1 rounded-full bg-muted/60 border border-border text-[11px] font-bold text-muted-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all cursor-pointer"
                 >
                   # {keyword}
+                </button>
+              ))}
+              {searchHistory.length > 0 && searchQuery.length === 0 && searchHistory.slice(0, 4).map(h => (
+                <button key={h} onClick={() => setSearchQuery(h)} className="px-3.5 py-1 rounded-full bento-pastel-sky border text-[11px] font-bold flex items-center gap-1.5 cursor-pointer">
+                  <Clock className="w-3 h-3" /> {h}
                 </button>
               ))}
             </div>
@@ -2288,13 +2311,13 @@ export default function QuranPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
-              className="w-full mb-16 space-y-6"
+              className="w-full space-y-5"
             >
-              <div className="flex items-center justify-between px-6">
-                <h3 className="text-sm font-black text-white/30 uppercase tracking-[0.3em] flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-2">
+                <h3 className="text-sm font-black text-foreground flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-primary" /> نتائج البحث الذكي ({searchResults.length})
                 </h3>
-                <div className="flex bg-white/5 rounded-xl p-1 border border-white/5">
+                <div className="flex bg-card border border-border rounded-full p-1">
                   {[
                     { id: 'all', label: 'الكل' },
                     { id: 'surahs', label: 'سور' },
@@ -2305,8 +2328,8 @@ export default function QuranPage() {
                       key={tab.id}
                       onClick={() => setSearchFilter(tab.id as any)}
                       className={cn(
-                        "px-4 py-1.5 rounded-lg text-[10px] font-black transition-all",
-                        searchFilter === tab.id ? "bg-primary text-primary-foreground shadow-glow-primary" : "text-white/20 hover:text-white"
+                        "px-4 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer",
+                        searchFilter === tab.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                       )}
                     >
                       {tab.label}
@@ -2315,35 +2338,35 @@ export default function QuranPage() {
                 </div>
               </div>
 
-              <div className="grid gap-6">
+              <div className="grid gap-5">
                 {isSearchingGlobal && (
-                  <div className="flex items-center justify-center py-10 gap-3 text-primary animate-pulse">
+                  <div className="flex items-center justify-center py-8 gap-3 text-primary">
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">جاري البحث في كامل المصحف...</span>
+                    <span className="text-xs font-black">جاري البحث في كامل المصحف...</span>
                   </div>
                 )}
 
-                {/* Surah Matches (if in 'all' or 'surahs' filter) */}
                 {(searchFilter === 'all' || searchFilter === 'surahs') && filteredSurahs.length > 0 && searchQuery.length > 1 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredSurahs.slice(0, 6).map((s: any) => (
-                      <motion.button
+                      <button
                         key={`search-surah-${s.number}`}
-                        whileHover={{ y: -3, scale: 1.02 }}
                         onClick={() => { setSelectedSurah(s.number); loadSurah(s.number); setView('full'); setViewMode('ayah'); setSearchQuery(''); }}
-                        className="flex items-center gap-4 p-5 rounded-[2rem] bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-all text-right group"
+                        className="bento-card p-5 flex items-center justify-between gap-4 text-right group cursor-pointer"
                       >
-                        <div className="w-10 h-10 rounded-xl bg-primary/20 text-primary text-[10px] font-black flex items-center justify-center group-hover:scale-110 transition-transform">{s.number}</div>
-                        <div>
-                          <h4 className="text-white font-black text-sm">{highlightMatch(s.name, searchQuery)}</h4>
-                          <p className="text-[8px] text-white/30 font-bold uppercase tracking-widest">{s.numberOfAyahs} آية</p>
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-11 h-11 rounded-2xl bento-pastel-mint border text-xs font-black flex items-center justify-center tabular-nums">{s.number}</div>
+                          <div>
+                            <h4 className="text-foreground font-black text-sm group-hover:text-primary transition-colors">{highlightMatch(s.name, searchQuery)}</h4>
+                            <p className="text-[11px] text-muted-foreground font-bold tabular-nums">{s.numberOfAyahs} آية</p>
+                          </div>
                         </div>
-                      </motion.button>
+                        <span className="bento-arrow-btn"><ArrowUpLeft className="w-4 h-4" /></span>
+                      </button>
                     ))}
                   </div>
                 )}
 
-                {/* Verse Matches (if in 'all' or 'verses' filter) */}
                 {(searchFilter === 'all' || searchFilter === 'verses') && searchResults.map((v, i) => (
                   <div key={`search-container-${v.id}`} onClick={() => handleSearchResultClick(v)} className="cursor-pointer">
                     <VerseCard
@@ -2354,7 +2377,7 @@ export default function QuranPage() {
                       index={i}
                       searchQuery={searchQuery}
                       isHideRevealMode={isHideRevealMode}
-                    quranHideMode={quranHideMode}
+                      quranHideMode={quranHideMode}
                       onPlay={(e: any) => { e.stopPropagation(); handlePlayVerse(v); }}
                       onShare={(e: any) => { e.stopPropagation(); handleShare(v); }}
                       onBookmark={(e: any) => { e.stopPropagation(); toggleBookmark(v); }}
@@ -2372,42 +2395,37 @@ export default function QuranPage() {
                   </div>
                 ))}
 
-                {/* Tafseer Matches */}
-                {(searchFilter === 'all' || searchFilter === 'tafseer') && tafseerResults.map((v, i) => (
+                {(searchFilter === 'all' || searchFilter === 'tafseer') && tafseerResults.map((v) => (
                   <div key={`search-tafseer-${v.id}`} onClick={() => handleSearchResultClick(v)} className="cursor-pointer">
-                    <div className="p-8 rounded-[2.5rem] bg-amber-500/5 border border-amber-500/10 hover:bg-amber-500/10 transition-all text-right group relative overflow-hidden">
-                      <div className="absolute -top-10 -right-10 w-32 h-32 bg-amber-500/10 rounded-full blur-3xl" />
-                      <div className="flex justify-between items-center mb-6 relative z-10">
-                        <span className="px-4 py-1.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-black uppercase tracking-widest">نتائج التفسير الميسر</span>
-                        <span className="text-xs font-black text-white/20">{v.surah} - آية {v.ayahNumber}</span>
+                    <div className="bento-card p-6 sm:p-7 text-right group">
+                      <div className="flex justify-between items-center mb-4">
+                        <span className="px-3.5 py-1 rounded-full bento-pastel-amber border text-[11px] font-black">نتائج التفسير الميسر</span>
+                        <span className="text-xs font-black text-muted-foreground">{v.surah} - آية {v.ayahNumber}</span>
                       </div>
-                      <p className="text-xl md:text-2xl text-white/80 leading-relaxed font-medium relative z-10">
+                      <p className="text-lg sm:text-xl text-foreground leading-relaxed font-medium">
                         {highlightMatch(v.arabic, searchQuery)}
                       </p>
-                      <div className="mt-4 flex items-center gap-2 text-amber-400/40 text-[10px] font-bold relative z-10">
-                        <Sparkles className="w-3 h-3" /> اضغط للانتقال لموضع الآية في المصحف
+                      <div className="mt-3 flex items-center gap-2 text-primary text-xs font-bold">
+                        <Sparkles className="w-3.5 h-3.5" /> اضغط للانتقال لموضع الآية في المصحف
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-
-              <div className="h-px w-full bg-gradient-to-r from-transparent via-white/5 to-transparent my-10" />
+              <div className="h-px w-full bg-border my-6" />
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* ── Content View ── */}
         <div className="w-full">
-
           {view === 'full' && (
-            <div className="space-y-12">
+            <div className="space-y-8">
               {!selectedSurah ? (
-                <div className="space-y-6">
-                  {/* Filters & Quick Jump Panel */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-md" dir="rtl">
-                    {/* Revelation Type Filter */}
-                    <div className="flex items-center gap-2 bg-white/5 rounded-xl p-1 border border-white/5">
+                <div className="space-y-5">
+                  {/* Bento Filters & Quick Jump Panel */}
+                  <div className="bento-card rounded-[24px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3" dir="rtl">
+                    <div className="flex items-center gap-1.5 bg-muted/60 rounded-full p-1 border border-border">
                       {[
                         { id: 'all', label: 'الكل' },
                         { id: 'Meccan', label: 'مكية 🕋' },
@@ -2417,10 +2435,10 @@ export default function QuranPage() {
                           key={type.id}
                           onClick={() => setSurahTypeFilter(type.id as any)}
                           className={cn(
-                            "px-4 py-1.5 rounded-lg text-[10px] font-black transition-all",
+                            "px-4 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer",
                             surahTypeFilter === type.id
-                              ? "bg-primary text-primary-foreground shadow-glow-primary"
-                              : "text-white/30 hover:text-white"
+                              ? "bg-primary text-primary-foreground shadow-sm"
+                              : "text-muted-foreground hover:text-foreground"
                           )}
                         >
                           {type.label}
@@ -2428,62 +2446,56 @@ export default function QuranPage() {
                       ))}
                     </div>
 
-                    {/* Juz Filter Selector */}
-                    <div className="flex items-center gap-3">
-                      <span className="text-[10px] font-black text-white/30 tracking-wider">تصفية حسب الجزء:</span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-black text-muted-foreground">حسب الجزء:</span>
                       <select
                         value={surahJuzFilter}
                         onChange={(e) => setSurahJuzFilter(Number(e.target.value))}
-                        className="bg-[#0c0c0c] border border-white/10 rounded-xl px-4 py-2 text-xs font-bold text-white outline-none focus:border-primary/40 focus:bg-white/10 transition-all cursor-pointer"
+                        className="bg-muted/60 border border-border rounded-full px-4 py-2 text-xs font-bold text-foreground outline-none focus:border-primary transition-all cursor-pointer"
                       >
-                        <option value={0} className="bg-[#0c0c0c] text-white">كل الأجزاء</option>
+                        <option value={0}>كل الأجزاء</option>
                         {Array.from({ length: 30 }, (_, i) => i + 1).map(juz => (
-                          <option key={juz} value={juz} className="bg-[#0c0c0c] text-white">الجزء {juz}</option>
+                          <option key={juz} value={juz}>الجزء {juz}</option>
                         ))}
                       </select>
                     </div>
 
-                    {/* Quick Jump Button */}
-                    <button
-                      onClick={() => setIsQuickJumpOpen(true)}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-all shadow-md active:scale-95"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>الانتقال السريع لآية ⚡</span>
-                    </button>
-                  </div>
-
-                  {/* Active Filter Indicators & Results Count */}
-                  <div className="flex items-center justify-between w-full px-2 text-[10px] font-bold text-white/40" dir="rtl">
-                    <div>
-                      <span>عدد السور المعروضة: </span>
-                      <span className="text-primary font-black bg-primary/10 px-2.5 py-1 rounded-lg">{(filteredSurahs || []).length}</span>
-                    </div>
-                    {((surahTypeFilter !== 'all' ? 1 : 0) + (surahJuzFilter !== 0 ? 1 : 0)) > 0 && (
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-bold text-muted-foreground">
+                        السور: <span className="text-primary font-black px-2.5 py-0.5 rounded-full bento-pastel-mint border tabular-nums">{(filteredSurahs || []).length}</span>
+                      </span>
+                      {((surahTypeFilter !== 'all' ? 1 : 0) + (surahJuzFilter !== 0 ? 1 : 0)) > 0 && (
+                        <button
+                          onClick={() => { setSurahTypeFilter('all'); setSurahJuzFilter(0); }}
+                          className="text-rose-600 dark:text-rose-400 text-xs font-black bento-pastel-peach border px-3 py-1 rounded-full cursor-pointer"
+                        >
+                          إلغاء التصفية
+                        </button>
+                      )}
                       <button
-                        onClick={() => { setSurahTypeFilter('all'); setSurahJuzFilter(0); }}
-                        className="text-rose-400 hover:text-rose-300 transition-colors flex items-center gap-1.5 bg-rose-500/10 border border-rose-500/20 px-3 py-1 rounded-lg"
+                        onClick={() => setIsQuickJumpOpen(true)}
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black bento-lime-pill hover:opacity-95 transition-all shadow-sm cursor-pointer"
                       >
-                        <span>إلغاء التصفية ({ (surahTypeFilter !== 'all' ? 1 : 0) + (surahJuzFilter !== 0 ? 1 : 0) })</span>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>انتقال سريع لآية ⚡</span>
                       </button>
-                    )}
+                    </div>
                   </div>
 
                   {filteredSurahs.length === 0 ? (
-                    <div className="text-center py-20 bg-white/[0.01] rounded-[2.5rem] border border-white/5">
-                      <BookOpen className="w-10 h-10 text-white/10 mx-auto mb-4" />
-                      <p className="text-white/40 text-sm font-bold">لم يتم العثور على أي سور تطابق التصفية الحالية.</p>
+                    <div className="bento-card text-center py-16">
+                      <BookOpen className="w-10 h-10 text-muted-foreground/40 mx-auto mb-3" />
+                      <p className="text-muted-foreground text-sm font-bold">لم يتم العثور على أي سور تطابق التصفية الحالية.</p>
                       <button
                         onClick={() => { setSurahTypeFilter('all'); setSurahJuzFilter(0); setSearchQuery(''); }}
-                        className="mt-4 text-xs font-black text-primary hover:underline text-center w-full"
+                        className="mt-3 text-xs font-black text-primary hover:underline cursor-pointer"
                       >
                         إعادة تعيين التصفية
                       </button>
                     </div>
                   ) : (
-                    <div ref={surahsListRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {/* ② Virtual Scrolling: only renders visible surah cards */}
-                      {filteredSurahs.map((s: SurahInfo, i: number) => {
+                    <div ref={surahsListRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredSurahs.map((s: SurahInfo) => {
                         const status = (state.quranMemorization?.[s.number] || 'not-started') as keyof typeof MEMORIZATION_STATUS;
                         const config = MEMORIZATION_STATUS[status];
                         const StatusIcon = config.icon;
@@ -2491,103 +2503,114 @@ export default function QuranPage() {
                         const isMeccan = s.revelationType === 'Meccan';
 
                         return (
-                          <motion.button
+                          <button
                             key={s.number}
-                            whileHover={{ y: -5, scale: 1.02 }}
                             onClick={() => loadSurah(s.number)}
-                            className="group flex flex-col p-6 rounded-[2.5rem] bg-white/[0.03] border border-white/5 hover:bg-white/[0.08] hover:border-primary/20 transition-all text-right relative overflow-hidden"
+                            className="bento-card group flex flex-col justify-between p-5 text-right relative overflow-hidden hover:-translate-y-0.5 cursor-pointer"
                           >
-                            {status !== 'not-started' && (
-                              <div className={cn("absolute top-0 right-0 w-1.5 h-full", config.color.replace('text-', 'bg-'))} />
-                            )}
-                            {/* Top row: badges */}
-                            <div className="flex items-center justify-between w-full mb-4 relative z-10">
+                            {/* Top row: badges & arrow */}
+                            <div className="flex items-center justify-between w-full mb-4">
                               <div className="flex items-center gap-1.5">
                                 <span className={cn(
-                                  "px-2.5 py-1 rounded-lg text-[9px] font-black border",
-                                  isMeccan
-                                    ? "bg-amber-500/10 text-amber-400 border-amber-500/15"
-                                    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/15"
+                                  "px-2.5 py-0.5 rounded-full text-[11px] font-black border",
+                                  isMeccan ? "bento-pastel-amber" : "bento-pastel-mint"
                                 )}>
                                   {isMeccan ? '🕋 مكية' : '🕌 مدنية'}
                                 </span>
                                 {juzNum && (
-                                  <span className="px-2 py-1 rounded-lg bg-white/5 text-white/25 text-[9px] font-bold border border-white/5">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground text-[11px] font-bold border border-border tabular-nums">
                                     جزء {juzNum}
                                   </span>
                                 )}
                               </div>
-                              <ArrowLeft className="w-4 h-4 text-white/10 group-hover:text-primary transition-all" />
+                              <span className="bento-arrow-btn !w-8 !h-8">
+                                <ArrowUpLeft className="w-3.5 h-3.5" />
+                              </span>
                             </div>
 
                             {/* Main content row */}
-                            <div className="flex items-center gap-4 relative z-10 w-full">
+                            <div className="flex items-center gap-3.5 w-full">
                               <div className={cn(
-                                "w-14 h-14 rounded-2xl flex items-center justify-center text-sm font-black transition-all shadow-xl shrink-0",
-                                status !== 'not-started' ? `${config.bg} ${config.color}` : "bg-white/5 text-white/20"
+                                "w-12 h-12 rounded-2xl border flex items-center justify-center text-sm font-black shrink-0 tabular-nums transition-colors",
+                                status !== 'not-started' ? "bento-pastel-mint" : "bg-muted/70 border-border text-foreground"
                               )}>
-                                {status === 'not-started' ? s.number : <StatusIcon className="w-6 h-6" />}
+                                {status === 'not-started' ? s.number : <StatusIcon className="w-5 h-5" />}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <h3 className="text-xl font-black text-white group-hover:text-primary transition-colors leading-relaxed font-tajawal truncate">
+                                <h3 className="text-lg font-black text-foreground group-hover:text-primary transition-colors font-tajawal truncate">
                                   {s.name}
                                 </h3>
-                                <p className="text-[10px] text-white/30 font-bold tracking-widest mt-0.5">
-                                  {s.numberOfAyahs} آية • {s.englishName} • {config.label}
+                                <p className="text-xs text-muted-foreground font-semibold mt-0.5 tabular-nums">
+                                  {s.numberOfAyahs} آية • {s.englishName}
                                 </p>
                               </div>
                             </div>
-                          </motion.button>
+                          </button>
                         );
                       })}
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="space-y-12">
-                  <div className={cn("flex flex-col md:flex-row justify-between items-center gap-8 bg-white/5 p-10 rounded-[3.5rem] border border-white/10", isReadingMode && "fixed top-8 left-8 right-8 z-50")}>
-                    <button onClick={() => setSelectedSurah(null)} className="flex items-center gap-3 px-8 py-4 rounded-2xl bg-white/5 text-white/60 hover:bg-white/10 transition-all font-black text-sm border border-white/10"><ArrowRight className="w-4 h-4" /> الفهرس</button>
-                    <div className="text-center group">
+                <div className="space-y-8">
+                  <div className={cn("bento-spotlight p-6 sm:p-9 flex flex-col lg:flex-row justify-between items-center gap-6", isReadingMode && "fixed top-6 left-6 right-6 z-50")}>
+                    <button onClick={() => setSelectedSurah(null)} className="relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/12 hover:bg-white/20 text-white border border-white/20 transition-all font-black text-xs cursor-pointer"><ArrowRight className="w-4 h-4" /> الفهرس</button>
+                    <div className="text-center group relative z-10 space-y-4">
                       <h2
                         onClick={() => {
                           const surah = surahs.find(s => s.number === selectedSurah);
                           if (surah) setActiveSurahInfo(surah);
                         }}
-                        className="text-5xl md:text-8xl font-black text-white tracking-tighter mb-4 cursor-help hover:text-primary transition-colors flex items-center justify-center gap-4"
+                        className="text-4xl sm:text-6xl font-black text-white tracking-tight cursor-pointer hover:text-[#BFEF45] transition-colors flex items-center justify-center gap-3"
                       >
                         {surahContent[0]?.surah}
-                        <Info className="w-8 h-8 opacity-0 group-hover:opacity-20 transition-all" />
+                        <Info className="w-6 h-6 opacity-50 group-hover:opacity-100 transition-opacity text-[#BFEF45]" />
                       </h2>
-                      <div className="flex flex-wrap items-center justify-center gap-2">{Object.entries(MEMORIZATION_STATUS).map(([key, config]) => (<button key={key} onClick={() => updateMemorization(selectedSurah, key as any)} className={cn("flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black transition-all border", (state.quranMemorization?.[selectedSurah] || 'not-started') === key ? `${config.bg} ${config.color} border-white/20` : "bg-white/5 text-white/20 border-transparent hover:bg-white/10")}><config.icon className="w-3.5 h-3.5" /> {config.label}</button>))}</div>
+                      <div className="flex flex-wrap items-center justify-center gap-1.5">
+                        {Object.entries(MEMORIZATION_STATUS).map(([key, config]) => (
+                          <button
+                            key={key}
+                            onClick={() => updateMemorization(selectedSurah, key as any)}
+                            className={cn(
+                              "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all border cursor-pointer",
+                              (state.quranMemorization?.[selectedSurah] || 'not-started') === key
+                                ? "bento-lime-pill border-transparent shadow-sm"
+                                : "bg-white/10 text-white/75 border-white/15 hover:bg-white/20"
+                            )}
+                          >
+                            <config.icon className="w-3.5 h-3.5" /> {config.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex flex-col items-center md:items-end gap-3 shrink-0">
+                    <div className="flex flex-col items-center lg:items-end gap-2.5 shrink-0 relative z-10">
                       {/* Reciter Selector */}
                       <div className="relative">
                         <button
                           onClick={() => setShowPageReciterMenu(prev => !prev)}
-                          className="flex items-center gap-2 px-5 py-3 rounded-2xl text-xs font-black transition-all border bg-amber-500/10 text-amber-300 border-amber-500/20 hover:bg-amber-500/25"
+                          className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-black transition-all border bg-white/12 text-white border-white/20 hover:bg-white/20 cursor-pointer"
                         >
                           <span>{selectedReciter.icon}</span>
                           <span>{selectedReciter.name}</span>
-                          <ChevronDown className="w-3 h-3 opacity-60" />
+                          <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                         </button>
                         {showPageReciterMenu && (
-                          <div className="absolute top-13 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-0 z-50 bg-[#0d0d0d] border border-white/10 rounded-2xl p-3 shadow-2xl min-w-[210px] space-y-1">
-                            <p className="text-[9px] font-black text-white/30 uppercase tracking-widest px-3 pb-2 border-b border-white/5 mb-2 text-right">اختر القارئ</p>
+                          <div className="absolute top-11 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-0 z-50 bg-popover text-popover-foreground border border-border rounded-2xl p-2 shadow-2xl min-w-[210px] space-y-1">
+                            <p className="text-[10px] font-black text-muted-foreground px-3 pb-2 border-b border-border mb-1 text-right">اختر القارئ</p>
                             {RECITERS.map(r => (
                               <button
                                 key={r.id}
                                 onClick={() => { setSelectedReciter(r); setShowPageReciterMenu(false); }}
                                 className={cn(
-                                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-right",
+                                  "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all text-right cursor-pointer",
                                   selectedReciter.id === r.id
-                                    ? "bg-amber-500/15 text-amber-300 border border-amber-500/20"
-                                    : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"
+                                    ? "bg-primary text-primary-foreground"
+                                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                 )}
                               >
                                 <span className="text-base">{r.icon}</span>
                                 <span className="flex-1">{r.name}</span>
-                                {selectedReciter.id === r.id && <span className="text-amber-400 text-sm">✓</span>}
+                                {selectedReciter.id === r.id && <Check className="w-3.5 h-3.5" />}
                               </button>
                             ))}
                           </div>
@@ -2595,33 +2618,33 @@ export default function QuranPage() {
                       </div>
 
                       {/* Playback Mode Control */}
-                      <div className="flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/5" dir="rtl">
+                      <div className="flex items-center gap-1 bg-black/25 p-1 rounded-full border border-white/15" dir="rtl">
                         <button
                           onClick={() => setPlayMode('surah')}
-                          className={cn("px-4 py-2 rounded-xl text-[10px] font-black transition-all flex items-center gap-1.5", playMode === 'surah' ? "bg-amber-500 text-black shadow-glow-amber" : "text-white/40 hover:text-white")}
+                          className={cn("px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer", playMode === 'surah' ? "bento-lime-pill" : "text-white/75 hover:text-white")}
                           title="تشغيل السورة كاملة متواصلة"
                         >
-                          🔁 السورة كاملة
+                          🔁 السورة
                         </button>
                         <button
                           onClick={() => setPlayMode('ayah')}
-                          className={cn("px-4 py-2 rounded-xl text-[10px] font-black transition-all flex items-center gap-1.5", playMode === 'ayah' ? "bg-amber-500 text-black shadow-glow-amber" : "text-white/40 hover:text-white")}
+                          className={cn("px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer", playMode === 'ayah' ? "bento-lime-pill" : "text-white/75 hover:text-white")}
                           title="تشغيل آية بعد آية تلقائياً"
                         >
-                          ⏭️ آية بعد آية
+                          ⏭️ متواصل
                         </button>
                         <button
                           onClick={() => setPlayMode('single')}
-                          className={cn("px-4 py-2 rounded-xl text-[10px] font-black transition-all flex items-center gap-1.5", playMode === 'single' ? "bg-amber-500 text-black shadow-glow-amber" : "text-white/40 hover:text-white")}
+                          className={cn("px-3.5 py-1.5 rounded-full text-[11px] font-black transition-all flex items-center gap-1 cursor-pointer", playMode === 'single' ? "bento-lime-pill" : "text-white/75 hover:text-white")}
                           title="تشغيل آية واحدة فقط والوقوف"
                         >
-                          🔂 آية واحدة
+                          🔂 آية
                         </button>
                       </div>
                     </div>
                   </div>
                   {isLoading ? (
-                    <div className="flex flex-col items-center py-48 gap-6"><Loader2 className="w-16 h-16 text-primary animate-spin" /><p className="text-white/20 font-black tracking-widest uppercase text-[10px]">جاري جلب الآيات العظيمة...</p></div>
+                    <div className="flex flex-col items-center py-36 gap-4"><Loader2 className="w-12 h-12 text-primary animate-spin" /><p className="text-muted-foreground font-black text-xs">جاري جلب الآيات العظيمة...</p></div>
                   ) : (
                     <>
                       {viewMode === 'ayah' ? (
@@ -2634,8 +2657,8 @@ export default function QuranPage() {
                           }}
                         >
                           {selectedSurah !== 1 && selectedSurah !== 9 && (
-                            <div className={cn("text-center py-10 opacity-80 absolute top-0 left-0 right-0 z-0", selectedScript.font)} style={{ transform: `translateY(-90px)` }}>
-                              <p className="text-4xl md:text-6xl text-white/90">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+                            <div className={cn("text-center py-6 opacity-90 absolute top-0 left-0 right-0 z-0", selectedScript.font)} style={{ transform: `translateY(-76px)` }}>
+                              <p className="text-3xl md:text-5xl text-foreground">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
                             </div>
                           )}
                           {versesVirtualizer.getVirtualItems().map((virtualItem) => {
@@ -2682,25 +2705,25 @@ export default function QuranPage() {
                       ) : (
                         <div className="flex flex-col items-center gap-6 w-full">
                           {/* Layout Controls Bar */}
-                          <div className="w-full max-w-5xl flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4 mb-4" dir="rtl">
+                          <div className="w-full bento-card p-4 flex flex-wrap items-center justify-between gap-3" dir="rtl">
                             <div className="flex items-center gap-2 flex-wrap">
                               <button
                                 onClick={() => setPageViewLayout(pageViewLayout === 'double' ? 'single' : 'double')}
-                                className={cn("px-4 py-2 rounded-xl text-[10px] font-black transition-all border", pageViewLayout === 'double' ? "bg-primary text-primary-foreground border-primary/20" : "bg-white/5 text-white/40 border-transparent hover:bg-white/10")}
+                                className={cn("px-4 py-2 rounded-full text-xs font-black transition-all border cursor-pointer", pageViewLayout === 'double' ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-foreground border-border hover:border-primary/40")}
                               >
                                 {pageViewLayout === 'double' ? "عرض صفحة واحدة" : "عرض صفحتين (3D)"}
                               </button>
 
                               <button
                                 onClick={() => setMushafType(mushafType === 'digital' ? 'image' : 'digital')}
-                                className={cn("px-4 py-2 rounded-xl text-[10px] font-black transition-all border", mushafType === 'digital' ? "bg-amber-500 text-black border-amber-400/20" : "bg-white/5 text-white/40 border-transparent hover:bg-white/10")}
+                                className={cn("px-4 py-2 rounded-full text-xs font-black transition-all border cursor-pointer", mushafType === 'digital' ? "bento-lime-pill border-transparent" : "bg-muted text-foreground border-border hover:border-primary/40")}
                               >
                                 {mushafType === 'digital' ? "عرض المصحف المصور 🖼️" : "عرض المصحف الرقمي التفاعلي ✍️"}
                               </button>
 
                               <button
                                 onClick={() => setShowSidePanel(!showSidePanel)}
-                                className={cn("px-4 py-2 rounded-xl text-[10px] font-black transition-all border", showSidePanel ? "bg-primary text-primary-foreground border-primary/20" : "bg-white/5 text-white/40 border-transparent hover:bg-white/10")}
+                                className={cn("px-4 py-2 rounded-full text-xs font-black transition-all border cursor-pointer", showSidePanel ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-foreground border-border hover:border-primary/40")}
                               >
                                 {showSidePanel ? "إخفاء اللوحة الذكية" : "إظهار اللوحة الذكية"}
                               </button>
@@ -2709,29 +2732,29 @@ export default function QuranPage() {
                               <div className="relative">
                                 <button
                                   onClick={() => setShowPageReciterMenu(prev => !prev)}
-                                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black transition-all border bg-amber-500/10 text-amber-300 border-amber-500/20 hover:bg-amber-500/25"
+                                  className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-black transition-all border bento-pastel-amber cursor-pointer"
                                 >
                                   <span>{selectedReciter.icon}</span>
                                   <span>{selectedReciter.name}</span>
                                   <ChevronDown className="w-3 h-3 opacity-60" />
                                 </button>
                                 {showPageReciterMenu && (
-                                  <div className="absolute top-11 right-0 z-50 bg-[#0d0d0d] border border-white/10 rounded-2xl p-3 shadow-2xl min-w-[210px] space-y-1">
-                                    <p className="text-[9px] font-black text-white/30 uppercase tracking-widest px-3 pb-2 border-b border-white/5 mb-2 text-right">اختر القارئ</p>
+                                  <div className="absolute top-11 right-0 z-50 bg-popover text-popover-foreground border border-border rounded-2xl p-2 shadow-2xl min-w-[210px] space-y-1">
+                                    <p className="text-[10px] font-black text-muted-foreground px-3 pb-2 border-b border-border mb-1 text-right">اختر القارئ</p>
                                     {RECITERS.map(r => (
                                       <button
                                         key={r.id}
                                         onClick={() => { setSelectedReciter(r); setShowPageReciterMenu(false); }}
                                         className={cn(
-                                          "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-right",
+                                          "w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all text-right cursor-pointer",
                                           selectedReciter.id === r.id
-                                            ? "bg-amber-500/15 text-amber-300 border border-amber-500/20"
-                                            : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"
+                                            ? "bg-primary text-primary-foreground"
+                                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                         )}
                                       >
                                         <span className="text-base">{r.icon}</span>
                                         <span className="flex-1">{r.name}</span>
-                                        {selectedReciter.id === r.id && <span className="text-amber-400 text-sm">✓</span>}
+                                        {selectedReciter.id === r.id && <Check className="w-3.5 h-3.5" />}
                                       </button>
                                     ))}
                                   </div>
@@ -2739,32 +2762,32 @@ export default function QuranPage() {
                               </div>
 
                               {/* ── Playback Mode Selector in Page View ── */}
-                              <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/5" dir="rtl">
+                              <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-full border border-border" dir="rtl">
                                 <button
                                   onClick={() => setPlayMode('surah')}
-                                  className={cn("px-3 py-1.5 rounded-lg text-[9px] font-black transition-all", playMode === 'surah' ? "bg-amber-500 text-black font-black" : "text-white/40 hover:text-white")}
+                                  className={cn("px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer", playMode === 'surah' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
                                   title="سماع السورة كاملة"
                                 >
-                                  🔁 السورة كاملة
+                                  🔁 السورة
                                 </button>
                                 <button
                                   onClick={() => setPlayMode('ayah')}
-                                  className={cn("px-3 py-1.5 rounded-lg text-[9px] font-black transition-all", playMode === 'ayah' ? "bg-amber-500 text-black font-black" : "text-white/40 hover:text-white")}
+                                  className={cn("px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer", playMode === 'ayah' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
                                   title="سماع آية بعد آية"
                                 >
-                                  ⏭️ آية بعد آية
+                                  ⏭️ متواصل
                                 </button>
                                 <button
                                   onClick={() => setPlayMode('single')}
-                                  className={cn("px-3 py-1.5 rounded-lg text-[9px] font-black transition-all", playMode === 'single' ? "bg-amber-500 text-black font-black" : "text-white/40 hover:text-white")}
+                                  className={cn("px-3 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer", playMode === 'single' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
                                   title="سماع آية واحدة فقط"
                                 >
-                                  🔂 آية واحدة
+                                  🔂 آية
                                 </button>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2 text-white/30 text-[10px] font-bold">
+                            <div className="flex items-center gap-2 text-muted-foreground text-xs font-bold tabular-nums">
                               <span>سورة {surahContent[0]?.surah || '-'}</span>
                               <span className="opacity-30">|</span>
                               <span>صفحة {currentPage}</span>
@@ -2774,7 +2797,7 @@ export default function QuranPage() {
                           </div>
 
                           {/* Swipe Hint — mobile only */}
-                          <div className="lg:hidden flex items-center justify-center gap-2 text-white/30 text-[10px] font-bold mb-2 select-none" dir="rtl">
+                          <div className="lg:hidden flex items-center justify-center gap-2 text-muted-foreground text-xs font-bold mb-2 select-none" dir="rtl">
                             <span className="text-base">👆</span>
                             <span>مرّر إصبعك على المصحف لتقليب الصفحات</span>
                           </div>
@@ -2978,20 +3001,20 @@ export default function QuranPage() {
 
                             {/* Right: The Split-Screen Side Panel Drawer */}
                             {showSidePanel && (
-                              <div className="w-full lg:col-span-4 bg-[#080808]/95 backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-6 shadow-2xl space-y-6 lg:sticky lg:top-6" dir="rtl">
-                                <div className="flex justify-between items-center pb-4 border-b border-white/5">
+                              <div className="w-full lg:col-span-4 bento-card rounded-[24px] p-5 sm:p-6 space-y-5 lg:sticky lg:top-6" dir="rtl">
+                                <div className="flex justify-between items-center pb-3.5 border-b border-border">
                                   <div className="flex items-center gap-2">
                                     <Sparkles className="w-4 h-4 text-primary" />
-                                    <h3 className="text-white font-black text-xs">اللوحة الذكية التفاعلية</h3>
+                                    <h3 className="text-foreground font-black text-sm">اللوحة الذكية التفاعلية</h3>
                                   </div>
-                                  <button onClick={() => setShowSidePanel(false)} className="w-8 h-8 rounded-full bg-white/5 text-white/40 hover:text-white flex items-center justify-center">
+                                  <button onClick={() => setShowSidePanel(false)} className="w-8 h-8 rounded-full bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer">
                                     <X className="w-4 h-4" />
                                   </button>
                                 </div>
 
                                 {/* Verses Interactive Directory */}
                                 <div className="space-y-3">
-                                  <h4 className="text-[9px] font-black text-white/30 uppercase tracking-widest">آيات الصفحة الحالية</h4>
+                                  <h4 className="text-xs font-black text-muted-foreground">آيات الصفحة الحالية</h4>
                                   <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
                                     {((pageViewLayout === 'double'
                                       ? [...(pages[rightPage] || []), ...(pages[leftPage] || [])]
@@ -3004,19 +3027,19 @@ export default function QuranPage() {
                                             className={cn(
                                               "p-3.5 rounded-2xl border transition-all cursor-pointer text-right space-y-2",
                                               isCurrentActive
-                                                ? "bg-primary/10 border-primary/30"
-                                                : "bg-white/[0.02] border-white/5 hover:bg-white/5"
+                                                ? "bg-primary/10 border-primary/40"
+                                                : "bg-muted/40 border-border hover:bg-muted/70"
                                             )}
                                           >
-                                            <div className="flex justify-between items-center text-[9px] font-bold text-white/40">
-                                              <span className="px-2 py-0.5 rounded bg-white/5">آية {verse.ayahNumber}</span>
+                                            <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground tabular-nums">
+                                              <span className="px-2 py-0.5 rounded-full bg-card border border-border">آية {verse.ayahNumber}</span>
                                               <span>صفحة {verse.page_number}</span>
                                             </div>
-                                            <p className="font-quran text-base text-white leading-relaxed">{verse.arabic}</p>
+                                            <p className="font-quran text-base text-foreground leading-relaxed">{verse.arabic}</p>
                                             {isCurrentActive && (
-                                              <div className="pt-2.5 border-t border-white/5 text-xs text-white/60 font-tajawal space-y-1">
+                                              <div className="pt-2.5 border-t border-border/70 text-xs text-muted-foreground font-tajawal space-y-1">
                                                 <p className="text-primary font-black">تفسير الآية:</p>
-                                                <p className="leading-relaxed text-[11px] text-white/70">{verse.tafseer}</p>
+                                                <p className="leading-relaxed text-xs text-foreground/80">{verse.tafseer}</p>
                                               </div>
                                             )}
                                           </div>
@@ -3026,26 +3049,26 @@ export default function QuranPage() {
                                 </div>
 
                                 {/* memorization repetition module */}
-                                <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 space-y-4">
-                                  <h4 className="text-[9px] font-black text-white/30 uppercase tracking-widest pb-2 border-b border-white/5">أدوات الحفظ والمراجعة التكرارية</h4>
+                                <div className="bg-muted/45 border border-border rounded-2xl p-4 space-y-4">
+                                  <h4 className="text-xs font-black text-muted-foreground pb-2 border-b border-border/70">أدوات الحفظ والمراجعة التكرارية</h4>
 
                                   {/* Single Verse Repetition */}
                                   <div className="flex items-center justify-between text-xs">
-                                    <span className="text-white/60">تكرار الآية الحالية:</span>
+                                    <span className="text-foreground font-bold">تكرار الآية الحالية:</span>
                                     <div className="flex items-center gap-2">
-                                      <button onClick={() => setVerseRepetition(prev => Math.max(1, prev - 1))} className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-white flex items-center justify-center font-bold text-sm">-</button>
-                                      <span className="w-6 text-center text-primary font-black">{verseRepetition}x</span>
-                                      <button onClick={() => setVerseRepetition(prev => prev + 1)} className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-white flex items-center justify-center font-bold text-sm">+</button>
+                                      <button onClick={() => setVerseRepetition(prev => Math.max(1, prev - 1))} className="w-8 h-8 rounded-full bg-card border border-border hover:border-primary/40 text-foreground flex items-center justify-center font-bold text-sm cursor-pointer">-</button>
+                                      <span className="w-6 text-center text-primary font-black tabular-nums">{verseRepetition}x</span>
+                                      <button onClick={() => setVerseRepetition(prev => prev + 1)} className="w-8 h-8 rounded-full bg-card border border-border hover:border-primary/40 text-foreground flex items-center justify-center font-bold text-sm cursor-pointer">+</button>
                                     </div>
                                   </div>
 
                                   {/* Range Loop */}
-                                  <div className="space-y-3 pt-3 border-t border-white/5">
+                                  <div className="space-y-3 pt-3 border-t border-border/70">
                                     <div className="flex items-center justify-between text-xs">
-                                      <span className="text-white/60">تكرار نطاق من الآيات (حلقة):</span>
+                                      <span className="text-foreground font-bold">تكرار نطاق من الآيات:</span>
                                       <button
                                         onClick={() => setRangeLoopActive(!rangeLoopActive)}
-                                        className={cn("px-3 py-1 rounded-lg text-[9px] font-black transition-all", rangeLoopActive ? "bg-primary text-primary-foreground shadow-glow-primary" : "bg-white/5 text-white/40")}
+                                        className={cn("px-3.5 py-1 rounded-full text-[11px] font-black transition-all cursor-pointer", rangeLoopActive ? "bg-primary text-primary-foreground" : "bg-card border border-border text-muted-foreground")}
                                       >
                                         {rangeLoopActive ? "مفعل" : "مغلق"}
                                       </button>
@@ -3054,7 +3077,7 @@ export default function QuranPage() {
                                     {rangeLoopActive && (
                                       <div className="grid grid-cols-2 gap-2">
                                         <div className="space-y-1">
-                                          <label className="text-[8px] text-white/30 font-bold block">من آية:</label>
+                                          <label className="text-[10px] text-muted-foreground font-bold block">من آية:</label>
                                           <select
                                             value={rangeStartVerse?.id || ''}
                                             onChange={(e) => {
@@ -3064,7 +3087,7 @@ export default function QuranPage() {
                                               const v = currentRangeVerses.find((x: any) => x.id === Number(e.target.value));
                                               if (v) setRangeStartVerse(v);
                                             }}
-                                            className="w-full bg-[#121212] border border-white/10 rounded-lg p-2 text-[10px] text-white focus:outline-none"
+                                            className="w-full bg-card border border-border rounded-xl p-2 text-xs text-foreground focus:outline-none"
                                           >
                                             <option value="">اختر...</option>
                                             {((pageViewLayout === 'double'
@@ -3076,7 +3099,7 @@ export default function QuranPage() {
                                         </div>
 
                                         <div className="space-y-1">
-                                          <label className="text-[8px] text-white/30 font-bold block">إلى آية:</label>
+                                          <label className="text-[10px] text-muted-foreground font-bold block">إلى آية:</label>
                                           <select
                                             value={rangeEndVerse?.id || ''}
                                             onChange={(e) => {
@@ -3086,7 +3109,7 @@ export default function QuranPage() {
                                               const v = currentRangeVerses.find((x: any) => x.id === Number(e.target.value));
                                               if (v) setRangeEndVerse(v);
                                             }}
-                                            className="w-full bg-[#121212] border border-white/10 rounded-lg p-2 text-[10px] text-white focus:outline-none"
+                                            className="w-full bg-card border border-border rounded-xl p-2 text-xs text-foreground focus:outline-none"
                                           >
                                             <option value="">اختر...</option>
                                             {((pageViewLayout === 'double'
@@ -3103,9 +3126,9 @@ export default function QuranPage() {
 
                                 {/* Speech Recitation Verification Panel */}
                                 {currentAudio && (
-                                  <div className="bg-gradient-to-br from-primary/5 to-transparent border border-primary/20 rounded-2xl p-4 space-y-4">
+                                  <div className="bento-pastel-mint border rounded-2xl p-4 space-y-3.5">
                                     <div className="flex justify-between items-center">
-                                      <h4 className="text-[9px] font-black text-primary uppercase tracking-widest">تسميع الآية بالذكاء الاصطناعي</h4>
+                                      <h4 className="text-xs font-black">تسميع الآية بالذكاء الاصطناعي</h4>
                                       {isTestingRecitation && (
                                         <button
                                           onClick={() => {
@@ -3113,7 +3136,7 @@ export default function QuranPage() {
                                             setIsTestingRecitation(false);
                                             setTestWordsResult(null);
                                           }}
-                                          className="text-[9px] text-white/40 hover:text-white"
+                                          className="text-[11px] font-bold underline cursor-pointer"
                                         >
                                           إلغاء
                                         </button>
@@ -3123,49 +3146,49 @@ export default function QuranPage() {
                                     {!isTestingRecitation ? (
                                       <button
                                         onClick={() => startListeningRecitation(currentAudio)}
-                                        className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:scale-[1.02] transition-all flex items-center justify-center gap-2 shadow-glow-primary"
+                                        className="w-full py-2.5 rounded-full bg-primary text-primary-foreground font-black text-xs hover:opacity-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                                       >
                                         <Mic className="w-3.5 h-3.5" />
                                         <span>ابدأ التسميع الصوتي الآن</span>
                                       </button>
                                     ) : (
                                       <div className="space-y-3">
-                                        <div className="p-3 bg-black/40 rounded-xl border border-white/5 min-h-[60px] flex items-center justify-center flex-wrap gap-1" dir="rtl">
+                                        <div className="p-3 bg-card rounded-xl border border-border min-h-[60px] flex items-center justify-center flex-wrap gap-1" dir="rtl">
                                           {testWordsResult ? (
                                             testWordsResult.map((w, idx) => (
                                               <span
                                                 key={idx}
                                                 className={cn(
                                                   "text-sm font-quran transition-colors",
-                                                  w.status === 'correct' ? "text-emerald-400 font-bold" : "text-red-500 line-through opacity-60"
+                                                  w.status === 'correct' ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-red-500 line-through opacity-70"
                                                 )}
                                               >
                                                 {w.word}
                                               </span>
                                             ))
                                           ) : (
-                                            <p className="text-white/20 text-[10px] font-bold animate-pulse">اقرأ الآية بصوتك المرتل الآن...</p>
+                                            <p className="text-muted-foreground text-xs font-bold animate-pulse">اقرأ الآية بصوتك المرتل الآن...</p>
                                           )}
                                         </div>
 
                                         <div className="flex items-center justify-between text-xs">
                                           <div className="flex items-center gap-2">
                                             <span className={cn("w-2 h-2 rounded-full", isListeningRecitation ? "bg-emerald-500 animate-ping" : "bg-red-500")} />
-                                            <span className="text-[10px] text-white/60">{isListeningRecitation ? "جاري الاستماع..." : "متوقف"}</span>
+                                            <span className="text-[11px] font-bold">{isListeningRecitation ? "جاري الاستماع..." : "متوقف"}</span>
                                           </div>
 
                                           <div className="flex items-center gap-2">
                                             {isListeningRecitation ? (
                                               <button
                                                 onClick={stopListeningRecitation}
-                                                className="px-2.5 py-1 bg-red-500/20 text-red-400 border border-red-500/20 rounded-lg text-[9px] font-black hover:bg-red-500/30 transition-all"
+                                                className="px-3 py-1 bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 rounded-full text-[11px] font-black cursor-pointer"
                                               >
-                                                إيقاف الاستماع
+                                                إيقاف
                                               </button>
                                             ) : (
                                               <button
                                                 onClick={() => startListeningRecitation(currentAudio)}
-                                                className="px-2.5 py-1 bg-primary text-primary-foreground rounded-lg text-[9px] font-black hover:scale-105 transition-all"
+                                                className="px-3 py-1 bg-primary text-primary-foreground rounded-full text-[11px] font-black cursor-pointer"
                                               >
                                                 تحدث مجدداً
                                               </button>
@@ -3175,15 +3198,15 @@ export default function QuranPage() {
 
                                         {testMatchPercentage > 0 && (
                                           <div className="space-y-1">
-                                            <div className="flex justify-between text-[9px] font-black">
-                                              <span className="text-white/40">نسبة تطابق التسميع:</span>
-                                              <span className="text-primary">{testMatchPercentage}%</span>
+                                            <div className="flex justify-between text-[11px] font-black">
+                                              <span>نسبة التطابق:</span>
+                                              <span className="tabular-nums">{testMatchPercentage}%</span>
                                             </div>
-                                            <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                                            <div className="w-full h-1.5 bg-card rounded-full overflow-hidden">
                                               <div className="h-full bg-primary transition-all duration-300" style={{ width: `${testMatchPercentage}%` }} />
                                             </div>
                                             {testMatchPercentage === 100 && (
-                                              <p className="text-[10px] text-emerald-400 font-black text-center pt-1 animate-bounce">ما شاء الله! قراءة وحفظ متقن 100% ✨</p>
+                                              <p className="text-xs font-black text-center pt-1">ما شاء الله! قراءة متقنة 100% ✨</p>
                                             )}
                                           </div>
                                         )}
@@ -3192,15 +3215,14 @@ export default function QuranPage() {
                                   </div>
                                 )}
 
-
                                 {/* ── Ambient Focus Sounds ── */}
-                                <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 space-y-4">
-                                  <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                                    <h4 className="text-[9px] font-black text-white/30 uppercase tracking-widest">أصوات التركيز المهدئة 🌧️</h4>
+                                <div className="bg-muted/45 border border-border rounded-2xl p-4 space-y-3.5">
+                                  <div className="flex justify-between items-center pb-2 border-b border-border/70">
+                                    <h4 className="text-xs font-black text-muted-foreground">أصوات التركيز المهدئة 🌧️</h4>
                                     {activeAmbient && (
                                       <button
                                         onClick={() => setActiveAmbient(null)}
-                                        className="text-[9px] text-amber-500 font-bold hover:text-amber-400"
+                                        className="text-[11px] text-primary font-bold hover:underline cursor-pointer"
                                       >
                                         إيقاف الكل
                                       </button>
@@ -3215,24 +3237,24 @@ export default function QuranPage() {
                                           key={s.id}
                                           onClick={() => setActiveAmbient(isActive ? null : s.id)}
                                           className={cn(
-                                            "p-3 rounded-xl text-[10px] font-black text-right transition-all flex items-center justify-between border",
+                                            "p-2.5 rounded-xl text-[11px] font-black text-right transition-all flex items-center justify-between border cursor-pointer",
                                             isActive
-                                              ? "bg-amber-500/10 border-amber-500/30 text-amber-400 font-bold"
-                                              : "bg-white/5 border-transparent text-white/40 hover:bg-white/10 hover:text-white"
+                                              ? "bento-pastel-amber border"
+                                              : "bg-card border-border text-muted-foreground hover:text-foreground"
                                           )}
                                         >
                                           <span>{s.name}</span>
-                                          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />}
+                                          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />}
                                         </button>
                                       );
                                     })}
                                   </div>
 
                                   {activeAmbient && (
-                                    <div className="space-y-2 pt-2 animate-in fade-in slide-in-from-top-2">
-                                      <div className="flex justify-between items-center text-[8px] font-black text-white/30">
+                                    <div className="space-y-1.5 pt-2">
+                                      <div className="flex justify-between items-center text-[10px] font-black text-muted-foreground">
                                         <span>حجم صوت الخلفية</span>
-                                        <span>{Math.round(ambientVolume * 100)}%</span>
+                                        <span className="tabular-nums">{Math.round(ambientVolume * 100)}%</span>
                                       </div>
                                       <input
                                         type="range"
@@ -3241,7 +3263,7 @@ export default function QuranPage() {
                                         step="0.05"
                                         value={ambientVolume}
                                         onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
-                                        className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary"
+                                        className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
                                       />
                                     </div>
                                   )}
@@ -3251,23 +3273,23 @@ export default function QuranPage() {
                           </div>
 
                           {/* Pagination Control buttons at the bottom of the page */}
-                          <div className="flex items-center gap-6 mt-4">
+                          <div className="flex items-center gap-4 mt-4">
                             <button
                               disabled={pageNumbers.indexOf(currentPage) === 0}
                               onClick={() => setCurrentPage(pageNumbers[pageNumbers.indexOf(currentPage) - 1])}
-                              className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-primary hover:border-primary/40 transition-all disabled:opacity-20 shadow-xl"
+                              className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:text-primary hover:border-primary/40 transition-all disabled:opacity-30 shadow-sm cursor-pointer"
                             >
-                              <ChevronRight className="w-6 h-6" />
+                              <ChevronRight className="w-5 h-5" />
                             </button>
-                            <div className="px-8 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center font-black text-white/40 text-xs tracking-widest shadow-inner">
-                              {pageNumbers.indexOf(currentPage) + 1} <span className="mx-2 opacity-20">/</span> {pageNumbers.length}
+                            <div className="px-6 h-12 rounded-full bg-card border border-border flex items-center justify-center font-black text-foreground text-xs tabular-nums shadow-sm">
+                              {pageNumbers.indexOf(currentPage) + 1} <span className="mx-2 text-muted-foreground">/</span> {pageNumbers.length}
                             </div>
                             <button
                               disabled={pageNumbers.indexOf(currentPage) === pageNumbers.length - 1}
                               onClick={() => setCurrentPage(pageNumbers[pageNumbers.indexOf(currentPage) + 1])}
-                              className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 hover:text-primary hover:border-primary/40 transition-all disabled:opacity-20 shadow-xl"
+                              className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center text-foreground hover:text-primary hover:border-primary/40 transition-all disabled:opacity-30 shadow-sm cursor-pointer"
                             >
-                              <ChevronLeft className="w-6 h-6" />
+                              <ChevronLeft className="w-5 h-5" />
                             </button>
                           </div>
                         </div>
@@ -3280,30 +3302,28 @@ export default function QuranPage() {
           )}
 
           {view === 'plan' && (
-            <div className="space-y-12">
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative">
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
+            <div className="space-y-8">
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="relative">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 relative z-10">
                   {/* Left Column: Progress & Quick Actions */}
-                  <div className="lg:col-span-4 space-y-6">
-                    <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 text-center relative overflow-hidden group">
-                      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="lg:col-span-4 space-y-5">
+                    <div className="bento-card rounded-[26px] p-7 text-center">
                       <PlanProgress percentage={memorizationStats.percentage} />
-                      <div className="mt-8">
-                        <h3 className="text-2xl font-black text-white mb-2">تقدمك الحالي</h3>
-                        <p className="text-white/30 text-xs font-bold leading-relaxed">
+                      <div className="mt-6">
+                        <h3 className="text-xl font-black text-foreground mb-1.5">تقدمك الحالي</h3>
+                        <p className="text-muted-foreground text-xs font-bold leading-relaxed">
                           أنت تسير بشكل رائع! لقد أنجزت {memorizationStats.completed} سورة من أصل 114 سورة.
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 mt-8">
-                        <div className="p-5 rounded-2xl bg-white/5 border border-white/5">
-                          <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-1">سور محفوظة</p>
-                          <p className="text-xl font-black text-white">{memorizationStats.completed}</p>
+                      <div className="grid grid-cols-2 gap-3 mt-6">
+                        <div className="p-4 rounded-2xl bento-pastel-mint border">
+                          <p className="text-[10px] font-black opacity-75 mb-1">سور محفوظة</p>
+                          <p className="text-xl font-black tabular-nums">{memorizationStats.completed}</p>
                         </div>
-                        <div className="p-5 rounded-2xl bg-white/5 border border-white/5">
-                          <p className="text-[8px] font-black text-white/20 uppercase tracking-widest mb-1">النقاط</p>
-                          <p className="text-xl font-black text-primary">{(state.points || 0) + (memorizationStats.completed * 50)}</p>
+                        <div className="p-4 rounded-2xl bento-pastel-sky border">
+                          <p className="text-[10px] font-black opacity-75 mb-1">النقاط</p>
+                          <p className="text-xl font-black tabular-nums">{(state.points || 0) + (memorizationStats.completed * 50)}</p>
                         </div>
                       </div>
                     </div>
@@ -3311,38 +3331,36 @@ export default function QuranPage() {
                     <button
                       onClick={() => setIsExamOpen(true)}
                       disabled={memorizedVerses.length === 0}
-                      className="w-full p-8 rounded-[2.5rem] bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/20 hover:border-amber-500/40 transition-all flex items-center justify-between group disabled:opacity-50 shadow-xl"
+                      className="w-full p-6 rounded-[24px] bento-pastel-amber border hover:opacity-95 transition-all flex items-center justify-between group disabled:opacity-45 cursor-pointer"
                     >
                       <div className="text-right">
-                        <h4 className="text-amber-100 font-black mb-1">اختبار الحفظ</h4>
-                        <p className="text-[10px] text-amber-500/60 font-bold uppercase tracking-widest">ثبت حفظك بالاختبارات</p>
+                        <h4 className="font-black text-sm mb-1">اختبار الحفظ</h4>
+                        <p className="text-xs opacity-75 font-bold">ثبت حفظك بالاختبارات</p>
                       </div>
-                      <Trophy className="w-8 h-8 text-amber-400" />
+                      <span className="w-11 h-11 rounded-2xl bg-card/60 flex items-center justify-center"><Trophy className="w-5 h-5" /></span>
                     </button>
                   </div>
 
                   {/* Right Column: Active Plan & Selection */}
-                  <div className="lg:col-span-8 space-y-8">
+                  <div className="lg:col-span-8 space-y-5">
                     {state.activeMemoPlan ? (
-                      <div className="bg-white/5 border border-white/10 rounded-[3rem] p-10 md:p-12 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-12 text-white/[0.02] text-9xl font-black select-none pointer-events-none">📖</div>
-
-                        <div className="relative z-10 flex flex-col md:flex-row items-start justify-between gap-8">
-                          <div className="text-right">
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-[0.2em] mb-6">
+                      <div className="bento-card rounded-[26px] p-6 sm:p-8 space-y-8">
+                        <div className="flex flex-col md:flex-row items-stretch justify-between gap-6">
+                          <div className="text-right flex-1">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bento-pastel-mint border text-xs font-black mb-4">
                               <Target className="w-3.5 h-3.5" /> الخطة الحالية
                             </div>
-                            <h2 className="text-4xl md:text-5xl font-black text-white mb-4">
+                            <h2 className="text-2xl sm:text-3xl font-black text-foreground mb-2">
                               {MEMO_PLANS.find(p => p.id === state.activeMemoPlan?.planId)?.label}
                             </h2>
-                            <p className="text-white/40 text-sm leading-relaxed max-w-md">
+                            <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed max-w-md font-medium">
                               تتطلب هذه الخطة حفظ {MEMO_PLANS.find(p => p.id === state.activeMemoPlan?.planId)?.pagesPerDay} صفحة يومياً لإكمال المصحف كاملاً.
                             </p>
                           </div>
 
-                          <div className="w-full md:w-auto p-8 rounded-[2.5rem] bg-primary text-primary-foreground shadow-glow-primary text-center">
-                            <p className="text-[10px] font-black uppercase tracking-widest mb-4 opacity-70">الورد اليومي المقترح</p>
-                            <h3 className="text-2xl font-black mb-6">
+                          <div className="w-full md:w-72 p-6 bento-spotlight text-center flex flex-col justify-between gap-4">
+                            <p className="text-[11px] font-black text-[#D9F99D] relative z-10">الورد اليومي المقترح</p>
+                            <h3 className="text-xl font-black text-white relative z-10">
                               صفحة {dailyWord?.page} - {dailyWord?.surah}
                             </h3>
                             <button
@@ -3350,18 +3368,18 @@ export default function QuranPage() {
                                 setView('full');
                                 setViewMode('page');
                                 setCurrentPage(dailyWord?.page || 1);
-                                // Optional: load the specific surah for that page
                               }}
-                              className="w-full py-4 bg-black/20 hover:bg-black/30 rounded-xl font-black text-sm flex items-center justify-center gap-3 transition-all"
+                              className="w-full py-2.5 bento-lime-pill rounded-full font-black text-xs flex items-center justify-center gap-2 transition-opacity hover:opacity-95 relative z-10 cursor-pointer"
                             >
-                              ابدأ الآن <ArrowLeft className="w-4 h-4" />
+                              <span>ابدأ الآن</span>
+                              <ArrowUpLeft className="w-4 h-4" />
                             </button>
                           </div>
                         </div>
 
-                        <div className="mt-12 pt-12 border-t border-white/5">
-                          <h4 className="text-sm font-black text-white/30 uppercase tracking-widest mb-8">تغيير الخطة</h4>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="pt-6 border-t border-border">
+                          <h4 className="text-xs font-black text-muted-foreground mb-4">تغيير الخطة</h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                             {MEMO_PLANS.map(plan => {
                               const isActive = state.activeMemoPlan?.planId === plan.id;
                               return (
@@ -3369,12 +3387,12 @@ export default function QuranPage() {
                                   key={plan.id}
                                   onClick={() => activatePlan(plan.id)}
                                   className={cn(
-                                    "p-6 rounded-2xl border transition-all text-right group",
-                                    isActive ? "bg-primary/20 border-primary shadow-glow-primary" : "bg-white/5 border-white/5 hover:border-white/20"
+                                    "p-4 rounded-2xl border transition-all text-right cursor-pointer",
+                                    isActive ? "bento-pastel-mint border-primary shadow-sm" : "bg-muted/45 border-border hover:border-primary/40"
                                   )}
                                 >
-                                  <h5 className={cn("font-black text-sm mb-1", isActive ? "text-primary" : "text-white/60")}>{plan.label}</h5>
-                                  <p className="text-[10px] text-white/20 font-bold">{plan.months > 0 ? `${plan.months} شهراً` : 'مخصص'}</p>
+                                  <h5 className={cn("font-black text-xs mb-1", isActive ? "text-primary" : "text-foreground")}>{plan.label}</h5>
+                                  <p className="text-[11px] text-muted-foreground font-bold">{plan.months > 0 ? `${plan.months} شهراً` : 'مخصص'}</p>
                                 </button>
                               );
                             })}
@@ -3382,20 +3400,22 @@ export default function QuranPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-white/5 border border-white/10 rounded-[3rem] p-16 text-center space-y-8">
-                        <Sparkles className="w-16 h-16 text-primary mx-auto opacity-20" />
+                      <div className="bento-card rounded-[26px] p-8 sm:p-10 text-center space-y-6">
+                        <Sparkles className="w-12 h-12 text-primary mx-auto opacity-60" />
                         <div>
-                          <h2 className="text-3xl font-black text-white mb-4">ابدأ رحلتك المباركة</h2>
-                          <p className="text-white/40 max-w-md mx-auto leading-relaxed">قم باختيار الخطة التي تناسب وقتك وقدراتك لنقوم بمساعدتك في تتبع وردك اليومي ومراجعتك بانتظام.</p>
+                          <h2 className="text-2xl font-black text-foreground mb-2">ابدأ رحلتك المباركة</h2>
+                          <p className="text-muted-foreground text-xs sm:text-sm max-w-md mx-auto leading-relaxed">قم باختيار الخطة التي تناسب وقتك وقدراتك لنقوم بمساعدتك في تتبع وردك اليومي ومراجعتك بانتظام.</p>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
                           {MEMO_PLANS.map(plan => (
-                            <button key={plan.id} onClick={() => activatePlan(plan.id)} className="p-8 rounded-3xl bg-white/5 border border-white/10 hover:border-primary/40 hover:bg-primary/5 transition-all text-right group">
-                              <h4 className="text-white font-black mb-2 group-hover:text-primary transition-colors">{plan.label}</h4>
-                              <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest">{plan.months > 0 ? `${plan.months} شهراً` : 'خطة حرة'}</p>
-                              <div className="mt-6 pt-6 border-t border-white/5 flex items-center justify-between">
-                                <span className="text-sm font-black text-primary">{plan.pagesPerDay} <span className="text-[10px] text-white/40 font-normal">صفحة/يوم</span></span>
-                                <ArrowLeft className="w-4 h-4 text-white/10 group-hover:text-primary group-hover:translate-x-[-4px] transition-all" />
+                            <button key={plan.id} onClick={() => activatePlan(plan.id)} className="bento-card p-6 text-right group cursor-pointer">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="text-foreground font-black text-base group-hover:text-primary transition-colors">{plan.label}</h4>
+                                <span className="bento-arrow-btn !w-7 !h-7"><ArrowUpLeft className="w-3.5 h-3.5" /></span>
+                              </div>
+                              <p className="text-xs text-muted-foreground font-bold">{plan.months > 0 ? `${plan.months} شهراً` : 'خطة حرة'}</p>
+                              <div className="mt-4 pt-3 border-t border-border/70 flex items-center justify-between">
+                                <span className="text-sm font-black text-primary tabular-nums">{plan.pagesPerDay} <span className="text-xs text-muted-foreground font-semibold">صفحة/يوم</span></span>
                               </div>
                             </button>
                           ))}
@@ -3403,22 +3423,22 @@ export default function QuranPage() {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="bg-white/5 border border-white/10 rounded-[2.5rem] p-8 flex items-center justify-between">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="bento-card p-5 flex items-center justify-between">
                         <div className="text-right">
-                          <h4 className="text-white font-black mb-1">أوسمة الإنجاز</h4>
-                          <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest">تلقيت 3 أوسمة هذا الأسبوع</p>
+                          <h4 className="text-foreground font-black text-sm mb-1">أوسمة الإنجاز</h4>
+                          <p className="text-xs text-muted-foreground font-bold">مكافآت الاستمرار في الحفظ</p>
                         </div>
-                        <div className="flex -space-x-3">
-                          {[1, 2, 3].map(i => <div key={i} className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 border-2 border-[#0a0a0a] flex items-center justify-center text-[10px] shadow-lg">🏆</div>)}
+                        <div className="flex -space-x-2">
+                          {[1, 2, 3].map(i => <div key={i} className="w-9 h-9 rounded-full bento-pastel-amber border flex items-center justify-center text-xs shadow-sm">🏆</div>)}
                         </div>
                       </div>
-                      <div className="bg-white/5 border border-white/10 rounded-[2.5rem] p-8 flex items-center justify-between">
+                      <div className="bento-card p-5 flex items-center justify-between">
                         <div className="text-right">
-                          <h4 className="text-white font-black mb-1">سجل المراجعة</h4>
-                          <p className="text-[10px] text-white/30 font-bold uppercase tracking-widest">آخر مراجعة: منذ يومين</p>
+                          <h4 className="text-foreground font-black text-sm mb-1">سجل المراجعة</h4>
+                          <p className="text-xs text-muted-foreground font-bold">حافظ على وردك اليومي</p>
                         </div>
-                        <div className="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/20 flex items-center justify-center text-blue-400"><History className="w-6 h-6" /></div>
+                        <div className="w-11 h-11 rounded-2xl bento-pastel-sky border flex items-center justify-center"><History className="w-5 h-5" /></div>
                       </div>
                     </div>
                   </div>
@@ -3428,64 +3448,59 @@ export default function QuranPage() {
           )}
 
           {view === 'radio' && (
-            <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-bottom-5 duration-500">
-              
-              {/* Listening Analytics Header Dashboard */}
+            <div className="space-y-6 md:space-y-7 animate-in fade-in slide-in-from-bottom-5 duration-500">
+              {/* Listening Analytics Bento Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" dir="rtl">
-                <div className="luxury-stat-card flex items-center gap-4 group">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-primary transition-transform duration-300 group-hover:scale-110">
+                <div className="bento-card p-5 flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-2xl bento-pastel-sky border flex items-center justify-center shrink-0">
                     <Clock className="w-5 h-5" />
                   </div>
                   <div className="text-right">
-                    <span className="text-xs text-white/60 block font-bold">إجمالي دقائق الاستماع</span>
-                    <span className="text-xl font-black text-white">{listeningMinutes} دقيقة</span>
+                    <span className="text-xs text-muted-foreground block font-bold">إجمالي دقائق الاستماع</span>
+                    <span className="text-xl font-black text-foreground tabular-nums">{listeningMinutes} دقيقة</span>
                   </div>
                 </div>
 
-                <div className="luxury-stat-card flex items-center gap-4 group">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0 text-emerald-400 transition-transform duration-300 group-hover:scale-110">
+                <div className="bento-card p-5 flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-2xl bento-pastel-mint border flex items-center justify-center shrink-0">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div className="text-right">
-                    <span className="text-xs text-white/60 block font-bold">الحلقات المكتملة</span>
-                    <span className="text-xl font-black text-white">{listenedEpisodeIds.length} حلقة</span>
+                    <span className="text-xs text-muted-foreground block font-bold">الحلقات المكتملة</span>
+                    <span className="text-xl font-black text-foreground tabular-nums">{listenedEpisodeIds.length} حلقة</span>
                   </div>
                 </div>
 
-                <div className="luxury-stat-card flex items-center gap-4 group min-w-0">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center shrink-0 text-amber-400 transition-transform duration-300 group-hover:scale-110">
+                <div className="bento-card p-5 flex items-center gap-4 group min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bento-pastel-amber border flex items-center justify-center shrink-0">
                     <Flame className="w-5 h-5" />
                   </div>
                   <div className="text-right min-w-0 flex-1">
-                    <span className="text-xs text-white/60 block font-bold">القناة الأكثر استماعاً</span>
-                    <span className="text-sm font-black text-white truncate block">{mostListenedChannel}</span>
+                    <span className="text-xs text-muted-foreground block font-bold">القناة الأكثر استماعاً</span>
+                    <span className="text-sm font-black text-foreground truncate block">{mostListenedChannel}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Top Banner Player (Now Playing) */}
-              <div className="bg-card/85 border border-border rounded-3xl p-6 md:p-8 relative overflow-hidden group transition-all duration-300 hover:border-primary/25 shadow-sm">
-
+              {/* Top Banner Player (Spotlight Anchor) */}
+              <div className="bento-spotlight p-6 md:p-8 relative overflow-hidden">
                 <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 md:gap-8" dir="rtl">
                   {/* Left Column: Metadata & Vinyl & Play Button */}
                   <div className="flex flex-col sm:flex-row items-center gap-5 md:gap-6 lg:w-[55%] w-full">
-                    {/* Rotating Vinyl design */}
                     <div className="relative w-28 h-28 md:w-32 md:h-32 flex items-center justify-center shrink-0">
                       <div
                         className={cn(
-                          "absolute inset-0 rounded-full border border-white/10 bg-black/60 transition-all shadow-2xl flex items-center justify-center",
+                          "absolute inset-0 rounded-full border border-white/15 bg-black/40 transition-all shadow-2xl flex items-center justify-center",
                           isPlayingRadio && !isRadioBuffering ? "animate-spin" : ""
                         )}
                         style={{ animationDuration: '10s', transitionDuration: '4000ms' }}
                       >
-                        <div className="absolute inset-1.5 rounded-full border border-dashed border-white/10" />
-                        <div className="absolute inset-3 rounded-full border border-white/10" />
-                        <div className="absolute inset-5 rounded-full border border-dashed border-white/10" />
-                        <div className="absolute inset-7 rounded-full border border-white/10" />
+                        <div className="absolute inset-1.5 rounded-full border border-dashed border-white/15" />
+                        <div className="absolute inset-4 rounded-full border border-white/10" />
                       </div>
                       <div className={cn(
-                        "w-14 h-14 rounded-full bg-gradient-to-tr flex flex-col items-center justify-center border-[4px] border-black/90 shadow-2xl relative z-10 transition-all duration-700 overflow-hidden",
-                        currentRadioStation ? currentRadioStation.color : "from-zinc-800 to-zinc-900"
+                        "w-14 h-14 rounded-full bg-gradient-to-tr flex flex-col items-center justify-center border-[3px] border-white/25 shadow-xl relative z-10 overflow-hidden",
+                        currentRadioStation ? currentRadioStation.color : "from-emerald-900 to-emerald-950"
                       )}>
                         {currentRadioStation && currentRadioStation.icon ? (
                           currentRadioStation.icon.startsWith('http') ? (
@@ -3498,41 +3513,36 @@ export default function QuranPage() {
                             <span className="text-2xl">{currentRadioStation.icon}</span>
                           )
                         ) : (
-                          <Radio className="w-6 h-6 text-primary" />
+                          <Radio className="w-6 h-6 text-[#BFEF45]" />
                         )}
                       </div>
                     </div>
 
-                    {/* Info & Play controls */}
                     <div className="flex-1 text-center sm:text-right space-y-2.5 min-w-0">
-                      <div className="px-3.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-[11px] font-black inline-flex items-center gap-2">
-                        <span className={cn("w-2 h-2 rounded-full", isPlayingRadio ? "bg-emerald-400 animate-ping" : "bg-primary animate-pulse")} />
+                      <div className="px-3.5 py-1 rounded-full bg-white/12 border border-white/15 text-[#D9F99D] text-[11px] font-black inline-flex items-center gap-2">
+                        <span className={cn("w-2 h-2 rounded-full", isPlayingRadio ? "bg-[#BFEF45] animate-ping" : "bg-[#BFEF45]")} />
                         <span>إذاعة القرآن الكريم</span>
                       </div>
-                      
+
                       <div className="space-y-1">
                         {currentRadioStation ? (
                           <>
                             <h3 className="text-xl sm:text-2xl font-black text-white leading-snug truncate">{currentRadioStation.name}</h3>
-                            <p className="text-white/65 text-xs font-semibold truncate">{currentRadioStation.subtitle}</p>
+                            <p className="text-white/75 text-xs font-semibold truncate">{currentRadioStation.subtitle}</p>
                           </>
                         ) : (
                           <>
-                            <h3 className="text-xl sm:text-2xl font-black text-white/80">بانتظار اختيار محطة</h3>
-                            <p className="text-white/55 text-xs sm:text-sm font-medium">اختر من بين عشرات القراء وإذاعات البث المباشر على مدار الساعة</p>
+                            <h3 className="text-xl sm:text-2xl font-black text-white">بانتظار اختيار محطة</h3>
+                            <p className="text-white/75 text-xs sm:text-sm font-medium">اختر من بين عشرات القراء وإذاعات البث المباشر على مدار الساعة</p>
                           </>
                         )}
                       </div>
 
-                      {/* Play & Volume controls row */}
                       <div className="flex items-center justify-center sm:justify-start gap-3 pt-1">
                         {currentRadioStation && (
                           <button
                             onClick={() => handlePlayRadio(currentRadioStation)}
-                            className={cn(
-                              "w-12 h-12 rounded-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl shrink-0 cursor-pointer",
-                              isPlayingRadio && !isRadioBuffering ? "bg-white text-black hover:bg-white/90" : "bg-primary text-primary-foreground shadow-glow-primary"
-                            )}
+                            className="w-12 h-12 rounded-full bento-lime-pill flex items-center justify-center hover:opacity-95 active:scale-95 transition-all shadow-sm shrink-0 cursor-pointer"
                             aria-label={isPlayingRadio ? "إيقاف مؤقت" : "تشغيل"}
                           >
                             {isRadioBuffering ? (
@@ -3545,9 +3555,9 @@ export default function QuranPage() {
                           </button>
                         )}
 
-                        <div className="flex items-center gap-2.5 bg-white/5 border border-white/10 px-3.5 py-2 rounded-xl w-full max-w-[180px]">
-                          <button onClick={() => setRadioVolume(radioVolume === 0 ? 0.8 : 0)} className="text-white/60 hover:text-white transition-colors shrink-0 cursor-pointer" aria-label="كتم الصوت">
-                            {radioVolume === 0 ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4 text-primary" />}
+                        <div className="flex items-center gap-2.5 bg-black/25 border border-white/15 px-3.5 py-2 rounded-full w-full max-w-[180px]">
+                          <button onClick={() => setRadioVolume(radioVolume === 0 ? 0.8 : 0)} className="text-white/80 hover:text-white transition-colors shrink-0 cursor-pointer" aria-label="كتم الصوت">
+                            {radioVolume === 0 ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4 text-[#BFEF45]" />}
                           </button>
                           <input
                             type="range"
@@ -3556,7 +3566,7 @@ export default function QuranPage() {
                             step="0.05"
                             value={radioVolume}
                             onChange={(e) => setRadioVolume(parseFloat(e.target.value))}
-                            className="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-primary"
+                            className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#BFEF45]"
                           />
                         </div>
                       </div>
@@ -3565,10 +3575,10 @@ export default function QuranPage() {
 
                   {/* Center Column: Real-time Visualizer & Shortcuts */}
                   <div className="flex flex-col justify-center gap-3 lg:w-[45%] w-full">
-                    <div className="w-full h-16 relative overflow-hidden rounded-2xl border border-white/10 bg-black/50 group/viz">
+                    <div className="w-full h-16 relative overflow-hidden rounded-2xl border border-white/15 bg-black/35 group/viz">
                       <canvas ref={isAmbientScreenSaver ? null : canvasRef} className="w-full h-full" />
-                      
-                      <div className="absolute top-2 left-2 z-20 flex gap-1 bg-black/75 backdrop-blur-md p-1 rounded-xl border border-white/10 opacity-80 group-hover/viz:opacity-100 transition-opacity">
+
+                      <div className="absolute top-2 left-2 z-20 flex gap-1 bg-black/60 backdrop-blur-md p-1 rounded-full border border-white/15">
                         {([
                           { id: 'columns', name: 'أعمدة' },
                           { id: 'waves', name: 'موجات' },
@@ -3578,8 +3588,8 @@ export default function QuranPage() {
                             key={style.id}
                             onClick={() => setVisualizerStyle(style.id)}
                             className={cn(
-                              "px-2.5 py-1 rounded-lg text-[10px] font-black transition-all whitespace-nowrap cursor-pointer",
-                              visualizerStyle === style.id ? "bg-primary text-primary-foreground" : "text-white/60 hover:text-white"
+                              "px-2.5 py-0.5 rounded-full text-[10px] font-black transition-all whitespace-nowrap cursor-pointer",
+                              visualizerStyle === style.id ? "bento-lime-pill" : "text-white/70 hover:text-white"
                             )}
                           >
                             {style.name}
@@ -3588,8 +3598,8 @@ export default function QuranPage() {
                       </div>
 
                       {isRadioBuffering && (
-                        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/70 text-white/80 text-xs font-black backdrop-blur-sm">
-                          <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/70 text-white text-xs font-black backdrop-blur-sm">
+                          <Loader2 className="w-4 h-4 animate-spin text-[#BFEF45]" />
                           <span>جاري الاتصال بالبث...</span>
                         </div>
                       )}
@@ -3600,12 +3610,11 @@ export default function QuranPage() {
                         <button
                           onClick={() => setRadioQuality(prev => prev === 'high' ? 'low' : 'high')}
                           className={cn(
-                            "flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
+                            "flex flex-col items-center justify-center py-2 px-1 rounded-2xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
                             radioQuality === 'high'
-                              ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                              : "bg-white/5 text-white/70 border-white/10 hover:bg-white/10"
+                              ? "bg-white/15 text-[#D9F99D] border-white/25"
+                              : "bg-black/20 text-white/75 border-white/10 hover:bg-white/10"
                           )}
-                          title="تحديد جودة البث للحفاظ على باقة الإنترنت"
                         >
                           <span className="text-xs mb-0.5">⚡</span>
                           <span className="truncate w-full text-center">{radioQuality === 'high' ? "جودة عالية" : "توفير الباقة"}</span>
@@ -3613,8 +3622,7 @@ export default function QuranPage() {
 
                         <button
                           onClick={() => setIsAmbientScreenSaver(true)}
-                          className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-white/5 text-white/75 border border-white/10 hover:bg-primary/15 hover:text-primary hover:border-primary/30 transition-all active:scale-95 text-[10px] font-black cursor-pointer"
-                          title="تفعيل وضع ملء الشاشة الهادئ"
+                          className="flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-black/20 text-white/85 border border-white/10 hover:bg-white/15 transition-all active:scale-95 text-[10px] font-black cursor-pointer"
                         >
                           <span className="text-xs mb-0.5">🌙</span>
                           <span className="truncate w-full text-center">الشاشة الهادئة</span>
@@ -3623,12 +3631,11 @@ export default function QuranPage() {
                         <button
                           onClick={isRecording ? stopRecording : startRecording}
                           className={cn(
-                            "flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
+                            "flex flex-col items-center justify-center py-2 px-1 rounded-2xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
                             isRecording
-                              ? "bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse"
-                              : "bg-white/5 text-white/75 border-white/10 hover:bg-rose-500/15 hover:text-rose-400 hover:border-rose-500/30"
+                              ? "bg-rose-500/30 text-rose-200 border-rose-400/40 animate-pulse"
+                              : "bg-black/20 text-white/85 border-white/10 hover:bg-white/15"
                           )}
-                          title="تسجيل مقطع صوتي من البث المباشر"
                         >
                           <span className="text-xs mb-0.5">{isRecording ? "🔴" : "🎙️"}</span>
                           <span className="truncate w-full text-center">{isRecording ? `${recordingDuration}ث` : "تسجيل البث"}</span>
@@ -3642,12 +3649,11 @@ export default function QuranPage() {
                             setTimeout(() => setIsShareCopied(false), 2000);
                           }}
                           className={cn(
-                            "flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
+                            "flex flex-col items-center justify-center py-2 px-1 rounded-2xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
                             isShareCopied
-                              ? "bg-primary/20 text-primary border-primary/30"
-                              : "bg-white/5 text-white/75 border-white/10 hover:bg-white/10"
+                              ? "bento-lime-pill border-transparent"
+                              : "bg-black/20 text-white/85 border-white/10 hover:bg-white/15"
                           )}
-                          title="مشاركة رابط الإذاعة المباشر"
                         >
                           <span className="text-xs mb-0.5">{isShareCopied ? "✓" : "🔗"}</span>
                           <span className="truncate w-full text-center">{isShareCopied ? "تم النسخ!" : "مشاركة البث"}</span>
@@ -3655,52 +3661,49 @@ export default function QuranPage() {
                       </div>
                     )}
                   </div>
-
                 </div>
 
                 {currentRadioStation && duration > 0 && duration !== Infinity && (
-                  <div className="relative z-10 mt-6 pt-4 border-t border-white/5 space-y-2 w-full" dir="rtl">
-                    <div className="flex items-center justify-between text-[10px] text-white/45 font-bold">
+                  <div className="relative z-10 mt-5 pt-4 border-t border-white/15 space-y-2 w-full" dir="rtl">
+                    <div className="flex items-center justify-between text-[11px] text-white/80 font-bold tabular-nums">
                       <span className="font-mono">{formatTime(currentTime)}</span>
                       <span className="font-mono">{formatTime(duration)}</span>
                     </div>
-                    <div className="relative group/progress h-5 flex items-center">
-                      <input
-                        type="range"
-                        min="0"
-                        max={duration}
-                        step="1"
-                        value={currentTime}
-                        onChange={(e) => seekTo(parseInt(e.target.value, 10))}
-                        className="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary group-hover/progress:h-1.5 transition-all"
-                      />
-                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max={duration}
+                      step="1"
+                      value={currentTime}
+                      onChange={(e) => seekTo(parseInt(e.target.value, 10))}
+                      className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#BFEF45]"
+                    />
                   </div>
                 )}
               </div>
 
               {/* Bottom Sections Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 relative z-10">
                 {/* Stations List Grid Section (lg:col-span-2) */}
-                <div className="lg:col-span-2 space-y-6 flex flex-col">
+                <div className="lg:col-span-2 space-y-5 flex flex-col">
                   {/* Search bar inside Radio View */}
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <div className="relative group flex-1">
-                      <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 group-focus-within:text-primary transition-colors" />
+                      <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <input
                         type="text"
                         placeholder="ابحث عن محطة بث أو اسم قارئ..."
                         value={radioSearchQuery}
                         onChange={(e) => setRadioSearchQuery(e.target.value)}
-                        className="w-full h-12 luxury-glass rounded-2xl ps-11 pe-10 text-sm text-white placeholder:text-white/40 outline-none focus:border-primary/40 transition-all"
+                        className="w-full h-12 bg-card border border-border rounded-full ps-11 pe-10 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-all shadow-sm"
                       />
                       {radioSearchQuery && (
-                        <button onClick={() => setRadioSearchQuery('')} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors cursor-pointer" aria-label="مسح البحث">
+                        <button onClick={() => setRadioSearchQuery('')} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer" aria-label="مسح البحث">
                           <X className="w-4 h-4" />
                         </button>
                       )}
                     </div>
-                    <div className="px-4 py-2.5 rounded-2xl luxury-glass text-xs font-black text-white/70 flex items-center justify-center gap-2 shrink-0">
+                    <div className="px-4 py-2.5 rounded-full bg-card border border-border text-xs font-black text-foreground flex items-center justify-center gap-2 shrink-0 shadow-sm tabular-nums">
                       <Radio className="w-3.5 h-3.5 text-primary" />
                       <span>{filteredStations.length} محطة</span>
                     </div>
@@ -3721,10 +3724,10 @@ export default function QuranPage() {
                         key={cat.id}
                         onClick={() => setRadioCategory(cat.id as any)}
                         className={cn(
-                          "px-4 py-2 rounded-full text-xs font-black transition-all border whitespace-nowrap active:scale-95 backdrop-blur-md cursor-pointer",
+                          "px-4 py-2 rounded-full text-xs font-black transition-all border whitespace-nowrap active:scale-95 cursor-pointer",
                           radioCategory === cat.id
-                            ? "bg-primary text-primary-foreground border-primary shadow-[0_0_20px_rgba(var(--primary-rgb),0.35)]"
-                            : "bg-white/[0.03] text-white/65 border-white/10 hover:bg-white/[0.08] hover:text-white"
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            : "bg-card text-muted-foreground border-border hover:text-foreground hover:border-primary/40"
                         )}
                       >
                         {cat.label}
@@ -3734,27 +3737,27 @@ export default function QuranPage() {
 
                   {/* Add Custom Radio Station form/trigger row */}
                   {radioCategory === 'custom' && (
-                    <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-white/80">أضف إذاعة جديدة مخصصة:</span>
+                    <div className="bento-card p-4 sm:p-5 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-black text-foreground">أضف إذاعة جديدة مخصصة:</span>
                         <button
                           onClick={() => setIsAddCustomRadioOpen(!isAddCustomRadioOpen)}
-                          className="px-3 py-1 rounded-lg bg-primary/20 text-primary border border-primary/20 text-[10px] font-black hover:bg-primary/30 transition-all"
+                          className="px-3.5 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-black hover:bg-primary/20 transition-all"
                         >
                           {isAddCustomRadioOpen ? "إخفاء الاستمارة ✖" : "فتح الاستمارة ➕"}
                         </button>
                       </div>
 
                       {isAddCustomRadioOpen && (
-                        <div className="space-y-4 pt-3 border-t border-white/5">
+                        <div className="space-y-4 pt-3 border-t border-border">
                           {/* Toggle Mode */}
-                          <div className="flex border-b border-white/5 pb-2 mb-1 gap-4">
+                          <div className="flex border-b border-border pb-2 mb-1 gap-4">
                             <button
                               type="button"
                               onClick={() => setCustomImportMode('single')}
                               className={cn(
-                                "text-xs font-black pb-1 border-b-2 transition-all",
-                                customImportMode === 'single' ? "text-primary border-primary" : "text-white/40 border-transparent hover:text-white/60"
+                                "text-xs font-black pb-1.5 border-b-2 transition-all",
+                                customImportMode === 'single' ? "text-primary border-primary" : "text-muted-foreground border-transparent hover:text-foreground"
                               )}
                             >
                               إضافة إذاعة منفردة 📻
@@ -3763,8 +3766,8 @@ export default function QuranPage() {
                               type="button"
                               onClick={() => setCustomImportMode('youtube_channel')}
                               className={cn(
-                                "text-xs font-black pb-1 border-b-2 transition-all",
-                                customImportMode === 'youtube_channel' ? "text-primary border-primary" : "text-white/40 border-transparent hover:text-white/60"
+                                "text-xs font-black pb-1.5 border-b-2 transition-all",
+                                customImportMode === 'youtube_channel' ? "text-primary border-primary" : "text-muted-foreground border-transparent hover:text-foreground"
                               )}
                             >
                               استيراد قناة يوتيوب كاملة كأصوات 🎥
@@ -3773,37 +3776,37 @@ export default function QuranPage() {
 
                           {customImportMode === 'single' ? (
                             <div className="space-y-3">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input
                                   type="text"
                                   placeholder="اسم الإذاعة (مثال: إذاعة القارئ فلان)"
                                   value={customRadioName}
                                   onChange={(e) => setCustomRadioName(e.target.value)}
-                                  className="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-white/25 outline-none focus:border-primary/40 focus:bg-black/60 transition-all"
+                                  className="bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/40 focus:bg-background transition-all"
                                 />
                                 <input
                                   type="text"
                                   placeholder="رابط البث المباشر (URL) أو رابط يوتيوب"
                                   value={customRadioUrl}
                                   onChange={(e) => setCustomRadioUrl(e.target.value)}
-                                  className="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-white/25 outline-none focus:border-primary/40 focus:bg-black/60 transition-all text-left"
+                                  className="bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/40 focus:bg-background transition-all text-left"
                                   dir="ltr"
                                 />
                               </div>
-                              <p className="text-[10px] text-white/40 text-right leading-relaxed font-semibold">
+                              <p className="text-[11px] text-muted-foreground text-right leading-relaxed font-semibold">
                                 💡 يمكنك إدخال رابط بث مباشر أو فيديو من يوتيوب، وسنقوم بتشغيل الصوت منه تلقائياً كبث مباشر صوتي!
                               </p>
-                              <div className="flex gap-2 justify-end">
-                                <div className="flex gap-1.5 items-center bg-black/40 border border-white/10 rounded-xl px-3 py-1 text-xs">
-                                  <span className="text-white/40">أيقونة:</span>
+                              <div className="flex flex-wrap gap-2 justify-end items-center">
+                                <div className="flex gap-1.5 items-center bg-muted/40 border border-border rounded-xl px-3 py-1.5 text-xs">
+                                  <span className="text-muted-foreground font-bold">أيقونة:</span>
                                   {['📻', '🕌', '🌙', '📖', '🎙️', '🌟', '🛡️'].map(emoji => (
                                     <button
                                       key={emoji}
                                       type="button"
                                       onClick={() => setCustomRadioIcon(emoji)}
                                       className={cn(
-                                        "p-1 rounded-lg text-sm transition-all hover:bg-white/10",
-                                        customRadioIcon === emoji ? "bg-primary/20 scale-110" : ""
+                                        "p-1 rounded-lg text-sm transition-all hover:bg-muted",
+                                        customRadioIcon === emoji ? "bg-primary/15 ring-1 ring-primary/30 scale-110" : ""
                                       )}
                                     >
                                       {emoji}
@@ -3842,7 +3845,7 @@ export default function QuranPage() {
                                     setCustomRadioUrl('');
                                     setIsAddCustomRadioOpen(false);
                                   }}
-                                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:bg-primary/95 transition-all shadow-glow-primary active:scale-95"
+                                  className="px-5 py-2 rounded-full bg-primary text-primary-foreground font-black text-xs hover:bg-primary/90 transition-all shadow-sm active:scale-95"
                                 >
                                   حفظ الإذاعة 💾
                                 </button>
@@ -3856,11 +3859,11 @@ export default function QuranPage() {
                                   placeholder="رابط القناة (مثل: https://www.youtube.com/@ChannelName)"
                                   value={channelImportUrl}
                                   onChange={(e) => setChannelImportUrl(e.target.value)}
-                                  className="bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white placeholder-white/25 outline-none focus:border-primary/40 focus:bg-black/60 transition-all text-left"
+                                  className="bg-muted/40 border border-border rounded-xl px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/40 focus:bg-background transition-all text-left"
                                   dir="ltr"
                                 />
                               </div>
-                              <p className="text-[10px] text-white/40 text-right leading-relaxed font-semibold">
+                              <p className="text-[11px] text-muted-foreground text-right leading-relaxed font-semibold">
                                 💡 الصق رابط قناة يوتيوب، وسيقوم النظام بجلب كافة فيديوهاتها واستيرادها كقنوات صوتية مخصصة مع معلومات القناة وشعارها (Logo).
                               </p>
                               <div className="flex gap-2 justify-end">
@@ -3938,7 +3941,7 @@ export default function QuranPage() {
                                       setIsImportingChannel(false);
                                     }
                                   }}
-                                  className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:bg-primary/95 transition-all shadow-glow-primary active:scale-95 flex items-center gap-1.5"
+                                  className="px-5 py-2.5 rounded-full bg-primary text-primary-foreground font-black text-xs hover:bg-primary/90 transition-all shadow-sm active:scale-95 flex items-center gap-1.5"
                                 >
                                   {isImportingChannel ? (
                                     <>
@@ -3964,8 +3967,8 @@ export default function QuranPage() {
                       {importedChannels.length > 0 || customRadioStations.some(s => !s.channelId) ? (
                         <div className="space-y-3 mb-4 text-right" dir="rtl">
                           <div className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                            <h3 className="text-xs font-black text-white/90">قنوات البودكاست والإذاعات الخاصة بك</h3>
+                            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+                            <h3 className="text-xs font-black text-foreground">قنوات البودكاست والإذاعات الخاصة بك</h3>
                           </div>
                           
                           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pb-2" dir="rtl">
@@ -3980,33 +3983,32 @@ export default function QuranPage() {
                                 <div
                                   onClick={() => setSelectedImportedChannelId('independent_custom')}
                                   className={cn(
-                                    "relative flex flex-col justify-between p-5 rounded-3xl border cursor-pointer transition-all duration-300 group shadow-lg min-h-[140px] overflow-hidden backdrop-blur-md",
+                                    "bento-card relative flex flex-col justify-between p-5 cursor-pointer transition-all duration-300 group min-h-[140px] overflow-hidden",
                                     isActive
-                                      ? "bg-primary/10 border-primary shadow-glow-primary/10 scale-[1.02]"
-                                      : "bg-white/[0.01] border-white/5 hover:bg-white/[0.03] hover:border-primary/20"
+                                      ? "border-primary ring-2 ring-primary/20 bg-primary/[0.04]"
+                                      : "hover:border-primary/30"
                                   )}
                                 >
-                                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-20 pointer-events-none" />
-                                  <div className="flex gap-4 items-start relative z-10">
-                                    <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/10 bg-white/5 flex items-center justify-center text-3xl">
+                                  <div className="flex gap-3.5 items-start relative z-10">
+                                    <div className="w-13 h-13 rounded-2xl overflow-hidden shrink-0 border border-border bg-muted/50 flex items-center justify-center text-2xl">
                                       📻
                                     </div>
                                     <div className="flex-1 text-right min-w-0">
-                                      <h4 className="font-bold text-sm text-white/90 group-hover:text-white leading-snug truncate">إذاعات وقنوات أخرى</h4>
-                                      <p className="text-[10px] text-white/40 mt-1 font-medium line-clamp-2 leading-relaxed">
+                                      <h4 className="font-black text-sm text-foreground group-hover:text-primary leading-snug truncate transition-colors">إذاعات وقنوات أخرى</h4>
+                                      <p className="text-[11px] text-muted-foreground mt-1 font-medium line-clamp-2 leading-relaxed">
                                         الإذاعات والبث المباشر التي قمت بإضافتها بشكل يدوي منفرد.
                                       </p>
                                     </div>
                                   </div>
-                                  <div className="flex items-center justify-between mt-4 relative z-10 pt-3 border-t border-white/5">
-                                    <span className="text-[10px] text-white/30 font-bold">مضافة يدوياً</span>
+                                  <div className="flex items-center justify-between mt-4 relative z-10 pt-3 border-t border-border">
+                                    <span className="text-[10px] text-muted-foreground font-bold">مضافة يدوياً</span>
                                     <div className="text-right">
-                                      <p className="text-[10px] text-emerald-400 font-bold">
+                                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
                                         {completedCount}/{totalCount} مكتمل
                                       </p>
                                       {totalCount > 0 && (
-                                        <div className="w-20 h-1 bg-white/5 rounded-full mt-1.5 overflow-hidden">
-                                          <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${progressPercentage}%` }} />
+                                        <div className="w-20 h-1.5 bg-muted rounded-full mt-1.5 overflow-hidden">
+                                          <div className="h-full bg-primary transition-all duration-500 rounded-full" style={{ width: `${progressPercentage}%` }} />
                                         </div>
                                       )}
                                     </div>
@@ -4028,25 +4030,24 @@ export default function QuranPage() {
                                   onClick={() => setSelectedImportedChannelId(channel.id)}
                                   title={channel.description}
                                   className={cn(
-                                    "relative flex flex-col justify-between p-5 rounded-3xl border cursor-pointer transition-all duration-300 group shadow-lg min-h-[140px] overflow-hidden backdrop-blur-md",
+                                    "bento-card relative flex flex-col justify-between p-5 cursor-pointer transition-all duration-300 group min-h-[140px] overflow-hidden",
                                     isActive
-                                      ? "bg-primary/10 border-primary shadow-glow-primary/10 scale-[1.02]"
-                                      : "bg-white/[0.01] border-white/5 hover:bg-white/[0.03] hover:border-primary/20"
+                                      ? "border-primary ring-2 ring-primary/20 bg-primary/[0.04]"
+                                      : "hover:border-primary/30"
                                   )}
                                 >
-                                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-20 pointer-events-none" />
-                                  <div className="flex gap-4 items-start relative z-10">
-                                    <div className="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/10 shadow-inner">
+                                  <div className="flex gap-3.5 items-start relative z-10">
+                                    <div className="w-13 h-13 rounded-2xl overflow-hidden shrink-0 border border-border bg-muted">
                                       <img src={channel.imageUrl} alt={channel.name} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" />
                                     </div>
                                     <div className="flex-1 text-right min-w-0">
-                                      <h4 className="font-bold text-sm text-white/90 group-hover:text-white leading-snug truncate">{channel.name}</h4>
-                                      <p className="text-[10px] text-white/40 mt-1 font-medium line-clamp-2 leading-relaxed">
+                                      <h4 className="font-black text-sm text-foreground group-hover:text-primary leading-snug truncate transition-colors">{channel.name}</h4>
+                                      <p className="text-[11px] text-muted-foreground mt-1 font-medium line-clamp-2 leading-relaxed">
                                         {channel.description || "لا يوجد وصف متوفر لهذه القناة"}
                                       </p>
                                     </div>
                                   </div>
-                                  <div className="flex items-center justify-between mt-4 relative z-10 pt-3 border-t border-white/5">
+                                  <div className="flex items-center justify-between mt-4 relative z-10 pt-3 border-t border-border">
                                     <button
                                       onClick={(e) => {
                                         e.stopPropagation();
@@ -4066,18 +4067,18 @@ export default function QuranPage() {
                                           });
                                         }
                                       }}
-                                      className="text-[10px] font-bold text-rose-400/60 hover:text-rose-400 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 px-2.5 py-1 rounded-lg transition-all"
+                                      className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 px-2.5 py-1 rounded-full transition-all"
                                       title="حذف القناة"
                                     >
                                       حذف القناة 🗑
                                     </button>
                                     <div className="text-right">
-                                      <p className="text-[10px] text-emerald-400 font-bold">
+                                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
                                         {completedCount}/{totalCount} مكتمل
                                       </p>
                                       {totalCount > 0 && (
-                                        <div className="w-20 h-1 bg-white/5 rounded-full mt-1.5 overflow-hidden">
-                                          <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${progressPercentage}%` }} />
+                                        <div className="w-20 h-1.5 bg-muted rounded-full mt-1.5 overflow-hidden">
+                                          <div className="h-full bg-primary transition-all duration-500 rounded-full" style={{ width: `${progressPercentage}%` }} />
                                         </div>
                                       )}
                                     </div>
@@ -4092,37 +4093,37 @@ export default function QuranPage() {
                       {/* Episode list for selected channel */}
                       {selectedImportedChannelId ? (
                         <div className="space-y-4 text-right animate-in fade-in duration-300" dir="rtl">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <BookOpen className="w-4 h-4 text-primary" />
-                              <h4 className="text-xs font-black text-white/90">
+                              <h4 className="text-xs font-black text-foreground">
                                 حلقات البودكاست لـ: <span className="text-primary">{
                                   selectedImportedChannelId === 'independent_custom' 
                                     ? 'إذاعات أخرى' 
                                     : (importedChannels.find(c => c.id === selectedImportedChannelId)?.name || '')
                                 }</span>
                               </h4>
-                              <span className="text-[9px] font-bold bg-white/5 border border-white/10 px-2 py-0.5 rounded text-white/40">
+                              <span className="text-[10px] font-bold bg-muted border border-border px-2.5 py-0.5 rounded-full text-muted-foreground tabular-nums">
                                 {filteredChannelEpisodes.length} حلقة
                               </span>
                             </div>
 
                             {/* Control Bar: Search & Sort */}
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5">
                               <div className="relative">
-                                <Search className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30" />
+                                <Search className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                                 <input
                                   type="text"
                                   placeholder="بحث في الحلقات..."
                                   value={episodeSearchQuery}
                                   onChange={(e) => setEpisodeSearchQuery(e.target.value)}
-                                  className="bg-black/40 border border-white/10 rounded-xl pr-8 pl-3 py-1.5 text-[11px] text-white placeholder-white/25 outline-none focus:border-primary/40 focus:bg-black/60 transition-all w-40 sm:w-48 text-right"
+                                  className="bg-muted/40 border border-border rounded-xl pr-8 pl-7 py-1.5 text-[11px] text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary/40 focus:bg-background transition-all w-40 sm:w-48 text-right"
                                   dir="rtl"
                                 />
                                 {episodeSearchQuery && (
                                   <button
                                     onClick={() => setEpisodeSearchQuery('')}
-                                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white"
+                                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                                   >
                                     <X className="w-3 h-3" />
                                   </button>
@@ -4131,7 +4132,7 @@ export default function QuranPage() {
 
                               <button
                                 onClick={() => setEpisodeSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
-                                className="p-2 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/5 text-white/60 hover:text-white transition-all flex items-center gap-1.5"
+                                className="px-3 py-1.5 rounded-xl bg-muted/40 border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-all flex items-center gap-1.5"
                                 title={episodeSortOrder === 'desc' ? "الترتيب: الأحدث أولاً" : "الترتيب: الأقدم أولاً"}
                               >
                                 <ArrowUpDown className="w-3.5 h-3.5" />
@@ -4143,7 +4144,7 @@ export default function QuranPage() {
                           </div>
 
                           {/* Bulk Actions Bar */}
-                          <div className="flex items-center justify-between pb-3 border-b border-white/5 bg-white/[0.01] p-3 rounded-2xl border border-white/5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 bento-card bg-muted/30 p-3">
                             {selectedEpisodeIds.length > 0 ? (
                               <div className="flex items-center gap-2 flex-wrap">
                                 <button
@@ -4157,7 +4158,7 @@ export default function QuranPage() {
                                       setSelectedEpisodeIds([]);
                                     }
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition-all text-xs font-bold flex items-center gap-1.5"
+                                  className="px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white transition-all text-xs font-bold flex items-center gap-1.5"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   حذف المحدد ({selectedEpisodeIds.length})
@@ -4172,7 +4173,7 @@ export default function QuranPage() {
                                     });
                                     setSelectedEpisodeIds([]);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all text-xs font-bold flex items-center gap-1"
+                                  className="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all text-xs font-bold flex items-center gap-1"
                                 >
                                   حفظ كمكتمل ✔
                                 </button>
@@ -4186,14 +4187,14 @@ export default function QuranPage() {
                                     });
                                     setSelectedEpisodeIds([]);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white/60 hover:bg-white/10 hover:text-white transition-all text-xs font-bold flex items-center gap-1"
+                                  className="px-3 py-1.5 rounded-full bg-background border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-all text-xs font-bold flex items-center gap-1"
                                 >
                                   إلغاء كمكتمل ✖
                                 </button>
 
                                 <button
                                   onClick={() => setSelectedEpisodeIds([])}
-                                  className="text-xs text-white/40 hover:text-white transition-colors px-2 py-1.5"
+                                  className="text-xs text-muted-foreground hover:text-foreground transition-colors px-2 py-1.5 font-bold"
                                 >
                                   إلغاء التحديد
                                 </button>
@@ -4210,15 +4211,15 @@ export default function QuranPage() {
                                     setSelectedEpisodeIds([]);
                                   }
                                 }}
-                                className="text-xs font-bold text-rose-400/60 hover:text-rose-400 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 px-2 py-1.5 rounded-xl transition-all"
+                                className="text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 px-3 py-1.5 rounded-full transition-all"
                               >
                                 حذف جميع الحلقات 🗑
                               </button>
                             )}
 
                             {/* Select All Checkbox */}
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-white/50">تحديد الكل</span>
+                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                              <span className="text-xs font-bold text-muted-foreground">تحديد الكل</span>
                               <input
                                 type="checkbox"
                                 checked={filteredChannelEpisodes.length > 0 && selectedEpisodeIds.length === filteredChannelEpisodes.length}
@@ -4229,12 +4230,12 @@ export default function QuranPage() {
                                     setSelectedEpisodeIds([]);
                                   }
                                 }}
-                                className="w-4 h-4 rounded border-white/10 bg-black/40 text-primary focus:ring-0 cursor-pointer"
+                                className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                               />
-                            </div>
+                            </label>
                           </div>
 
-                          <div className="flex flex-col gap-2 max-h-[480px] overflow-y-auto pr-1 no-scrollbar">
+                          <div className="flex flex-col gap-2.5 max-h-[480px] overflow-y-auto pe-1 no-scrollbar">
                             {filteredChannelEpisodes.map(station => {
                               const isCurrent = currentRadioStation?.id === station.id;
                               const isPlayingThis = isCurrent && isPlayingRadio;
@@ -4246,15 +4247,15 @@ export default function QuranPage() {
                                   key={station.id}
                                   onClick={() => handlePlayRadio(station)}
                                   className={cn(
-                                    "flex items-center justify-between gap-4 px-5 py-4 rounded-2xl border cursor-pointer backdrop-blur-md transition-all duration-300 group shadow-lg",
+                                    "bento-card flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 cursor-pointer transition-all duration-300 group",
                                     isCurrent
-                                      ? "bg-primary/10 border-primary/25 shadow-glow-primary/5 scale-[1.01]"
-                                      : "bg-white/[0.01] border-white/5 hover:bg-white/[0.03] hover:border-primary/20",
-                                    isListened && !isCurrent && "opacity-70 hover:opacity-100"
+                                      ? "border-primary ring-2 ring-primary/20 bg-primary/[0.04]"
+                                      : "hover:border-primary/30",
+                                    isListened && !isCurrent && "opacity-75 hover:opacity-100"
                                   )}
                                 >
                                   {/* Selection Checkbox */}
-                                  <div className="mr-1" onClick={(e) => e.stopPropagation()}>
+                                  <div className="ms-1" onClick={(e) => e.stopPropagation()}>
                                     <input
                                       type="checkbox"
                                       checked={selectedEpisodeIds.includes(station.id)}
@@ -4265,7 +4266,7 @@ export default function QuranPage() {
                                             : prev.filter(id => id !== station.id)
                                         );
                                       }}
-                                      className="w-4 h-4 rounded border-white/10 bg-black/40 text-primary focus:ring-0 cursor-pointer"
+                                      className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
                                     />
                                   </div>
 
@@ -4273,8 +4274,8 @@ export default function QuranPage() {
                                   <div className={cn(
                                     "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300",
                                     isCurrent
-                                      ? "bg-primary text-white shadow-glow-primary scale-105"
-                                      : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white group-hover:scale-105"
+                                      ? "bg-primary text-primary-foreground shadow-sm scale-105"
+                                      : "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-105"
                                   )}>
                                     {isPlayingThis
                                       ? <Pause className="w-4 h-4 fill-current" />
@@ -4283,27 +4284,27 @@ export default function QuranPage() {
                                   </div>
 
                                   {/* Title & Date */}
-                                  <div className="flex-1 text-right min-w-0 pr-2">
-                                    <div className="flex items-center gap-1.5 justify-end">
-                                      {isListened && (
-                                        <span className="text-[9px] font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-1.5 py-0.5 rounded shrink-0">
-                                          مكتمل ✔
-                                        </span>
-                                      )}
+                                  <div className="flex-1 text-right min-w-0 px-1">
+                                    <div className="flex items-center gap-1.5 justify-start">
                                       <p className={cn(
                                         "font-bold text-xs leading-snug truncate",
-                                        isCurrent ? "text-primary" : "text-white/80 group-hover:text-white"
+                                        isCurrent ? "text-primary" : "text-foreground group-hover:text-primary transition-colors"
                                       )}>
                                         {station.name}
                                       </p>
+                                      {isListened && (
+                                        <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
+                                          مكتمل ✔
+                                        </span>
+                                      )}
                                     </div>
-                                    <p className="text-[9px] text-white/30 font-semibold mt-1">
+                                    <p className="text-[10px] text-muted-foreground font-semibold mt-1">
                                       {station.publishedAt ? formatArabicDate(station.publishedAt) : "بث مخصص"}
                                     </p>
                                   </div>
 
                                   {/* Thumbnail/Logo */}
-                                  <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-white/5 relative bg-white/5">
+                                  <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-border relative bg-muted/40">
                                     {(() => {
                                       const thumbnail = ytId 
                                         ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` 
@@ -4333,10 +4334,10 @@ export default function QuranPage() {
                                         });
                                       }}
                                       className={cn(
-                                        "w-8 h-8 rounded-lg flex items-center justify-center transition-all z-10 shrink-0",
+                                        "w-8 h-8 rounded-full flex items-center justify-center transition-all z-10 shrink-0",
                                         isListened
-                                          ? "bg-emerald-500/20 text-emerald-400"
-                                          : "hover:bg-white/5 text-white/30 hover:text-white/60"
+                                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                          : "hover:bg-muted text-muted-foreground hover:text-foreground"
                                       )}
                                       title={isListened ? "إلغاء الحفظ كمكتمل" : "حفظ كمكتمل"}
                                     >
@@ -4348,7 +4349,7 @@ export default function QuranPage() {
                                       <a
                                         href={`/api/download?videoId=${ytId}&itag=140`}
                                         download
-                                        className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-primary/20 text-white/40 hover:text-primary transition-all z-10 shrink-0"
+                                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary/10 text-muted-foreground hover:text-primary transition-all z-10 shrink-0"
                                         title="تحميل الملف الصوتي (MP3)"
                                       >
                                         <Download className="w-4 h-4" />
@@ -4358,7 +4359,7 @@ export default function QuranPage() {
                                     {/* Favorite */}
                                     <button
                                       onClick={(e) => toggleFavoriteRadio(station.id, e)}
-                                      className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/5 transition-all z-10 shrink-0 group/fav"
+                                      className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-muted transition-all z-10 shrink-0 group/fav"
                                       title="إضافة إلى المفضلة"
                                     >
                                       <Heart
@@ -4366,7 +4367,7 @@ export default function QuranPage() {
                                           "w-4 h-4 transition-all duration-300 transform group-hover/fav:scale-110",
                                           isFav
                                             ? "text-rose-500 fill-rose-500"
-                                            : "text-white/40 group-hover:text-white/80"
+                                            : "text-muted-foreground group-hover:text-foreground"
                                         )}
                                       />
                                     </button>
@@ -4385,7 +4386,7 @@ export default function QuranPage() {
                                           }
                                         }
                                       }}
-                                      className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-rose-500/10 text-rose-400/60 hover:text-rose-400 transition-all z-10 shrink-0 group/del"
+                                      className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-rose-500/10 text-rose-500/70 hover:text-rose-600 dark:hover:text-rose-400 transition-all z-10 shrink-0 group/del"
                                       title="حذف الحلقة"
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -4396,16 +4397,16 @@ export default function QuranPage() {
                             })}
 
                             {filteredChannelEpisodes.length === 0 && (
-                              <div className="py-20 text-center text-white/20">
-                                <Search className="w-10 h-10 mx-auto opacity-10 mb-3" />
+                              <div className="bento-card py-16 text-center text-muted-foreground">
+                                <Search className="w-10 h-10 mx-auto opacity-30 mb-3" />
                                 <p className="text-xs font-bold">لم نجد أي حلقات تطابق بحثك</p>
                               </div>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <div className="py-20 text-center text-white/20">
-                          <Radio className="w-10 h-10 mx-auto opacity-10 mb-3" />
+                        <div className="bento-card py-16 text-center text-muted-foreground">
+                          <Radio className="w-10 h-10 mx-auto opacity-30 mb-3" />
                           <p className="text-xs font-bold">الرجاء تحديد قناة لعرض الحلقات</p>
                         </div>
                       )}
@@ -4421,19 +4422,19 @@ export default function QuranPage() {
                             key={station.id}
                             onClick={() => handlePlayRadio(station)}
                             className={cn(
-                              "flex items-center justify-between gap-3 p-3.5 rounded-2xl border cursor-pointer backdrop-blur-md transition-all duration-300 group",
+                              "bento-card flex items-center justify-between gap-3 p-3.5 cursor-pointer group",
                               isCurrent
-                                ? "bg-primary/15 border-primary/40 shadow-[0_8px_25px_-5px_rgba(var(--primary-rgb),0.25)]"
-                                : "bg-white/[0.02] border-white/10 hover:bg-white/[0.06] hover:border-primary/30 hover:-translate-y-0.5"
+                                ? "bg-primary/10 border-primary/45 shadow-sm"
+                                : "hover:-translate-y-0.5"
                             )}
                           >
                             {/* Icon */}
                             <div className={cn(
-                              "w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 overflow-hidden border border-white/10 transition-transform duration-300 group-hover:scale-105",
-                              isCurrent ? "bg-primary/25 border-primary/30" : "bg-white/5"
+                              "w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 overflow-hidden border transition-transform duration-300 group-hover:scale-105",
+                              isCurrent ? "bento-pastel-mint" : "bg-muted border-border"
                             )}>
                               {station.icon && (station.icon.startsWith('http://') || station.icon.startsWith('https://')) ? (
-                                <img src={station.icon} alt={station.name} className="w-full h-full object-cover rounded-xl" />
+                                <img src={station.icon} alt={station.name} className="w-full h-full object-cover rounded-2xl" />
                               ) : (
                                 station.icon
                               )}
@@ -4443,18 +4444,18 @@ export default function QuranPage() {
                             <div className="flex-1 text-right min-w-0">
                               <p className={cn(
                                 "font-bold text-sm leading-snug truncate",
-                                isCurrent ? "text-primary" : "text-white/90 group-hover:text-white"
+                                isCurrent ? "text-primary" : "text-foreground group-hover:text-primary transition-colors"
                               )}>
                                 {station.name}
                               </p>
                               <div className="flex items-center gap-1.5 mt-0.5">
                                 <span className={cn(
                                   "w-1.5 h-1.5 rounded-full shrink-0",
-                                  isPlayingThis ? "bg-emerald-400 animate-ping" : isCurrent && isRadioBuffering ? "bg-amber-400 animate-pulse" : "bg-white/30"
+                                  isPlayingThis ? "bg-emerald-500 animate-ping" : isCurrent && isRadioBuffering ? "bg-amber-500 animate-pulse" : "bg-muted-foreground/40"
                                 )} />
                                 <p className={cn(
                                   "text-[11px] font-semibold truncate",
-                                  isPlayingThis ? "text-emerald-400" : isCurrent && isRadioBuffering ? "text-amber-400" : "text-white/50"
+                                  isPlayingThis ? "text-emerald-600 dark:text-emerald-400" : isCurrent && isRadioBuffering ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
                                 )}>
                                   {isPlayingThis ? "البث نشط الآن" : isCurrent && isRadioBuffering ? "جاري التوصيل..." : "بث مباشر"}
                                 </p>
@@ -4462,10 +4463,9 @@ export default function QuranPage() {
                             </div>
 
                             <div className="flex items-center gap-1.5 shrink-0">
-                              {/* Favorite */}
                               <button
                                 onClick={(e) => toggleFavoriteRadio(station.id, e)}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-white/10 transition-all z-10 shrink-0 group/fav cursor-pointer"
+                                className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-all z-10 shrink-0 group/fav cursor-pointer"
                                 title="إضافة إلى المفضلة"
                                 aria-label="إضافة إلى المفضلة"
                               >
@@ -4473,13 +4473,12 @@ export default function QuranPage() {
                                   className={cn(
                                     "w-4 h-4 transition-all duration-300 transform group-hover/fav:scale-110",
                                     isFav
-                                      ? "text-rose-500 fill-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]"
-                                      : "text-white/45 group-hover:text-white/85"
+                                      ? "text-rose-500 fill-rose-500"
+                                      : "text-muted-foreground group-hover/fav:text-foreground"
                                   )}
                                 />
                               </button>
 
-                              {/* Custom Delete Button */}
                               {station.id.startsWith('custom_') && (
                                 <button
                                   onClick={(e) => {
@@ -4495,20 +4494,19 @@ export default function QuranPage() {
                                       }
                                     }
                                   }}
-                                  className="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-rose-500/15 text-rose-400/70 hover:text-rose-400 transition-all z-10 shrink-0 group/del cursor-pointer"
+                                  className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-rose-500/15 text-rose-500 transition-all z-10 shrink-0 cursor-pointer"
                                   title="حذف الإذاعة"
                                   aria-label="حذف الإذاعة"
                                 >
-                                  <Trash2 className="w-4 h-4 transition-transform group-hover/del:scale-110" />
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               )}
 
-                              {/* Play Button */}
                               <div className={cn(
-                                "w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300",
+                                "w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300",
                                 isCurrent
-                                  ? "bg-primary text-primary-foreground shadow-glow-primary scale-105"
-                                  : "bg-white/5 text-white/70 group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-105"
+                                  ? "bento-lime-pill scale-105"
+                                  : "bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground"
                               )}>
                                 {isPlayingThis
                                   ? <Pause className="w-4 h-4 fill-current" />
@@ -4521,18 +4519,18 @@ export default function QuranPage() {
                       })}
 
                     {isLoadingRadios && (
-                      <div className="col-span-full py-20 text-center text-white/55">
+                      <div className="col-span-full py-20 text-center text-muted-foreground">
                         <Loader2 className="w-10 h-10 mx-auto mb-4 animate-spin text-primary" />
-                        <p className="text-sm font-bold">جاري تحميل محطات الإذاعة...</p>
-                        <p className="text-xs text-white/40 mt-1">يتصل بـ mp3quran.net</p>
+                        <p className="text-sm font-bold text-foreground">جاري تحميل محطات الإذاعة...</p>
+                        <p className="text-xs text-muted-foreground mt-1">يتصل بـ mp3quran.net</p>
                       </div>
                     )}
 
                     {!isLoadingRadios && filteredStations.length === 0 && (
-                      <div className="col-span-full py-20 text-center text-white/50">
-                        <Radio className="w-12 h-12 mx-auto opacity-30 mb-4 animate-pulse" />
-                        <p className="text-sm font-bold">لم نجد محطة بث تطابق بحثك</p>
-                        <p className="text-xs text-white/35 mt-1">تأكد من إدخال اسم القارئ بشكل صحيح</p>
+                      <div className="col-span-full py-20 text-center text-muted-foreground">
+                        <Radio className="w-12 h-12 mx-auto opacity-30 mb-4" />
+                        <p className="text-sm font-bold text-foreground">لم نجد محطة بث تطابق بحثك</p>
+                        <p className="text-xs text-muted-foreground mt-1">تأكد من إدخال اسم القارئ بشكل صحيح</p>
                       </div>
                     )}
                   </div>
@@ -4542,30 +4540,30 @@ export default function QuranPage() {
                 {/* Sidebar (lg:col-span-1): Analytics & Ambient focus mixer */}
                 <div className="lg:col-span-1 space-y-5 flex flex-col">
                   {/* Playback Tools Card (Sleep Timer & Alarm) */}
-                  <div className="luxury-glass rounded-[2rem] p-6 space-y-5 text-right transition-all duration-300 hover:border-white/15" dir="rtl">
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <h4 className="text-sm font-black text-white flex items-center gap-2">
-                        <span>⏰ مؤقت النوم والتشغيل التلقائي</span>
+                  <div className="bento-card p-5 space-y-4 text-right" dir="rtl">
+                    <div className="flex items-center justify-between pb-3 border-b border-border">
+                      <h4 className="text-sm font-black text-foreground flex items-center gap-2">
+                        <span>⏰ مؤقت النوم والتشغيل</span>
                       </h4>
-                      <span className="text-[10px] font-bold text-primary bg-primary/15 border border-primary/25 px-2.5 py-0.5 rounded-full">الأدوات</span>
+                      <span className="text-[11px] font-black bento-pastel-mint border px-2.5 py-0.5 rounded-full">الأدوات</span>
                     </div>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3.5">
                       {/* Sleep Timer */}
-                      <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                      <div className="bg-muted/45 border border-border rounded-2xl p-4 flex flex-col justify-between gap-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-white/75">⏳ مؤقت النوم</span>
-                          {sleepTimerMinutes && <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full">نشط</span>}
+                          <span className="text-xs font-black text-foreground">⏳ مؤقت النوم</span>
+                          {sleepTimerMinutes && <span className="text-[10px] font-black bento-pastel-mint border px-2 py-0.5 rounded-full">نشط</span>}
                         </div>
 
                         {sleepTimerMinutes ? (
                           <div className="flex flex-col items-center justify-center py-2">
-                            <span className="text-3xl font-black text-primary tracking-wider font-mono">
+                            <span className="text-3xl font-black text-primary tracking-wider font-mono tabular-nums">
                               {Math.floor(sleepTimerRemaining / 60)}:{String(sleepTimerRemaining % 60).padStart(2, '0')}
                             </span>
                             <button
                               onClick={cancelSleepTimer}
-                              className="mt-2 text-xs font-bold text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
+                              className="mt-2 text-xs font-bold text-rose-500 hover:underline cursor-pointer"
                             >
                               إلغاء المؤقت ✖
                             </button>
@@ -4578,7 +4576,7 @@ export default function QuranPage() {
                                 placeholder="دقائق"
                                 value={customTimerMinutes}
                                 onChange={(e) => setCustomTimerMinutes(e.target.value)}
-                                className="w-20 bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-white/35 outline-none focus:border-primary/45 text-center"
+                                className="w-20 bg-card border border-border rounded-full px-2.5 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-primary text-center"
                                 min="1"
                               />
                               <button
@@ -4589,7 +4587,7 @@ export default function QuranPage() {
                                     setCustomTimerMinutes('');
                                   }
                                 }}
-                                className="flex-1 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:bg-primary/90 transition-all shadow-glow-primary cursor-pointer"
+                                className="flex-1 py-2 rounded-full bg-primary text-primary-foreground font-black text-xs hover:opacity-95 transition-all cursor-pointer"
                               >
                                 تفعيل ⚡
                               </button>
@@ -4599,7 +4597,7 @@ export default function QuranPage() {
                                 <button
                                   key={mins}
                                   onClick={() => startSleepTimer(mins)}
-                                  className="py-1.5 rounded-xl bg-white/5 text-white/75 text-xs font-black hover:text-primary hover:bg-primary/10 transition-all border border-white/10 cursor-pointer"
+                                  className="py-1.5 rounded-full bg-card text-foreground text-xs font-black hover:text-primary hover:border-primary/40 transition-all border border-border cursor-pointer tabular-nums"
                                 >
                                   {mins}د
                                 </button>
@@ -4610,10 +4608,10 @@ export default function QuranPage() {
                       </div>
 
                       {/* Scheduled Alarm */}
-                      <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                      <div className="bg-muted/45 border border-border rounded-2xl p-4 flex flex-col justify-between gap-3">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-black text-white/75">🔔 تشغيل تلقائي</span>
-                          {isAlarmEnabled && <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-full">مفعل</span>}
+                          <span className="text-xs font-black text-foreground">🔔 تشغيل تلقائي</span>
+                          {isAlarmEnabled && <span className="text-[10px] font-black bento-pastel-mint border px-2 py-0.5 rounded-full">مفعل</span>}
                         </div>
 
                         <div className="space-y-2">
@@ -4625,7 +4623,7 @@ export default function QuranPage() {
                                 setAlarmTime(e.target.value);
                                 localStorage.setItem('quran_radio_alarm_time', e.target.value);
                               }}
-                              className="w-28 bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-primary/45 text-center font-mono"
+                              className="w-28 bg-card border border-border rounded-full px-2.5 py-2 text-xs text-foreground outline-none focus:border-primary text-center font-mono"
                             />
                             <button
                               onClick={() => {
@@ -4638,14 +4636,14 @@ export default function QuranPage() {
                                 }
                               }}
                               className={cn(
-                                "flex-1 py-2 rounded-xl font-black text-xs transition-all cursor-pointer",
-                                isAlarmEnabled ? "bg-rose-500/20 text-rose-400 border border-rose-500/30" : "bg-primary text-primary-foreground hover:bg-primary/90"
+                                "flex-1 py-2 rounded-full font-black text-xs transition-all cursor-pointer",
+                                isAlarmEnabled ? "bento-pastel-peach border" : "bg-primary text-primary-foreground hover:opacity-95"
                               )}
                             >
                               {isAlarmEnabled ? "إلغاء" : "جدولة"}
                             </button>
                           </div>
-                          <p className="text-[11px] text-white/55 text-center leading-tight">
+                          <p className="text-[11px] text-muted-foreground text-center leading-tight">
                             {isAlarmEnabled ? `يعمل تلقائياً الساعة ${alarmTime}` : "جدول موعد لتشغيل الإذاعة تلقائياً"}
                           </p>
                         </div>
@@ -4653,58 +4651,58 @@ export default function QuranPage() {
                     </div>
                   </div>
                   {/* Listening Analytics Dashboard Card */}
-                  <div className="luxury-glass rounded-[2rem] p-6 space-y-5 text-right transition-all duration-300 hover:border-white/15" dir="rtl">
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <h4 className="text-sm font-black text-white flex items-center gap-2">
+                  <div className="bento-card p-5 space-y-4 text-right" dir="rtl">
+                    <div className="flex items-center justify-between pb-3 border-b border-border">
+                      <h4 className="text-sm font-black text-foreground flex items-center gap-2">
                         <span>📊 الهدف اليومي والحسنات</span>
                       </h4>
-                      <span className="text-[10px] font-bold text-primary bg-primary/15 border border-primary/25 px-2.5 py-0.5 rounded-full">تحديث مباشر</span>
+                      <span className="text-[11px] font-black bento-pastel-sky border px-2.5 py-0.5 rounded-full">مباشر</span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 text-center">
-                        <span className="text-xl font-black text-white block">{listeningMinutes}</span>
-                        <span className="text-[11px] text-white/60 font-bold block mt-1">دقائق الاستماع</span>
+                      <div className="bento-pastel-sky border rounded-2xl p-4 text-center">
+                        <span className="text-xl font-black block tabular-nums">{listeningMinutes}</span>
+                        <span className="text-[11px] font-bold block mt-1 opacity-80">دقائق الاستماع</span>
                       </div>
-                      <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 text-center">
-                        <span className="text-xl font-black text-emerald-400 block">+{listeningMinutes * 10}</span>
-                        <span className="text-[11px] text-white/60 font-bold block mt-1">حسنات تقديرية</span>
+                      <div className="bento-pastel-mint border rounded-2xl p-4 text-center">
+                        <span className="text-xl font-black block tabular-nums">+{listeningMinutes * 10}</span>
+                        <span className="text-[11px] font-bold block mt-1 opacity-80">حسنات تقديرية</span>
                       </div>
                     </div>
 
-                    <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-2.5">
-                      <div className="flex justify-between text-xs text-white/70 font-bold">
+                    <div className="bg-muted/45 border border-border rounded-2xl p-4 space-y-2.5">
+                      <div className="flex justify-between text-xs text-foreground font-bold">
                         <span>الهدف اليومي: 30 دقيقة</span>
-                        <span className="text-primary">{Math.min(100, Math.round((listeningMinutes / 30) * 100))}%</span>
+                        <span className="text-primary tabular-nums">{Math.min(100, Math.round((listeningMinutes / 30) * 100))}%</span>
                       </div>
-                      <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-card rounded-full overflow-hidden border border-border">
                         <div
-                          className="h-full bg-gradient-to-r from-primary to-emerald-400 transition-all duration-500 rounded-full"
+                          className="h-full bg-primary transition-all duration-500 rounded-full"
                           style={{ width: `${Math.min(100, (listeningMinutes / 30) * 100)}%` }}
                         />
                       </div>
-                      <p className="text-[11px] text-white/55 text-center font-semibold pt-0.5">
+                      <p className="text-[11px] text-muted-foreground text-center font-semibold pt-0.5">
                         {listeningMinutes >= 30 ? "🎉 أحسنت! لقد أكملت هدف الاستماع اليومي." : "استمر في الاستماع لتصل إلى هدفك اليومي!"}
                       </p>
                     </div>
                   </div>
 
                   {/* Ambient Focus Sound Mixer Card */}
-                  <div className="luxury-glass rounded-[2rem] p-6 space-y-5 text-right transition-all duration-300 hover:border-white/15" dir="rtl">
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <h4 className="text-sm font-black text-white flex items-center gap-2">
-                        <span>🌧️ دمج الأصوات الإيمانية المهدئة</span>
+                  <div className="bento-card p-5 space-y-4 text-right" dir="rtl">
+                    <div className="flex items-center justify-between pb-3 border-b border-border">
+                      <h4 className="text-sm font-black text-foreground flex items-center gap-2">
+                        <span>🌧️ الأصوات الإيمانية المهدئة</span>
                       </h4>
                       {activeAmbient && (
                         <button
                           onClick={() => setActiveAmbient(null)}
-                          className="text-xs text-rose-400 font-bold hover:text-rose-300 cursor-pointer"
+                          className="text-xs text-rose-500 font-bold hover:underline cursor-pointer"
                         >
-                          إيقاف الصوت
+                          إيقاف
                         </button>
                       )}
                     </div>
-                    <p className="text-xs text-white/60 leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       اختر مؤثراً صوتياً طبيعياً لدمجه وتشغيله بهدوء في الخلفية أثناء استماعك للقرآن الكريم:
                     </p>
 
@@ -4716,10 +4714,10 @@ export default function QuranPage() {
                             key={s.id}
                             onClick={() => setActiveAmbient(isActive ? null : s.id)}
                             className={cn(
-                              "p-3.5 rounded-2xl text-xs font-black text-right transition-all flex items-center justify-between border active:scale-95 backdrop-blur-md cursor-pointer",
+                              "p-3 rounded-2xl text-xs font-black text-right transition-all flex items-center justify-between border active:scale-95 cursor-pointer",
                               isActive
-                                ? "bg-primary/15 border-primary/40 text-primary font-bold shadow-sm"
-                                : "bg-white/[0.02] border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                                ? "bento-pastel-mint border"
+                                : "bg-muted/45 border-border text-foreground/80 hover:border-primary/40"
                             )}
                           >
                             <span>{s.name}</span>
@@ -4730,10 +4728,10 @@ export default function QuranPage() {
                     </div>
 
                     {activeAmbient && (
-                      <div className="space-y-2 pt-2 animate-in fade-in slide-in-from-top-2">
-                        <div className="flex justify-between items-center text-xs font-black text-white/60">
+                      <div className="space-y-2 pt-2">
+                        <div className="flex justify-between items-center text-xs font-black text-muted-foreground">
                           <span>حجم صوت الطبيعة المدمج</span>
-                          <span className="text-primary">{Math.round(ambientVolume * 100)}%</span>
+                          <span className="text-primary tabular-nums">{Math.round(ambientVolume * 100)}%</span>
                         </div>
                         <input
                           type="range"
@@ -4742,7 +4740,7 @@ export default function QuranPage() {
                           step="0.05"
                           value={ambientVolume}
                           onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
-                          className="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-primary"
+                          className="w-full h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
                         />
                       </div>
                     )}
@@ -4783,50 +4781,60 @@ export default function QuranPage() {
 
       <AnimatePresence>
         {currentAudio && (
-          <motion.div initial={{ y: 150, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 150, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-xl">
-            <div className="bg-[#0a0a0a]/90 backdrop-blur-3xl border border-white/10 rounded-[3rem] p-6 shadow-[0_20px_100px_-20px_rgba(0,0,0,1)] flex items-center justify-between gap-8">
-              <div className="flex items-center gap-5 overflow-hidden"><div className="w-16 h-16 rounded-[2rem] bg-primary/20 flex items-center justify-center shrink-0 shadow-inner"><span className="text-2xl animate-pulse">{selectedReciter.icon}</span></div><div className="overflow-hidden"><h4 className="text-white font-black text-base truncate mb-1">سورة {currentAudio.surah}</h4><div className="flex items-center gap-2"><span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-black">آية {currentAudio.ayahNumber}</span><span className="text-white/20 text-[10px] font-bold">بصوت {selectedReciter.name}</span></div></div></div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/5" dir="rtl">
+          <motion.div initial={{ y: 150, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 150, opacity: 0 }} className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-2xl">
+            <div className="bg-card/95 text-foreground backdrop-blur-2xl border border-border rounded-[26px] p-4 sm:p-5 shadow-2xl flex items-center justify-between gap-4 sm:gap-6">
+              <div className="flex items-center gap-3.5 overflow-hidden">
+                <div className="w-12 h-12 rounded-2xl bento-pastel-mint border flex items-center justify-center shrink-0">
+                  <span className="text-xl">{selectedReciter.icon}</span>
+                </div>
+                <div className="overflow-hidden">
+                  <h4 className="text-foreground font-black text-sm sm:text-base truncate mb-0.5">سورة {currentAudio.surah}</h4>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded-full bento-pastel-mint border text-[10px] font-black tabular-nums">آية {currentAudio.ayahNumber}</span>
+                    <span className="text-muted-foreground text-[11px] font-bold truncate">بصوت {selectedReciter.name}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div className="hidden sm:flex items-center gap-1 bg-muted/60 p-1 rounded-full border border-border" dir="rtl">
                   <button
                     onClick={() => setPlayMode('surah')}
                     className={cn(
-                      "px-3 py-2 rounded-xl text-[10px] font-black transition-all flex items-center gap-1",
-                      playMode === 'surah' ? "bg-primary text-primary-foreground font-black shadow-glow-primary" : "text-white/40 hover:text-white"
+                      "px-2.5 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer",
+                      playMode === 'surah' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                     title="سماع السورة كاملة"
                   >
-                    🔁 <span className="hidden sm:inline">السورة كاملة</span>
+                    🔁 السورة
                   </button>
                   <button
                     onClick={() => setPlayMode('ayah')}
                     className={cn(
-                      "px-3 py-2 rounded-xl text-[10px] font-black transition-all flex items-center gap-1",
-                      playMode === 'ayah' ? "bg-primary text-primary-foreground font-black shadow-glow-primary" : "text-white/40 hover:text-white"
+                      "px-2.5 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer",
+                      playMode === 'ayah' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                     title="سماع آية بعد آية"
                   >
-                    ⏭️ <span className="hidden sm:inline">آية بعد آية</span>
+                    ⏭️ متواصل
                   </button>
                   <button
                     onClick={() => setPlayMode('single')}
                     className={cn(
-                      "px-3 py-2 rounded-xl text-[10px] font-black transition-all flex items-center gap-1",
-                      playMode === 'single' ? "bg-primary text-primary-foreground font-black shadow-glow-primary" : "text-white/40 hover:text-white"
+                      "px-2.5 py-1 rounded-full text-[10px] font-black transition-all cursor-pointer",
+                      playMode === 'single' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                     )}
                     title="سماع آية واحدة فقط"
                   >
-                    🔂 <span className="hidden sm:inline">آية واحدة</span>
+                    🔂 آية
                   </button>
                 </div>
-                <div className="hidden md:flex items-center gap-1 px-3 py-2 bg-white/5 rounded-2xl border border-white/5">
-                  <span className="text-[8px] font-black text-white/20 uppercase tracking-widest mr-2">السرعة</span>
+                <div className="hidden md:flex items-center gap-1 px-2 py-1 bg-muted/60 rounded-full border border-border">
                   {[0.5, 1, 1.5, 2].map(speed => (
-                    <button key={speed} onClick={() => setPlaybackSpeed(speed)} className={cn("w-8 h-8 rounded-lg text-[10px] font-black transition-all", playbackSpeed === speed ? "bg-primary text-primary-foreground" : "text-white/40 hover:bg-white/10")}>{speed}x</button>
+                    <button key={speed} onClick={() => setPlaybackSpeed(speed)} className={cn("w-7 h-7 rounded-full text-[10px] font-black transition-all cursor-pointer tabular-nums", playbackSpeed === speed ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-card")}>{speed}x</button>
                   ))}
                 </div>
-                <button onClick={() => setIsPlaying(!isPlaying)} className="w-16 h-16 rounded-[2rem] bg-white text-black flex items-center justify-center hover:scale-105 transition-all shadow-glow-white shrink-0">{isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 fill-current" />}</button>
-                <button onClick={() => { setCurrentAudio(null); setIsPlaying(false); audioRef.current?.pause(); }} className="w-12 h-12 rounded-2xl bg-white/5 text-white/20 hover:text-white transition-all flex items-center justify-center shrink-0"><X className="w-5 h-5" /></button>
+                <button onClick={() => setIsPlaying(!isPlaying)} className="w-12 h-12 rounded-full bento-lime-pill flex items-center justify-center hover:opacity-95 transition-all shadow-sm shrink-0 cursor-pointer">{isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}</button>
+                <button onClick={() => { setCurrentAudio(null); setIsPlaying(false); audioRef.current?.pause(); }} className="w-10 h-10 rounded-full bg-muted border border-border text-muted-foreground hover:text-foreground transition-all flex items-center justify-center shrink-0 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
             </div>
           </motion.div>
@@ -4842,8 +4850,8 @@ export default function QuranPage() {
             exit={{ y: 80, opacity: 0 }}
             className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[150] w-[92%] max-w-md"
           >
-            <div className="bg-[#0a0a0a]/95 backdrop-blur-2xl border border-white/10 rounded-[2rem] px-5 py-3.5 shadow-[0_10px_60px_-15px_rgba(0,0,0,0.9)] flex items-center gap-4" dir="rtl">
-              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-lg shrink-0 animate-pulse overflow-hidden">
+            <div className="bg-card/95 text-foreground backdrop-blur-2xl border border-border rounded-full px-4 py-2.5 shadow-2xl flex items-center gap-3.5" dir="rtl">
+              <div className="w-10 h-10 rounded-full bento-pastel-mint border flex items-center justify-center text-lg shrink-0 overflow-hidden">
                 {currentRadioStation.icon && (currentRadioStation.icon.startsWith('http://') || currentRadioStation.icon.startsWith('https://')) ? (
                   <img src={currentRadioStation.icon} alt="" className="w-full h-full object-cover" />
                 ) : (
@@ -4851,20 +4859,20 @@ export default function QuranPage() {
                 )}
               </div>
               <div className="flex-1 min-w-0 text-right">
-                <p className="text-xs font-black text-white truncate">{currentRadioStation.name}</p>
-                <p className="text-[9px] text-emerald-400 font-bold">🟢 بث مباشر{sleepTimerMinutes ? ` • ⏳ ${Math.floor(sleepTimerRemaining / 60)}:${String(sleepTimerRemaining % 60).padStart(2, '0')}` : ''}</p>
+                <p className="text-xs font-black text-foreground truncate">{currentRadioStation.name}</p>
+                <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">🟢 بث مباشر{sleepTimerMinutes ? ` • ⏳ ${Math.floor(sleepTimerRemaining / 60)}:${String(sleepTimerRemaining % 60).padStart(2, '0')}` : ''}</p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => { setView('radio'); }}
-                  className="p-2 rounded-xl bg-white/5 text-white/50 hover:bg-white/10 hover:text-white transition-all"
+                  className="p-2 rounded-full bg-muted text-muted-foreground hover:text-primary transition-all cursor-pointer"
                   title="الذهاب للإذاعة"
                 >
                   <Radio className="w-4 h-4" />
                 </button>
                 <button
                   onClick={stopRadio}
-                  className="p-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all"
+                  className="p-2 rounded-full bento-pastel-peach border hover:opacity-90 transition-all cursor-pointer"
                   title="إيقاف البث"
                 >
                   <X className="w-4 h-4" />

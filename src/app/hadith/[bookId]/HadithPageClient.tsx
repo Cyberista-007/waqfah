@@ -640,129 +640,135 @@ export default function HadithPageClient({ params }: { params: any }) {
   const progressPercent = totalChapters > 0 ? Math.round((completedChaptersCount / totalChapters) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white pb-20 font-sans">
-      <section className="relative px-4 pt-10 pb-20 overflow-hidden container">
-        <div className={cn("absolute inset-0 bg-gradient-to-br via-background to-background rounded-[3rem] border border-white/5", config.bg)} />
-        <div className="absolute inset-0 opacity-10 pointer-events-none rounded-[3rem]" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize: '40px 40px' }} />
-        <div className="container relative z-10 text-center space-y-8 max-w-4xl pt-20">
-           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-white/5 border border-white/10 text-white/40 text-[10px] font-black uppercase tracking-[0.4em]">
-             <Sparkles className={cn("w-4 h-4", config.color)} /> موسوعة السنة النبوية
-           </motion.div>
-           <motion.h1 initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-6xl md:text-8xl lg:text-9xl font-black font-headline tracking-tighter text-white leading-tight">
-             {config.name.split(' ')[0]} <span className={cn("italic font-normal block md:inline", config.color)}>{config.name.split(' ').slice(1).join(' ')}</span>
-           </motion.h1>
-           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-xl md:text-2xl text-white/40 italic font-serif">"{config.subtitle}"</motion.p>
-           
-           {totalChapters > 0 && (
-             <motion.div 
-               initial={{ opacity: 0, y: 10 }} 
-               animate={{ opacity: 1, y: 0 }} 
-               transition={{ delay: 0.3 }}
-               className="max-w-md mx-auto mt-6 bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-4"
-             >
-               <div className="flex-1 text-right">
-                 <div className="text-sm font-black text-white/80">تقدم القراءة في هذا الكتاب</div>
-                 <div className="text-xs text-white/40 mt-1">أكملت قراءة {completedChaptersCount} من أصل {totalChapters} باباً ({progressPercent}%)</div>
-               </div>
-               <div className="relative w-12 h-12 flex items-center justify-center">
-                 <svg className="w-12 h-12 transform -rotate-90">
-                   <circle cx="24" cy="24" r="20" className="stroke-white/5" strokeWidth="4" fill="transparent" />
-                   <circle 
-                     cx="24" 
-                     cy="24" 
-                     r="20" 
-                     className={cn("transition-all duration-500", config.color?.replace('text-', 'stroke-') || 'stroke-primary')} 
-                     strokeWidth="4" 
-                     fill="transparent" 
-                     strokeDasharray={2 * Math.PI * 20}
-                     strokeDashoffset={2 * Math.PI * 20 * (1 - progressPercent / 100)}
-                   />
-                 </svg>
-                 <span className="absolute text-[10px] font-black">{progressPercent}%</span>
-               </div>
-             </motion.div>
-           )}
+    <div className="min-h-screen bg-background text-foreground pb-28 font-sans">
+      <section className="container mx-auto max-w-7xl px-4 sm:px-6 pt-6 sm:pt-8 pb-8">
+        <div className="bento-spotlight rounded-[28px] p-6 sm:p-10 md:p-12 text-center space-y-6 text-white relative overflow-hidden">
+          <div className="relative z-10 space-y-5 max-w-4xl mx-auto">
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="bento-lime-pill inline-flex items-center gap-2 px-4 py-1.5 text-xs font-black">
+              <Sparkles className="w-3.5 h-3.5" /> موسوعة السنة النبوية
+            </motion.div>
+            <motion.h1 initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-4xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-white leading-tight">
+              {config.name.split(' ')[0]} <span className="text-[#BFEF45]">{config.name.split(' ').slice(1).join(' ')}</span>
+            </motion.h1>
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-base md:text-lg text-white/80 font-medium">"{config.subtitle}"</motion.p>
+            
+            {totalChapters > 0 && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }} 
+                animate={{ opacity: 1, y: 0 }} 
+                transition={{ delay: 0.25 }}
+                className="max-w-md mx-auto mt-4 bg-white/10 border border-white/15 backdrop-blur-md rounded-2xl p-4 flex items-center justify-between gap-4"
+              >
+                <div className="flex-1 text-right">
+                  <div className="text-sm font-black text-white">تقدم القراءة في هذا الكتاب</div>
+                  <div className="text-xs text-white/75 mt-1 tabular-nums">أكملت قراءة {completedChaptersCount} من أصل {totalChapters} باباً ({progressPercent}%)</div>
+                </div>
+                <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+                  <svg className="w-12 h-12 transform -rotate-90">
+                    <circle cx="24" cy="24" r="20" className="stroke-white/20" strokeWidth="4" fill="transparent" />
+                    <circle 
+                      cx="24" 
+                      cy="24" 
+                      r="20" 
+                      stroke="#BFEF45"
+                      className="transition-all duration-500" 
+                      strokeWidth="4" 
+                      fill="transparent" 
+                      strokeDasharray={2 * Math.PI * 20}
+                      strokeDashoffset={2 * Math.PI * 20 * (1 - progressPercent / 100)}
+                    />
+                  </svg>
+                  <span className="absolute text-[10px] font-black text-white tabular-nums">{progressPercent}%</span>
+                </div>
+              </motion.div>
+            )}
 
-           {INCOMPLETE_BOOKS.includes(bookId) && (
-             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200/60 text-xs font-bold">
-               <Info className="w-4 h-4 text-amber-500" /> تنبيه: هذه النسخة الرقمية قد تكون غير مكتملة حالياً.
-             </motion.div>
-           )}
-           <div className="max-w-xl mx-auto pt-10">
+            {INCOMPLETE_BOOKS.includes(bookId) && (
+              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold">
+                <Info className="w-4 h-4 text-amber-300" /> تنبيه: هذه النسخة الرقمية قد تكون غير مكتملة حالياً.
+              </motion.div>
+            )}
+
+            <div className="max-w-xl mx-auto pt-4">
               <div className="relative group">
-                <Search className="absolute right-6 top-1/2 -translate-y-1/2 w-6 h-6 text-white/20 group-focus-within:text-primary transition-colors" />
-                <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={selectedSection ? "بحث في هذا القسم..." : "بحث في عناوين الأبواب..."} className="w-full h-16 pr-16 pl-6 rounded-2xl bg-white/5 border border-white/10 focus:border-primary/50 focus:bg-white/[0.07] outline-none font-bold text-lg transition-all text-center" />
+                <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60 transition-colors" />
+                <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={selectedSection ? "بحث في هذا القسم..." : "بحث في عناوين الأبواب..."} className="w-full h-13 pr-14 pl-6 rounded-full bg-white/15 border border-white/20 focus:border-[#BFEF45] focus:bg-white/20 outline-none font-bold text-sm sm:text-base text-white placeholder:text-white/60 transition-all text-right" />
               </div>
-           </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="container px-4">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6">
         <AnimatePresence mode="wait">
           {selectedSection === null ? (
-            <div className="space-y-12">
-               <div className="flex flex-wrap justify-center gap-3 mb-16">
+            <div className="space-y-8">
+               <div className="flex flex-wrap justify-center gap-2 mb-6">
                   {Object.entries(GLOBAL_BOOKS_CONFIG).map(([id, meta]: any) => (
-                    <Link key={id} href={`/hadith/${id}`} className={cn("px-6 py-3 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all", bookId === id ? cn("bg-white text-black border-white scale-110", meta.color) : "bg-white/5 border-white/10 text-white/40")}>{meta.name}</Link>
+                    <Link key={id} href={`/hadith/${id}`} className={cn("px-4 py-2 rounded-full border text-xs font-bold transition-all", bookId === id ? "bg-primary text-primary-foreground border-primary shadow-sm" : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/30")}>{meta.name}</Link>
                   ))}
                </div>
-              <motion.div key="index" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {loading ? ( Array(12).fill(0).map((_, i) => <div key={i} className="h-32 rounded-[2rem] bg-white/5 animate-pulse" />) ) : (
+              <motion.div key="index" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {loading ? ( Array(12).fill(0).map((_, i) => <div key={i} className="h-36 rounded-[24px] bg-muted/50 animate-pulse border border-border" />) ) : (
                   filteredSections.map(([id, name]) => (
-                    <motion.button key={id} whileHover={{ scale: 1.02, y: -5 }} whileTap={{ scale: 0.98 }} onClick={() => { setSelectedSection(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="group relative p-8 rounded-[2.5rem] bg-card/20 border border-white/5 hover:border-primary/30 hover:bg-white/[0.02] text-right transition-all flex flex-col justify-between min-h-[160px]">
-                      <div className="flex justify-between items-start mb-4">
-                         <span className={cn("w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center font-black text-xs border border-white/5", config.color)}>{id}</span>
+                    <motion.button key={id} whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }} onClick={() => { setSelectedSection(id); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="bento-card group relative p-6 rounded-[24px] hover:border-primary/40 text-right transition-all flex flex-col justify-between min-h-[148px]">
+                      <div className="flex justify-between items-start mb-3 w-full">
+                         <span className={cn("w-9 h-9 rounded-xl bg-muted/60 flex items-center justify-center font-black text-xs border border-border tabular-nums", config.color)}>{id}</span>
                          <div className="flex items-center gap-2">
                            {readChapters.has(id) && (
-                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-lg border border-emerald-500/20">
+                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
                                <CheckCircle className="w-3 h-3" /> تم
                              </span>
                            )}
-                           <BookOpen className="w-5 h-5 text-white/10 group-hover:text-primary/30" />
+                           <BookOpen className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary transition-colors" />
                          </div>
                       </div>
-                      <h3 className="text-xl font-black text-white leading-relaxed">{name || "بدون عنوان"}</h3>
-                      <div className="absolute bottom-4 left-8 opacity-0 group-hover:opacity-100 transition-all"><ArrowLeft className={cn("w-4 h-4", config.color)} /></div>
+                      <h3 className="text-lg font-black text-foreground group-hover:text-primary transition-colors leading-relaxed">{name || "بدون عنوان"}</h3>
+                      <div className="mt-3 flex justify-end w-full">
+                        <span className="bento-arrow-btn w-8 h-8">
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
                     </motion.button>
                   ))
                 )}
               </motion.div>
             </div>
           ) : (
-            <motion.div key="hadiths" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} className="space-y-12">
-              <div className="flex justify-between items-center bg-white/5 p-4 rounded-3xl border border-white/5 flex-wrap gap-4">
-                 <button onClick={() => setSelectedSection(null)} className="flex items-center gap-3 px-6 py-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white/60 font-black text-sm"><ArrowRight className="w-5 h-5" /> الفهرس</button>
+            <motion.div key="hadiths" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="space-y-8">
+              <div className="bento-card flex justify-between items-center p-4 rounded-[24px] flex-wrap gap-3">
+                 <button onClick={() => setSelectedSection(null)} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-muted/50 hover:bg-muted border border-border text-foreground font-black text-xs sm:text-sm transition-colors"><ArrowRight className="w-4 h-4" /> الفهرس</button>
                  <div className="flex gap-2">
                    <button 
                      onClick={() => toggleChapterRead(selectedSection)} 
                      className={cn(
-                       "flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm border transition-all",
+                       "flex items-center gap-2 px-5 py-2.5 rounded-full font-black text-xs sm:text-sm border transition-all",
                        readChapters.has(selectedSection) 
-                         ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" 
-                         : "bg-white/5 border-white/10 text-white/60 hover:text-white"
+                         ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400" 
+                         : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
                      )}
                    >
                      <CheckCircle className="w-4 h-4" />
                      {readChapters.has(selectedSection) ? 'مكتمل' : 'تحديد كمقروء'}
                    </button>
-                   <button onClick={() => setShowSettings(!showSettings)} className={cn("p-4 rounded-2xl border transition-all", showSettings ? "bg-white text-black border-white" : "bg-white/5 text-white/40 border-white/10")}><Settings className="w-5 h-5" /></button>
+                   <button onClick={() => setShowSettings(!showSettings)} className={cn("p-3 rounded-full border transition-all", showSettings ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-border hover:text-foreground")}><Settings className="w-4 h-4" /></button>
                  </div>
               </div>
               <AnimatePresence>
                   {showSettings && (
-                    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="p-8 rounded-[2.5rem] bg-zinc-900 border border-white/10 space-y-8">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="bento-card p-6 sm:p-8 rounded-[26px] space-y-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <div className="space-y-2">
-                           <label className="text-xs font-black text-white/60 block text-right">حجم خط الحديث: {fontSize}px</label>
-                           <input type="range" min="20" max="80" value={fontSize} onChange={(e) => setFontSize(parseInt(e.target.value))} className="w-full h-2 bg-white/5 rounded-lg accent-amber-500" />
+                           <label className="text-xs font-black text-foreground block text-right tabular-nums">حجم خط الحديث: {fontSize}px</label>
+                           <input type="range" min="20" max="80" value={fontSize} onChange={(e) => setFontSize(parseInt(e.target.value))} className="w-full h-2 bg-muted rounded-lg accent-primary cursor-pointer" />
                          </div>
                          <div className="space-y-2">
-                           <label className="text-xs font-black text-white/60 block text-right">نوع الخط العربي:</label>
-                           <div className="flex gap-2 justify-end"> {['font-headline', 'font-sans', 'font-serif'].map(f => (
+                           <label className="text-xs font-black text-foreground block text-right">نوع الخط العربي:</label>
+                           <div className="flex flex-wrap gap-2 justify-end"> {['font-headline', 'font-sans', 'font-serif'].map(f => (
                              <button 
                                key={f} 
                                onClick={() => setFontFamily(f)} 
-                               className={cn("px-4 py-2 rounded-xl text-[10px] font-black border transition-all", fontFamily === f ? "bg-white text-black border-white" : "bg-white/5 border-white/10 text-white/60")}
+                               className={cn("px-4 py-2 rounded-full text-xs font-bold border transition-all", fontFamily === f ? "bg-primary text-primary-foreground border-primary" : "bg-muted/40 border-border text-muted-foreground hover:text-foreground")}
                              >
                                {f === 'font-headline' ? 'خط العناوين' : f === 'font-sans' ? 'خط بسيط' : 'خط كلاسيكي'}
                              </button>
@@ -770,18 +776,18 @@ export default function HadithPageClient({ params }: { params: any }) {
                          </div>
                       </div>
 
-                      <div className="w-full h-[1px] bg-white/5" />
+                      <div className="w-full h-px bg-border" />
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8" dir="rtl">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6" dir="rtl">
                          <div className="space-y-2 text-right">
-                           <label className="text-xs font-black text-white/60 block mb-2">القارئ الصوتي للحديث:</label>
+                           <label className="text-xs font-black text-foreground block mb-2">القارئ الصوتي للحديث:</label>
                            <select
                              value={selectedVoiceName}
                              onChange={(e) => {
                                setSelectedVoiceName(e.target.value);
                                localStorage.setItem('hadith_speech_voice', e.target.value);
                              }}
-                             className="w-full p-4 rounded-2xl bg-black/40 border border-white/10 text-xs text-white outline-none focus:border-amber-500/50 transition-all font-bold font-sans"
+                             className="w-full p-3.5 rounded-2xl bg-muted/40 border border-border text-xs text-foreground outline-none focus:border-primary transition-all font-bold font-sans"
                            >
                              <option value="google-cloud-tts">🎙️ قارئ جوجل السحابي (صوت احترافي)</option>
                              {availableVoices.map(v => (
@@ -793,9 +799,9 @@ export default function HadithPageClient({ params }: { params: any }) {
                              ))}
                            </select>
                          </div>
-                         <div className="space-y-4 text-right flex flex-col justify-center">
-                           <div className="flex items-center justify-between p-4 rounded-2xl bg-black/20 border border-white/5">
-                             <span className="text-xs font-black text-white/80">نطق الحديث بالتشكيل الكامل</span>
+                         <div className="space-y-3 text-right flex flex-col justify-center">
+                           <div className="flex items-center justify-between p-4 rounded-2xl bg-muted/40 border border-border">
+                             <span className="text-xs font-black text-foreground">نطق الحديث بالتشكيل الكامل</span>
                              <button
                                onClick={() => {
                                  const next = !stripTashkeel;
@@ -803,47 +809,47 @@ export default function HadithPageClient({ params }: { params: any }) {
                                  localStorage.setItem('hadith_strip_tashkeel', String(next));
                                }}
                                className={cn(
-                                 "w-12 h-6 rounded-full transition-all relative flex items-center px-1 border border-white/10",
-                                 !stripTashkeel ? "bg-amber-500" : "bg-white/5"
+                                 "w-12 h-6 rounded-full transition-all relative flex items-center px-1 border border-border",
+                                 !stripTashkeel ? "bg-primary" : "bg-muted"
                                )}
                              >
                                <span className={cn(
-                                 "w-4 h-4 rounded-full bg-white transition-all absolute",
+                                 "w-4 h-4 rounded-full bg-white transition-all absolute shadow-sm",
                                  !stripTashkeel ? "right-1" : "left-1"
                                )} />
                              </button>
                            </div>
-                           <p className="text-[10px] text-white/30 leading-relaxed">
-                             * ملحوظة: الأصوات السحابية (التي تحتوي على علامة الميكروفون) تكون ممتازة ونبرتها طبيعية ولكنها قد تتقطع في النطق إذا كان الاتصال بالإنترنت ضعيفاً. في هذه الحالة يرجى اختيار صوت محلي (الذي يحتوي على علامة الروبوت) لتفادي التقطيع تماماً.
+                           <p className="text-[11px] text-muted-foreground leading-relaxed">
+                             * ملحوظة: الأصوات السحابية (التي تحتوي على علامة الميكروفون) تكون ممتازة ونبرتها طبيعية ولكنها قد تتقطع في النطق إذا كان الاتصال بالإنترنت ضعيفاً.
                            </p>
                          </div>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              <div className="flex flex-col gap-8">
-                {loadingHadiths ? ( Array(3).fill(0).map((_, i) => <div key={i} className="h-64 rounded-[3rem] bg-white/5 animate-pulse" />) ) : (
+              <div className="flex flex-col gap-6">
+                {loadingHadiths ? ( Array(3).fill(0).map((_, i) => <div key={i} className="h-56 rounded-[26px] bg-muted/50 animate-pulse border border-border" />) ) : (
                   filteredHadiths.map((h) => (
                     <motion.div 
                       key={h.hadithnumber} 
                       id={`hadith-${h.hadithnumber}`} 
-                      initial={{ opacity: 0, y: 30 }} 
+                      initial={{ opacity: 0, y: 20 }} 
                       whileInView={{ opacity: 1, y: 0 }} 
                       viewport={{ once: true }} 
                       className={cn(
-                        "p-10 md:p-16 rounded-[4rem] bg-zinc-950 border relative overflow-hidden transition-all duration-700",
+                        "bento-card p-6 sm:p-10 rounded-[28px] relative overflow-hidden transition-all duration-500",
                         hadithParam === String(h.hadithnumber)
-                          ? "border-amber-500/50 shadow-[0_0_50px_rgba(245,158,11,0.15)] ring-2 ring-amber-500/20"
-                          : "border-white/10"
+                          ? "border-primary ring-2 ring-primary/25 shadow-md"
+                          : "border-border"
                       )}
                     >
-                      <div className="absolute top-10 left-10 opacity-5"><Quote className="w-48 h-48" /></div>
-                      <div className="relative z-10 space-y-10">
-                        <div className="flex justify-between items-center bg-white/5 p-6 rounded-[2rem] border border-white/5 mb-8">
-                           <div className="flex gap-4 items-center">
-                              <span className={cn("px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-black uppercase tracking-[0.2em]", config.color)}>حديث رقم: {h.hadithnumber}</span>
+                      <div className="absolute top-8 left-8 text-primary/[0.05] pointer-events-none"><Quote className="w-36 h-36" /></div>
+                      <div className="relative z-10 space-y-7">
+                        <div className="flex flex-wrap justify-between items-center gap-3 bg-muted/40 p-4 rounded-2xl border border-border">
+                           <div className="flex gap-3 items-center">
+                              <span className="bento-lime-pill px-4 py-1 text-xs font-black tabular-nums">حديث رقم: {h.hadithnumber}</span>
                            </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-1.5">
                               <HadithMemorizer 
                                 text={h.text}
                                 reference={`${config.name} - حديث رقم: ${h.hadithnumber}`}
@@ -853,8 +859,8 @@ export default function HadithPageClient({ params }: { params: any }) {
                                 content={h.text}
                                 source={`${config.name} - حديث رقم: ${h.hadithnumber}`}
                                 trigger={
-                                  <Button variant="ghost" size="icon" className="rounded-xl border border-white/5 bg-white/5 text-white/40 hover:text-white" title="تحميل كبطاقة دعوية">
-                                    <Sparkles className="w-4 h-4 text-amber-500 animate-pulse" />
+                                  <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full border border-border bg-background hover:bg-muted text-muted-foreground hover:text-primary" title="تحميل كبطاقة دعوية">
+                                    <Sparkles className="w-4 h-4 text-primary" />
                                   </Button>
                                 }
                               />
@@ -863,23 +869,23 @@ export default function HadithPageClient({ params }: { params: any }) {
                                variant="ghost" 
                                size="icon" 
                                className={cn(
-                                 "rounded-xl border border-white/5 bg-white/5 transition-all",
-                                 playingHadithId === h.hadithnumber ? "bg-amber-500/10 border-amber-500/20 text-amber-400" : "text-white/40 hover:text-white"
+                                 "w-9 h-9 rounded-full border transition-all",
+                                 playingHadithId === h.hadithnumber ? "bg-primary/15 border-primary/30 text-primary" : "border-border bg-background hover:bg-muted text-muted-foreground hover:text-primary"
                                )}
                                title={playingHadithId === h.hadithnumber ? "إيقاف القراءة الصوتية" : "استماع للحديث"}
                              >
                                {playingHadithId === h.hadithnumber ? (
                                  <div className="flex gap-[2px] items-center justify-center h-4 w-4">
-                                   <span className="w-[3px] h-3 bg-amber-400 rounded-full animate-bounce [animation-delay:0.1s]" />
-                                   <span className="w-[3px] h-4 bg-amber-400 rounded-full animate-bounce [animation-delay:0.2s]" />
-                                   <span className="w-[3px] h-2 bg-amber-400 rounded-full animate-bounce [animation-delay:0.3s]" />
+                                   <span className="w-[3px] h-3 bg-primary rounded-full animate-bounce [animation-delay:0.1s]" />
+                                   <span className="w-[3px] h-4 bg-primary rounded-full animate-bounce [animation-delay:0.2s]" />
+                                   <span className="w-[3px] h-2 bg-primary rounded-full animate-bounce [animation-delay:0.3s]" />
                                  </div>
                                ) : (
                                  <Volume2 className="w-4 h-4" />
                                )}
                              </Button>
-                             <Button onClick={() => handleShare(h)} variant="ghost" size="icon" className="rounded-xl border border-white/5 bg-white/5"><Share2 className="w-4 h-4 opacity-40 hover:opacity-100" /></Button>
-                             <Button onClick={() => toggleFavorite(h)} variant="ghost" size="icon" className={cn("rounded-xl border border-white/5 bg-white/5", favourites.has(h.hadithnumber) ? "bg-rose-500/10 border-rose-500/20" : "")}><Heart className={cn("w-4 h-4", favourites.has(h.hadithnumber) ? "fill-current text-rose-400" : "opacity-40")} /></Button>
+                             <Button onClick={() => handleShare(h)} variant="ghost" size="icon" className="w-9 h-9 rounded-full border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground"><Share2 className="w-4 h-4" /></Button>
+                             <Button onClick={() => toggleFavorite(h)} variant="ghost" size="icon" className={cn("w-9 h-9 rounded-full border", favourites.has(h.hadithnumber) ? "bg-rose-500/15 border-rose-500/30 text-rose-500" : "border-border bg-background hover:bg-muted text-muted-foreground hover:text-rose-500")}><Heart className={cn("w-4 h-4", favourites.has(h.hadithnumber) && "fill-current")} /></Button>
                               <Button 
                                 onClick={() => {
                                   const key = `${bookId}_${h.hadithnumber}`;
@@ -890,19 +896,19 @@ export default function HadithPageClient({ params }: { params: any }) {
                                 variant="ghost" 
                                 size="icon" 
                                 className={cn(
-                                  "rounded-xl border border-white/5 bg-white/5 transition-all relative",
-                                  hadithNotes[`${bookId}_${h.hadithnumber}`] ? "bg-amber-500/10 border-amber-500/20 text-amber-400" : "text-white/40 hover:text-white"
+                                  "w-9 h-9 rounded-full border transition-all relative",
+                                  hadithNotes[`${bookId}_${h.hadithnumber}`] ? "bg-primary/15 border-primary/30 text-primary" : "border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground"
                                 )}
                                 title="تدوين ملاحظة وتأملات فقهية"
                               >
                                 <FileText className="w-4 h-4" />
                                 {hadithNotes[`${bookId}_${h.hadithnumber}`] && (
-                                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                  <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-primary" />
                                 )}
                               </Button>
                            </div>
                         </div>
-                        <p style={{ fontSize: `${fontSize}px` }} className={cn("font-black leading-[1.8] text-white text-right", fontFamily)}>{highlightMatch(h.text, searchQuery)}</p>
+                        <p style={{ fontSize: `${fontSize}px` }} className={cn("font-bold leading-[1.85] text-foreground text-right", fontFamily)}>{highlightMatch(h.text, searchQuery)}</p>
                          
                          <AnimatePresence>
                            {editingNoteId === h.hadithnumber && (
@@ -910,28 +916,28 @@ export default function HadithPageClient({ params }: { params: any }) {
                                initial={{ opacity: 0, height: 0 }}
                                animate={{ opacity: 1, height: 'auto' }}
                                exit={{ opacity: 0, height: 0 }}
-                               className="mt-6 p-6 rounded-[2.5rem] bg-white/[0.02] border border-white/5 space-y-4 text-right overflow-hidden"
+                               className="mt-4 p-5 rounded-2xl bg-muted/35 border border-border space-y-3.5 text-right overflow-hidden"
                              >
-                               <div className="text-xs font-black text-amber-500">كتابة ملاحظة وتأملات حول الحديث الشريف:</div>
+                               <div className="text-xs font-black text-primary">كتابة ملاحظة وتأملات حول الحديث الشريف:</div>
                                <textarea
                                  value={noteInputValue}
                                  onChange={(e) => setNoteInputValue(e.target.value)}
                                  placeholder="اكتب تأملاتك أو ملاحظاتك العلمية حول هذا الحديث الشريف..."
                                  rows={3}
                                  dir="rtl"
-                                 className="w-full p-4 rounded-2xl bg-black/40 border border-white/10 focus:border-amber-500/40 outline-none text-sm text-white font-medium placeholder-white/20 focus:bg-black/60 transition-all text-right"
+                                 className="w-full p-3.5 rounded-2xl bg-background border border-border focus:border-primary outline-none text-sm text-foreground font-medium placeholder:text-muted-foreground transition-all text-right"
                                />
                                <div className="flex justify-end gap-2">
                                  <Button
                                    onClick={() => setEditingNoteId(null)}
                                    variant="ghost"
-                                   className="px-4 py-2 rounded-xl text-xs font-bold text-white/40 hover:bg-white/5"
+                                   className="px-4 py-2 rounded-full text-xs font-bold text-muted-foreground hover:bg-muted"
                                  >
                                    إلغاء
                                  </Button>
                                  <Button
                                    onClick={() => saveNote(h.hadithnumber, h.text)}
-                                   className="px-5 py-2 rounded-xl text-xs font-black bg-amber-500 text-black hover:bg-amber-600"
+                                   className="px-5 py-2 rounded-full text-xs font-black bg-primary text-primary-foreground hover:bg-primary/90"
                                  >
                                    حفظ الملاحظة
                                  </Button>
@@ -951,7 +957,7 @@ export default function HadithPageClient({ params }: { params: any }) {
 
       <AnimatePresence>
         {selectedSection && !loadingHadiths && sections && (
-           <motion.div initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 px-6 py-4 rounded-3xl bg-zinc-900/80 backdrop-blur-2xl border border-white/10 shadow-2xl max-w-[95vw] md:max-w-none">
+           <motion.div initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }} className="bento-card fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-full shadow-2xl max-w-[95vw] md:max-w-none bg-card/95 backdrop-blur-xl">
               {(() => {
                 const sectionIds = Object.keys(sections);
                 const currentIndex = sectionIds.indexOf(selectedSection);
@@ -959,22 +965,22 @@ export default function HadithPageClient({ params }: { params: any }) {
                 const nextId = sectionIds[currentIndex + 1];
                 return (
                   <>
-                    <button onClick={() => { if (prevId) { setSelectedSection(prevId); window.scrollTo({ top: 0, behavior: 'smooth' }); } }} disabled={!prevId} className="h-12 px-4 md:px-6 rounded-xl bg-white/5 disabled:opacity-20 flex items-center gap-2 font-bold text-xs md:text-sm"><ArrowRight className="w-4 h-4" /> السابق</button>
-                    <div className="w-[1px] bg-white/10 h-12" />
+                    <button onClick={() => { if (prevId) { setSelectedSection(prevId); window.scrollTo({ top: 0, behavior: 'smooth' }); } }} disabled={!prevId} className="h-10 px-4 rounded-full bg-muted/60 hover:bg-muted disabled:opacity-25 flex items-center gap-2 font-bold text-xs md:text-sm text-foreground"><ArrowRight className="w-4 h-4" /> السابق</button>
+                    <div className="w-px bg-border h-8" />
                     <button 
                       onClick={() => toggleChapterRead(selectedSection)} 
                       className={cn(
-                        "h-12 w-12 rounded-xl flex items-center justify-center border transition-all",
+                        "h-10 w-10 rounded-full flex items-center justify-center border transition-all",
                         readChapters.has(selectedSection) 
-                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400" 
-                          : "bg-white/5 border-white/10 text-white/40 hover:text-white"
+                          ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400" 
+                          : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
                       )}
                       title={readChapters.has(selectedSection) ? 'مكتمل' : 'تحديد كمقروء'}
                     >
                       <CheckCircle className="w-5 h-5" />
                     </button>
-                    <div className="w-[1px] bg-white/10 h-12" />
-                    <button onClick={() => { if (nextId) { setSelectedSection(nextId); window.scrollTo({ top: 0, behavior: 'smooth' }); } }} disabled={!nextId} className={cn("h-12 px-4 md:px-6 rounded-xl text-white font-black flex items-center gap-2 disabled:opacity-20 text-xs md:text-sm", config.color?.replace('text-', 'bg-')?.replace('400', '600') || 'bg-primary')}>التالي <ArrowLeft className="w-4 h-4" /></button>
+                    <div className="w-px bg-border h-8" />
+                    <button onClick={() => { if (nextId) { setSelectedSection(nextId); window.scrollTo({ top: 0, behavior: 'smooth' }); } }} disabled={!nextId} className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black flex items-center gap-2 disabled:opacity-25 text-xs md:text-sm">التالي <ArrowLeft className="w-4 h-4" /></button>
                   </>
                 );
               })()}

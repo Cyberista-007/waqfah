@@ -438,35 +438,32 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
           <Button 
             variant="ghost" 
             size="icon" 
-            className="w-10 h-10 rounded-xl bg-white/5 border border-white/5 hover:bg-amber-500/10 hover:text-amber-500 hover:border-amber-500/20 transition-all text-white/40"
+            className="w-9 h-9 rounded-full bg-muted/50 border border-border hover:bg-primary/10 hover:text-primary hover:border-primary/25 transition-all text-muted-foreground"
             title="مساعد الحفظ التفاعلي"
           >
-            <Brain className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <Brain className="w-4 h-4 text-primary" />
           </Button>
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-w-3xl bg-zinc-950/95 backdrop-blur-3xl border border-white/10 text-white rounded-[3rem] shadow-2xl p-8 overflow-hidden select-none">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-[90px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-500/5 rounded-full blur-[90px] pointer-events-none" />
-
-        <DialogHeader className="relative z-10 text-right pb-4 border-b border-white/5">
-          <DialogTitle className="text-3xl font-black text-white tracking-tighter flex items-center gap-3">
-            <Brain className="w-7 h-7 text-emerald-400 animate-bounce" />
-            <span>مساعد <span className="text-emerald-400 italic">حفظ الحديث</span> التفاعلي</span>
+      <DialogContent className="bento-card max-w-3xl bg-card/95 backdrop-blur-2xl border border-border text-card-foreground rounded-[28px] shadow-2xl p-6 sm:p-8 overflow-hidden select-none">
+        <DialogHeader className="relative z-10 text-right pb-4 border-b border-border">
+          <DialogTitle className="text-2xl font-black text-foreground flex items-center gap-3">
+            <Brain className="w-6 h-6 text-primary" />
+            <span>مساعد <span className="text-primary">حفظ الحديث</span> التفاعلي</span>
           </DialogTitle>
-          <DialogDescription className="text-white/40 font-medium mt-1">
+          <DialogDescription className="text-muted-foreground font-medium mt-1">
             أدوات متطورة لتسهيل وتثبيت حفظ الحديث النبوي الشريف عبر ثلاث طرق علمية مبتكرة.
           </DialogDescription>
         </DialogHeader>
 
         {/* Tab Selectors */}
-        <div className="flex p-1 bg-white/5 rounded-2xl border border-white/5 gap-1 mt-6 relative z-10">
+        <div className="flex p-1 bg-muted/50 rounded-full border border-border gap-1 mt-5 relative z-10">
           <button
             onClick={() => { setActiveTab('masking'); stopSpeech(); }}
             className={cn(
-              "flex-1 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2",
-              activeTab === 'masking' ? "bg-white text-black shadow-lg" : "text-white/40 hover:text-white"
+              "flex-1 py-2.5 rounded-full text-xs font-black transition-all flex items-center justify-center gap-2",
+              activeTab === 'masking' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <EyeOff className="w-4 h-4" />
@@ -475,8 +472,8 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
           <button
             onClick={() => { setActiveTab('looping'); }}
             className={cn(
-              "flex-1 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2",
-              activeTab === 'looping' ? "bg-white text-black shadow-lg" : "text-white/40 hover:text-white"
+              "flex-1 py-2.5 rounded-full text-xs font-black transition-all flex items-center justify-center gap-2",
+              activeTab === 'looping' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Volume2 className="w-4 h-4" />
@@ -485,8 +482,8 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
           <button
             onClick={() => { setActiveTab('test'); stopSpeech(); }}
             className={cn(
-              "flex-1 py-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2",
-              activeTab === 'test' ? "bg-white text-black shadow-lg" : "text-white/40 hover:text-white"
+              "flex-1 py-2.5 rounded-full text-xs font-black transition-all flex items-center justify-center gap-2",
+              activeTab === 'test' ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Award className="w-4 h-4" />
@@ -494,7 +491,7 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
           </button>
         </div>
 
-        <div className="py-6 min-h-[300px] flex flex-col justify-between relative z-10">
+        <div className="py-5 min-h-[280px] flex flex-col justify-between relative z-10">
           <AnimatePresence mode="wait">
             
             {/* Tab 1: Word Masking */}
@@ -504,12 +501,12 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="space-y-6 flex flex-col justify-between h-full"
+                className="space-y-5 flex flex-col justify-between h-full"
               >
                 {/* Density Settings */}
-                <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white/5 p-4 rounded-2xl border border-white/5">
-                  <div className="flex items-center gap-2 text-white/50 text-xs font-bold">
-                    <Settings className="w-4 h-4 text-emerald-400" />
+                <div className="flex flex-col md:flex-row gap-3 justify-between items-center bg-muted/40 p-3.5 rounded-2xl border border-border">
+                  <div className="flex items-center gap-2 text-foreground text-xs font-bold tabular-nums">
+                    <Settings className="w-4 h-4 text-primary" />
                     <span>نسبة الكلمات المغطاة: {maskDensity}%</span>
                   </div>
                   <div className="flex gap-1.5">
@@ -518,10 +515,10 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                         key={d}
                         onClick={() => handleDensityChange(d)}
                         className={cn(
-                          "px-3 py-1.5 rounded-lg text-[10px] font-black border transition-all",
+                          "px-3 py-1.5 rounded-full text-[11px] font-black border transition-all",
                           maskDensity === d
-                            ? "bg-emerald-500 border-emerald-500 text-black font-black"
-                            : "bg-white/5 border-white/5 text-white/40 hover:text-white"
+                            ? "bg-primary border-primary text-primary-foreground"
+                            : "bg-background border-border text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {d === 100 ? 'كامل' : `${d}%`}
@@ -531,7 +528,7 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                 </div>
 
                 {/* Hadith Text with Interactive Masking */}
-                <div className="p-8 md:p-10 rounded-3xl bg-zinc-900/60 border border-white/5 leading-[2.2] text-xl md:text-2xl text-right font-headline font-bold text-white max-h-[220px] overflow-y-auto no-scrollbar">
+                <div className="p-6 md:p-8 rounded-2xl bg-muted/30 border border-border leading-[2.2] text-xl md:text-2xl text-right font-headline font-bold text-foreground max-h-[220px] overflow-y-auto no-scrollbar">
                   <div className="flex flex-wrap gap-x-2 gap-y-3 justify-start direction-rtl" dir="rtl">
                     {words.map((w, idx) => {
                       if (w.isMasked && !w.isRevealed) {
@@ -541,7 +538,7 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => toggleWordReveal(idx)}
-                            className="px-2 py-0.5 min-w-[50px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-lg text-xs font-black cursor-pointer hover:bg-emerald-500/20 text-center animate-pulse transition-all inline-block align-middle"
+                            className="px-2.5 py-0.5 min-w-[48px] bg-primary/15 border border-primary/35 text-primary rounded-lg text-xs font-black cursor-pointer hover:bg-primary/25 text-center transition-all inline-block align-middle"
                             title="انقر لإظهار الكلمة"
                           >
                             ؟
@@ -554,8 +551,9 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                           key={idx}
                           onClick={w.isMasked ? () => toggleWordReveal(idx) : undefined}
                           className={cn(
-                            "inline-block transition-colors cursor-pointer",
-                            w.isRevealed && w.isMasked ? "text-emerald-400 font-black border-b border-dashed border-emerald-500/40" : "text-white"
+                            "inline-block transition-colors",
+                            w.isMasked && "cursor-pointer",
+                            w.isRevealed && w.isMasked ? "text-primary font-black border-b border-dashed border-primary/50" : "text-foreground"
                           )}
                           title={w.isMasked ? "انقر لإخفاء الكلمة مجدداً" : undefined}
                         >
@@ -567,26 +565,26 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                 </div>
 
                 {/* Footer buttons for Masking */}
-                <div className="flex justify-between items-center mt-4">
-                  <div className="text-[10px] text-white/30 font-medium">💡 انقر على المربعات الخضراء للكشف عن الكلمات المستترة.</div>
-                  <div className="flex gap-2">
+                <div className="flex flex-wrap justify-between items-center gap-3 mt-2">
+                  <div className="text-[11px] text-muted-foreground font-medium">💡 انقر على المربعات للكشف عن الكلمات المستترة.</div>
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       onClick={hideAllWords}
                       variant="ghost"
-                      className="px-4 py-2 text-xs font-black text-white/40 hover:bg-white/5 rounded-xl"
+                      className="px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-muted rounded-full"
                     >
                       إعادة تغطية الكل
                     </Button>
                     <Button
                       onClick={revealAllWords}
                       variant="ghost"
-                      className="px-4 py-2 text-xs font-black text-emerald-400 hover:bg-emerald-500/10 rounded-xl"
+                      className="px-4 py-2 text-xs font-bold text-primary hover:bg-primary/10 rounded-full"
                     >
                       كشف الكل
                     </Button>
                     <Button
                       onClick={() => generateMaskedWords(maskDensity)}
-                      className="px-4 py-2 text-xs font-black bg-white text-black hover:bg-white/90 rounded-xl flex items-center gap-1.5"
+                      className="px-5 py-2 text-xs font-black bg-primary text-primary-foreground hover:bg-primary/90 rounded-full flex items-center gap-1.5"
                     >
                       <RotateCw className="w-3.5 h-3.5" />
                       تغطية عشوائية جديدة
@@ -603,14 +601,14 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="space-y-6 flex flex-col justify-between h-full"
+                className="space-y-5 flex flex-col justify-between h-full"
               >
                 {/* Advanced Audio Controls */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Speed Rate */}
-                  <div className="bg-white/5 p-5 rounded-2xl border border-white/5 space-y-3">
-                    <div className="text-xs font-black text-white/50 flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-emerald-400" />
+                  <div className="bg-muted/40 p-4 rounded-2xl border border-border space-y-3">
+                    <div className="text-xs font-black text-foreground flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-primary" />
                       <span>سرعة التسميع الصوتي</span>
                     </div>
                     <div className="flex gap-2">
@@ -619,10 +617,10 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                           key={rate}
                           onClick={() => { setSpeechRate(rate); if (isPlaying) startSpeech(); }}
                           className={cn(
-                            "flex-1 py-2 rounded-xl text-xs font-black border transition-all",
+                            "flex-1 py-2 rounded-full text-xs font-bold border transition-all",
                             speechRate === rate
-                              ? "bg-emerald-500 border-emerald-500 text-black"
-                              : "bg-black/30 border-white/5 text-white/40 hover:text-white"
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "bg-background border-border text-muted-foreground hover:text-foreground"
                           )}
                         >
                           {rate === 1.0 ? 'طبيعي (1x)' : `${rate}x`}
@@ -632,9 +630,9 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                   </div>
 
                   {/* Loop Counts */}
-                  <div className="bg-white/5 p-5 rounded-2xl border border-white/5 space-y-3">
-                    <div className="text-xs font-black text-white/50 flex items-center gap-2">
-                      <RotateCw className="w-4 h-4 text-emerald-400" />
+                  <div className="bg-muted/40 p-4 rounded-2xl border border-border space-y-3">
+                    <div className="text-xs font-black text-foreground flex items-center gap-2">
+                      <RotateCw className="w-4 h-4 text-primary" />
                       <span>تكرار التلاوة تلقائياً</span>
                     </div>
                     <div className="flex gap-2">
@@ -643,10 +641,10 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                           key={count}
                           onClick={() => { setLoopCount(count); if (isPlaying) startSpeech(); }}
                           className={cn(
-                            "flex-1 py-2 rounded-xl text-xs font-black border transition-all",
+                            "flex-1 py-2 rounded-full text-xs font-bold border transition-all",
                             loopCount === count
-                              ? "bg-emerald-500 border-emerald-500 text-black"
-                              : "bg-black/30 border-white/5 text-white/40 hover:text-white"
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "bg-background border-border text-muted-foreground hover:text-foreground"
                           )}
                         >
                           {count === 1 ? 'مرة واحدة' : `${count} مرات`}
@@ -657,34 +655,34 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                 </div>
 
                 {/* Hadith Text with Highlight during play */}
-                <div className="p-8 md:p-10 rounded-3xl bg-zinc-900/60 border border-white/5 leading-[2.2] text-xl md:text-2xl text-right font-headline font-bold text-white max-h-[160px] overflow-y-auto no-scrollbar relative flex items-center justify-center">
-                  <p className={cn("text-center transition-all duration-300", isPlaying ? "text-emerald-300 scale-105" : "text-white/80")}>
+                <div className="p-6 md:p-8 rounded-2xl bg-muted/30 border border-border leading-[2.2] text-xl md:text-2xl text-right font-headline font-bold text-foreground max-h-[160px] overflow-y-auto no-scrollbar relative flex items-center justify-center">
+                  <p className={cn("text-center transition-all duration-300", isPlaying ? "text-primary scale-[1.02]" : "text-foreground")}>
                     «{text}»
                   </p>
                 </div>
 
                 {/* Play Button Panel */}
-                <div className="flex items-center justify-between mt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
                   {isPlaying ? (
-                    <div className="flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 rounded-xl">
+                    <div className="flex items-center gap-3 bg-primary/10 border border-primary/25 px-4 py-2 rounded-full">
                       <div className="flex gap-0.5 items-center">
-                        <span className="w-1.5 h-3.5 bg-emerald-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                        <span className="w-1.5 h-4.5 bg-emerald-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-                        <span className="w-1.5 h-3 bg-emerald-400 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
+                        <span className="w-1.5 h-3.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                        <span className="w-1.5 h-4.5 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                        <span className="w-1.5 h-3 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
                       </div>
-                      <span className="text-xs font-bold text-emerald-400">جاري قراءة التكرار {currentLoop} من {loopCount}...</span>
+                      <span className="text-xs font-bold text-primary tabular-nums">جاري قراءة التكرار {currentLoop} من {loopCount}...</span>
                     </div>
                   ) : (
-                    <div className="text-[10px] text-white/30 font-medium">💡 يساعدك التكرار السمعي المستمر للحديث على ترسيخ الكلمات في الذهن.</div>
+                    <div className="text-[11px] text-muted-foreground font-medium">💡 يساعدك التكرار السمعي المستمر للحديث على ترسيخ الكلمات في الذهن.</div>
                   )}
 
                   <Button
                     onClick={isPlaying ? stopSpeech : startSpeech}
                     className={cn(
-                      "px-6 py-4 rounded-xl font-black text-xs flex items-center gap-2",
+                      "px-6 py-2.5 rounded-full font-black text-xs flex items-center gap-2",
                       isPlaying 
-                        ? "bg-red-500 hover:bg-red-600 text-white" 
-                        : "bg-emerald-500 hover:bg-emerald-600 text-black"
+                        ? "bg-rose-500 hover:bg-rose-600 text-white" 
+                        : "bg-primary hover:bg-primary/90 text-primary-foreground"
                     )}
                   >
                     {isPlaying ? (
@@ -710,21 +708,21 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="space-y-6 flex flex-col justify-between h-full"
+                className="space-y-5 flex flex-col justify-between h-full"
               >
                 {!testResult ? (
                   <>
                     <div className="space-y-2">
-                      <div className="flex justify-between items-center text-xs font-bold text-white/50 px-2">
-                        <span>أكتب الحديث غيباً في الحقل أدناه (يتم تجاهل التشكيل وعلامات الترقيم):</span>
+                      <div className="flex justify-between items-center text-xs font-bold text-muted-foreground px-1">
+                        <span>اكتب الحديث غيباً في الحقل أدناه (يتم تجاهل التشكيل وعلامات الترقيم):</span>
                       </div>
                       <textarea
                         value={typedText}
                         onChange={(e) => setTypedText(e.target.value)}
-                        placeholder="أكتب الحديث الشريف هنا من ذاكرتك..."
+                        placeholder="اكتب الحديث الشريف هنا من ذاكرتك..."
                         rows={6}
                         dir="rtl"
-                        className="w-full p-6 rounded-3xl bg-zinc-900/60 border border-white/10 focus:border-emerald-500/50 outline-none font-headline font-bold text-lg leading-relaxed text-right text-white placeholder-white/20 focus:bg-zinc-900 transition-all"
+                        className="w-full p-5 rounded-2xl bg-muted/40 border border-border focus:border-primary outline-none font-headline font-bold text-lg leading-relaxed text-right text-foreground placeholder:text-muted-foreground focus:bg-background transition-all"
                       />
                     </div>
                     
@@ -732,13 +730,13 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                       <Button
                         onClick={() => setTypedText('')}
                         variant="ghost"
-                        className="px-5 py-3 rounded-xl font-black text-xs text-white/40 hover:bg-white/5"
+                        className="px-5 py-2.5 rounded-full font-bold text-xs text-muted-foreground hover:bg-muted"
                       >
                         مسح
                       </Button>
                       <Button
                         onClick={handleCheckTest}
-                        className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-black font-black text-xs rounded-xl flex items-center gap-1.5"
+                        className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs rounded-full flex items-center gap-1.5"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         تصحيح وتسميع الحديث
@@ -746,20 +744,20 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                     </div>
                   </>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     {/* Score Circle & Statistics */}
-                    <div className="flex flex-col md:flex-row items-center gap-6 bg-white/5 p-6 rounded-3xl border border-white/5 justify-between">
+                    <div className="flex flex-col md:flex-row items-center gap-5 bg-muted/40 p-5 rounded-2xl border border-border justify-between">
                       <div className="flex items-center gap-4">
                         <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
                           <svg className="w-20 h-20 transform -rotate-90">
-                            <circle cx="40" cy="40" r="34" className="stroke-white/5" strokeWidth="6" fill="transparent" />
+                            <circle cx="40" cy="40" r="34" className="stroke-muted" strokeWidth="6" fill="transparent" />
                             <circle 
                               cx="40" 
                               cy="40" 
                               r="34" 
                               className={cn(
                                 "transition-all duration-1000",
-                                testResult.score >= 90 ? "stroke-emerald-400" : testResult.score >= 70 ? "stroke-amber-400" : "stroke-rose-500"
+                                testResult.score >= 90 ? "stroke-emerald-500" : testResult.score >= 70 ? "stroke-amber-500" : "stroke-rose-500"
                               )} 
                               strokeWidth="6" 
                               fill="transparent" 
@@ -768,35 +766,35 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                               strokeLinecap="round"
                             />
                           </svg>
-                          <span className="absolute text-base font-black">{testResult.score}%</span>
+                          <span className="absolute text-base font-black text-foreground tabular-nums">{testResult.score}%</span>
                         </div>
                         <div className="text-right">
-                          <h4 className="text-lg font-black text-white">دقة الحفظ الإجمالية</h4>
-                          <p className="text-xs text-white/40 mt-0.5">تمت مقارنة تسميعك بنسخة الحديث الأصلية.</p>
+                          <h4 className="text-lg font-black text-foreground">دقة الحفظ الإجمالية</h4>
+                          <p className="text-xs text-muted-foreground mt-0.5">تمت مقارنة تسميعك بنسخة الحديث الأصلية.</p>
                         </div>
                       </div>
 
-                      <div className="flex gap-3 text-[10px] font-black uppercase tracking-wider">
-                        <span className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> صحيح
+                      <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+                        <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> صحيح
                         </span>
-                        <span className="px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" /> خطأ إملائي
+                        <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> خطأ إملائي
                         </span>
-                        <span className="px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" /> منسيّ
+                        <span className="px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> منسيّ
                         </span>
                       </div>
                     </div>
 
                     {/* Diff Visualization */}
-                    <div className="p-8 md:p-10 rounded-3xl bg-zinc-900/60 border border-white/5 leading-[2.2] text-xl md:text-2xl text-right font-headline font-bold text-white max-h-[180px] overflow-y-auto no-scrollbar">
+                    <div className="p-6 md:p-8 rounded-2xl bg-muted/30 border border-border leading-[2.2] text-xl md:text-2xl text-right font-headline font-bold text-foreground max-h-[180px] overflow-y-auto no-scrollbar">
                       <div className="flex flex-wrap gap-x-2 gap-y-3 justify-start direction-rtl" dir="rtl">
                         {testResult.diff.map((item, idx) => {
-                          let style = "text-white";
-                          if (item.status === 'correct') style = "text-emerald-400";
-                          else if (item.status === 'wrong') style = "text-amber-400 border-b-2 border-amber-500/40";
-                          else if (item.status === 'missing') style = "text-rose-500/40 line-through decoration-rose-500/40 decoration-2";
+                          let style = "text-foreground";
+                          if (item.status === 'correct') style = "text-emerald-600 dark:text-emerald-400";
+                          else if (item.status === 'wrong') style = "text-amber-600 dark:text-amber-400 border-b-2 border-amber-500/40";
+                          else if (item.status === 'missing') style = "text-rose-500/50 line-through decoration-rose-500/50 decoration-2";
 
                           return (
                             <span key={idx} className={cn("inline-block", style)} title={item.status === 'wrong' ? "خطأ إملائي أو تبديل" : item.status === 'missing' ? "كلمة لم تذكرها" : "صحيح"}>
@@ -808,11 +806,11 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
                     </div>
 
                     {/* Retest Panel */}
-                    <div className="flex justify-between items-center mt-4">
-                      <span className="text-[10px] text-white/30 font-medium">💡 يمكنك مراجعة الأخطاء الملونة وإعادة الاختبار لتحسين نتيجتك.</span>
+                    <div className="flex flex-wrap justify-between items-center gap-3 mt-2">
+                      <span className="text-[11px] text-muted-foreground font-medium">💡 يمكنك مراجعة الأخطاء الملونة وإعادة الاختبار لتحسين نتيجتك.</span>
                       <Button
                         onClick={() => { setTestResult(null); setTypedText(''); }}
-                        className="px-5 py-2.5 bg-white text-black hover:bg-white/90 rounded-xl font-black text-xs flex items-center gap-1.5"
+                        className="px-5 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full font-black text-xs flex items-center gap-1.5"
                       >
                         <RotateCw className="w-3.5 h-3.5" />
                         إعادة الاختبار
@@ -827,17 +825,17 @@ export function HadithMemorizer({ text, reference, trigger }: HadithMemorizerPro
         </div>
 
         {/* Dialog Footer */}
-        <div className="flex justify-between items-center pt-6 border-t border-white/5 mt-4 relative z-10">
+        <div className="flex justify-between items-center pt-5 border-t border-border mt-2 relative z-10">
           <div className="text-right">
-            <p className="text-[10px] font-bold text-emerald-400 italic mb-0.5">{reference}</p>
-            <p className="text-[9px] font-black opacity-30 tracking-widest uppercase">منصة وقفة الإيمانية</p>
+            <p className="text-[11px] font-bold text-primary mb-0.5">{reference}</p>
+            <p className="text-[10px] font-bold text-muted-foreground">منصة وقفة الإيمانية</p>
           </div>
           
           <DialogClose asChild>
             <Button 
               onClick={stopSpeech}
               variant="outline" 
-              className="rounded-2xl h-12 px-6 border-white/10 hover:bg-white/5 text-white font-bold text-xs"
+              className="rounded-full h-10 px-6 font-bold text-xs"
             >
               إغلاق
             </Button>

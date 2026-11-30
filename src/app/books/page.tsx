@@ -317,10 +317,10 @@ export default function BooksPage() {
               1. RIGHT SIDEBAR (Kindle Welcome + Hypebooks Subjects)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
           <aside className="hidden lg:flex w-72 shrink-0 flex-col gap-5 sticky top-20">
-            <div className="rounded-3xl bg-card border border-border p-4 shadow-sm space-y-5">
-              {/* Welcome Card (Kindle-inspired) */}
-              <div className="rounded-2xl bg-gradient-to-br from-muted/80 via-muted/40 to-primary/10 border border-border/70 p-4 text-center space-y-3">
-                <div className="mx-auto w-14 h-14 rounded-2xl overflow-hidden border-2 border-primary/30 bg-primary/10 flex items-center justify-center shadow-sm">
+            <div className="bento-card rounded-[26px] p-4 space-y-5">
+              {/* Welcome Card (Bento Spotlight) */}
+              <div className="bento-spotlight rounded-2xl p-4 text-center space-y-3 text-white">
+                <div className="mx-auto w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#BFEF45]/50 bg-white/10 flex items-center justify-center shadow-sm relative z-10">
                   {user?.photoURL ? (
                     <img
                       src={user.photoURL}
@@ -328,25 +328,25 @@ export default function BooksPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <UserIcon className="w-6 h-6 text-primary" />
+                    <UserIcon className="w-6 h-6 text-[#BFEF45]" />
                   )}
                 </div>
-                <div className="space-y-0.5">
-                  <p className="text-[11px] font-semibold text-muted-foreground">أهلاً بعودتك</p>
-                  <p className="text-sm font-black font-headline text-foreground truncate">
+                <div className="space-y-0.5 relative z-10">
+                  <p className="text-[11px] font-semibold text-white/75">أهلاً بعودتك</p>
+                  <p className="text-sm font-black font-headline text-white truncate">
                     {readerName}
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="rounded-xl bg-background/80 border border-border/60 py-1.5 px-2">
-                    <span className="block text-xs font-black text-primary">{readingCount}</span>
-                    <span className="text-[10px] font-semibold text-muted-foreground">
+                <div className="grid grid-cols-2 gap-2 pt-1 relative z-10">
+                  <div className="rounded-xl bg-white/10 border border-white/15 py-1.5 px-2 backdrop-blur-md">
+                    <span className="block text-xs font-black text-[#BFEF45] tabular-nums">{readingCount}</span>
+                    <span className="text-[10px] font-semibold text-white/80">
                       قيد القراءة
                     </span>
                   </div>
-                  <div className="rounded-xl bg-background/80 border border-border/60 py-1.5 px-2">
-                    <span className="block text-xs font-black text-rose-500">{favoriteCount}</span>
-                    <span className="text-[10px] font-semibold text-muted-foreground">
+                  <div className="rounded-xl bg-white/10 border border-white/15 py-1.5 px-2 backdrop-blur-md">
+                    <span className="block text-xs font-black text-[#BFEF45] tabular-nums">{favoriteCount}</span>
+                    <span className="text-[10px] font-semibold text-white/80">
                       محفوظة
                     </span>
                   </div>
@@ -481,7 +481,7 @@ export default function BooksPage() {
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
           <div className="flex-1 min-w-0 space-y-7 w-full">
             {/* Top Editorial Bar */}
-            <header className="rounded-3xl bg-card border border-border p-4 sm:p-5 shadow-sm space-y-4">
+            <header className="bento-card rounded-[26px] p-4 sm:p-5 space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 {/* Brand + Mobile Welcome */}
                 <div className="flex items-center justify-between gap-3">

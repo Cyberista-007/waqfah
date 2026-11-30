@@ -57,82 +57,82 @@ const THEMES: Record<string, Theme> = {
   emerald: {
     id: "emerald",
     name: "الروضة الشريفة",
-    bgClass: "bg-[#020d08] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#06331a] via-[#020d08] to-[#010604]",
-    textClass: "text-[#e8f5e9]",
-    accentClass: "text-[#c5a880]",
-    cardBgClass: "bg-[#041a10]/80 border-[#c5a880]/10 hover:border-[#c5a880]/30 shadow-[#c5a880]/5",
-    cardBorderClass: "border-[#c5a880]/20 hover:border-[#c5a880]/40",
-    glowClass: "shadow-[#c5a880]/10",
-    headerBg: "bg-[#020d08]/90 border-[#c5a880]/15",
-    badgeBg: "bg-[#c5a880]/10 border-[#c5a880]/20",
-    badgeText: "text-[#c5a880]",
-    primaryButton: "bg-gradient-to-r from-[#c5a880] to-[#e4d4c0] text-[#020d08] hover:shadow-[#c5a880]/20",
-    inputBg: "bg-[#020d08]/90 border-[#c5a880]/20 text-[#e8f5e9] focus:border-[#c5a880]",
-    divider: "border-[#c5a880]/10",
+    bgClass: "bg-background",
+    textClass: "text-foreground",
+    accentClass: "text-primary",
+    cardBgClass: "bento-card",
+    cardBorderClass: "border-border hover:border-primary/30",
+    glowClass: "shadow-primary/10",
+    headerBg: "bg-card/85 border-border",
+    badgeBg: "bg-primary/10 border-primary/20",
+    badgeText: "text-primary",
+    primaryButton: "bg-primary text-primary-foreground hover:bg-primary/90",
+    inputBg: "bg-muted/40 border-border text-foreground focus:border-primary",
+    divider: "border-border",
   },
   kaaba: {
     id: "kaaba",
     name: "كسوة الكعبة",
-    bgClass: "bg-[#050508] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#1d190e] via-[#050508] to-[#000000]",
-    textClass: "text-[#ebd8a6]",
-    accentClass: "text-[#d4af37]",
-    cardBgClass: "bg-[#0b0c10]/90 border-[#d4af37]/10 hover:border-[#d4af37]/35 shadow-[#d4af37]/5",
-    cardBorderClass: "border-[#d4af37]/20 hover:border-[#d4af37]/45",
-    glowClass: "shadow-[#d4af37]/10",
-    headerBg: "bg-[#050508]/90 border-[#d4af37]/15",
-    badgeBg: "bg-[#d4af37]/10 border-[#d4af37]/20",
-    badgeText: "text-[#d4af37]",
-    primaryButton: "bg-gradient-to-r from-[#d4af37] to-[#ebd8a6] text-black hover:shadow-[#d4af37]/25",
-    inputBg: "bg-[#0b0c10]/95 border-[#d4af37]/20 text-[#ebd8a6] focus:border-[#d4af37]",
-    divider: "border-[#d4af37]/10",
+    bgClass: "bg-background",
+    textClass: "text-foreground",
+    accentClass: "text-amber-600 dark:text-amber-400",
+    cardBgClass: "bento-card",
+    cardBorderClass: "border-border hover:border-amber-500/35",
+    glowClass: "shadow-amber-500/10",
+    headerBg: "bg-card/85 border-border",
+    badgeBg: "bg-amber-500/10 border-amber-500/20",
+    badgeText: "text-amber-600 dark:text-amber-400",
+    primaryButton: "bg-primary text-primary-foreground hover:bg-primary/90",
+    inputBg: "bg-muted/40 border-border text-foreground focus:border-primary",
+    divider: "border-border",
   },
   indigo: {
     id: "indigo",
     name: "سماء الليل",
-    bgClass: "bg-[#050716] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#10143a] via-[#050716] to-[#020308]",
-    textClass: "text-slate-100",
-    accentClass: "text-indigo-400",
-    cardBgClass: "bg-[#090d26]/80 border-indigo-500/10 hover:border-indigo-500/30 shadow-indigo-500/5",
-    cardBorderClass: "border-indigo-500/20 hover:border-indigo-500/40",
+    bgClass: "bg-background",
+    textClass: "text-foreground",
+    accentClass: "text-indigo-600 dark:text-indigo-400",
+    cardBgClass: "bento-card",
+    cardBorderClass: "border-border hover:border-indigo-500/35",
     glowClass: "shadow-indigo-500/10",
-    headerBg: "bg-[#050716]/90 border-indigo-950/40",
+    headerBg: "bg-card/85 border-border",
     badgeBg: "bg-indigo-500/10 border-indigo-500/20",
-    badgeText: "text-indigo-400",
-    primaryButton: "bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:shadow-indigo-500/20",
-    inputBg: "bg-[#090d26]/90 border-indigo-500/20 text-slate-100 focus:border-indigo-400",
-    divider: "border-indigo-500/10",
+    badgeText: "text-indigo-600 dark:text-indigo-400",
+    primaryButton: "bg-primary text-primary-foreground hover:bg-primary/90",
+    inputBg: "bg-muted/40 border-border text-foreground focus:border-primary",
+    divider: "border-border",
   },
   sunrise: {
     id: "sunrise",
     name: "شروق الفجر",
-    bgClass: "bg-[#0a0805] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#361e0b] via-[#0a0805] to-[#020100]",
-    textClass: "text-amber-50",
-    accentClass: "text-amber-505",
-    cardBgClass: "bg-[#16110a]/85 border-amber-500/10 hover:border-amber-500/30 shadow-amber-500/5",
-    cardBorderClass: "border-amber-500/20 hover:border-amber-500/40",
+    bgClass: "bg-background",
+    textClass: "text-foreground",
+    accentClass: "text-amber-600 dark:text-amber-400",
+    cardBgClass: "bento-card",
+    cardBorderClass: "border-border hover:border-amber-500/35",
     glowClass: "shadow-amber-500/10",
-    headerBg: "bg-[#0a0805]/90 border-amber-950/40",
+    headerBg: "bg-card/85 border-border",
     badgeBg: "bg-amber-500/10 border-amber-500/20",
-    badgeText: "text-amber-400",
-    primaryButton: "bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:shadow-amber-500/20",
-    inputBg: "bg-[#16110a]/90 border-amber-500/20 text-amber-50 focus:border-amber-505",
-    divider: "border-amber-500/10",
+    badgeText: "text-amber-600 dark:text-amber-400",
+    primaryButton: "bg-primary text-primary-foreground hover:bg-primary/90",
+    inputBg: "bg-muted/40 border-border text-foreground focus:border-primary",
+    divider: "border-border",
   },
   classic: {
     id: "classic",
     name: "الوقار الكلاسيكي",
-    bgClass: "bg-[#0a0a0c] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#172221] via-[#0a0a0c] to-[#030304]",
-    textClass: "text-slate-200",
-    accentClass: "text-teal-400",
-    cardBgClass: "bg-[#131a1a]/80 border-teal-500/10 hover:border-teal-500/30 shadow-teal-500/5",
-    cardBorderClass: "border-teal-500/10 hover:border-teal-500/40",
-    glowClass: "shadow-teal-500/10",
-    headerBg: "bg-[#0a0a0c]/90 border-teal-950/30",
-    badgeBg: "bg-teal-500/10 border-teal-500/20",
-    badgeText: "text-teal-300",
-    primaryButton: "bg-gradient-to-r from-teal-500 to-emerald-500 text-[#070909] hover:shadow-teal-500/20",
-    inputBg: "bg-[#131a1a]/95 border-teal-500/20 text-slate-200 focus:border-teal-400",
-    divider: "border-teal-500/10",
+    bgClass: "bg-background",
+    textClass: "text-foreground",
+    accentClass: "text-primary",
+    cardBgClass: "bento-card",
+    cardBorderClass: "border-border hover:border-primary/35",
+    glowClass: "shadow-primary/10",
+    headerBg: "bg-card/85 border-border",
+    badgeBg: "bg-primary/10 border-primary/20",
+    badgeText: "text-primary",
+    primaryButton: "bg-primary text-primary-foreground hover:bg-primary/90",
+    inputBg: "bg-muted/40 border-border text-foreground focus:border-primary",
+    divider: "border-border",
   }
 };
 
@@ -1463,85 +1463,51 @@ export default function PrayerPage() {
         .font-scale-xlarge .text-3xl { font-size: 2.75rem !important; }
       ` }} />
       
-      {/* ================= HEADER / BAR ================= */}
-      <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${theme.headerBg} px-4 md:px-8 py-4 transition-all duration-300`}>
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className={`h-9 w-9 rounded-xl bg-black/30 border ${theme.cardBorderClass} flex items-center justify-center transition-all`}
-            >
-              <ArrowRight className="w-4 h-4 text-inherit" />
-            </Link>
-            <div>
-              <h1 className="text-lg md:text-xl font-bold flex items-center gap-1.5">
-                فريضة الصلاة والخشوع
-                <Sparkles className={`w-4 h-4 ${theme.accentClass} animate-pulse`} />
-              </h1>
-              <p className="text-[10px] opacity-75 font-light">صفحة تفاعلية متطورة لبيان أهمية الصلاة وتطوير الخشوع</p>
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <Link
-              href="/"
-              className={`flex items-center gap-1 bg-black/40 hover:bg-black/60 border ${theme.cardBorderClass} text-xs font-semibold px-3 py-1.5 rounded-xl transition`}
-            >
-              <Home className="w-3.5 h-3.5" />
-              <span>الرئيسية</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* ================= MAIN WRAPPER ================= */}
-      <main className="max-w-7xl mx-auto px-4 md:px-8 py-8 flex flex-col gap-8 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 md:px-8 py-6 sm:py-8 flex flex-col gap-7 flex-1 w-full">
         
-        {/* Dynamic Glassmorphic Hero Card */}
-        <div className={`relative overflow-hidden rounded-3xl bg-black/20 border border-white/5 p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl transition-all`}>
-          <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-[80px] pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-500/5 rounded-full blur-[60px] pointer-events-none" />
-
-          <div className="flex flex-col gap-3 text-center lg:text-right max-w-xl">
-            <div className={`inline-flex items-center gap-1.5 self-center lg:self-start px-3 py-1 rounded-full text-xs font-semibold bg-white/5 border border-white/10 ${theme.accentClass}`}>
-              <Info className="w-3.5 h-3.5" />
-              صلاتي هي حياتي
+        {/* Bento Spotlight Hero Card */}
+        <div className="bento-spotlight rounded-[28px] p-6 md:p-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-white transition-all">
+          <div className="flex flex-col gap-3 text-center lg:text-right max-w-xl relative z-10">
+            <div className="bento-lime-pill inline-flex items-center gap-1.5 self-center lg:self-start px-3.5 py-1 text-xs font-black">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>صلاتي هي حياتي · فريضة الصلاة والخشوع</span>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-              أقربُ ما يَكونُ العبْدُ مِن ربِّهِ <span className={theme.accentClass}>وَهوَ ساجِدٌ</span>
-            </h2>
-            <p className="opacity-80 text-xs md:text-sm leading-relaxed">
+            <h1 className="text-2xl md:text-4xl font-black font-headline tracking-tight text-white">
+              أقربُ ما يَكونُ العبْدُ مِن ربِّهِ <span className="text-[#BFEF45]">وَهوَ ساجِدٌ</span>
+            </h1>
+            <p className="text-white/80 text-xs md:text-sm leading-relaxed">
               إن الصلاة هي الصلة المباشرة التي تربط المخلوق الضعيف بالخالق القوي الرحيم. لم تُفرض الصلاة في الأرض بل فُرضت فوق سبع سماوات في رحلة المعراج، إعلاناً لمكانتها العظيمة وأهميتها القصوى في حياة المؤمن ونجاحه في الدنيا والآخرة.
             </p>
           </div>
 
-          {/* Quick interactive widget: Next prayer counter */}
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-4 w-full lg:w-fit shrink-0">
+          {/* Quick interactive widget: Daily counters */}
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-fit shrink-0 relative z-10">
             {/* Daily Obligatory Meter */}
-            <div className={`flex flex-col items-center justify-center p-4 rounded-2xl bg-black/40 border border-white/10 backdrop-blur w-full sm:w-60`}>
+            <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md w-full sm:w-60">
               <div className="text-center">
-                <span className="text-[10px] opacity-60 uppercase font-bold block">مؤشر الفريضة اليومي</span>
-                <span className={`text-2xl font-extrabold block my-1 ${theme.accentClass}`}>{donePrayersCount} / 5</span>
-                <span className="text-[10px] opacity-75 block">صلوات مفروضة تم أداؤها اليوم</span>
+                <span className="text-[10px] text-white/75 uppercase font-bold block">مؤشر الفريضة اليومي</span>
+                <span className="text-2xl font-black block my-1 text-[#BFEF45] tabular-nums">{donePrayersCount} / 5</span>
+                <span className="text-[10px] text-white/80 block">صلوات مفروضة تم أداؤها اليوم</span>
               </div>
-              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mt-3">
+              <div className="w-full bg-white/15 h-1.5 rounded-full overflow-hidden mt-3">
                 <div 
-                  className={`h-full bg-gradient-to-r from-amber-400 to-amber-600 transition-all duration-500`}
+                  className="h-full bg-[#BFEF45] transition-all duration-500 rounded-full"
                   style={{ width: `${(donePrayersCount / 5) * 100}%` }}
                 />
               </div>
             </div>
 
             {/* Daily Sunan Meter */}
-            <div className={`flex flex-col items-center justify-center p-4 rounded-2xl bg-black/40 border border-white/10 backdrop-blur w-full sm:w-60`}>
+            <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md w-full sm:w-60">
               <div className="text-center">
-                <span className="text-[10px] opacity-60 uppercase font-bold block">مؤشر السنن والنوافل</span>
-                <span className={`text-2xl font-extrabold block my-1 text-emerald-400`}>{doneSunanCount} / 7</span>
-                <span className="text-[10px] opacity-75 block">سنن ونوافل تم تسجيلها اليوم</span>
+                <span className="text-[10px] text-white/75 uppercase font-bold block">مؤشر السنن والنوافل</span>
+                <span className="text-2xl font-black block my-1 text-[#BFEF45] tabular-nums">{doneSunanCount} / 7</span>
+                <span className="text-[10px] text-white/80 block">سنن ونوافل تم تسجيلها اليوم</span>
               </div>
-              <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mt-3">
+              <div className="w-full bg-white/15 h-1.5 rounded-full overflow-hidden mt-3">
                 <div 
-                  className={`h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500`}
+                  className="h-full bg-emerald-400 transition-all duration-500 rounded-full"
                   style={{ width: `${(doneSunanCount / 7) * 100}%` }}
                 />
               </div>
@@ -1554,33 +1520,33 @@ export default function PrayerPage() {
           
           {/* Column 1 & 2: Prayer Times & Countdown */}
           <div className="lg:col-span-2 flex flex-col sm:flex-row">
-            <section className={`p-6 rounded-3xl bg-black/30 border border-white/5 flex flex-col gap-5 shadow-xl w-full justify-between`}>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/5 pb-3">
+            <section className="bento-card p-6 rounded-[26px] flex flex-col gap-5 w-full justify-between">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-3">
                 <div className="flex items-center gap-2.5">
-                  <MapPin className={`w-4 h-4 ${theme.accentClass}`} />
-                  <span className="text-xs font-bold text-slate-100">مواقيت الصلاة في:</span>
+                  <MapPin className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-bold text-foreground">مواقيت الصلاة في:</span>
                   <select
                     value={selectedCity}
                     onChange={(e) => {
                       setSelectedCity(e.target.value);
                       triggerToast(`تم تحويل التوقيت إلى: ${CITIES[e.target.value].name}`);
                     }}
-                    className={`px-3 py-1 rounded-xl text-xs outline-none bg-slate-900 border border-white/10 ${theme.accentClass} font-semibold cursor-pointer`}
+                    className="px-3 py-1.5 rounded-full text-xs outline-none bg-muted/50 border border-border text-primary font-bold cursor-pointer"
                   >
                     {Object.entries(CITIES).map(([id, c]) => (
-                      <option key={id} value={id} className="bg-slate-900 text-white">
+                      <option key={id} value={id} className="bg-card text-foreground">
                         {c.name}
                       </option>
                     ))}
                   </select>
                 </div>
                 
-                <div className="flex items-center gap-2 bg-amber-500/10 px-3.5 py-1.5 rounded-full border border-amber-500/25">
-                  <Clock className="w-4 h-4 text-amber-500 animate-spin" style={{ animationDuration: "12s" }} />
-                  <span className="text-xs font-bold text-amber-400">
+                <div className="flex items-center gap-2 bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
+                  <Clock className="w-4 h-4 text-primary animate-spin" style={{ animationDuration: "12s" }} />
+                  <span className="text-xs font-bold text-foreground">
                     العد التنازلي لـ {countdown.nextPrayer.label}:
                   </span>
-                  <span className="text-sm font-black text-amber-300 tracking-wider font-mono">
+                  <span className="text-sm font-black text-primary tracking-wider font-mono tabular-nums">
                     {String(countdown.hours).padStart(2, '0')}:
                     {String(countdown.minutes).padStart(2, '0')}:
                     {String(countdown.seconds).padStart(2, '0')}
@@ -1589,7 +1555,7 @@ export default function PrayerPage() {
               </div>
 
               {/* Prayer grid */}
-              <div className="grid grid-cols-5 gap-2.5 text-center">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
                 {[
                   { id: "Fajr", label: "الفجر", icon: "🌅" },
                   { id: "Dhuhr", label: "الظهر", icon: "☀️" },
@@ -1604,17 +1570,17 @@ export default function PrayerPage() {
                   return (
                     <div
                       key={p.id}
-                      className={`p-2.5 rounded-2xl border transition-all duration-300 ${
+                      className={`p-3 rounded-2xl border transition-all duration-300 ${
                         isNext
-                          ? `bg-amber-500/10 border-amber-500/40 shadow-lg ${theme.glowClass} scale-[1.03]`
-                          : "bg-black/25 border-white/5 hover:border-white/10"
+                          ? "bg-primary text-primary-foreground border-primary shadow-md scale-[1.03]"
+                          : "bg-muted/35 border-border hover:border-primary/30 text-foreground"
                       }`}
                     >
                       <span className="text-lg block">{p.icon}</span>
-                      <span className="text-[9px] opacity-60 block my-1 font-bold">{p.label}</span>
-                      <span className="text-xs font-extrabold block text-slate-100 font-mono">{time}</span>
+                      <span className={`text-[10px] block my-1 font-bold ${isNext ? "opacity-90" : "text-muted-foreground"}`}>{p.label}</span>
+                      <span className="text-xs font-black block font-mono tabular-nums">{time}</span>
                       {isNext && (
-                        <span className="text-[7px] font-black text-amber-400 block animate-pulse mt-0.5">القادمة</span>
+                        <span className="text-[9px] font-black block animate-pulse mt-0.5">القادمة</span>
                       )}
                     </div>
                   );
@@ -1625,74 +1591,74 @@ export default function PrayerPage() {
 
           {/* Column 3: Qibla Compass */}
           <div className="lg:col-span-1 flex">
-            <section className={`p-6 rounded-3xl bg-black/30 border ${isAligned ? 'border-emerald-500/30 bg-emerald-950/5' : 'border-white/5'} flex flex-col gap-4 shadow-xl w-full items-center justify-between transition-all duration-300`}>
-              <div className="w-full flex items-center justify-between border-b border-white/5 pb-2">
-                <span className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
-                  <Compass className={`w-4 h-4 ${theme.accentClass} ${isAligned ? 'animate-spin' : ''}`} />
+            <section className={`bento-card p-6 rounded-[26px] border ${isAligned ? 'border-emerald-500/40 ring-2 ring-emerald-500/15' : 'border-border'} flex flex-col gap-4 w-full items-center justify-between transition-all duration-300`}>
+              <div className="w-full flex items-center justify-between border-b border-border pb-2.5">
+                <span className="text-xs font-black text-foreground flex items-center gap-1.5">
+                  <Compass className={`w-4 h-4 text-primary ${isAligned ? 'animate-spin' : ''}`} />
                   محاكي بوصلة القبلة
                 </span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${isAligned ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-white/5 text-slate-400'}`}>
+                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isAligned ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25' : 'bg-muted text-muted-foreground'}`}>
                   {selectedCity === 'mecca' ? "أنت في مكة" : isAligned ? "القبلة صحيحة 🕋" : "دوّر البوصلة"}
                 </span>
               </div>
 
-              {/* Compass Dial */}
-              <div className="relative flex items-center justify-center">
+              {/* Compass Dial (dark dial surface inside Bento frame for high needle contrast) */}
+              <div className="relative flex items-center justify-center p-2 rounded-full bg-[#0D2E22] border border-border shadow-inner">
                 <svg viewBox="0 0 150 150" className="w-32 h-32 md:w-36 md:h-36">
-                  <circle cx="75" cy="75" r="68" fill="none" stroke={isAligned ? "#10b981" : "rgba(255,255,255,0.05)"} strokeWidth="2.5" className="transition-all duration-300" />
+                  <circle cx="75" cy="75" r="68" fill="none" stroke={isAligned ? "#BFEF45" : "rgba(255,255,255,0.12)"} strokeWidth="2.5" className="transition-all duration-300" />
                   
                   {/* Rotating Dial Group */}
                   <g transform={`rotate(${-userAngle}, 75, 75)`} className="transition-transform duration-100">
-                    <circle cx="75" cy="75" r="60" fill="rgba(0,0,0,0.5)" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+                    <circle cx="75" cy="75" r="60" fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
                     
-                    <line x1="75" y1="15" x2="75" y2="20" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
-                    <line x1="75" y1="130" x2="75" y2="135" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
-                    <line x1="15" y1="75" x2="20" y2="75" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
-                    <line x1="130" y1="75" x2="135" y2="75" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" />
+                    <line x1="75" y1="15" x2="75" y2="20" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+                    <line x1="75" y1="130" x2="75" y2="135" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+                    <line x1="15" y1="75" x2="20" y2="75" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
+                    <line x1="130" y1="75" x2="135" y2="75" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
                     
                     <text x="75" y="27" fill="#ef4444" fontSize="9" fontWeight="bold" textAnchor="middle">ش</text>
-                    <text x="75" y="129" fill="rgba(255,255,255,0.5)" fontSize="8" textAnchor="middle">ج</text>
-                    <text x="127" y="78" fill="rgba(255,255,255,0.5)" fontSize="8" textAnchor="middle">ق</text>
-                    <text x="23" y="78" fill="rgba(255,255,255,0.5)" fontSize="8" textAnchor="middle">غ</text>
+                    <text x="75" y="129" fill="rgba(255,255,255,0.65)" fontSize="8" textAnchor="middle">ج</text>
+                    <text x="127" y="78" fill="rgba(255,255,255,0.65)" fontSize="8" textAnchor="middle">ق</text>
+                    <text x="23" y="78" fill="rgba(255,255,255,0.65)" fontSize="8" textAnchor="middle">غ</text>
 
                     {/* Kaaba Target Marker */}
                     {selectedCity !== 'mecca' && (
                       <g transform={`rotate(${qiblaAngle}, 75, 75)`}>
-                        <line x1="75" y1="15" x2="75" y2="35" stroke="#d4af37" strokeWidth="2" strokeDasharray="2,2" />
-                        <circle cx="75" cy="28" r="5" fill="#d4af37" />
-                        <text x="75" y="42" fill="#d4af37" fontSize="7" fontWeight="bold" textAnchor="middle">🕋 القبلة</text>
+                        <line x1="75" y1="15" x2="75" y2="35" stroke="#BFEF45" strokeWidth="2" strokeDasharray="2,2" />
+                        <circle cx="75" cy="28" r="5" fill="#BFEF45" />
+                        <text x="75" y="42" fill="#BFEF45" fontSize="7" fontWeight="bold" textAnchor="middle">🕋 القبلة</text>
                       </g>
                     )}
                   </g>
 
                   {/* Fixed front pointer */}
-                  <polygon points="75,10 71,20 79,20" fill={isAligned ? "#10b981" : "#ef4444"} className="transition-all duration-300" />
+                  <polygon points="75,10 71,20 79,20" fill={isAligned ? "#BFEF45" : "#ef4444"} className="transition-all duration-300" />
                   
                   {/* Needle pointing to Mecca */}
                   {selectedCity !== 'mecca' ? (
                     <g transform={`rotate(${qiblaAngle - userAngle}, 75, 75)`} className="transition-transform duration-100">
-                      <polygon points="75,32 71,75 79,75" fill="#d4af37" />
-                      <polygon points="75,118 71,75 79,75" fill="rgba(255,255,255,0.2)" />
-                      <circle cx="75" cy="75" r="4.5" fill="#000" stroke="#d4af37" strokeWidth="1.5" />
+                      <polygon points="75,32 71,75 79,75" fill="#BFEF45" />
+                      <polygon points="75,118 71,75 79,75" fill="rgba(255,255,255,0.25)" />
+                      <circle cx="75" cy="75" r="4.5" fill="#0D2E22" stroke="#BFEF45" strokeWidth="1.5" />
                     </g>
                   ) : (
-                    <circle cx="75" cy="75" r="8" fill="#10b981" className="animate-ping" />
+                    <circle cx="75" cy="75" r="8" fill="#BFEF45" className="animate-ping" />
                   )}
                 </svg>
               </div>
 
               {/* Slider for rotation simulation */}
               <div className="flex flex-col items-center gap-1.5 w-full">
-                <span className="text-[9px] opacity-60 font-semibold">حاكي تدوير جهازك حتى تطابق سهم القبلة:</span>
+                <span className="text-[10px] text-muted-foreground font-semibold">حاكي تدوير جهازك حتى تطابق سهم القبلة:</span>
                 <input
                   type="range"
                   min="0"
                   max="360"
                   value={userAngle}
                   onChange={(e) => setUserAngle(parseInt(e.target.value))}
-                  className="w-full accent-amber-500 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer"
+                  className="w-full accent-primary h-1.5 bg-muted rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between w-full text-[9px] opacity-40 font-mono">
+                <div className="flex justify-between w-full text-[9px] text-muted-foreground font-mono">
                   <span>0° ش</span>
                   <span>90° ق</span>
                   <span>180° ج</span>
@@ -1705,29 +1671,29 @@ export default function PrayerPage() {
         </div>
 
         {/* ================= SETTINGS PANEL: THEME & FONT SIZE ================= */}
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 rounded-3xl p-6 bg-black/30 border border-white/5 shadow-lg">
+        <section className="bento-card grid grid-cols-1 lg:grid-cols-3 gap-6 rounded-[26px] p-6">
           
           {/* Column 1 & 2: Themes */}
-          <div className="lg:col-span-2 flex flex-col gap-4 border-b lg:border-b-0 lg:border-l border-white/5 pb-6 lg:pb-0 lg:pl-6">
-            <div className="flex items-center justify-between border-b border-white/5 pb-2">
-              <h3 className="text-sm font-bold flex items-center gap-1.5">
+          <div className="lg:col-span-2 flex flex-col gap-4 border-b lg:border-b-0 lg:border-l border-border pb-6 lg:pb-0 lg:pl-6">
+            <div className="flex items-center justify-between border-b border-border pb-2.5">
+              <h3 className="text-sm font-black text-foreground flex items-center gap-1.5">
                 <span>🎨 المظهر والثيم الإيماني:</span>
               </h3>
-              <span className="text-[10px] opacity-55">تخصيص ألوان الصفحة للهدوء البصري</span>
+              <span className="text-[11px] text-muted-foreground">تخصيص ألوان المنصة للهدوء البصري</span>
             </div>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {Object.values(THEMES).map((t) => (
                 <button
                   key={t.id}
                   onClick={() => handleThemeChange(t.id)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl border text-xs font-semibold transition-all duration-300 cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 cursor-pointer ${
                     activeTheme === t.id
-                      ? `${t.primaryButton} scale-[1.03] border-transparent font-black shadow-lg`
-                      : "bg-black/40 border-white/10 hover:bg-black/60 text-slate-300 hover:border-white/20"
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-muted/40 border-border hover:bg-muted text-foreground"
                   }`}
                 >
-                  <div className="w-3 h-3 rounded-full border border-black/10" style={{ 
-                    backgroundColor: t.id === 'emerald' ? '#c5a880' : 
+                  <div className="w-3 h-3 rounded-full border border-border" style={{ 
+                    backgroundColor: t.id === 'emerald' ? '#1C6B4F' : 
                                      t.id === 'kaaba' ? '#d4af37' : 
                                      t.id === 'indigo' ? '#818cf8' : 
                                      t.id === 'sunrise' ? '#f59e0b' : '#2dd4bf'
@@ -1740,11 +1706,11 @@ export default function PrayerPage() {
 
           {/* Column 3: Font Size Controller */}
           <div className="lg:col-span-1 flex flex-col gap-4">
-            <div className="flex items-center justify-between border-b border-white/5 pb-2">
-              <h3 className="text-sm font-bold flex items-center gap-1.5">
+            <div className="flex items-center justify-between border-b border-border pb-2.5">
+              <h3 className="text-sm font-black text-foreground flex items-center gap-1.5">
                 <span>🔍 حجم الخط للقراءة:</span>
               </h3>
-              <span className="text-[10px] opacity-55">تحكم في مقاس وحجم نصوص الصفحة</span>
+              <span className="text-[11px] text-muted-foreground">تحكم في مقاس نصوص الصفحة</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[
@@ -1755,14 +1721,14 @@ export default function PrayerPage() {
                 <button
                   key={sizeObj.id}
                   onClick={() => handleFontSizeChange(sizeObj.id as any)}
-                  className={`flex flex-col items-center justify-center p-2 rounded-2xl border text-center transition-all duration-300 cursor-pointer ${
+                  className={`flex flex-col items-center justify-center p-2.5 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${
                     fontSize === sizeObj.id
-                      ? `${theme.primaryButton} scale-[1.03] border-transparent font-black shadow-lg`
-                      : "bg-black/40 border-white/10 hover:bg-black/60 text-slate-300 hover:border-white/20"
+                      ? "bg-primary text-primary-foreground border-primary font-black shadow-sm"
+                      : "bg-muted/40 border-border hover:bg-muted text-foreground"
                   }`}
                 >
                   <span className="text-xs font-bold">{sizeObj.label}</span>
-                  <span className="text-[9px] opacity-60 font-mono mt-0.5">{sizeObj.desc}</span>
+                  <span className={`text-[10px] font-mono mt-0.5 ${fontSize === sizeObj.id ? "opacity-85" : "text-muted-foreground"}`}>{sizeObj.desc}</span>
                 </button>
               ))}
             </div>
@@ -1771,7 +1737,7 @@ export default function PrayerPage() {
         </section>
 
         {/* ================= INTERACTIVE NAVIGATION TABS ================= */}
-        <div className="flex border-b border-white/5 overflow-x-auto pb-px">
+        <div className="bento-card p-2 flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar">
           {[
             { id: "importance", label: "أهمية الصلاة ومكانتها", icon: <FileText className="w-4 h-4" /> },
             { id: "khushu", label: "دليل الخشوع والسكينة", icon: <Award className="w-4 h-4" /> },
@@ -1783,10 +1749,10 @@ export default function PrayerPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-6 py-4 text-sm font-semibold transition-all border-b-2 cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === tab.id
-                  ? `border-amber-500 ${theme.accentClass} bg-white/5 rounded-t-xl font-bold`
-                  : "border-transparent opacity-60 hover:opacity-100 hover:border-white/10"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               }`}
             >
               {tab.icon}
@@ -1800,19 +1766,19 @@ export default function PrayerPage() {
           
           {/* 1. IMPORTANCE OF PRAYER TAB */}
           {activeTab === "importance" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
               <div className="lg:col-span-2 flex flex-col gap-6">
                 
                 {/* Status card */}
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
-                  <h3 className={`text-lg font-bold flex items-center gap-2 mb-4 ${theme.accentClass}`}>
+                <div className="bento-card p-6 rounded-[26px] transition-all duration-300">
+                  <h3 className="text-lg font-black flex items-center gap-2 mb-4 text-primary">
                     <CheckCircle2 className="w-5 h-5" />
                     مكانة الصلاة العالية في الإسلام
                   </h3>
-                  <div className="flex flex-col gap-4 text-xs md:text-sm leading-relaxed opacity-90">
+                  <div className="flex flex-col gap-4 text-xs md:text-sm leading-relaxed text-foreground/90">
                     <p>
-                      الصلاة ليست مجرد عبادة حركية، بل هي الركن الثاني من أركان الإسلام الخمسة وعموده الفقري الذي لا يستقيم إلا به. قال رسول الله ﷺ: <span className="font-semibold text-amber-400">«رأسُ الأمرِ الإسلامُ وعمودُهُ الصَّلاةُ»</span>.
+                      الصلاة ليست مجرد عبادة حركية، بل هي الركن الثاني من أركان الإسلام الخمسة وعموده الفقري الذي لا يستقيم إلا به. قال رسول الله ﷺ: <span className="font-bold text-primary">«رأسُ الأمرِ الإسلامُ وعمودُهُ الصَّلاةُ»</span>.
                     </p>
                     <p>
                       هي العبادة الوحيدة التي لم تسقط عن المسلم في أي حال من الأحوال طالما بقي عقله واعيًا؛ فالمريض يصلي حسب استطاعته (قائمًا، أو قاعدًا، أو على جنب، أو بعينيه)، وفي المعارك شُرعت "صلاة الخوف"، مما يبرهن على أنها همزة الوصل الدائمة التي لا تنقطع بين العبد وخالقه.
@@ -1821,37 +1787,37 @@ export default function PrayerPage() {
                 </div>
 
                 {/* Virtues cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   
-                  <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
-                    <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full uppercase">البركة الدنيوية والروحية</span>
-                    <h4 className="text-base font-bold text-slate-100 mt-3 mb-2">تطهير النفس وتكفير الذنوب</h4>
-                    <p className="text-xs opacity-75 leading-relaxed font-light">
-                      الصلاة اليومية الخمس كالنهر الجاري الذي يغتسل منه المؤمن، قال ﷺ: <span className="font-semibold text-amber-400">«أرأيتُم لو أنَّ نَهرًا ببابِ أحدِكم يَغتسِلُ منه كلَّ يومٍ خَمسَ مرَّاتٍ، هل يَبقَى من دَرنِهِ شيءٌ؟ قالوا: لا... قال: فذلِك مَثلُ الصَّلواتِ الخمسِ يَمحُو اللهُ بهنَّ الخطايا»</span>.
+                  <div className="bento-card p-6 rounded-[24px] transition-all duration-300">
+                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full">البركة الدنيوية والروحية</span>
+                    <h4 className="text-base font-black text-foreground mt-3 mb-2">تطهير النفس وتكفير الذنوب</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      الصلاة اليومية الخمس كالنهر الجاري الذي يغتسل منه المؤمن، قال ﷺ: <span className="font-semibold text-primary">«أرأيتُم لو أنَّ نَهرًا ببابِ أحدِكم يَغتسِلُ منه كلَّ يومٍ خَمسَ مرَّاتٍ، هل يَبقَى من دَرنِهِ شيءٌ؟ قالوا: لا... قال: فذلِك مَثلُ الصَّلواتِ الخمسِ يَمحُو اللهُ بهنَّ الخطايا»</span>.
                     </p>
                   </div>
 
-                  <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full uppercase">الراحة والسكينة</span>
-                    <h4 className="text-base font-bold text-slate-100 mt-3 mb-2">ملاذ القلوب ومصدر السكينة</h4>
-                    <p className="text-xs opacity-75 leading-relaxed font-light">
-                      كان النبي ﷺ إذا حزبه أمر أو فزع فزع إلى الصلاة، ويقول للمؤذن بلال بن رباح رضي الله عنه: <span className="font-semibold text-amber-400">«يا بلالُ أقمِ الصلاةَ، أرِحْنا بها»</span>. فالراحة والطمأنينة الحقيقية تكمن في الخضوع لله وتفريغ الهموم ساجداً.
+                  <div className="bento-card p-6 rounded-[24px] transition-all duration-300">
+                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">الراحة والسكينة</span>
+                    <h4 className="text-base font-black text-foreground mt-3 mb-2">ملاذ القلوب ومصدر السكينة</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      كان النبي ﷺ إذا حزبه أمر أو فزع فزع إلى الصلاة، ويقول للمؤذن بلال بن رباح رضي الله عنه: <span className="font-semibold text-primary">«يا بلالُ أقمِ الصلاةَ، أرِحْنا بها»</span>. فالراحة والطمأنينة الحقيقية تكمن في الخضوع لله وتفريغ الهموم ساجداً.
                     </p>
                   </div>
 
-                  <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
-                    <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full uppercase">يوم القيامة</span>
-                    <h4 className="text-base font-bold text-slate-100 mt-3 mb-2">أول ما يحاسب عليه المرء</h4>
-                    <p className="text-xs opacity-75 leading-relaxed font-light">
-                      عن أبي هريرة رضي الله عنه قال: سمعت رسول الله ﷺ يقول: <span className="font-semibold text-amber-400">«إنَّ أولَ ما يُحاسبُ به العبدُ يومَ القيامةِ من عملِهِ صلاتُهُ، فإن صَلُحَتْ فقد أفلحَ وأنجحَ، وإن فسَدَتْ فقد خابَ وخسِرَ»</span>. هي بوابة الحساب وميزان الأعمال كلها.
+                  <div className="bento-card p-6 rounded-[24px] transition-all duration-300">
+                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">يوم القيامة</span>
+                    <h4 className="text-base font-black text-foreground mt-3 mb-2">أول ما يحاسب عليه المرء</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      عن أبي هريرة رضي الله عنه قال: سمعت رسول الله ﷺ يقول: <span className="font-semibold text-primary">«إنَّ أولَ ما يُحاسبُ به العبدُ يومَ القيامةِ من عملِهِ صلاتُهُ، فإن صَلُحَتْ فقد أفلحَ وأنجحَ، وإن فسَدَتْ فقد خابَ وخسِرَ»</span>. هي بوابة الحساب وميزان الأعمال كلها.
                     </p>
                   </div>
 
-                  <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
-                    <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 rounded-full uppercase">الأثر الحياتي</span>
-                    <h4 className="text-base font-bold text-slate-100 mt-3 mb-2">الوقاية والتحصين من الآثام</h4>
-                    <p className="text-xs opacity-75 leading-relaxed font-light">
-                      للصلاة أثر عظيم يظهر في حياة العبد وسلوكه مع الناس، يقول الله عز وجل في القرآن الكريم: <span className="font-semibold text-amber-400">...إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ</span>. فهي حارس أخلاقي يصحح مسار العبد يومياً.
+                  <div className="bento-card p-6 rounded-[24px] transition-all duration-300">
+                    <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 rounded-full">الأثر الحياتي</span>
+                    <h4 className="text-base font-black text-foreground mt-3 mb-2">الوقاية والتحصين من الآثام</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      للصلاة أثر عظيم يظهر في حياة العبد وسلوكه مع الناس، يقول الله عز وجل في القرآن الكريم: <span className="font-semibold text-primary">...إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ</span>. فهي حارس أخلاقي يصحح مسار العبد يومياً.
                     </p>
                   </div>
 
@@ -1860,25 +1826,25 @@ export default function PrayerPage() {
               </div>
 
               {/* Sidebar quotes & notes */}
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-5">
                 
-                <div className={`p-6 rounded-3xl bg-black/45 border ${theme.cardBorderClass} shadow-xl flex flex-col justify-between`}>
+                <div className="bento-pastel-mint p-6 rounded-[24px] border border-border flex flex-col justify-between">
                   <div>
-                    <h4 className={`text-base font-bold mb-3 ${theme.accentClass}`}>💡 وقفات إيمانية وتأملات</h4>
-                    <p className="text-xs opacity-80 leading-relaxed font-light">
-                      تأمل كيف أن أركان الإسلام الأخرى لها شروط تسقط بها (الزكاة لمن لا يملك النصاب، الصيام للمريض والمسافر، الحج لغير المستطيع), إلا الصلاة!
+                    <h4 className="text-base font-black mb-3 text-primary">💡 وقفات إيمانية وتأملات</h4>
+                    <p className="text-xs text-foreground/85 leading-relaxed">
+                      تأمل كيف أن أركان الإسلام الأخرى لها شروط تسقط بها (الزكاة لمن لا يملك النصاب، الصيام للمريض والمسافر، الحج لغير المستطيع)، إلا الصلاة!
                       إنها البصمة الفريدة التي تجعلك على صلة دائمة بالله.
                     </p>
                   </div>
-                  <div className={`mt-6 border-t ${theme.divider} pt-4 text-[10px] opacity-60 text-left`}>
+                  <div className="mt-6 border-t border-border pt-4 text-[10px] text-muted-foreground text-left">
                     مستفاد من تفسير ابن كثير للآيات
                   </div>
                 </div>
 
-                <div className={`p-6 rounded-3xl bg-amber-500/5 border border-amber-500/15 shadow-xl`}>
-                  <h4 className="text-xs font-bold text-amber-400 mb-2">⚠️ التحذير من التهاون أو الترك</h4>
-                  <p className="text-xs opacity-80 leading-relaxed font-light">
-                     حذّر الإسلام أشد التحذير من التهاون في الصلاة أو تأخيرها عن وقتها بغير عذر، فقال الله تعالى: <span className="text-amber-300 font-medium">«فَوَيْلٌ لِّلْمُصَلِّينَ * الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ»</span>.
+                <div className="bento-pastel-amber p-6 rounded-[24px] border border-amber-500/25">
+                  <h4 className="text-xs font-black text-amber-700 dark:text-amber-300 mb-2">⚠️ التحذير من التهاون أو الترك</h4>
+                  <p className="text-xs text-foreground/85 leading-relaxed">
+                     حذّر الإسلام أشد التحذير من التهاون في الصلاة أو تأخيرها عن وقتها بغير عذر، فقال الله تعالى: <span className="text-amber-700 dark:text-amber-300 font-bold">«فَوَيْلٌ لِّلْمُصَلِّينَ * الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ»</span>.
                     السهو هنا هو تأخيرها عن وقتها وإهمال خشوعها وأركانها.
                   </p>
                 </div>
@@ -1890,40 +1856,40 @@ export default function PrayerPage() {
 
           {/* 2. KHUSHU GUIDE & CHALLENGE TAB */}
           {activeTab === "khushu" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
               {/* Daily Khushu Challenge & Postures Guide */}
               <div className="lg:col-span-2 flex flex-col gap-6">
                 
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
+                <div className="bento-card p-6 rounded-[26px] transition-all duration-300">
                   {/* Sub Tab Switcher */}
-                  <div className="flex flex-wrap gap-2 border-b border-white/5 pb-4 mb-4">
+                  <div className="flex flex-wrap gap-2 border-b border-border pb-4 mb-4">
                     <button
                       onClick={() => setKhushuSubTab("challenge")}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         khushuSubTab === "challenge"
-                          ? `${theme.primaryButton} scale-[1.02] shadow-md`
-                          : "bg-black/30 border border-white/10 text-slate-300 hover:bg-black/50"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted/40 border border-border text-foreground hover:bg-muted"
                       }`}
                     >
                       🛡️ تحدي الخشوع اليومي
                     </button>
                     <button
                       onClick={() => setKhushuSubTab("visualGuide")}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         khushuSubTab === "visualGuide"
-                          ? `${theme.primaryButton} scale-[1.02] shadow-md`
-                          : "bg-black/30 border border-white/10 text-slate-300 hover:bg-black/50"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted/40 border border-border text-foreground hover:bg-muted"
                       }`}
                     >
                       📖 مرشد صفة الصلاة المصور
                     </button>
                     <button
                       onClick={() => setKhushuSubTab("assessment")}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         khushuSubTab === "assessment"
-                          ? `${theme.primaryButton} scale-[1.02] shadow-md`
-                          : "bg-black/30 border border-white/10 text-slate-300 hover:bg-black/50"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted/40 border border-border text-foreground hover:bg-muted"
                       }`}
                     >
                       📝 مقياس الخشوع والخواطر
@@ -1933,11 +1899,11 @@ export default function PrayerPage() {
                   {/* SUBTAB 1: CHALLENGE CHECKLIST */}
                   {khushuSubTab === "challenge" && (
                     <div className="flex flex-col gap-4 animate-in fade-in duration-200">
-                      <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                        <p className="text-xs opacity-75">انقر لتفعيل العادات التي طبقتها في صلواتك اليوم:</p>
+                      <div className="flex items-center justify-between border-b border-border pb-2.5">
+                        <p className="text-xs text-muted-foreground font-semibold">انقر لتفعيل العادات التي طبقتها في صلواتك اليوم:</p>
                         <button
                           onClick={handleResetHabits}
-                          className="flex items-center gap-1 text-[10px] text-red-400 hover:text-red-300 bg-red-400/10 px-2 py-1 rounded-lg border border-red-500/10 cursor-pointer"
+                          className="flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/20 cursor-pointer hover:bg-rose-500 hover:text-white transition"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           إعادة تعيين
@@ -1950,33 +1916,33 @@ export default function PrayerPage() {
                           <button
                             key={habit.id}
                             onClick={() => handleToggleHabit(habit.id)}
-                            className={`flex items-center gap-3 w-full p-4 rounded-2xl border text-right transition-all duration-300 cursor-pointer ${
+                            className={`flex items-center gap-3 w-full p-4 rounded-2xl border text-right transition-all duration-200 cursor-pointer ${
                               habit.checked
-                                ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-300 shadow-md"
-                                : "bg-black/20 border-white/5 text-slate-300 hover:border-white/10"
+                                ? "bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300"
+                                : "bg-muted/30 border-border text-foreground hover:border-primary/30"
                             }`}
                           >
                             <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-all ${
-                              habit.checked ? "bg-emerald-500 border-emerald-400 text-slate-950" : "border-white/20"
+                              habit.checked ? "bg-emerald-500 border-emerald-500 text-white" : "border-border"
                             }`}>
                               {habit.checked && <Check className="w-4 h-4 stroke-[3px]" />}
                             </div>
-                            <span className="text-xs md:text-sm font-medium">{habit.text}</span>
+                            <span className="text-xs md:text-sm font-bold">{habit.text}</span>
                           </button>
                         ))}
                       </div>
 
                       {/* Habit progression bar */}
-                      <div className="mt-4 bg-black/40 border border-white/5 p-4 rounded-2xl">
+                      <div className="mt-4 bg-muted/40 border border-border p-4 rounded-2xl">
                         <div className="flex justify-between items-center text-xs mb-2">
-                          <span className="font-semibold opacity-75">نسبة الإنجاز المحققة لتأصيل الخشوع:</span>
-                          <span className={`font-bold ${theme.accentClass}`}>
+                          <span className="font-bold text-muted-foreground">نسبة الإنجاز المحققة لتأصيل الخشوع:</span>
+                          <span className="font-black text-primary tabular-nums">
                             {Math.round((khushuHabits.filter(h => h.checked).length / khushuHabits.length) * 100)}%
                           </span>
                         </div>
-                        <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
+                            className="h-full bg-primary transition-all duration-500 rounded-full"
                             style={{ width: `${(khushuHabits.filter(h => h.checked).length / khushuHabits.length) * 100}%` }}
                           />
                         </div>
@@ -1989,15 +1955,15 @@ export default function PrayerPage() {
                     <div className="flex flex-col gap-5 animate-in fade-in duration-200">
                       
                       {/* Step Indicator Bullets */}
-                      <div className="flex justify-between items-center gap-1 overflow-x-auto pb-2">
+                      <div className="flex justify-between items-center gap-1.5 overflow-x-auto pb-2">
                         {PRAYER_STEPS.map((s, idx) => (
                           <button
                             key={s.step}
                             onClick={() => setActiveStep(idx)}
-                            className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition cursor-pointer whitespace-nowrap ${
+                            className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer whitespace-nowrap ${
                               activeStep === idx
-                                ? `${theme.primaryButton} shadow-md`
-                                : "bg-black/35 border border-white/5 text-slate-400 hover:bg-black/50"
+                                ? "bg-primary text-primary-foreground shadow-sm"
+                                : "bg-muted/40 border border-border text-muted-foreground hover:text-foreground"
                             }`}
                           >
                             {s.step}. {s.title}
@@ -2006,27 +1972,27 @@ export default function PrayerPage() {
                       </div>
 
                       {/* Display Active Step Posture Card */}
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-black/35 border border-white/5 p-5 rounded-2xl items-center">
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-muted/30 border border-border p-5 rounded-2xl items-center">
                         
                         {/* Visual SVG silhouette */}
-                        <div className="md:col-span-4 flex flex-col items-center justify-center py-4 bg-slate-900/60 border border-white/5 rounded-2xl text-amber-500">
+                        <div className="md:col-span-4 flex flex-col items-center justify-center py-4 bg-[#0D2E22] border border-border rounded-2xl text-[#BFEF45]">
                           {PRAYER_STEPS[activeStep].svg}
-                          <span className="text-[10px] font-black opacity-55 mt-2">الركن {PRAYER_STEPS[activeStep].step}</span>
+                          <span className="text-[10px] font-black text-white/75 mt-2">الركن {PRAYER_STEPS[activeStep].step}</span>
                         </div>
 
                         {/* Text explanation lists */}
                         <div className="md:col-span-8 flex flex-col gap-4 text-right">
                           <div>
-                            <h4 className="text-base font-extrabold text-slate-100 flex items-center gap-1.5">
-                              <span className="text-amber-505">الركن {PRAYER_STEPS[activeStep].step}:</span>
+                            <h4 className="text-base font-black text-foreground flex items-center gap-1.5">
+                              <span className="text-primary">الركن {PRAYER_STEPS[activeStep].step}:</span>
                               {PRAYER_STEPS[activeStep].title}
                             </h4>
                           </div>
 
                           {/* Sunan list */}
                           <div className="flex flex-col gap-1">
-                            <span className="text-[10px] text-emerald-400 font-extrabold">✨ السنن والآداب الصحيحة:</span>
-                            <ul className="list-disc list-inside text-xs opacity-90 leading-relaxed font-light space-y-1 pr-3">
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-black">✨ السنن والآداب الصحيحة:</span>
+                            <ul className="list-disc list-inside text-xs text-foreground/85 leading-relaxed space-y-1 pr-3">
                               {PRAYER_STEPS[activeStep].sunnah.map((su: string, i: number) => (
                                 <li key={i}>{su}</li>
                               ))}
@@ -2034,11 +2000,11 @@ export default function PrayerPage() {
                           </div>
 
                           {/* Common Errors list */}
-                          <div className="flex flex-col gap-1 border-t border-white/5 pt-2">
-                            <span className="text-[10px] text-rose-400 font-extrabold">⚠️ أخطاء شائعة تجنبها:</span>
-                            <ul className="list-disc list-inside text-xs opacity-90 leading-relaxed font-light space-y-1 pr-3">
+                          <div className="flex flex-col gap-1 border-t border-border pt-2">
+                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-black">⚠️ أخطاء شائعة تجنبها:</span>
+                            <ul className="list-disc list-inside text-xs leading-relaxed space-y-1 pr-3">
                               {PRAYER_STEPS[activeStep].errors.map((er: string, i: number) => (
-                                <li key={i} className="text-rose-200/90">{er}</li>
+                                <li key={i} className="text-rose-700 dark:text-rose-300">{er}</li>
                               ))}
                             </ul>
                           </div>
@@ -2047,19 +2013,19 @@ export default function PrayerPage() {
                       </div>
 
                       {/* Pagination buttons */}
-                      <div className="flex justify-between items-center border-t border-white/5 pt-3">
+                      <div className="flex justify-between items-center border-t border-border pt-3">
                         <button
                           onClick={() => {
                             if (activeStep > 0) setActiveStep(activeStep - 1);
                           }}
                           disabled={activeStep === 0}
-                          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer text-slate-100"
+                          className="flex items-center gap-1 px-4 py-1.5 rounded-full bg-muted/50 border border-border text-xs font-bold hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer text-foreground"
                         >
                           <ChevronRight className="w-4 h-4" />
                           الركن السابق
                         </button>
                         
-                        <span className="text-[10px] opacity-50 font-bold">
+                        <span className="text-xs text-muted-foreground font-bold tabular-nums">
                           {activeStep + 1} / {PRAYER_STEPS.length}
                         </span>
 
@@ -2068,7 +2034,7 @@ export default function PrayerPage() {
                             if (activeStep + 1 < PRAYER_STEPS.length) setActiveStep(activeStep + 1);
                           }}
                           disabled={activeStep === PRAYER_STEPS.length - 1}
-                          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer text-slate-100"
+                          className="flex items-center gap-1 px-4 py-1.5 rounded-full bg-muted/50 border border-border text-xs font-bold hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer text-foreground"
                         >
                           الركن التالي
                           <ChevronLeft className="w-4 h-4" />
@@ -2083,18 +2049,18 @@ export default function PrayerPage() {
                     <div className="flex flex-col gap-8 animate-in fade-in duration-200">
                       
                       {/* QUIZ DIAGNOSTIC GAUGE */}
-                      <div className="bg-black/35 border border-white/5 p-5 rounded-2xl flex flex-col gap-4">
-                        <div className="flex items-center gap-2 border-b border-white/5 pb-2">
-                          <HelpCircle className={`w-4 h-4 ${theme.accentClass}`} />
-                          <h4 className="text-sm font-bold text-slate-100">مقياس حضور القلب في الصلاة (تقييم تشخيصي)</h4>
+                      <div className="bg-muted/30 border border-border p-5 rounded-2xl flex flex-col gap-4">
+                        <div className="flex items-center gap-2 border-b border-border pb-2.5">
+                          <HelpCircle className="w-4 h-4 text-primary" />
+                          <h4 className="text-sm font-black text-foreground">مقياس حضور القلب في الصلاة (تقييم تشخيصي)</h4>
                         </div>
 
                         {quizStep === 0 && (
                           <div className="flex flex-col items-center text-center py-6 gap-4">
                             <span className="text-3xl">📋</span>
                             <div className="max-w-md">
-                              <h5 className="text-sm font-extrabold text-slate-200">قس مستوى خشوعك وتدبرك</h5>
-                              <p className="text-xs opacity-70 leading-relaxed font-light mt-1.5">
+                              <h5 className="text-sm font-black text-foreground">قس مستوى خشوعك وتدبرك</h5>
+                              <p className="text-xs text-muted-foreground leading-relaxed mt-1.5">
                                 أجب بصدق عن 5 أسئلة تشخيصية مبسطة حول عادات صلاتك اليومية للحصول على نتيجتك ونشاط إيماني مخصص لتحسين حضورك القلبي.
                               </p>
                             </div>
@@ -2103,7 +2069,7 @@ export default function PrayerPage() {
                                 setQuizStep(1);
                                 setQuizAnswers({});
                               }}
-                              className={`px-6 py-2.5 rounded-xl font-bold text-xs cursor-pointer transition ${theme.primaryButton}`}
+                              className="px-6 py-2.5 rounded-full font-black text-xs cursor-pointer transition bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                               البدء بالتقييم الآن
                             </button>
@@ -2112,14 +2078,14 @@ export default function PrayerPage() {
 
                         {quizStep >= 1 && quizStep <= 5 && (
                           <div className="flex flex-col gap-4 animate-in fade-in duration-150">
-                            <div className="flex justify-between items-center text-[10px] opacity-60">
+                            <div className="flex justify-between items-center text-[11px] text-muted-foreground font-bold">
                               <span>السؤال {quizStep} من 5</span>
-                              <div className="w-24 bg-white/10 h-1.5 rounded-full overflow-hidden">
-                                <div className="h-full bg-amber-500 transition-all duration-300" style={{ width: `${(quizStep / 5) * 100}%` }} />
+                              <div className="w-24 bg-muted h-1.5 rounded-full overflow-hidden">
+                                <div className="h-full bg-primary transition-all duration-300" style={{ width: `${(quizStep / 5) * 100}%` }} />
                               </div>
                             </div>
                             
-                            <h5 className="text-sm font-bold text-slate-100 leading-snug">
+                            <h5 className="text-sm font-black text-foreground leading-snug">
                               {QUIZ_QUESTIONS[quizStep - 1].question}
                             </h5>
 
@@ -2135,7 +2101,7 @@ export default function PrayerPage() {
                                     if (soundEnabled) playSound(700, "sine", 0.05);
                                     setQuizStep(quizStep + 1);
                                   }}
-                                  className="w-full text-right p-3 rounded-xl border border-white/5 bg-black/20 hover:bg-black/40 hover:border-amber-505/30 text-xs font-semibold text-slate-200 transition cursor-pointer"
+                                  className="w-full text-right p-3.5 rounded-2xl border border-border bg-card hover:bg-muted hover:border-primary/40 text-xs font-bold text-foreground transition cursor-pointer"
                                 >
                                   {opt.text}
                                 </button>
@@ -2152,37 +2118,37 @@ export default function PrayerPage() {
 
                           if (totalScore <= 8) {
                             statusName = "مرتبة مجاهدة المشتتات 🛡️";
-                            colorClass = "text-rose-400";
+                            colorClass = "text-rose-600 dark:text-rose-400";
                             recommendation = "لديك رغبة طيبة، ولكن صلاتك تحتاج لمزيد من الطمأنينة. نصيحتنا لك: أطل السجود لمدة دقيقة إضافية وحاول عدم التسرع في الحركات، وحدد عينيك في موضع السجود البصري.";
                           } else if (totalScore <= 12) {
                             statusName = "مرتبة الخشوع المتوسط والسكينة 🕊️";
-                            colorClass = "text-amber-400";
-                            recommendation = "أنت تبذل جهداً رائعاً وتستحضر قلبك في معظم الأوقات. نصيحتنا للارتقاء: احرص على ترديد الأذن مع المؤذن وصلاة السنن الرواتب لتهيئة عقلك وجسدك تماماً قبل تكبيرة الإحرام.";
+                            colorClass = "text-amber-600 dark:text-amber-400";
+                            recommendation = "أنت تبذل جهداً رائعاً وتستحضر قلبك في معظم الأوقات. نصيحتنا للارتقاء: احرص على ترديد الأذان مع المؤذن وصلاة السنن الرواتب لتهيئة عقلك وجسدك تماماً قبل تكبيرة الإحرام.";
                           } else {
                             statusName = "مرتبة حضور القلب والإحسان 👑";
-                            colorClass = "text-emerald-400";
+                            colorClass = "text-emerald-600 dark:text-emerald-400";
                             recommendation = "ما شاء الله تبارك الله! صلاتك مفعمة بالطمأنينة والإقبال. نصيحتنا للاستمرار: حافظ على أذكار ما بعد الصلاة ببطء، وتذكر دائماً أن تدعو بالثبات والقبول الدائم.";
                           }
 
                           return (
                             <div className="flex flex-col items-center text-center py-4 gap-4 animate-in zoom-in-95 duration-200">
-                              <div className="relative w-24 h-24 rounded-full border-4 border-amber-550/20 flex items-center justify-center bg-black/40">
+                              <div className="relative w-24 h-24 rounded-full border-4 border-primary/25 flex items-center justify-center bg-card">
                                 <div className="text-center">
-                                  <span className="text-3xl font-black block tracking-tighter">{totalScore}</span>
-                                  <span className="text-[9px] opacity-55 block font-bold">من 15 درجة</span>
+                                  <span className="text-3xl font-black block tracking-tighter text-foreground tabular-nums">{totalScore}</span>
+                                  <span className="text-[10px] text-muted-foreground block font-bold">من 15 درجة</span>
                                 </div>
                               </div>
 
                               <div className="max-w-md">
                                 <span className={`text-sm font-black block ${colorClass}`}>{statusName}</span>
-                                <p className="text-xs opacity-85 leading-relaxed font-light mt-2 px-2">
+                                <p className="text-xs text-muted-foreground leading-relaxed mt-2 px-2">
                                   {recommendation}
                                 </p>
                               </div>
 
                               <button
                                 onClick={() => setQuizStep(0)}
-                                className="px-5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold hover:bg-white/10 transition cursor-pointer text-slate-100"
+                                className="px-5 py-2 rounded-full bg-muted/60 border border-border text-xs font-bold hover:bg-muted transition cursor-pointer text-foreground"
                               >
                                 إعادة التقييم
                               </button>
@@ -2193,31 +2159,31 @@ export default function PrayerPage() {
                       </div>
 
                       {/* REFLECTION JOURNAL TIMELINE */}
-                      <div className="bg-black/35 border border-white/5 p-5 rounded-2xl flex flex-col gap-5">
+                      <div className="bg-muted/30 border border-border p-5 rounded-2xl flex flex-col gap-5">
                         
-                        <div className="flex items-center gap-2 border-b border-white/5 pb-2">
-                          <Bookmark className={`w-4 h-4 ${theme.accentClass}`} />
-                          <h4 className="text-sm font-bold text-slate-100">خواطر وتأملات الخشوع الشخصية</h4>
+                        <div className="flex items-center gap-2 border-b border-border pb-2.5">
+                          <Bookmark className="w-4 h-4 text-primary" />
+                          <h4 className="text-sm font-black text-foreground">خواطر وتأملات الخشوع الشخصية</h4>
                         </div>
 
                         {/* Journal Form */}
                         <form onSubmit={handleAddJournal} className="flex flex-col gap-4">
                           <div className="flex flex-col gap-1.5">
-                            <label className="text-[10px] opacity-70 font-bold">دون تأملاتك بعد الصلاة (ما هي المعاني التي استشعرتها أو الصعوبات التي واجهتك؟):</label>
+                            <label className="text-[11px] text-muted-foreground font-bold">دون تأملاتك بعد الصلاة (ما هي المعاني التي استشعرتها أو الصعوبات التي واجهتك؟):</label>
                             <textarea
                               required
                               placeholder="مثال: في صلاة المغرب اليوم، تدبرت معنى قوله تعالى 'الحمد لله رب العالمين' وشعرت بامتنان عظيم وعبرة في عيني..."
                               rows={3}
                               value={journalText}
                               onChange={(e) => setJournalText(e.target.value)}
-                              className={`px-3 py-2 rounded-xl text-xs outline-none transition-all resize-none ${theme.inputBg}`}
+                              className="px-3.5 py-2.5 rounded-2xl text-xs outline-none transition-all resize-none bg-background border border-border text-foreground focus:border-primary"
                             />
                           </div>
 
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[10px] opacity-60 font-bold">الوسم:</span>
-                              <div className="flex gap-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[11px] text-muted-foreground font-bold">الوسم:</span>
+                              <div className="flex flex-wrap gap-1.5">
                                 {[
                                   { id: "focus", label: "صلاة خاشعة" },
                                   { id: "distraction", label: "تشتت ذهني" },
@@ -2228,10 +2194,10 @@ export default function PrayerPage() {
                                     key={t.id}
                                     type="button"
                                     onClick={() => setJournalTag(t.id)}
-                                    className={`px-2.5 py-1 rounded-lg border text-[9px] font-bold transition cursor-pointer ${
+                                    className={`px-3 py-1 rounded-full border text-[10px] font-bold transition cursor-pointer ${
                                       journalTag === t.id
-                                        ? "bg-amber-500 text-black border-transparent font-black"
-                                        : `bg-black/20 text-slate-400 border-white/5 hover:border-white/15`
+                                        ? "bg-primary text-primary-foreground border-primary font-black"
+                                        : "bg-background text-muted-foreground border-border hover:text-foreground"
                                     }`}
                                   >
                                     {t.label}
@@ -2242,7 +2208,7 @@ export default function PrayerPage() {
 
                             <button
                               type="submit"
-                              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs transition cursor-pointer ${theme.primaryButton}`}
+                              className="flex items-center gap-1.5 px-5 py-2 rounded-full font-black text-xs transition cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                               <Send className="w-3.5 h-3.5" />
                               حفظ الخاطرة
@@ -2251,40 +2217,40 @@ export default function PrayerPage() {
                         </form>
 
                         {/* Reflections List */}
-                        <div className="border-t border-white/5 pt-4 flex flex-col gap-4">
-                          <span className="text-[10px] opacity-60 font-bold block mb-1">الخواطر المسجلة سابقاً:</span>
+                        <div className="border-t border-border pt-4 flex flex-col gap-4">
+                          <span className="text-[11px] text-muted-foreground font-bold block mb-1">الخواطر المسجلة سابقاً:</span>
                           
                           {journalLogs.length === 0 ? (
-                            <div className="text-center py-6 opacity-50 text-xs">
+                            <div className="text-center py-6 text-muted-foreground text-xs">
                               لا توجد خواطر مسجلة بعد. ابدأ بكتابة أول خاطرة اليوم لتأسيس مفكرتك الروحية الخاصة.
                             </div>
                           ) : (
                             <div className="flex flex-col gap-3.5 max-h-[350px] overflow-y-auto pr-1">
                               {journalLogs.map((log) => {
                                 const tagObj = [
-                                  { id: "focus", label: "صلاة خاشعة", color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
-                                  { id: "distraction", label: "تشتت ذهني", color: "bg-rose-500/10 text-rose-400 border-rose-500/20" },
-                                  { id: "benefit", label: "فائدة وتدبر", color: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
-                                  { id: "dua", label: "دعاء قلبي", color: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20" }
-                                ].find(t => t.id === log.tag) || { label: "منوع", color: "bg-white/5 text-slate-300 border-white/10" };
+                                  { id: "focus", label: "صلاة خاشعة", color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20" },
+                                  { id: "distraction", label: "تشتت ذهني", color: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20" },
+                                  { id: "benefit", label: "فائدة وتدبر", color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20" },
+                                  { id: "dua", label: "دعاء قلبي", color: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20" }
+                                ].find(t => t.id === log.tag) || { label: "منوع", color: "bg-muted text-muted-foreground border-border" };
 
                                 return (
-                                  <div key={log.id} className="p-3.5 rounded-2xl bg-black/40 border border-white/5 flex items-start justify-between gap-3.5">
+                                  <div key={log.id} className="p-3.5 rounded-2xl bg-card border border-border flex items-start justify-between gap-3.5">
                                     <div className="flex flex-col gap-2 text-right">
                                       <div className="flex items-center gap-2">
-                                        <span className={`text-[8px] font-black px-2 py-0.5 rounded border uppercase ${tagObj.color}`}>
+                                        <span className={`text-[9px] font-black px-2.5 py-0.5 rounded-full border ${tagObj.color}`}>
                                           {tagObj.label}
                                         </span>
-                                        <span className="text-[8px] opacity-45">{log.date}</span>
+                                        <span className="text-[10px] text-muted-foreground">{log.date}</span>
                                       </div>
-                                      <p className="text-xs leading-relaxed opacity-95 text-slate-100 whitespace-pre-line select-text font-light font-sans">
+                                      <p className="text-xs leading-relaxed text-foreground whitespace-pre-line select-text font-sans">
                                         {log.text}
                                       </p>
                                     </div>
 
                                     <button
                                       onClick={() => handleDeleteJournal(log.id)}
-                                      className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500 hover:text-white border border-red-500/15 text-red-400 transition cursor-pointer self-start shrink-0"
+                                      className="p-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 dark:text-rose-400 transition cursor-pointer self-start shrink-0"
                                       title="حذف الخاطرة"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -2306,23 +2272,23 @@ export default function PrayerPage() {
               </div>
 
               {/* Sidebar Guide */}
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-5">
                 
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300 flex flex-col justify-between shadow-xl`}>
+                <div className="bento-card p-6 rounded-[24px] flex flex-col justify-between">
                   <div>
-                    <h4 className={`text-base font-bold mb-3 ${theme.accentClass}`}>❓ ما هو الخشوع في الصلاة؟</h4>
-                    <p className="text-xs opacity-75 leading-relaxed font-light">
+                    <h4 className="text-base font-black mb-3 text-primary">❓ ما هو الخشوع في الصلاة؟</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       الخشوع هو حضور القلب وسكون الجوارح وتواضعها أمام هيبة الله وعظمته أثناء الصلاة. الخشوع روح الصلاة، والصلاة بلا خشوع كالميت بلا روح.
-                      هو الفلاح الحقيقي الذي أثنى الله على أهله فقال: <span className="text-amber-500 font-semibold">«قَدْ أَفْلَحَ الْمُؤْمِنُونَ * الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ»</span>.
+                      هو الفلاح الحقيقي الذي أثنى الله على أهله فقال: <span className="text-primary font-bold">«قَدْ أَفْلَحَ الْمُؤْمِنُونَ * الَّذِينَ هُمْ فِي صَلَاتِهِمْ خَاشِعُونَ»</span>.
                     </p>
                   </div>
                 </div>
 
-                <div className={`p-6 rounded-3xl bg-black/50 border border-white/5 shadow-xl`}>
-                  <h4 className="text-xs font-bold text-emerald-400 mb-2">💡 نصيحة نبوية للخشوع</h4>
-                  <p className="text-xs opacity-80 leading-relaxed font-light">
-                    عن أبي أيوب قال: جاء رجل إلى النبي ﷺ فقال: عظني وأوجز، فقال ﷺ: <span className="text-amber-500 font-semibold">«إذا قمتَ في صلاتِكَ فصَلِّ صلاةَ مُودِّعٍ»</span>.
-                    تخيل دائماً أن هذه الصلاة هي آخر عمل تقوم به في الدنيا قبل الرحيل، كيف ستصليها?
+                <div className="bento-pastel-mint p-6 rounded-[24px] border border-border">
+                  <h4 className="text-xs font-black text-emerald-700 dark:text-emerald-300 mb-2">💡 نصيحة نبوية للخشوع</h4>
+                  <p className="text-xs text-foreground/85 leading-relaxed">
+                    عن أبي أيوب قال: جاء رجل إلى النبي ﷺ فقال: عظني وأوجز، فقال ﷺ: <span className="text-primary font-bold">«إذا قمتَ في صلاتِكَ فصَلِّ صلاةَ مُودِّعٍ»</span>.
+                    تخيل دائماً أن هذه الصلاة هي آخر عمل تقوم به في الدنيا قبل الرحيل، كيف ستصليها؟
                   </p>
                 </div>
 
@@ -2333,15 +2299,15 @@ export default function PrayerPage() {
 
           {/* 3. ADHKAR & TASBIH TAB */}
           {activeTab === "adhkar" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Main clicker card */}
               <div className="lg:col-span-2 flex flex-col gap-6">
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300 flex flex-col items-center justify-between min-h-[480px]`}>
+                <div className="bento-card p-6 rounded-[26px] flex flex-col items-center justify-between min-h-[480px]">
                   {/* Card Header & Category Selector */}
-                  <div className="w-full flex flex-col gap-4 border-b border-white/5 pb-4">
+                  <div className="w-full flex flex-col gap-4 border-b border-border pb-4">
                     <div className="flex items-center justify-between text-right">
-                      <h3 className="text-sm font-bold flex items-center gap-2">
-                        <Volume2 className="w-4 h-4 text-emerald-400" />
+                      <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+                        <Volume2 className="w-4 h-4 text-primary" />
                         <span>سلسلة الأذكار والمسبحة اليومية</span>
                       </h3>
                       <button
@@ -2349,10 +2315,10 @@ export default function PrayerPage() {
                           setSoundEnabled(!soundEnabled);
                           triggerToast(soundEnabled ? "تم كتم الصوت" : "تم تفعيل الصوت");
                         }}
-                        className={`p-1.5 rounded-lg border text-[10px] font-bold transition flex items-center gap-1 cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-full border text-[11px] font-bold transition flex items-center gap-1 cursor-pointer ${
                           soundEnabled
-                            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20"
-                            : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/10"
+                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400"
+                            : "bg-muted border-border text-muted-foreground"
                         }`}
                       >
                         {soundEnabled ? "🔊 الصوت مفعل" : "🔇 الصوت مكتوم"}
@@ -2360,7 +2326,7 @@ export default function PrayerPage() {
                     </div>
 
                     {/* Sub-categories selector */}
-                    <div className="grid grid-cols-4 gap-1.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {Object.entries(ADHKAR_CATEGORIES).map(([catId, cat]) => (
                         <button
                           key={catId}
@@ -2370,14 +2336,14 @@ export default function PrayerPage() {
                             setDhikrCount(0);
                             triggerToast(`تم اختيار: ${cat.label}`);
                           }}
-                          className={`py-2 rounded-xl text-[10px] font-bold text-center transition cursor-pointer border ${
+                          className={`py-2.5 px-2 rounded-2xl text-[11px] font-bold text-center transition cursor-pointer border ${
                             adhkarCategory === catId
-                              ? `${theme.primaryButton} scale-[1.01] shadow border-transparent`
-                              : "bg-black/30 border-white/5 text-slate-300 hover:bg-black/50"
+                              ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                              : "bg-muted/40 border-border text-foreground hover:bg-muted"
                           }`}
                         >
-                          <span className="block text-xs">{cat.icon}</span>
-                          <span className="block text-[8px] sm:text-[9px] mt-0.5">{cat.label}</span>
+                          <span className="block text-sm">{cat.icon}</span>
+                          <span className="block text-[10px] mt-0.5">{cat.label}</span>
                         </button>
                       ))}
                     </div>
@@ -2387,13 +2353,13 @@ export default function PrayerPage() {
                   {activeDhikrIdx < activeAdhkarList.length ? (
                     <div className="flex flex-col items-center justify-center text-center my-6 gap-6 w-full max-w-md">
                       <div className="flex flex-col gap-2">
-                        <span className="text-[9px] opacity-50 uppercase tracking-widest block font-bold">
+                        <span className="text-[10px] text-muted-foreground uppercase tracking-widest block font-bold tabular-nums">
                           الذكر {activeDhikrIdx + 1} من {activeAdhkarList.length}
                         </span>
-                        <h4 className="text-base md:text-lg font-black text-slate-100 leading-relaxed px-4 min-h-[64px] flex items-center justify-center font-serif">
+                        <h4 className="text-base md:text-lg font-black text-foreground leading-relaxed px-4 min-h-[64px] flex items-center justify-center font-serif">
                           {activeAdhkarList[activeDhikrIdx].text}
                         </h4>
-                        <p className="text-xs opacity-75 leading-relaxed font-light min-h-[32px]">
+                        <p className="text-xs text-muted-foreground leading-relaxed min-h-[32px]">
                           {activeAdhkarList[activeDhikrIdx].description}
                         </p>
                       </div>
@@ -2404,14 +2370,14 @@ export default function PrayerPage() {
                           const target = activeAdhkarList[activeDhikrIdx].count;
                           const nextCount = dhikrCount + 1;
                           if (nextCount >= target) {
-                            if (soundEnabled) playSound(523, "sine", 0.35); // warm bell success sound
+                            if (soundEnabled) playSound(523, "sine", 0.35);
                             if (activeDhikrIdx + 1 < activeAdhkarList.length) {
                               setDhikrCount(0);
                               setActiveDhikrIdx(activeDhikrIdx + 1);
                               triggerToast(`تم إكمال الذكر: ${activeAdhkarList[activeDhikrIdx].text}`);
                             } else {
                               setDhikrCount(0);
-                              setActiveDhikrIdx(activeAdhkarList.length); // mark complete
+                              setActiveDhikrIdx(activeAdhkarList.length);
                               
                               if (adhkarCategory === "post_prayer") {
                                 const newCount = completedAdhkarCount + 1;
@@ -2434,20 +2400,19 @@ export default function PrayerPage() {
                               triggerToast(`تقبل الله طاعتكم! لقد أكملت ${ADHKAR_CATEGORIES[adhkarCategory].label} بنجاح وتم تحصيل الوسام الخاص.`);
                             }
                           } else {
-                            if (soundEnabled) playSound(880, "sine", 0.05); // standard click
+                            if (soundEnabled) playSound(880, "sine", 0.05);
                             setDhikrCount(nextCount);
                           }
                         }}
-                        className={`relative w-40 h-40 rounded-full border-4 ${theme.cardBorderClass} bg-black/40 hover:bg-black/60 flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 group focus:outline-none`}
-                        style={{ boxShadow: "0 0 20px rgba(0, 0, 0, 0.4)" }}
+                        className="relative w-40 h-40 rounded-full border-4 border-primary/25 bg-card hover:bg-muted/50 flex items-center justify-center cursor-pointer transition-all duration-200 active:scale-95 group focus:outline-none shadow-md"
                       >
-                        {/* Circular progress SVG */}
                         <svg className="absolute inset-0 w-full h-full transform -rotate-90">
                           <circle
                             cx="80"
                             cy="80"
                             r="66"
-                            stroke="rgba(255,255,255,0.03)"
+                            stroke="currentColor"
+                            className="text-muted/40"
                             strokeWidth="5"
                             fill="transparent"
                           />
@@ -2455,10 +2420,7 @@ export default function PrayerPage() {
                             cx="80"
                             cy="80"
                             r="66"
-                            stroke={activeTheme === 'emerald' ? '#c5a880' : 
-                                    activeTheme === 'kaaba' ? '#d4af37' : 
-                                    activeTheme === 'indigo' ? '#818cf8' : 
-                                    activeTheme === 'sunrise' ? '#f59e0b' : '#2dd4bf'}
+                            stroke="#1C6B4F"
                             strokeWidth="6"
                             fill="transparent"
                             strokeDasharray={2 * Math.PI * 66}
@@ -2469,17 +2431,17 @@ export default function PrayerPage() {
                         </svg>
                         
                         <div className="z-10 text-center">
-                          <span className="text-3xl font-black block tracking-tighter font-sans">
+                          <span className="text-3xl font-black block tracking-tighter font-sans text-foreground tabular-nums">
                             {dhikrCount}
                           </span>
-                          <span className="text-[10px] opacity-55 block mt-1 font-bold">
+                          <span className="text-[10px] text-muted-foreground block mt-1 font-bold tabular-nums">
                             الهدف: {activeAdhkarList[activeDhikrIdx].count}
                           </span>
                         </div>
                       </button>
 
                       {/* Controls toolbar */}
-                      <div className="flex gap-3 w-full">
+                      <div className="flex gap-2.5 w-full">
                         <button
                           onClick={() => {
                             if (activeDhikrIdx > 0) {
@@ -2488,7 +2450,7 @@ export default function PrayerPage() {
                             }
                           }}
                           disabled={activeDhikrIdx === 0}
-                          className="flex-1 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer text-center text-slate-100"
+                          className="flex-1 py-2 rounded-full bg-muted/50 border border-border text-xs font-bold hover:bg-muted disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer text-center text-foreground"
                         >
                           الذكر السابق
                         </button>
@@ -2497,7 +2459,7 @@ export default function PrayerPage() {
                             setDhikrCount(0);
                             triggerToast("تم تصفير العداد");
                           }}
-                          className="py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold hover:bg-white/10 transition cursor-pointer text-center text-slate-100"
+                          className="py-2 px-4 rounded-full bg-muted/50 border border-border text-xs font-bold hover:bg-muted transition cursor-pointer text-center text-foreground"
                         >
                           تصفير
                         </button>
@@ -2510,7 +2472,7 @@ export default function PrayerPage() {
                               setActiveDhikrIdx(activeAdhkarList.length);
                             }
                           }}
-                          className="flex-1 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold hover:bg-white/10 transition cursor-pointer text-center text-slate-100"
+                          className="flex-1 py-2 rounded-full bg-muted/50 border border-border text-xs font-bold hover:bg-muted transition cursor-pointer text-center text-foreground"
                         >
                           تخطي
                         </button>
@@ -2518,12 +2480,12 @@ export default function PrayerPage() {
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center text-center my-12 gap-5">
-                      <div className="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl">
+                      <div className="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-3xl">
                         ✨
                       </div>
                       <div>
-                        <h4 className="text-base font-black text-slate-100 mb-1">تقبل الله طاعاتكم!</h4>
-                        <p className="text-xs opacity-75 max-w-sm font-light">
+                        <h4 className="text-base font-black text-foreground mb-1">تقبل الله طاعاتكم!</h4>
+                        <p className="text-xs text-muted-foreground max-w-sm">
                           لقد أكملت جميع {ADHKAR_CATEGORIES[adhkarCategory].label} بنجاح. نسأل الله أن يكتب لك الأجر ويملأ قلبك بالطمأنينة والهدوء.
                         </p>
                       </div>
@@ -2532,7 +2494,7 @@ export default function PrayerPage() {
                           setActiveDhikrIdx(0);
                           setDhikrCount(0);
                         }}
-                        className={`px-6 py-2.5 rounded-xl font-bold text-xs cursor-pointer transition ${theme.primaryButton}`}
+                        className="px-6 py-2.5 rounded-full font-black text-xs cursor-pointer transition bg-primary text-primary-foreground hover:bg-primary/90"
                       >
                         البدء من جديد
                       </button>
@@ -2543,8 +2505,8 @@ export default function PrayerPage() {
 
               {/* Sidebar Checklist */}
               <div className="flex flex-col gap-6">
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300 flex flex-col gap-4 shadow-xl`}>
-                  <h4 className="text-sm font-bold border-b border-white/5 pb-2">قائمة الأذكار الجارية</h4>
+                <div className="bento-card p-6 rounded-[24px] flex flex-col gap-4">
+                  <h4 className="text-sm font-black text-foreground border-b border-border pb-2.5">قائمة الأذكار الجارية</h4>
                   <div className="flex flex-col gap-2 max-h-[380px] overflow-y-auto pr-1">
                     {activeAdhkarList.map((d, idx) => (
                       <button
@@ -2553,22 +2515,22 @@ export default function PrayerPage() {
                           setActiveDhikrIdx(idx);
                           setDhikrCount(0);
                         }}
-                        className={`flex items-start gap-2.5 text-right p-2.5 rounded-xl border transition-all ${
+                        className={`flex items-start gap-2.5 text-right p-3 rounded-2xl border transition-all ${
                           idx === activeDhikrIdx
-                            ? "bg-white/5 border-amber-505/30 text-slate-100 font-semibold"
+                            ? "bg-primary/10 border-primary/35 text-foreground font-bold"
                             : idx < activeDhikrIdx
-                            ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-300 opacity-60"
-                            : "bg-black/10 border-transparent text-slate-400 hover:bg-black/20"
+                            ? "bg-emerald-500/8 border-emerald-500/20 text-emerald-700 dark:text-emerald-300 opacity-75"
+                            : "bg-muted/30 border-border text-muted-foreground hover:bg-muted/60"
                         }`}
                       >
                         <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border text-[9px] mt-0.5 ${
-                          idx < activeDhikrIdx ? "bg-emerald-500 border-emerald-400 text-black font-black" : "border-white/10"
+                          idx < activeDhikrIdx ? "bg-emerald-500 border-emerald-500 text-white font-black" : "border-border"
                         }`}>
                           {idx < activeDhikrIdx ? "✓" : idx + 1}
                         </div>
                         <div className="flex flex-col gap-0.5 font-sans">
                           <span className="text-xs leading-snug line-clamp-1">{d.text}</span>
-                          <span className="text-[9px] opacity-60">الهدف: {d.count} {d.count > 10 ? 'مرة' : 'مرات'}</span>
+                          <span className="text-[10px] text-muted-foreground">الهدف: {d.count} {d.count > 10 ? 'مرة' : 'مرات'}</span>
                         </div>
                       </button>
                     ))}
@@ -2584,15 +2546,15 @@ export default function PrayerPage() {
               
               {/* Category Pill Filters */}
               <div className="lg:col-span-1 flex flex-col gap-2">
-                <span className="text-[10px] opacity-50 uppercase tracking-widest font-black block mb-1 font-sans">تصنيف الأدعية:</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-black block mb-1 font-sans">تصنيف الأدعية:</span>
                 {DUAS_DATABASE.map((cat) => (
                   <button
                     key={cat.category}
                     onClick={() => setDuaCategoryFilter(cat.category)}
                     className={`px-4 py-3 rounded-2xl text-xs font-bold text-right transition-all border cursor-pointer ${
                       duaCategoryFilter === cat.category
-                        ? `${theme.primaryButton} shadow-md scale-[1.02]`
-                        : "bg-black/30 border-white/5 text-slate-300 hover:bg-black/50 hover:border-white/10"
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                        : "bg-card border-border text-foreground hover:bg-muted/50"
                     }`}
                   >
                     {cat.category === "الاستفتاح" ? "🌅 دعاء الاستفتاح" :
@@ -2611,25 +2573,25 @@ export default function PrayerPage() {
                   return (
                     <div
                       key={dua.id}
-                      className={`p-5 rounded-3xl ${theme.cardBgClass} border transition-all duration-305 flex flex-col gap-4`}
+                      className="bento-card p-5 rounded-[24px] flex flex-col gap-4"
                     >
                       {/* Title & Actions */}
-                      <div className="flex justify-between items-start gap-4 border-b border-white/5 pb-2">
-                        <h4 className="text-sm font-bold text-slate-100">{dua.title}</h4>
+                      <div className="flex justify-between items-start gap-4 border-b border-border pb-2.5">
+                        <h4 className="text-sm font-black text-foreground">{dua.title}</h4>
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleCopyDua(dua.text, dua.id)}
-                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-350 hover:text-white transition cursor-pointer"
+                            className="p-1.5 rounded-full bg-muted/50 hover:bg-muted border border-border text-muted-foreground hover:text-foreground transition cursor-pointer"
                             title="نسخ النص"
                           >
-                            {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                            {isCopied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                           </button>
                           <button
                             onClick={() => toggleDuaExpand(dua.id)}
-                            className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold transition cursor-pointer ${
+                            className={`px-3 py-1 rounded-full border text-[10px] font-bold transition cursor-pointer ${
                               isExpanded 
-                                ? "bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
-                                : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/10"
+                                ? "bg-primary/15 border-primary/30 text-primary"
+                                : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
                             }`}
                           >
                             {isExpanded ? "إخفاء المعنى" : "فهم المعنى لتدبر الخشوع"}
@@ -2638,25 +2600,25 @@ export default function PrayerPage() {
                       </div>
 
                       {/* Large Arabic text */}
-                      <p className="text-lg md:text-xl font-bold leading-loose text-center text-slate-100 px-4 select-all font-serif py-2">
+                      <p className="text-lg md:text-xl font-bold leading-loose text-center text-foreground px-4 select-all font-serif py-2">
                         {dua.text}
                       </p>
 
                       {/* Details */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] opacity-60">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                         <span>المصدر: {dua.source}</span>
                       </div>
 
                       {/* Expanded insights */}
                       {isExpanded && (
-                        <div className="bg-amber-500/5 border border-amber-500/10 p-4 rounded-2xl flex flex-col gap-2.5 animate-in fade-in duration-200">
+                        <div className="bg-muted/35 border border-border p-4 rounded-2xl flex flex-col gap-2.5 animate-in fade-in duration-200">
                           <div className="flex flex-col gap-1 text-right">
-                            <span className="text-[10px] text-amber-400 font-bold">📖 المعنى اللفظي والترجمة:</span>
-                            <p className="text-xs opacity-90 leading-relaxed font-light">{dua.translation}</p>
+                            <span className="text-[11px] text-primary font-bold">📖 المعنى اللفظي والترجمة:</span>
+                            <p className="text-xs text-foreground/85 leading-relaxed">{dua.translation}</p>
                           </div>
-                          <div className="flex flex-col gap-1 border-t border-white/5 pt-2 text-right">
-                            <span className="text-[10px] text-emerald-400 font-bold">✨ أثر الدعاء في تحقيق الخشوع:</span>
-                            <p className="text-xs opacity-90 leading-relaxed font-light">{dua.benefit}</p>
+                          <div className="flex flex-col gap-1 border-t border-border pt-2 text-right">
+                            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">✨ أثر الدعاء في تحقيق الخشوع:</span>
+                            <p className="text-xs text-foreground/85 leading-relaxed">{dua.benefit}</p>
                           </div>
                         </div>
                       )}
@@ -2670,7 +2632,7 @@ export default function PrayerPage() {
 
           {/* 5. VIDEOS LIBRARY TAB */}
           {activeTab === "videos" && (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-7">
               
               {/* Category Filter Toolbar & Add Video Button */}
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -2679,10 +2641,10 @@ export default function PrayerPage() {
                     <button
                       key={cat}
                       onClick={() => setVideoCategoryFilter(cat)}
-                      className={`px-4 py-2 rounded-2xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap border ${
                         videoCategoryFilter === cat
-                          ? `${theme.primaryButton} font-bold scale-[1.03] shadow-md`
-                          : "bg-black/40 border border-white/5 text-slate-300 hover:border-white/10"
+                          ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                          : "bg-card border-border text-foreground hover:bg-muted/50"
                       }`}
                     >
                       {cat}
@@ -2692,7 +2654,7 @@ export default function PrayerPage() {
 
                 <button
                   onClick={() => setIsAddModalOpen(true)}
-                  className={`flex items-center gap-1.5 ${theme.primaryButton} text-xs font-bold px-4 py-2.5 rounded-2xl transition cursor-pointer shadow-lg`}
+                  className="flex items-center gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-black px-5 py-2.5 rounded-full transition cursor-pointer shadow-sm"
                 >
                   <Plus className="w-4 h-4 stroke-[3px]" />
                   إضافة فيديو جديد
@@ -2705,58 +2667,56 @@ export default function PrayerPage() {
                   <div
                     key={vid.id}
                     onClick={() => handleVideoClick(vid)}
-                    className={`rounded-3xl ${theme.cardBgClass} border p-5 flex flex-col justify-between gap-4 cursor-pointer group transition-all duration-300 hover:-translate-y-1 shadow-lg`}
+                    className="bento-card rounded-[24px] p-5 flex flex-col justify-between gap-4 cursor-pointer group transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35"
                   >
                     <div className="flex flex-col gap-3 text-right">
                       {/* Video Thumbnail Box Mock */}
-                      <div className="relative aspect-video rounded-2xl bg-black/60 border border-white/5 overflow-hidden flex items-center justify-center group-hover:border-white/10 transition">
-                        <div className="absolute inset-0 bg-gradient-to-tr from-black/80 via-black/40 to-transparent z-10" />
-                        
-                        <div className={`absolute inset-0 opacity-20 bg-gradient-to-tr from-amber-500/30 to-violet-500/30`} />
+                      <div className="relative aspect-video rounded-2xl bg-[#0D2E22] border border-border overflow-hidden flex items-center justify-center transition">
+                        <div className="absolute inset-0 bg-gradient-to-tr from-black/70 via-black/30 to-transparent z-10" />
 
                         {/* Play button overlay */}
-                        <div className="z-20 h-12 w-12 rounded-full bg-white/10 group-hover:bg-white/20 text-white flex items-center justify-center backdrop-blur transition-all duration-300 group-hover:scale-110 border border-white/20">
+                        <div className="z-20 h-12 w-12 rounded-full bg-[#BFEF45] text-[#0D2E22] flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110">
                           <Play className="w-5 h-5 fill-current ml-0.5" />
                         </div>
 
                         {/* Duration label */}
-                        <span className="absolute bottom-2.5 left-2.5 z-20 text-[9px] font-bold bg-black/70 px-2 py-0.5 rounded border border-white/10 text-white flex items-center gap-1">
+                        <span className="absolute bottom-2.5 left-2.5 z-20 text-[10px] font-bold bg-black/70 px-2.5 py-0.5 rounded-full border border-white/15 text-white flex items-center gap-1 tabular-nums">
                           <Clock className="w-2.5 h-2.5" />
                           {vid.duration}
                         </span>
 
                         {/* Category tag */}
-                        <span className="absolute top-2.5 right-2.5 z-20 text-[8px] font-bold bg-white/10 backdrop-blur px-2 py-0.5 rounded border border-white/15 text-white">
+                        <span className="absolute top-2.5 right-2.5 z-20 text-[9px] font-bold bg-white/15 backdrop-blur px-2.5 py-0.5 rounded-full border border-white/15 text-white">
                           {vid.category}
                         </span>
                       </div>
 
                       {/* Video Title and Lecturer */}
                       <div>
-                        <h4 className="font-bold text-sm text-slate-100 leading-snug group-hover:text-amber-400 transition-colors duration-300 line-clamp-2">
+                        <h4 className="font-black text-sm text-foreground leading-snug group-hover:text-primary transition-colors duration-300 line-clamp-2">
                           {vid.title}
                         </h4>
-                        <span className={`text-[11px] font-medium block mt-1 ${theme.accentClass}`}>
+                        <span className="text-[11px] font-bold block mt-1 text-primary">
                           بصوت: {vid.lecturer}
                         </span>
                       </div>
 
                       {/* Video Description */}
-                      <p className="text-xs opacity-70 leading-relaxed font-light line-clamp-2">
+                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                         {vid.description}
                       </p>
                     </div>
 
                     {/* Delete button */}
-                    <div className="flex items-center justify-between border-t border-white/5 pt-3 mt-1">
-                      <span className="text-[10px] opacity-55">منصة وقفة التعليمية</span>
+                    <div className="flex items-center justify-between border-t border-border pt-3 mt-1">
+                      <span className="text-[10px] text-muted-foreground font-semibold">منصة وقفة التعليمية</span>
                       {!vid.isDefault && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDeleteVideo(vid.id, e);
                           }}
-                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500 hover:text-white border border-red-500/15 text-red-400 transition cursor-pointer"
+                          className="p-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 dark:text-rose-400 transition cursor-pointer"
                           title="حذف هذا الفيديو"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -2772,41 +2732,41 @@ export default function PrayerPage() {
 
           {/* 6. TRACKER & LOGGER TAB */}
           {activeTab === "tracker" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               
               {/* Daily logger panel */}
               <div className="lg:col-span-2 flex flex-col gap-6">
                 
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300`}>
+                <div className="bento-card p-6 rounded-[26px]">
                   
                   {/* Faraid / Sunan / Badges SubTabs Selector */}
-                  <div className="flex flex-wrap gap-2 border-b border-white/5 pb-4 mb-4">
+                  <div className="flex flex-wrap gap-2 border-b border-border pb-4 mb-4">
                     <button
                       onClick={() => setTrackerSubTab("faraid")}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         trackerSubTab === "faraid"
-                          ? `${theme.primaryButton} scale-[1.02] shadow-md`
-                          : "bg-black/30 border border-white/10 text-slate-300 hover:bg-black/50"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted/40 border border-border text-foreground hover:bg-muted"
                       }`}
                     >
                       🕌 الصلوات المفروضة
                     </button>
                     <button
                       onClick={() => setTrackerSubTab("sunan")}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         trackerSubTab === "sunan"
-                          ? `${theme.primaryButton} scale-[1.02] shadow-md`
-                          : "bg-black/30 border border-white/10 text-slate-300 hover:bg-black/50"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted/40 border border-border text-foreground hover:bg-muted"
                       }`}
                     >
                       ✨ السنن والنوافل
                     </button>
                     <button
                       onClick={() => setTrackerSubTab("badges")}
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                         trackerSubTab === "badges"
-                          ? `${theme.primaryButton} scale-[1.02] shadow-md`
-                          : "bg-black/30 border border-white/10 text-slate-300 hover:bg-black/50"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "bg-muted/40 border border-border text-foreground hover:bg-muted"
                       }`}
                     >
                       🏆 الأوسمة الإيمانية
@@ -2815,7 +2775,7 @@ export default function PrayerPage() {
 
                   {/* FARAID PANEL */}
                   {trackerSubTab === "faraid" && (
-                    <div className="flex flex-col gap-4 animate-in fade-in duration-200">
+                    <div className="flex flex-col gap-3.5 animate-in fade-in duration-200">
                       {[
                         { name: "Fajr", label: "صلاة الفجر" },
                         { name: "Dhuhr", label: "صلاة الظهر" },
@@ -2827,10 +2787,10 @@ export default function PrayerPage() {
                         return (
                           <div
                             key={p.name}
-                            className={`p-4 rounded-2xl border transition-all duration-300 ${
+                            className={`p-4 rounded-2xl border transition-all duration-200 ${
                               logged.done 
-                                ? "bg-black/35 border-white/10 shadow-inner" 
-                                : "bg-black/15 border-white/5 opacity-55 hover:opacity-85"
+                                ? "bg-emerald-500/8 border-emerald-500/30" 
+                                : "bg-muted/30 border-border opacity-80 hover:opacity-100"
                             }`}
                           >
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -2840,30 +2800,30 @@ export default function PrayerPage() {
                                   onClick={() => handleTogglePrayerLog(p.name)}
                                   className={`w-7 h-7 rounded-xl border flex items-center justify-center transition cursor-pointer ${
                                     logged.done 
-                                      ? "bg-emerald-500 border-emerald-400 text-slate-950" 
-                                      : "border-white/20 hover:border-white/40"
+                                      ? "bg-emerald-500 border-emerald-500 text-white" 
+                                      : "border-border hover:border-primary"
                                   }`}
                                 >
                                   {logged.done && <Check className="w-4 h-4 stroke-[3px]" />}
                                 </button>
-                                <span className="text-sm font-bold text-slate-100">{p.label}</span>
+                                <span className="text-sm font-black text-foreground">{p.label}</span>
                               </div>
 
                               {/* Slider control for Focus level */}
                               {logged.done && (
                                 <div className="flex-1 max-w-md flex items-center gap-4">
-                                  <span className="text-[10px] opacity-70 whitespace-nowrap">مؤشر الخشوع:</span>
+                                  <span className="text-[11px] text-muted-foreground font-bold whitespace-nowrap">مؤشر الخشوع:</span>
                                   <input
                                     type="range"
                                     min="1"
                                     max="10"
                                     value={logged.focus}
                                     onChange={(e) => handleFocusChange(p.name, parseInt(e.target.value))}
-                                    className="w-full accent-amber-500 h-1 bg-white/10 rounded-lg appearance-none cursor-pointer"
+                                    className="w-full accent-primary h-1.5 bg-muted rounded-lg cursor-pointer"
                                   />
-                                  <span className={`text-sm font-extrabold w-6 text-center ${
-                                    logged.focus < 4 ? "text-rose-400" :
-                                    logged.focus <= 7 ? "text-amber-405" : "text-emerald-400"
+                                  <span className={`text-sm font-black w-6 text-center tabular-nums ${
+                                    logged.focus < 4 ? "text-rose-600 dark:text-rose-400" :
+                                    logged.focus <= 7 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"
                                   }`}>
                                     {logged.focus}
                                   </span>
@@ -2879,16 +2839,16 @@ export default function PrayerPage() {
 
                   {/* SUNAN PANEL */}
                   {trackerSubTab === "sunan" && (
-                    <div className="flex flex-col gap-4 animate-in fade-in duration-200">
+                    <div className="flex flex-col gap-3.5 animate-in fade-in duration-200">
                       {SUNAN_ITEMS.map((item) => {
                         const isDone = sunanLogged[item.key] || false;
                         return (
                           <div
                             key={item.key}
-                            className={`p-4 rounded-2xl border transition-all duration-300 ${
+                            className={`p-4 rounded-2xl border transition-all duration-200 ${
                               isDone 
-                                ? "bg-black/35 border-white/10 shadow-inner" 
-                                : "bg-black/15 border-white/5 opacity-55 hover:opacity-85"
+                                ? "bg-emerald-500/8 border-emerald-500/30" 
+                                : "bg-muted/30 border-border opacity-80 hover:opacity-100"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-4">
@@ -2897,18 +2857,18 @@ export default function PrayerPage() {
                                   onClick={() => handleToggleSunanLog(item.key)}
                                   className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 transition cursor-pointer mt-0.5 ${
                                     isDone 
-                                      ? "bg-emerald-500 border-emerald-400 text-slate-950" 
-                                      : "border-white/20 hover:border-white/40"
+                                      ? "bg-emerald-500 border-emerald-500 text-white" 
+                                      : "border-border hover:border-primary"
                                   }`}
                                 >
                                   {isDone && <Check className="w-4 h-4 stroke-[3px]" />}
                                 </button>
                                 <div className="flex flex-col">
-                                  <span className="text-sm font-bold text-slate-100">{item.label}</span>
-                                  <span className="text-[11px] opacity-65 font-light">{item.desc}</span>
+                                  <span className="text-sm font-black text-foreground">{item.label}</span>
+                                  <span className="text-[11px] text-muted-foreground">{item.desc}</span>
                                 </div>
                               </div>
-                              <span className="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/15 font-mono">
+                              <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 font-mono shrink-0 tabular-nums">
                                 {item.rakaat} ركعات
                               </span>
                             </div>
@@ -2923,18 +2883,18 @@ export default function PrayerPage() {
                     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
                       
                       {/* Stats Header */}
-                      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-black/40 border border-white/5 p-4 rounded-2xl text-right">
+                      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-muted/40 border border-border p-4 rounded-2xl text-right">
                         <div className="flex flex-col gap-0.5">
-                          <span className="text-xs font-bold text-slate-100">أوسمتك وشاراتك الروحية المفتوحة</span>
-                          <span className="text-[10px] opacity-60">تفاعل مع أقسام الصفحة المختلفة لفتح المزيد من الأوسمة</span>
+                          <span className="text-xs font-black text-foreground">أوسمتك وشاراتك الروحية المفتوحة</span>
+                          <span className="text-[11px] text-muted-foreground">تفاعل مع أقسام الصفحة المختلفة لفتح المزيد من الأوسمة</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className={`text-xs font-black ${theme.accentClass}`}>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-xs font-black text-primary tabular-nums">
                             {badges.filter(b => b.unlocked).length} من {badges.length} أوسمة
                           </span>
-                          <div className="w-24 bg-white/10 h-2 rounded-full overflow-hidden">
+                          <div className="w-24 bg-muted h-2 rounded-full overflow-hidden">
                             <div 
-                              className="h-full bg-gradient-to-r from-amber-500 to-amber-600 transition-all duration-500" 
+                              className="h-full bg-primary transition-all duration-500 rounded-full" 
                               style={{ width: `${(badges.filter(b => b.unlocked).length / badges.length) * 100}%` }}
                             />
                           </div>
@@ -2948,38 +2908,38 @@ export default function PrayerPage() {
                             key={b.id}
                             className={`p-4 rounded-2xl border flex flex-col items-center text-center gap-3 transition-all duration-300 ${
                               b.unlocked
-                                ? `bg-gradient-to-b from-black/20 to-black/45 border-amber-500/20 shadow-[0_4px_12px_rgba(245,158,11,0.06)]`
-                                : "bg-black/10 border-white/5 opacity-40"
+                                ? "bg-card border-primary/30 shadow-sm"
+                                : "bg-muted/30 border-border opacity-55"
                             }`}
                           >
                             {/* Icon circular frame */}
                             <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl relative ${
                               b.unlocked 
-                                ? `bg-gradient-to-tr ${b.color} text-slate-950 font-black shadow-md shadow-black/30` 
-                                : "bg-white/5 border border-white/10 text-slate-500"
+                                ? `bg-gradient-to-tr ${b.color} text-slate-950 font-black shadow-sm` 
+                                : "bg-muted border border-border text-muted-foreground"
                             }`}>
                               {b.unlocked ? b.icon : "🔒"}
                               {b.unlocked && (
-                                <span className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 bg-emerald-500 border border-black/40 rounded-full flex items-center justify-center text-[7px] font-black text-slate-950">
+                                <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 border border-card rounded-full flex items-center justify-center text-[8px] font-black text-white">
                                   ✓
                                 </span>
                               )}
                             </div>
 
                             <div className="flex flex-col gap-1">
-                              <span className={`text-xs font-bold ${b.unlocked ? "text-slate-100" : "text-slate-400"}`}>
+                              <span className={`text-xs font-black ${b.unlocked ? "text-foreground" : "text-muted-foreground"}`}>
                                 {b.title}
                               </span>
-                              <p className="text-[9px] opacity-75 leading-relaxed font-light px-1 line-clamp-2">
+                              <p className="text-[10px] text-muted-foreground leading-relaxed px-1 line-clamp-2">
                                 {b.desc}
                               </p>
                             </div>
 
                             {/* Status badge */}
-                            <span className={`text-[8px] font-black px-2 py-0.5 rounded border uppercase ${
+                            <span className={`text-[9px] font-black px-2.5 py-0.5 rounded-full border ${
                               b.unlocked 
-                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
-                                : "bg-white/5 text-slate-400 border-white/10"
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20" 
+                                : "bg-muted text-muted-foreground border-border"
                             }`}>
                               {b.unlocked ? "تم الفتح" : "مغلق"}
                             </span>
@@ -2993,38 +2953,35 @@ export default function PrayerPage() {
                 </div>
 
                 {/* 7-DAY HISTORY SVG PROGRESS CHART */}
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300 flex flex-col gap-4`}>
-                  <h3 className="text-sm font-bold flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-amber-500" />
+                <div className="bento-card p-6 rounded-[26px] flex flex-col gap-4">
+                  <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-primary" />
                     <span>مخطط التزام وخشوع صلاة الأسبوع الماضي (آخر 7 أيام)</span>
                   </h3>
                   
-                  <div className="bg-black/40 border border-white/5 rounded-2xl p-4 overflow-hidden">
+                  <div className="bg-muted/30 border border-border rounded-2xl p-4 overflow-hidden">
                     {/* SVG Chart */}
-                    <svg viewBox="0 0 500 160" className="w-full h-auto text-slate-300">
+                    <svg viewBox="0 0 500 160" className="w-full h-auto text-muted-foreground">
                       <defs>
                         <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={activeTheme === 'emerald' ? '#c5a880' : 
-                                                      activeTheme === 'kaaba' ? '#d4af37' : 
-                                                      activeTheme === 'indigo' ? '#818cf8' : 
-                                                      activeTheme === 'sunrise' ? '#f59e0b' : '#2dd4bf'} />
-                          <stop offset="100%" stopColor="transparent" />
+                          <stop offset="0%" stopColor="#1C6B4F" />
+                          <stop offset="100%" stopColor="rgba(28,107,79,0.15)" />
                         </linearGradient>
                         <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
                           <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#d97706" />
+                          <stop offset="100%" stopColor="#BFEF45" />
                         </linearGradient>
                       </defs>
 
                       {/* Grid Lines */}
-                      <line x1="20" y1="30" x2="480" y2="30" stroke="rgba(255,255,255,0.05)" strokeDasharray="3,3" />
-                      <line x1="20" y1="70" x2="480" y2="70" stroke="rgba(255,255,255,0.05)" strokeDasharray="3,3" />
-                      <line x1="20" y1="110" x2="480" y2="110" stroke="rgba(255,255,255,0.05)" strokeDasharray="3,3" />
+                      <line x1="20" y1="30" x2="480" y2="30" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3,3" />
+                      <line x1="20" y1="70" x2="480" y2="70" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3,3" />
+                      <line x1="20" y1="110" x2="480" y2="110" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3,3" />
 
                       {/* Render Bars */}
                       {daysData.map((d, i) => {
                         const x = 30 + i * 65;
-                        const barHeight = (d.doneCount / 5) * 80; // max 80px
+                        const barHeight = (d.doneCount / 5) * 80;
                         return (
                           <g key={d.dateStr}>
                             <rect
@@ -3032,8 +2989,9 @@ export default function PrayerPage() {
                               y={30}
                               width="30"
                               height="80"
-                              rx="5"
-                              fill="rgba(255,255,255,0.02)"
+                              rx="6"
+                              fill="currentColor"
+                              fillOpacity="0.06"
                             />
                             {barHeight > 0 && (
                               <rect
@@ -3041,15 +2999,15 @@ export default function PrayerPage() {
                                 y={110 - barHeight}
                                 width="30"
                                 height={barHeight}
-                                rx="5"
+                                rx="6"
                                 fill="url(#barGrad)"
                                 className="transition-all duration-500"
                               />
                             )}
-                            <text x={x + 15} y={128} fill="currentColor" opacity="0.6" fontSize="9" textAnchor="middle" className="font-semibold font-sans">
+                            <text x={x + 15} y={128} fill="currentColor" fontSize="9" textAnchor="middle" className="font-bold font-sans">
                               {d.dayName}
                             </text>
-                            <text x={x + 15} y={140} fill="currentColor" opacity="0.35" fontSize="8" textAnchor="middle" className="font-black font-mono">
+                            <text x={x + 15} y={140} fill="currentColor" opacity="0.7" fontSize="8" textAnchor="middle" className="font-black font-mono">
                               {d.doneCount}/5
                             </text>
                           </g>
@@ -3062,10 +3020,9 @@ export default function PrayerPage() {
                           d={pathD}
                           fill="none"
                           stroke="url(#lineGrad)"
-                          strokeWidth="2"
+                          strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="drop-shadow-[0_2px_4px_rgba(245,158,11,0.3)]"
                         />
                       )}
                       {focusPoints.map((p, i) => (
@@ -3075,12 +3032,12 @@ export default function PrayerPage() {
                             cy={p.y}
                             r="4"
                             fill="#f59e0b"
-                            stroke="#0b0c10"
+                            stroke="#ffffff"
                             strokeWidth="1.5"
                             className="cursor-pointer hover:scale-125 transition-transform"
                           />
                           {p.val > 0 && (
-                            <text x={p.x} y={p.y - 7} fill="#f59e0b" fontSize="8" fontWeight="bold" textAnchor="middle" className="font-mono">
+                            <text x={p.x} y={p.y - 7} fill="#d97706" fontSize="8" fontWeight="bold" textAnchor="middle" className="font-mono">
                               {p.val}★
                             </text>
                           )}
@@ -3089,32 +3046,32 @@ export default function PrayerPage() {
                     </svg>
                   </div>
                   
-                  <div className="flex justify-between items-center text-[10px] opacity-60 px-2 font-sans">
-                    <span className="flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded bg-amber-500 inline-block" />
-                      الخط البرتقالي: مؤشر الخشوع (10★ ممتازة)
+                  <div className="flex justify-between items-center text-[11px] text-muted-foreground px-2 font-sans">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                      الخط المتصل: مؤشر الخشوع (10★ ممتازة)
                     </span>
-                    <span className="flex items-center gap-1">
-                      <span className={`w-2.5 h-2.5 rounded inline-block`} style={{ backgroundColor: theme.accentClass.includes('text-[') ? '#c5a880' : '#2dd4bf' }} />
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
                       الأعمدة: نسبة الصلوات المفروضة المؤداة
                     </span>
                   </div>
                 </div>
 
                 {/* DETAILED PAST-7-DAYS HISTORY LOG MANAGER */}
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300 flex flex-col gap-4 shadow-lg`}>
-                  <h3 className="text-sm font-bold flex items-center gap-2 border-b border-white/5 pb-2 font-sans">
+                <div className="bento-card p-6 rounded-[26px] flex flex-col gap-4">
+                  <h3 className="text-sm font-black text-foreground flex items-center gap-2 border-b border-border pb-2.5 font-sans">
                     📋 سجل الأداء والتاريخ التفصيلي
                   </h3>
                   
                   {Object.keys(historyLogs).length === 0 ? (
-                    <div className="text-center py-8 opacity-60 text-xs font-sans">
+                    <div className="text-center py-8 text-muted-foreground text-xs font-sans">
                       لا توجد سجلات سابقة مسجلة بعد. سيظهر تاريخ أداؤك هنا فور قيامك بتسجيل الصلوات.
                     </div>
                   ) : (
                     <div className="flex flex-col gap-3.5 max-h-[300px] overflow-y-auto pr-1">
                       {Object.entries(historyLogs)
-                        .sort((a, b) => b[0].localeCompare(a[0])) // show newest first
+                        .sort((a, b) => b[0].localeCompare(a[0]))
                         .map(([dateStr, log]) => {
                           const dateObj = new Date(dateStr);
                           const dayName = dateObj.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'short' });
@@ -3125,15 +3082,15 @@ export default function PrayerPage() {
                             : 0;
 
                           return (
-                            <div key={dateStr} className="p-3.5 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between gap-4 text-right">
+                            <div key={dateStr} className="p-3.5 rounded-2xl bg-muted/35 border border-border flex items-center justify-between gap-4 text-right">
                               <div className="flex flex-col gap-1 font-sans">
-                                <span className="text-xs font-bold text-slate-100">{dayName}</span>
-                                <div className="flex items-center gap-2 font-mono">
-                                  <span className="text-[10px] opacity-60">الفرائض: {donePrayers.length}/5</span>
-                                  <span className="text-[10px] opacity-60">•</span>
-                                  <span className="text-[10px] text-emerald-400">السنن: {doneSunan}</span>
-                                  <span className="text-[10px] opacity-60">•</span>
-                                  <span className="text-[10px] text-amber-400">معدل الخشوع: {avgF}/10★</span>
+                                <span className="text-xs font-black text-foreground">{dayName}</span>
+                                <div className="flex items-center gap-2 font-mono tabular-nums">
+                                  <span className="text-[10px] text-muted-foreground">الفرائض: {donePrayers.length}/5</span>
+                                  <span className="text-[10px] text-muted-foreground">•</span>
+                                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">السنن: {doneSunan}</span>
+                                  <span className="text-[10px] text-muted-foreground">•</span>
+                                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">معدل الخشوع: {avgF}/10★</span>
                                 </div>
                                 
                                 {/* Bullet dots preview */}
@@ -3144,10 +3101,10 @@ export default function PrayerPage() {
                                       <div
                                         key={name}
                                         title={`${name}: ${p.done ? `تم بـ ${p.focus}★` : "لم تؤدَ"}`}
-                                        className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-black ${
+                                        className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-black ${
                                           p.done 
-                                            ? "bg-emerald-500 text-slate-950" 
-                                            : "bg-white/10 text-transparent"
+                                            ? "bg-emerald-500 text-white" 
+                                            : "bg-muted text-transparent"
                                         }`}
                                       >
                                         {p.done ? "✓" : ""}
@@ -3159,7 +3116,7 @@ export default function PrayerPage() {
 
                               <button
                                 onClick={() => handleDeleteHistoryDay(dateStr)}
-                                className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500 hover:text-white border border-red-500/15 text-red-400 transition cursor-pointer"
+                                className="p-2 rounded-full bg-rose-500/10 hover:bg-rose-500 hover:text-white border border-rose-500/20 text-rose-600 dark:text-rose-400 transition cursor-pointer"
                                 title="إزالة سجل هذا اليوم"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -3174,33 +3131,33 @@ export default function PrayerPage() {
               </div>
 
               {/* Evaluation Sidebar */}
-              <div className="flex flex-col gap-6 font-sans">
+              <div className="flex flex-col gap-5 font-sans">
                 
-                <div className={`p-6 rounded-3xl ${theme.cardBgClass} border transition-all duration-300 shadow-xl`}>
-                  <h4 className={`text-base font-bold border-b border-white/5 pb-3 mb-4 flex items-center gap-2 ${theme.accentClass}`}>
+                <div className="bento-card p-6 rounded-[26px]">
+                  <h4 className="text-base font-black text-foreground border-b border-border pb-3 mb-4 flex items-center gap-2">
                     📊 تقييم الطمأنينة العام
                   </h4>
                   
                   <div className="flex flex-col items-center justify-center py-4">
-                    <div className="relative h-28 w-28 rounded-full border-4 border-white/5 flex items-center justify-center bg-black/45 shadow-inner">
+                    <div className="relative h-28 w-28 rounded-full border-4 border-primary/20 flex items-center justify-center bg-muted/40">
                       <div className="text-center font-mono">
-                        <span className={`text-4xl font-black block ${evalResult.color}`}>{averageFocus}</span>
-                        <span className="text-[9px] opacity-55 block uppercase tracking-wider font-bold">معدل الخشوع</span>
+                        <span className={`text-4xl font-black block tabular-nums ${evalResult.color}`}>{averageFocus}</span>
+                        <span className="text-[10px] text-muted-foreground block uppercase tracking-wider font-bold">معدل الخشوع</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="mt-4">
-                    <span className={`text-sm font-bold block mb-1 ${evalResult.color}`}>{evalResult.title}</span>
-                    <p className="text-xs opacity-75 leading-relaxed font-light">
+                    <span className={`text-sm font-black block mb-1 ${evalResult.color}`}>{evalResult.title}</span>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {evalResult.desc}
                     </p>
                   </div>
                 </div>
 
-                <div className={`p-5 rounded-2xl bg-black/40 border border-white/5 flex items-center gap-3`}>
-                  <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
-                  <p className="text-[10px] opacity-75 leading-relaxed font-light">
+                <div className="bento-pastel-amber p-5 rounded-[24px] border border-amber-500/20 flex items-center gap-3">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <p className="text-[11px] text-foreground/85 leading-relaxed">
                     هذا التقييم هو تقييم ذاتي لمساعدتك على ملاحظة حضورك القلبي أثناء اليوم ومجاهدة السرحان، الصلاة مقبولة بمجرد الإتيان بشروطها وأركانها بإذن الله.
                   </p>
                 </div>
@@ -3216,19 +3173,19 @@ export default function PrayerPage() {
 
       {/* ================= ADD VIDEO MODAL ================= */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div 
-            className={`w-full max-w-xl rounded-3xl border ${theme.cardBorderClass} ${theme.cardBgClass} p-6 shadow-2xl animate-in zoom-in-95 duration-200`}
+            className="bento-card w-full max-w-xl rounded-[28px] p-6 shadow-2xl animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4 text-right">
-              <h4 className="font-extrabold text-base flex items-center gap-2">
-                <Tv className={`w-5 h-5 ${theme.accentClass}`} />
+            <div className="flex items-center justify-between border-b border-border pb-3 mb-4 text-right">
+              <h4 className="font-black text-base text-foreground flex items-center gap-2">
+                <Tv className="w-5 h-5 text-primary" />
                 إضافة فيديو إيماني جديد للمكتبة
               </h4>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-white transition cursor-pointer text-xl font-bold"
+                className="text-muted-foreground hover:text-foreground transition cursor-pointer text-xl font-bold"
               >
                 ×
               </button>
@@ -3236,47 +3193,48 @@ export default function PrayerPage() {
 
             <form onSubmit={handleAddVideo} className="flex flex-col gap-4 text-right">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold">عنوان الفيديو *</label>
+                <label className="text-xs font-bold text-foreground">عنوان الفيديو *</label>
                 <input
                   type="text"
                   required
                   placeholder="مثال: الخشوع في الصلاة وعلاجه"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className={`px-3 py-2 rounded-xl text-xs outline-none transition-all ${theme.inputBg}`}
+                  className="px-3.5 py-2.5 rounded-xl text-xs outline-none transition-all bg-muted/40 border border-border text-foreground focus:border-primary"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold">الشيخ / المحاضر</label>
+                <label className="text-xs font-bold text-foreground">الشيخ / المحاضر</label>
                 <input
                   type="text"
                   placeholder="مثال: الشيخ مشاري الخراز"
                   value={newLecturer}
                   onChange={(e) => setNewLecturer(e.target.value)}
-                  className={`px-3 py-2 rounded-xl text-xs outline-none transition-all ${theme.inputBg}`}
+                  className="px-3.5 py-2.5 rounded-xl text-xs outline-none transition-all bg-muted/40 border border-border text-foreground focus:border-primary"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold">رابط الفيديو (YouTube) *</label>
+                <label className="text-xs font-bold text-foreground">رابط الفيديو (YouTube) *</label>
                 <input
                   type="url"
                   required
                   placeholder="مثال: https://www.youtube.com/watch?v=..."
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
-                  className={`px-3 py-2 rounded-xl text-xs outline-none transition-all ${theme.inputBg}`}
+                  className="px-3.5 py-2.5 rounded-xl text-xs outline-none transition-all bg-muted/40 border border-border text-foreground focus:border-primary text-left"
+                  dir="ltr"
                 />
-                <span className="text-[9px] opacity-60">يدعم روابط اليوتيوب العادية والمختصرة وسيقوم بتحويلها للتشغيل المباشر.</span>
+                <span className="text-[10px] text-muted-foreground">يدعم روابط اليوتيوب العادية والمختصرة وسيقوم بتحويلها للتشغيل المباشر.</span>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold">التصنيف</label>
+                <label className="text-xs font-bold text-foreground">التصنيف</label>
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
-                  className={`px-3 py-2 rounded-xl text-xs outline-none transition-all ${theme.inputBg}`}
+                  className="px-3.5 py-2.5 rounded-xl text-xs outline-none transition-all bg-muted/40 border border-border text-foreground focus:border-primary"
                 >
                   <option value="الخشوع والتلذذ">الخشوع والتلذذ</option>
                   <option value="علاج السرحان">علاج السرحان</option>
@@ -3286,27 +3244,27 @@ export default function PrayerPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold">وصف للفيديو</label>
+                <label className="text-xs font-bold text-foreground">وصف للفيديو</label>
                 <textarea
                   placeholder="اكتب نبذة مختصرة عن الدروس المستفادة..."
                   rows={3}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
-                  className={`px-3 py-2 rounded-xl text-xs outline-none transition-all resize-none ${theme.inputBg}`}
+                  className="px-3.5 py-2.5 rounded-xl text-xs outline-none transition-all resize-none bg-muted/40 border border-border text-foreground focus:border-primary"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 mt-4 border-t border-white/5 pt-4">
+              <div className="flex justify-end gap-3 mt-4 border-t border-border pt-4">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-white/10 hover:bg-white/5 text-xs font-semibold transition cursor-pointer"
+                  className="px-5 py-2 rounded-full border border-border hover:bg-muted text-xs font-bold transition cursor-pointer text-foreground"
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
-                  className={`px-5 py-2 rounded-xl font-bold text-xs transition cursor-pointer ${theme.primaryButton}`}
+                  className="px-6 py-2 rounded-full font-black text-xs transition cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   إضافة الفيديو للمكتبة
                 </button>
@@ -3319,11 +3277,11 @@ export default function PrayerPage() {
       {/* ================= PLAY VIDEO OVERLAY MODAL ================= */}
       {selectedVideo && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200"
           onClick={() => setSelectedVideo(null)}
         >
           <div 
-            className={`w-full max-w-3xl rounded-3xl border ${theme.cardBorderClass} ${theme.cardBgClass} overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200`}
+            className="bento-card w-full max-w-3xl rounded-[28px] overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-video bg-black">
@@ -3341,21 +3299,21 @@ export default function PrayerPage() {
             <div className="p-6 text-right">
               <div className="flex justify-between items-start gap-4 mb-2">
                 <div>
-                  <h3 className="font-extrabold text-base md:text-lg text-slate-100 leading-snug">
+                  <h3 className="font-black text-base md:text-lg text-foreground leading-snug">
                     {selectedVideo.title}
                   </h3>
-                  <span className={`text-xs block mt-1 ${theme.accentClass}`}>
+                  <span className="text-xs font-bold block mt-1 text-primary">
                     بصوت: {selectedVideo.lecturer} • تصنيف: {selectedVideo.category}
                   </span>
                 </div>
                 <button
                   onClick={() => setSelectedVideo(null)}
-                  className="px-3 py-1 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-bold transition cursor-pointer text-slate-105"
+                  className="px-4 py-1.5 bg-muted hover:bg-muted/80 rounded-full text-xs font-bold transition cursor-pointer text-foreground"
                 >
                   إغلاق
                 </button>
               </div>
-              <p className="text-xs opacity-75 leading-relaxed font-light mt-3 border-t border-white/5 pt-3">
+              <p className="text-xs text-muted-foreground leading-relaxed mt-3 border-t border-border pt-3">
                 {selectedVideo.description}
               </p>
             </div>
@@ -3365,8 +3323,8 @@ export default function PrayerPage() {
 
       {/* ================= FLOATING TOAST NOTIFICATION ================= */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-amber-500/20 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 animate-in slide-in-from-bottom duration-300 text-xs font-bold text-amber-400 font-sans">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-50 bento-card px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 animate-in slide-in-from-bottom duration-300 text-xs font-bold text-foreground font-sans">
+          <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

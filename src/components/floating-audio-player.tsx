@@ -478,14 +478,14 @@ export function FloatingAudioPlayer() {
         aria-label="مشغل الصوت للمحاضرة"
         dir="rtl"
         className={cn(
-          'fixed right-4 md:right-8 z-50 w-[min(23rem,calc(100vw-2rem))] rounded-2xl border border-border/85 bg-card/95 text-card-foreground backdrop-blur-xl shadow-2xl transition-all duration-300',
+          'fixed right-4 md:right-8 z-50 w-[min(23rem,calc(100vw-2rem))] rounded-[24px] border border-border bg-card/95 text-card-foreground backdrop-blur-xl shadow-2xl transition-all duration-300',
           'bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.75rem))] md:bottom-6',
           isExpanded && 'scale-95 opacity-0 pointer-events-none'
         )}
       >
         <div className="flex flex-col p-3.5 gap-3">
           <div className="flex items-center gap-3">
-            <div className="relative h-12 w-12 rounded-xl overflow-hidden border border-border bg-muted shrink-0">
+            <div className="relative h-12 w-12 rounded-2xl overflow-hidden border border-border bg-muted shrink-0">
               {artworkUrl ? (
                 <img
                   src={artworkUrl}

@@ -381,21 +381,21 @@ export default function RadioPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-2xl text-foreground flex flex-col items-center justify-between p-6 sm:p-12 overflow-hidden select-none"
+            className="fixed inset-0 z-[100] bg-[#0B261C]/98 backdrop-blur-2xl text-white flex flex-col items-center justify-between p-6 sm:p-12 overflow-hidden select-none"
           >
             <div className="w-full max-w-5xl flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-                <span className="text-sm font-bold text-primary">وضع السكينة والاسترخاء</span>
+              <div className="bento-lime-pill flex items-center gap-2 px-3.5 py-1 text-xs font-black">
+                <div className="w-2 h-2 rounded-full bg-current animate-ping" />
+                <span>وضع السكينة والاسترخاء</span>
               </div>
 
-              <span className="text-xl sm:text-2xl font-mono font-bold text-white/85">{zenTime}</span>
+              <span className="text-xl sm:text-2xl font-mono font-bold text-white/90 tabular-nums">{zenTime}</span>
 
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsZenMode(false)}
-                className="rounded-2xl border-white/15 bg-white/5 hover:bg-white/15 text-white gap-2 cursor-pointer"
+                className="rounded-full border-white/15 bg-white/10 hover:bg-white/20 text-white gap-2 cursor-pointer px-4"
               >
                 <Minimize2 className="w-4 h-4" />
                 <span>إغلاق</span>
@@ -403,7 +403,7 @@ export default function RadioPage() {
             </div>
 
             <div className="flex flex-col items-center text-center space-y-7 max-w-2xl my-auto">
-              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/40 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl shadow-primary/20 overflow-hidden">
+              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white/10 border-2 border-[#BFEF45]/40 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl overflow-hidden">
                 {renderStationIcon(currentStation?.icon)}
               </div>
 
@@ -411,15 +411,15 @@ export default function RadioPage() {
                 <h2 className="text-3xl sm:text-5xl font-black font-headline text-white tracking-tight">
                   {currentStation?.name || 'إذاعة القرآن الكريم'}
                 </h2>
-                <p className="text-base sm:text-lg text-primary/90 font-medium">
+                <p className="text-base sm:text-lg text-[#BFEF45] font-bold">
                   {currentStation?.subtitle || 'بث مباشر متواصل 24/7'}
                 </p>
-                <p className="text-sm sm:text-base text-white/60 pt-2 font-quran">
+                <p className="text-sm sm:text-base text-white/70 pt-2 font-quran">
                   ﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾
                 </p>
               </div>
 
-              <div className="w-full max-w-md h-24 rounded-3xl bg-black/50 border border-white/10 p-3 overflow-hidden flex items-center justify-center backdrop-blur-md">
+              <div className="w-full max-w-md h-24 rounded-3xl bg-black/35 border border-white/15 p-3 overflow-hidden flex items-center justify-center backdrop-blur-md">
                 <canvas ref={isZenMode ? canvasRef : null} className="w-full h-full" />
               </div>
 
@@ -428,7 +428,7 @@ export default function RadioPage() {
                   size="icon"
                   variant="outline"
                   onClick={() => handlePrevStation(filteredStations)}
-                  className="rounded-full w-12 h-12 border-white/15 text-white/80 hover:text-white bg-white/5 cursor-pointer"
+                  className="rounded-full w-12 h-12 border-white/20 text-white/85 hover:text-white bg-white/10 cursor-pointer"
                   aria-label="الإذاعة السابقة"
                 >
                   <SkipBack className="w-5 h-5" />
@@ -436,7 +436,7 @@ export default function RadioPage() {
 
                 <Button
                   onClick={handleToggleRadio}
-                  className="rounded-full w-20 h-20 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl shadow-primary/30 scale-105 transition-transform cursor-pointer"
+                  className="rounded-full w-20 h-20 bg-[#BFEF45] hover:bg-[#d3f770] text-[#0D2E22] shadow-xl scale-105 transition-transform cursor-pointer"
                   aria-label={isPlayingRadio ? 'إيقاف' : 'تشغيل'}
                 >
                   {isRadioBuffering ? (
@@ -452,7 +452,7 @@ export default function RadioPage() {
                   size="icon"
                   variant="outline"
                   onClick={() => handleNextStation(filteredStations)}
-                  className="rounded-full w-12 h-12 border-white/15 text-white/80 hover:text-white bg-white/5 cursor-pointer"
+                  className="rounded-full w-12 h-12 border-white/20 text-white/85 hover:text-white bg-white/10 cursor-pointer"
                   aria-label="الإذاعة التالية"
                 >
                   <SkipForward className="w-5 h-5" />
@@ -468,10 +468,10 @@ export default function RadioPage() {
                   variant="outline"
                   onClick={() => toggleAmbient(sound.id)}
                   className={cn(
-                    "rounded-xl text-xs gap-1.5 transition-all cursor-pointer",
+                    "rounded-full text-xs gap-1.5 transition-all cursor-pointer",
                     activeAmbient === sound.id
-                      ? "bg-primary/20 border-primary/50 text-primary font-bold"
-                      : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
+                      ? "bg-[#BFEF45] border-[#BFEF45] text-[#0D2E22] font-black"
+                      : "bg-white/10 border-white/15 text-white/80 hover:bg-white/20"
                   )}
                 >
                   <span>{sound.icon}</span>
@@ -483,21 +483,21 @@ export default function RadioPage() {
         )}
       </AnimatePresence>
 
-      {/* ── Compact Studio Header & Quick Tools ── */}
-      <section className="container px-4 max-w-6xl mx-auto pt-4">
-        <div className="rounded-3xl bg-card/85 border border-border p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-right">
+      {/* ── Bento Spotlight Header & Quick Tools ── */}
+      <section className="container px-4 max-w-6xl mx-auto pt-4 space-y-4">
+        <div className="bento-spotlight rounded-[28px] p-6 sm:p-8 text-white">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-right relative z-10">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>بث قرآني مباشر 24/7 • {allStations.length} إذاعة</span>
+              <div className="bento-lime-pill inline-flex items-center gap-2 px-3.5 py-1 text-xs font-black">
+                <span className="w-2 h-2 rounded-full bg-current animate-ping" />
+                <span className="tabular-nums">بث قرآني مباشر 24/7 • {allStations.length} إذاعة</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-black font-headline tracking-tight text-foreground">
-                أثير <span className="text-primary">السكينة والقرآن</span>
+              <h1 className="text-3xl sm:text-5xl font-black font-headline tracking-tight text-white">
+                أثير <span className="text-[#BFEF45]">السكينة والقرآن</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed">
+              <p className="text-sm sm:text-base text-white/80 font-medium leading-relaxed">
                 استمع لأشهر إذاعات العالم الإسلامي وكبار القراء، مع مؤقت نوم، منبه الفجر، ومزج الأصوات الطبيعية الهادئة.
               </p>
             </div>
@@ -505,8 +505,8 @@ export default function RadioPage() {
             {/* Quick Tools & Daily Stats */}
             <div className="flex flex-col items-center lg:items-end gap-3 shrink-0 w-full lg:w-auto">
               <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2">
-                <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-white/85 text-xs font-bold">
-                  <Activity className="w-4 h-4 text-primary" />
+                <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-bold backdrop-blur-md tabular-nums">
+                  <Activity className="w-4 h-4 text-[#BFEF45]" />
                   <span>اليوم: {listeningMinutes} دقيقة</span>
                 </div>
 
@@ -514,9 +514,9 @@ export default function RadioPage() {
                   variant="outline"
                   size="sm"
                   onClick={handlePlayRandom}
-                  className="rounded-xl border-white/10 bg-white/5 text-white/85 hover:bg-white/10 text-xs gap-1.5 h-9 cursor-pointer"
+                  className="rounded-full border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs gap-1.5 h-9 cursor-pointer px-3.5"
                 >
-                  <Shuffle className="w-3.5 h-3.5 text-primary" />
+                  <Shuffle className="w-3.5 h-3.5 text-[#BFEF45]" />
                   <span>عشوائي</span>
                 </Button>
 
@@ -524,9 +524,9 @@ export default function RadioPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsZenMode(true)}
-                  className="rounded-xl border-white/10 bg-white/5 text-white/85 hover:bg-white/10 text-xs gap-1.5 h-9 cursor-pointer"
+                  className="rounded-full border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs gap-1.5 h-9 cursor-pointer px-3.5"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-primary" />
+                  <Maximize2 className="w-3.5 h-3.5 text-[#BFEF45]" />
                   <span>شاشة السكينة</span>
                 </Button>
 
@@ -535,12 +535,12 @@ export default function RadioPage() {
                   size="sm"
                   onClick={() => { setIsTimerDialogOpen(!isTimerDialogOpen); setIsAlarmDialogOpen(false); }}
                   className={cn(
-                    "rounded-xl border-white/10 text-xs gap-1.5 h-9 transition-all cursor-pointer",
-                    sleepTimerRemaining ? "bg-amber-500/20 border-amber-500/40 text-amber-300 font-bold" : "bg-white/5 text-white/85 hover:bg-white/10"
+                    "rounded-full border-white/20 text-xs gap-1.5 h-9 transition-all cursor-pointer px-3.5",
+                    sleepTimerRemaining ? "bg-[#BFEF45] border-[#BFEF45] text-[#0D2E22] font-black" : "bg-white/10 text-white hover:bg-white/20"
                   )}
                 >
                   <Moon className="w-3.5 h-3.5" />
-                  <span>
+                  <span className="tabular-nums">
                     {sleepTimerRemaining
                       ? `${Math.floor(sleepTimerRemaining / 60)}:${String(sleepTimerRemaining % 60).padStart(2, '0')}`
                       : 'مؤقت النوم'}
@@ -552,8 +552,8 @@ export default function RadioPage() {
                   size="sm"
                   onClick={() => { setIsAlarmDialogOpen(!isAlarmDialogOpen); setIsTimerDialogOpen(false); }}
                   className={cn(
-                    "rounded-xl border-white/10 text-xs gap-1.5 h-9 transition-all cursor-pointer",
-                    isAlarmEnabled ? "bg-primary/20 border-primary/40 text-primary font-bold" : "bg-white/5 text-white/85 hover:bg-white/10"
+                    "rounded-full border-white/20 text-xs gap-1.5 h-9 transition-all cursor-pointer px-3.5",
+                    isAlarmEnabled ? "bg-[#BFEF45] border-[#BFEF45] text-[#0D2E22] font-black" : "bg-white/10 text-white hover:bg-white/20"
                   )}
                 >
                   {isAlarmEnabled ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
@@ -562,144 +562,144 @@ export default function RadioPage() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Inline Sleep Timer & Alarm Panels */}
-          <AnimatePresence>
-            {isTimerDialogOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                className="mt-6 p-4 rounded-2xl bg-black/50 border border-white/10 flex flex-wrap items-center justify-between gap-3"
-              >
-                <span className="text-xs font-bold text-white/80">إيقاف البث تلقائياً بعد:</span>
-                <div className="flex flex-wrap items-center gap-2">
-                  {[15, 30, 45, 60, 90, 120].map(mins => (
-                    <Button
-                      key={mins}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setSleepTimer(mins)}
-                      className="rounded-xl border-white/15 bg-white/5 hover:bg-primary/20 hover:text-primary text-xs cursor-pointer"
-                    >
-                      {mins} دقيقة
-                    </Button>
-                  ))}
-                  {sleepTimerRemaining && (
+        {/* Inline Sleep Timer & Alarm Panels */}
+        <AnimatePresence>
+          {isTimerDialogOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="bento-card p-4 flex flex-wrap items-center justify-between gap-3"
+            >
+              <span className="text-xs font-black text-foreground">إيقاف البث تلقائياً بعد:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {[15, 30, 45, 60, 90, 120].map(mins => (
+                  <Button
+                    key={mins}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSleepTimer(mins)}
+                    className="rounded-full text-xs font-bold cursor-pointer"
+                  >
+                    {mins} دقيقة
+                  </Button>
+                ))}
+                {sleepTimerRemaining && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setSleepTimer(null)}
+                    className="rounded-full text-xs cursor-pointer"
+                  >
+                    إلغاء المؤقت
+                  </Button>
+                )}
+              </div>
+            </motion.div>
+          )}
+
+          {isAlarmDialogOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="bento-card p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-black text-foreground flex items-center gap-2">
+                  <BellRing className="w-4 h-4 text-primary" />
+                  <span>منبه الاستيقاظ على الإذاعة</span>
+                </h4>
+                <button onClick={() => setIsAlarmDialogOpen(false)} className="text-muted-foreground hover:text-foreground cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label className="text-xs text-muted-foreground font-bold mb-1.5 block">وقت التشغيل:</label>
+                  <Input
+                    type="time"
+                    value={inputAlarmTime}
+                    onChange={(e) => setInputAlarmTime(e.target.value)}
+                    className="rounded-xl bg-muted/40 border-border text-foreground font-mono text-center h-10"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground font-bold mb-1.5 block">الإذاعة:</label>
+                  <select
+                    value={selectedAlarmStation || currentStation?.id || ''}
+                    onChange={(e) => setSelectedAlarmStation(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl bg-muted/40 border border-border text-foreground text-xs"
+                  >
+                    <option value="">(الإذاعة الحالية أو الأولى)</option>
+                    {radioStations.slice(0, 30).map(s => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex gap-2">
+                  {isAlarmEnabled && (
                     <Button
                       size="sm"
                       variant="destructive"
-                      onClick={() => setSleepTimer(null)}
-                      className="rounded-xl text-xs cursor-pointer"
+                      onClick={() => {
+                        toggleAlarm(false);
+                        setIsAlarmDialogOpen(false);
+                        toast({ title: 'تم تعطيل المنبه' });
+                      }}
+                      className="rounded-full h-10 text-xs cursor-pointer px-4"
                     >
-                      إلغاء المؤقت
+                      تعطيل
                     </Button>
                   )}
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      toggleAlarm(true, inputAlarmTime, selectedAlarmStation || currentStation?.id);
+                      setIsAlarmDialogOpen(false);
+                      toast({
+                        title: 'تم تفعيل المنبه بنجاح',
+                        description: `سيتم تشغيل الإذاعة تلقائياً في الساعة ${inputAlarmTime}`,
+                      });
+                    }}
+                    className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs h-10 flex-1 cursor-pointer"
+                  >
+                    حفظ وتفعيل
+                  </Button>
                 </div>
-              </motion.div>
-            )}
-
-            {isAlarmDialogOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                className="mt-6 p-5 rounded-2xl bg-black/50 border border-white/10 space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                    <BellRing className="w-4 h-4 text-primary" />
-                    <span>منبه الاستيقاظ على الإذاعة</span>
-                  </h4>
-                  <button onClick={() => setIsAlarmDialogOpen(false)} className="text-white/50 hover:text-white cursor-pointer">
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                  <div>
-                    <label className="text-xs text-white/70 font-semibold mb-1.5 block">وقت التشغيل:</label>
-                    <Input
-                      type="time"
-                      value={inputAlarmTime}
-                      onChange={(e) => setInputAlarmTime(e.target.value)}
-                      className="rounded-xl bg-zinc-950 border-white/15 text-white font-mono text-center h-10"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs text-white/70 font-semibold mb-1.5 block">الإذاعة:</label>
-                    <select
-                      value={selectedAlarmStation || currentStation?.id || ''}
-                      onChange={(e) => setSelectedAlarmStation(e.target.value)}
-                      className="w-full h-10 px-3 rounded-xl bg-zinc-950 border border-white/15 text-white text-xs"
-                    >
-                      <option value="">(الإذاعة الحالية أو الأولى)</option>
-                      {radioStations.slice(0, 30).map(s => (
-                        <option key={s.id} value={s.id}>{s.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex gap-2">
-                    {isAlarmEnabled && (
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => {
-                          toggleAlarm(false);
-                          setIsAlarmDialogOpen(false);
-                          toast({ title: 'تم تعطيل المنبه' });
-                        }}
-                        className="rounded-xl h-10 text-xs cursor-pointer"
-                      >
-                        تعطيل
-                      </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        toggleAlarm(true, inputAlarmTime, selectedAlarmStation || currentStation?.id);
-                        setIsAlarmDialogOpen(false);
-                        toast({
-                          title: 'تم تفعيل المنبه بنجاح',
-                          description: `سيتم تشغيل الإذاعة تلقائياً في الساعة ${inputAlarmTime}`,
-                        });
-                      }}
-                      className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs h-10 flex-1 cursor-pointer"
-                    >
-                      حفظ وتفعيل
-                    </Button>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* ── Always-Available Studio Player Deck ── */}
       <section className="container px-4 max-w-6xl mx-auto">
-        <div className="bg-card/85 rounded-3xl p-5 sm:p-7 border border-border relative overflow-hidden space-y-5 shadow-sm">
+        <div className="bento-card rounded-[28px] p-5 sm:p-7 relative overflow-hidden space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
             {/* Station Info */}
             <div className="lg:col-span-5 flex items-center gap-4">
               <div className={cn(
                 "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border flex items-center justify-center text-3xl sm:text-4xl shrink-0 overflow-hidden transition-all",
-                currentStation ? "bg-primary/15 border-primary/35 shadow-lg shadow-primary/10" : "bg-white/5 border-white/10"
+                currentStation ? "bg-primary/10 border-primary/30" : "bg-muted/50 border-border"
               )}>
                 {currentStation ? renderStationIcon(currentStation.icon) : <RadioIcon className="w-8 h-8 text-primary" />}
               </div>
 
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="bg-primary/15 border-primary/30 text-primary text-[10px] px-2.5 py-0.5 font-bold">
-                    <span className={cn("w-1.5 h-1.5 rounded-full me-1.5", isPlayingRadio ? "bg-emerald-400 animate-ping" : "bg-primary")} />
+                  <Badge variant="outline" className="bg-primary/10 border-primary/25 text-primary text-[10px] px-2.5 py-0.5 font-bold rounded-full">
+                    <span className={cn("w-1.5 h-1.5 rounded-full me-1.5", isPlayingRadio ? "bg-emerald-500 animate-ping" : "bg-primary")} />
                     {currentStation ? (isPlayingRadio ? 'يبث الآن' : 'متوقف مؤقتاً') : 'جاهز للتشغيل'}
                   </Badge>
                 </div>
-                <h2 className="text-lg sm:text-2xl font-black font-headline text-white truncate">
+                <h2 className="text-lg sm:text-2xl font-black font-headline text-foreground truncate">
                   {currentStation ? currentStation.name : 'اختر إذاعة من القائمة'}
                 </h2>
-                <p className="text-xs text-white/60 truncate font-medium">
+                <p className="text-xs text-muted-foreground truncate font-medium">
                   {currentStation?.subtitle || 'انقر على أي محطة بالأسفل أو اضغط تشغيل للبدء فوراً'}
                 </p>
               </div>
@@ -707,7 +707,7 @@ export default function RadioPage() {
 
             {/* Visualizer Canvas */}
             <div className="lg:col-span-4 flex flex-col items-center gap-2">
-              <div className="w-full h-14 rounded-2xl bg-black/50 border border-white/10 p-1.5 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-14 rounded-2xl bg-[#0D2E22] border border-border p-1.5 overflow-hidden flex items-center justify-center">
                 <canvas ref={!isZenMode ? canvasRef : null} className="w-full h-full" />
               </div>
               <div className="flex items-center gap-1.5">
@@ -716,8 +716,10 @@ export default function RadioPage() {
                     key={style}
                     onClick={() => setVisualizerStyle(style)}
                     className={cn(
-                      "text-[10px] px-3 py-0.5 rounded-full transition-all cursor-pointer font-bold",
-                      visualizerStyle === style ? "bg-primary text-primary-foreground" : "bg-white/5 text-white/60 hover:text-white"
+                      "text-[10px] px-3 py-1 rounded-full transition-all cursor-pointer font-bold border",
+                      visualizerStyle === style
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {style === 'columns' ? 'أعمدة' : style === 'waves' ? 'أمواج' : 'نبض'}
@@ -734,7 +736,7 @@ export default function RadioPage() {
                   variant="outline"
                   onClick={() => handlePrevStation(filteredStations)}
                   disabled={allStations.length === 0}
-                  className="rounded-xl w-10 h-10 border-white/10 bg-white/5 hover:bg-white/10 text-white cursor-pointer"
+                  className="rounded-full w-10 h-10 cursor-pointer"
                   title="الإذاعة السابقة"
                   aria-label="الإذاعة السابقة"
                 >
@@ -747,7 +749,7 @@ export default function RadioPage() {
                     else if (filteredStations[0]) handlePlayRadio(filteredStations[0]);
                   }}
                   disabled={!currentStation && filteredStations.length === 0}
-                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/30 cursor-pointer"
+                  className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md cursor-pointer"
                   aria-label={isPlayingRadio ? 'إيقاف مؤقت' : 'تشغيل'}
                 >
                   {isRadioBuffering ? (
@@ -764,7 +766,7 @@ export default function RadioPage() {
                   variant="outline"
                   onClick={() => handleNextStation(filteredStations)}
                   disabled={allStations.length === 0}
-                  className="rounded-xl w-10 h-10 border-white/10 bg-white/5 hover:bg-white/10 text-white cursor-pointer"
+                  className="rounded-full w-10 h-10 cursor-pointer"
                   title="الإذاعة التالية"
                   aria-label="الإذاعة التالية"
                 >
@@ -775,10 +777,10 @@ export default function RadioPage() {
               <div className="flex items-center gap-2 w-full max-w-[200px]">
                 <button
                   onClick={() => setRadioVolume(radioVolume > 0 ? 0 : 0.8)}
-                  className="text-white/65 hover:text-white cursor-pointer"
+                  className="text-muted-foreground hover:text-foreground cursor-pointer"
                   aria-label="كتم الصوت"
                 >
-                  {radioVolume === 0 ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-primary" />}
+                  {radioVolume === 0 ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4 text-primary" />}
                 </button>
                 <Slider
                   value={[radioVolume * 100]}
@@ -792,7 +794,7 @@ export default function RadioPage() {
           </div>
 
           {/* Sub-bar: Recording & Ambient Sounds Mixer Toggle */}
-          <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 relative z-10">
+          <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3 relative z-10">
             <div className="flex items-center gap-2">
               {currentStation && (
                 isRecording ? (
@@ -800,7 +802,7 @@ export default function RadioPage() {
                     size="sm"
                     variant="destructive"
                     onClick={stopRecording}
-                    className="rounded-xl text-xs gap-2 animate-pulse font-bold cursor-pointer"
+                    className="rounded-full text-xs gap-2 animate-pulse font-bold cursor-pointer px-4"
                   >
                     <Square className="w-3.5 h-3.5 fill-current" />
                     <span>إيقاف التسجيل ({formatTime(recordingDuration)})</span>
@@ -810,9 +812,9 @@ export default function RadioPage() {
                     size="sm"
                     variant="outline"
                     onClick={startRecording}
-                    className="rounded-xl border-white/10 bg-white/5 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/30 text-white/80 text-xs gap-1.5 cursor-pointer"
+                    className="rounded-full hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30 text-xs gap-1.5 cursor-pointer px-4"
                   >
-                    <Mic className="w-3.5 h-3.5 text-rose-400" />
+                    <Mic className="w-3.5 h-3.5 text-rose-500" />
                     <span>تسجيل مقطع</span>
                   </Button>
                 )
@@ -823,10 +825,10 @@ export default function RadioPage() {
                 variant="outline"
                 onClick={() => setShowAmbientMixer(!showAmbientMixer)}
                 className={cn(
-                  "rounded-xl border-white/10 text-xs gap-1.5 cursor-pointer",
+                  "rounded-full text-xs gap-1.5 cursor-pointer px-4",
                   activeAmbient || showAmbientMixer
-                    ? "bg-primary/15 border-primary/35 text-primary font-bold"
-                    : "bg-white/5 text-white/80 hover:bg-white/10"
+                    ? "bg-primary/10 border-primary/30 text-primary font-bold"
+                    : ""
                 )}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -840,7 +842,7 @@ export default function RadioPage() {
                   size="sm"
                   variant="ghost"
                   onClick={(e) => toggleFavoriteRadio(currentStation.id, e)}
-                  className="rounded-xl text-xs gap-1.5 text-white/75 hover:text-rose-400 cursor-pointer"
+                  className="rounded-full text-xs gap-1.5 text-muted-foreground hover:text-rose-500 cursor-pointer"
                 >
                   <Heart className={cn("w-3.5 h-3.5", favoriteRadioIds.includes(currentStation.id) && "fill-rose-500 text-rose-500")} />
                   <span>{favoriteRadioIds.includes(currentStation.id) ? 'في المفضلة' : 'تفضيل'}</span>
@@ -849,7 +851,7 @@ export default function RadioPage() {
                   size="sm"
                   variant="ghost"
                   onClick={(e) => handleShareStation(currentStation, e)}
-                  className="rounded-xl text-xs gap-1.5 text-white/75 hover:text-white cursor-pointer"
+                  className="rounded-full text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>مشاركة</span>
@@ -867,9 +869,9 @@ export default function RadioPage() {
                 exit={{ opacity: 0, height: 0 }}
                 className="overflow-hidden"
               >
-                <div className="pt-3 flex flex-col sm:flex-row items-center justify-between gap-4 bg-black/30 p-4 rounded-2xl border border-white/10">
+                <div className="pt-3 flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/40 p-4 rounded-2xl border border-border">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-white/70 flex items-center gap-1.5 me-1">
+                    <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5 me-1">
                       <Sparkles className="w-3.5 h-3.5 text-primary" />
                       <span>أصوات طبيعية مرافقة:</span>
                     </span>
@@ -878,10 +880,10 @@ export default function RadioPage() {
                         key={sound.id}
                         onClick={() => toggleAmbient(sound.id)}
                         className={cn(
-                          "px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer",
+                          "px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer",
                           activeAmbient === sound.id
-                            ? "bg-primary/20 border-primary/45 text-primary"
-                            : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                            ? "bg-primary/15 border-primary/40 text-primary"
+                            : "bg-background border-border text-muted-foreground hover:text-foreground"
                         )}
                       >
                         <span>{sound.icon}</span>
@@ -912,7 +914,7 @@ export default function RadioPage() {
       {/* ── Recently Played Stations Row ── */}
       {recentStations.length > 0 && (
         <section className="container px-4 max-w-6xl mx-auto space-y-2.5">
-          <div className="flex items-center gap-2 text-white/75 text-xs font-bold">
+          <div className="flex items-center gap-2 text-muted-foreground text-xs font-bold">
             <History className="w-3.5 h-3.5 text-primary" />
             <span>استمعت إليها مؤخراً</span>
           </div>
@@ -923,13 +925,13 @@ export default function RadioPage() {
                 key={station.id}
                 onClick={() => handlePlayRadio(station)}
                 className={cn(
-                  "flex items-center gap-2 px-3.5 py-2 rounded-2xl border text-xs shrink-0 transition-all cursor-pointer",
+                  "flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs shrink-0 transition-all cursor-pointer",
                   currentStation?.id === station.id
-                    ? "bg-primary/20 border-primary/40 text-primary font-bold"
-                    : "bg-white/[0.03] border-white/10 text-white/75 hover:bg-white/10 hover:text-white"
+                    ? "bg-primary/15 border-primary/35 text-primary font-bold"
+                    : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/30"
                 )}
               >
-                <span className="w-5 h-5 rounded-md overflow-hidden flex items-center justify-center text-sm shrink-0">
+                <span className="w-5 h-5 rounded-full overflow-hidden flex items-center justify-center text-sm shrink-0">
                   {renderStationIcon(station.icon)}
                 </span>
                 <span className="truncate max-w-[150px]">{station.name}</span>
@@ -941,19 +943,19 @@ export default function RadioPage() {
 
       {/* ── Search, Filters & Stations Grid ── */}
       <section className="container px-4 max-w-6xl mx-auto space-y-5">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="bento-card p-3.5 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="relative flex-1 md:max-w-md">
-            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45" />
+            <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث عن قارئ، إذاعة، مدينة، أو دولة..."
-              className="pr-10 pl-10 rounded-2xl luxury-glass border-white/10 text-white placeholder:text-white/40 h-12"
+              className="pr-10 pl-10 rounded-full bg-muted/40 border-border text-foreground h-11"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45 hover:text-white cursor-pointer"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                 aria-label="مسح البحث"
               >
                 <X className="w-4 h-4" />
@@ -962,7 +964,7 @@ export default function RadioPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="px-4 h-12 rounded-2xl luxury-glass text-xs font-black text-white/80 flex items-center gap-2 shrink-0">
+            <div className="px-4 h-11 rounded-full bg-muted/50 border border-border text-xs font-black text-foreground flex items-center gap-2 shrink-0 tabular-nums">
               <RadioIcon className="w-3.5 h-3.5 text-primary" />
               <span>{filteredStations.length} إذاعة</span>
             </div>
@@ -970,7 +972,7 @@ export default function RadioPage() {
             <Button
               onClick={() => setIsCustomOpen(!isCustomOpen)}
               variant="outline"
-              className="rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 text-white text-xs h-12 px-5 gap-2 flex-1 md:flex-none cursor-pointer"
+              className="rounded-full text-xs font-bold h-11 px-5 gap-2 flex-1 md:flex-none cursor-pointer"
             >
               <Plus className="w-4 h-4 text-primary" />
               <span>إضافة إذاعة خاصة</span>
@@ -987,34 +989,34 @@ export default function RadioPage() {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="p-5 sm:p-6 rounded-3xl luxury-glass border border-white/10 space-y-4">
-                <h4 className="text-sm font-bold text-white">إضافة رابط بث مباشر مخصص (MP3 / M3U8 / YouTube):</h4>
+              <div className="bento-card p-5 sm:p-6 space-y-4">
+                <h4 className="text-sm font-black text-foreground">إضافة رابط بث مباشر مخصص (MP3 / M3U8 / YouTube):</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input
                     value={newStationName}
                     onChange={(e) => setNewStationName(e.target.value)}
                     placeholder="اسم الإذاعة (مثال: إذاعة القرآن الخاصة)"
-                    className="rounded-xl bg-zinc-950/70 border-white/15 text-white h-11"
+                    className="rounded-xl bg-muted/40 border-border text-foreground h-11"
                   />
                   <Input
                     value={newStationUrl}
                     onChange={(e) => setNewStationUrl(e.target.value)}
                     placeholder="رابط البث الصوتي (URL)"
-                    className="rounded-xl bg-zinc-950/70 border-white/15 text-white h-11 text-left"
+                    className="rounded-xl bg-muted/40 border-border text-foreground h-11 text-left"
                     dir="ltr"
                   />
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-xl px-3 py-1.5">
-                    <span className="text-xs text-white/60 me-1">الأيقونة:</span>
+                  <div className="flex items-center gap-1.5 bg-muted/40 border border-border rounded-full px-3.5 py-1.5">
+                    <span className="text-xs text-muted-foreground font-bold me-1">الأيقونة:</span>
                     {['📻', '🕌', '🌙', '📖', '🎙️', '🌟'].map(emoji => (
                       <button
                         key={emoji}
                         type="button"
                         onClick={() => setNewStationIcon(emoji)}
                         className={cn(
-                          "w-7 h-7 rounded-lg text-sm flex items-center justify-center transition-all cursor-pointer",
-                          newStationIcon === emoji ? "bg-primary/25 ring-1 ring-primary" : "hover:bg-white/10"
+                          "w-7 h-7 rounded-full text-sm flex items-center justify-center transition-all cursor-pointer",
+                          newStationIcon === emoji ? "bg-primary/20 ring-1 ring-primary" : "hover:bg-muted"
                         )}
                       >
                         {emoji}
@@ -1022,7 +1024,7 @@ export default function RadioPage() {
                     ))}
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => setIsCustomOpen(false)} className="rounded-xl cursor-pointer">
+                    <Button variant="ghost" size="sm" onClick={() => setIsCustomOpen(false)} className="rounded-full cursor-pointer px-4">
                       إلغاء
                     </Button>
                     <Button
@@ -1043,7 +1045,7 @@ export default function RadioPage() {
                         setSelectedCategory('custom');
                         toast({ title: 'تمت إضافة الإذاعة بنجاح' });
                       }}
-                      className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer"
+                      className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black cursor-pointer px-5"
                     >
                       حفظ الإذاعة
                     </Button>
@@ -1066,8 +1068,8 @@ export default function RadioPage() {
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full text-xs font-bold px-4 h-9 border transition-all cursor-pointer",
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-[0_0_20px_rgba(var(--primary-rgb),0.3)]"
-                    : "bg-white/[0.03] border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-primary/30"
                 )}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -1081,14 +1083,14 @@ export default function RadioPage() {
         {isLoadingRadios ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-40 rounded-[1.5rem] bg-white/5 animate-pulse border border-white/5" />
+              <div key={i} className="h-40 rounded-[22px] bg-muted/50 animate-pulse border border-border" />
             ))}
           </div>
         ) : filteredStations.length === 0 ? (
-          <div className="p-12 text-center rounded-[2rem] luxury-glass border border-white/10 space-y-3">
-            <RadioIcon className="w-10 h-10 text-white/30 mx-auto" />
-            <h3 className="text-lg font-bold text-white">لم يتم العثور على إذاعات</h3>
-            <p className="text-xs text-white/60">جرّب البحث بكلمات أخرى أو اختر تصنيفاً مختلفاً.</p>
+          <div className="bento-card p-12 text-center space-y-3">
+            <RadioIcon className="w-10 h-10 text-muted-foreground/40 mx-auto" />
+            <h3 className="text-lg font-black text-foreground">لم يتم العثور على إذاعات</h3>
+            <p className="text-xs text-muted-foreground">جرّب البحث بكلمات أخرى أو اختر تصنيفاً مختلفاً.</p>
           </div>
         ) : (
           <>
@@ -1103,16 +1105,16 @@ export default function RadioPage() {
                     key={station.id}
                     onClick={() => handlePlayRadio(station)}
                     className={cn(
-                      "p-4 rounded-[1.5rem] border transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col justify-between min-h-[156px]",
+                      "bento-card p-4 cursor-pointer group relative overflow-hidden flex flex-col justify-between min-h-[156px] transition-all duration-200 hover:-translate-y-0.5",
                       isCurrent
-                        ? "bg-primary/15 border-primary/50 shadow-[0_15px_35px_-10px_rgba(var(--primary-rgb),0.35)] ring-1 ring-primary/30"
-                        : "luxury-card"
+                        ? "border-primary ring-2 ring-primary/20 bg-primary/[0.04]"
+                        : "hover:border-primary/35"
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className={cn(
-                        "w-11 h-11 rounded-xl border flex items-center justify-center text-2xl group-hover:scale-105 transition-transform shrink-0 overflow-hidden",
-                        isCurrent ? "bg-primary/20 border-primary/40" : "bg-white/5 border-white/10"
+                        "w-11 h-11 rounded-2xl border flex items-center justify-center text-2xl group-hover:scale-105 transition-transform shrink-0 overflow-hidden",
+                        isCurrent ? "bg-primary/15 border-primary/30" : "bg-muted/50 border-border"
                       )}>
                         {renderStationIcon(station.icon)}
                       </div>
@@ -1123,8 +1125,8 @@ export default function RadioPage() {
                           variant="ghost"
                           onClick={(e) => toggleFavoriteRadio(station.id, e)}
                           className={cn(
-                            "h-8 w-8 rounded-full hover:bg-white/10 cursor-pointer",
-                            isFav ? "text-rose-500" : "text-white/45 hover:text-rose-400"
+                            "h-8 w-8 rounded-full hover:bg-muted cursor-pointer",
+                            isFav ? "text-rose-500" : "text-muted-foreground hover:text-rose-500"
                           )}
                           title="إضافة للمفضلة"
                           aria-label="إضافة للمفضلة"
@@ -1135,7 +1137,7 @@ export default function RadioPage() {
                           size="icon"
                           variant="ghost"
                           onClick={(e) => handleShareStation(station, e)}
-                          className="h-8 w-8 rounded-full text-white/45 hover:text-white hover:bg-white/10 cursor-pointer"
+                          className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
                           title="مشاركة الإذاعة"
                           aria-label="مشاركة الإذاعة"
                         >
@@ -1146,7 +1148,7 @@ export default function RadioPage() {
                             size="icon"
                             variant="ghost"
                             onClick={(e) => handleDeleteCustomStation(station.id, e)}
-                            className="h-8 w-8 rounded-full text-rose-400/60 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                            className="h-8 w-8 rounded-full text-rose-500/70 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
                             title="حذف الإذاعة"
                             aria-label="حذف الإذاعة"
                           >
@@ -1159,16 +1161,16 @@ export default function RadioPage() {
                     <div className="space-y-1 mt-4">
                       <h3 className={cn(
                         "font-bold text-sm line-clamp-1 group-hover:text-primary transition-colors",
-                        isCurrent ? "text-primary font-black" : "text-white"
+                        isCurrent ? "text-primary font-black" : "text-foreground"
                       )}>
                         {station.name}
                       </h3>
-                      <p className="text-[11px] text-white/60 line-clamp-1">
+                      <p className="text-[11px] text-muted-foreground line-clamp-1">
                         {station.subtitle || 'بث مباشر 24/7'}
                       </p>
-                      <div className="flex items-center justify-between text-[11px] text-white/55 pt-1.5">
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1.5">
                         <span className="flex items-center gap-1.5">
-                          <span className={cn("w-1.5 h-1.5 rounded-full", isCurrent ? "bg-emerald-400 animate-ping" : "bg-emerald-500/60")} />
+                          <span className={cn("w-1.5 h-1.5 rounded-full", isCurrent ? "bg-emerald-500 animate-ping" : "bg-emerald-500/70")} />
                           مباشر
                         </span>
                         {isCurrent && isPlayingRadio ? (
@@ -1177,7 +1179,7 @@ export default function RadioPage() {
                             يعمل الآن
                           </span>
                         ) : (
-                          <span className="text-white/40 group-hover:text-primary transition-colors flex items-center gap-1 text-[10px] font-bold">
+                          <span className="text-muted-foreground group-hover:text-primary transition-colors flex items-center gap-1 text-[10px] font-bold">
                             <Play className="w-3 h-3 fill-current" />
                             استماع
                           </span>
@@ -1192,8 +1194,9 @@ export default function RadioPage() {
             {visibleCount < filteredStations.length && (
               <div className="text-center pt-4">
                 <Button
+                  variant="outline"
                   onClick={() => setVisibleCount(prev => prev + STATIONS_PAGE_SIZE)}
-                  className="luxury-pill-btn px-8 h-11 text-xs font-black gap-2 cursor-pointer"
+                  className="rounded-full px-8 h-11 text-xs font-black gap-2 cursor-pointer"
                 >
                   <span>عرض المزيد ({filteredStations.length - visibleCount} إذاعة متبقية)</span>
                   <ChevronDown className="w-4 h-4 text-primary" />

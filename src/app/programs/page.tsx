@@ -63,17 +63,17 @@ function ProgramsDirectory() {
   return (
     <div className="min-h-screen pb-20" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-8">
-        {/* Clean Header */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/60">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
+        {/* Bento Spotlight Header */}
+        <header className="bento-spotlight p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 relative z-10">
+            <div className="bento-lime-pill inline-flex items-center gap-2 px-3.5 py-1 text-xs font-black">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t('القنوات والدعاة', 'Channels & Scholars')}</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-foreground tracking-tight">
-              {t('البرامج', 'Knowledge')} <span className="text-primary">{t('والقنوات', 'Channels')}</span>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
+              {t('البرامج', 'Knowledge')} <span className="text-[#BFEF45]">{t('والقنوات', 'Channels')}</span>
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
+            <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
                 'استكشف القنوات العلمية والبرامج الدعوية المميزة لنخبة من العلماء وطلبة العلم.',
                 'Explore curated Islamic channels and programs from trusted scholars and speakers.'
@@ -82,14 +82,14 @@ function ProgramsDirectory() {
           </div>
 
           {/* Live Stats */}
-          <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-              <Podcast className="w-4 h-4 text-primary" />
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold relative z-10 tabular-nums">
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <Podcast className="w-4 h-4 text-[#BFEF45]" />
               <span>{programs?.length || 0} {t('قناة وبرنامج', 'Channels')}</span>
             </div>
             {totalFollowers > 0 && (
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-                <Users className="w-4 h-4 text-emerald-500" />
+              <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+                <Users className="w-4 h-4 text-[#BFEF45]" />
                 <span>{totalFollowers} {t('متابع', 'Followers')}</span>
               </div>
             )}
@@ -97,7 +97,7 @@ function ProgramsDirectory() {
         </header>
 
         {/* Search Bar */}
-        <section className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-3.5 md:p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <section className="bento-card p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 sm:max-w-md">
             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input

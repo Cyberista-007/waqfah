@@ -263,13 +263,13 @@ export default function PodcastsPage() {
         ctx.closePath();
 
         const grad = ctx.createLinearGradient(0, height, 0, 0);
-        grad.addColorStop(0, isPlaying ? 'rgba(124, 58, 237, 0.1)' : 'rgba(255, 255, 255, 0.02)');
-        grad.addColorStop(0.5, isPlaying ? 'rgba(168, 85, 247, 0.4)' : 'rgba(168, 85, 247, 0.1)');
-        grad.addColorStop(1, isPlaying ? 'rgba(216, 180, 254, 0.9)' : 'rgba(216, 180, 254, 0.3)');
+        grad.addColorStop(0, isPlaying ? 'rgba(28, 107, 79, 0.15)' : 'rgba(255, 255, 255, 0.03)');
+        grad.addColorStop(0.5, isPlaying ? 'rgba(191, 239, 69, 0.45)' : 'rgba(191, 239, 69, 0.12)');
+        grad.addColorStop(1, isPlaying ? 'rgba(217, 249, 157, 0.95)' : 'rgba(217, 249, 157, 0.3)');
         ctx.fillStyle = grad;
         ctx.fill();
 
-        ctx.strokeStyle = isPlaying ? '#c084fc' : 'rgba(192, 132, 252, 0.4)';
+        ctx.strokeStyle = isPlaying ? '#BFEF45' : 'rgba(191, 239, 69, 0.4)';
         ctx.lineWidth = 2;
         ctx.stroke();
       } else if (visualizerStyle === 'particles') {
@@ -292,7 +292,7 @@ export default function PodcastsPage() {
 
           ctx.beginPath();
           ctx.arc(x, y + barHeight / 2, Math.max(2, barHeight / 3.5), 0, Math.PI * 2);
-          ctx.fillStyle = isPlaying ? 'rgba(192, 132, 252, 0.9)' : 'rgba(192, 132, 252, 0.3)';
+          ctx.fillStyle = isPlaying ? 'rgba(191, 239, 69, 0.9)' : 'rgba(191, 239, 69, 0.35)';
           ctx.fill();
         }
       } else {
@@ -336,9 +336,9 @@ export default function PodcastsPage() {
 
           // Bar Body Gradient
           const grad = ctx.createLinearGradient(0, height, 0, y);
-          grad.addColorStop(0, isPlaying ? '#6d28d9' : 'rgba(109, 40, 217, 0.3)');
-          grad.addColorStop(0.6, isPlaying ? '#a855f7' : 'rgba(168, 85, 247, 0.4)');
-          grad.addColorStop(1, isPlaying ? '#e9d5ff' : 'rgba(233, 213, 255, 0.6)');
+          grad.addColorStop(0, isPlaying ? '#1C6B4F' : 'rgba(28, 107, 79, 0.35)');
+          grad.addColorStop(0.6, isPlaying ? '#34d399' : 'rgba(52, 211, 153, 0.45)');
+          grad.addColorStop(1, isPlaying ? '#BFEF45' : 'rgba(191, 239, 69, 0.55)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.roundRect(x, y, barWidth, barHeight, [3, 3, 0, 0]);
@@ -577,37 +577,39 @@ export default function PodcastsPage() {
   };
 
   return (
-    <div className="min-h-screen pb-44 space-y-10" dir="rtl">
-      {/* ── Clean Podcast Hub Header ── */}
-      <header className="container mx-auto px-4 max-w-6xl pt-6 md:pt-10 pb-6 border-b border-border/60 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold">
-            <Mic2 className="w-3.5 h-3.5" />
-            <span>بودكاست وقفة الصوتي</span>
+    <div className="min-h-screen pb-44 space-y-8" dir="rtl">
+      {/* ── Bento Spotlight Podcast Hub Header ── */}
+      <div className="container mx-auto px-4 max-w-6xl pt-6 md:pt-8">
+        <header className="bento-spotlight p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 relative z-10">
+            <div className="bento-lime-pill inline-flex items-center gap-2 px-3.5 py-1 text-xs font-black">
+              <Mic2 className="w-3.5 h-3.5" />
+              <span>بودكاست وقفة الصوتي</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline tracking-tight text-white">
+              أثير <span className="text-[#BFEF45]">الفكر والمعرفة</span>
+            </h1>
+            <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
+              مكتبة صوتية تضم السلاسل والمحاضرات الفكرية والإيمانية والتاريخية مع دعم خلاصات RSS.
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline tracking-tight text-foreground">
-            أثير <span className="text-primary">الفكر والمعرفة</span>
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed">
-            مكتبة صوتية تضم السلاسل والمحاضرات الفكرية والإيمانية والتاريخية مع دعم خلاصات RSS.
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold shrink-0">
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-            <Headphones className="w-4 h-4 text-primary" />
-            <span>{allLectures?.length || 0} حلقة</span>
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold shrink-0 relative z-10 tabular-nums">
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <Headphones className="w-4 h-4 text-[#BFEF45]" />
+              <span>{allLectures?.length || 0} حلقة</span>
+            </div>
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <Layers className="w-4 h-4 text-[#BFEF45]" />
+              <span>{allSeries?.length || 0} سلسلة</span>
+            </div>
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
+              <Rss className="w-4 h-4 text-[#BFEF45]" />
+              <span>RSS</span>
+            </div>
           </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-            <Layers className="w-4 h-4 text-emerald-500" />
-            <span>{allSeries?.length || 0} سلسلة</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border text-foreground shadow-sm">
-            <Rss className="w-4 h-4 text-amber-500" />
-            <span>RSS</span>
-          </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
       {/* ── Active Podcast Live Top Player Dashboard ── */}
       {spotlightEpisode && (
@@ -615,13 +617,13 @@ export default function PodcastsPage() {
           <motion.div 
             initial={{ opacity: 0, y: 15 }} 
             animate={{ opacity: 1, y: 0 }}
-            className="p-6 md:p-8 rounded-3xl bg-card/85 border border-border backdrop-blur-xl shadow-lg relative overflow-hidden space-y-6"
+            className="bento-card p-6 md:p-8 rounded-[28px] relative overflow-hidden space-y-6"
           >
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               {/* Left/Start: Episode Thumbnail & Info */}
               <div className="lg:col-span-4 flex items-center gap-4 min-w-0">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-zinc-950 border border-violet-500/30 overflow-hidden relative shadow-xl shrink-0 flex items-center justify-center">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-muted border border-primary/25 overflow-hidden relative shadow-sm shrink-0 flex items-center justify-center">
                   <img
                     src={(activeLecture || spotlightEpisode).youtubeUrl ? `https://img.youtube.com/vi/${(activeLecture || spotlightEpisode).youtubeUrl!.match(/([a-zA-Z0-9_-]{11})/)?.[1]}/hqdefault.jpg` : '/icon.jpg'}
                     alt={(activeLecture || spotlightEpisode).title}
@@ -632,17 +634,17 @@ export default function PodcastsPage() {
                   />
                   {isBuffering && !isPlaying && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                      <Loader2 className="w-6 h-6 text-violet-400 animate-spin" />
+                      <Loader2 className="w-6 h-6 text-[#BFEF45] animate-spin" />
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="bg-violet-500/15 border-violet-500/40 text-violet-300 text-[10px] px-2 py-0.5">
+                    <Badge variant="outline" className="bg-primary/10 border-primary/25 text-primary text-[10px] px-2.5 py-0.5 font-bold rounded-full">
                       {isPlaying ? (
                         <>
-                          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-ping me-1" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping me-1.5" />
                           يتم التشغيل الآن
                         </>
                       ) : (
@@ -650,10 +652,10 @@ export default function PodcastsPage() {
                       )}
                     </Badge>
                   </div>
-                  <h2 className="text-lg md:text-xl font-black font-headline text-white truncate" title={(activeLecture || spotlightEpisode).title}>
+                  <h2 className="text-lg md:text-xl font-black font-headline text-foreground truncate" title={(activeLecture || spotlightEpisode).title}>
                     {(activeLecture || spotlightEpisode).title}
                   </h2>
-                  <p className="text-xs text-violet-400 truncate font-medium">
+                  <p className="text-xs text-primary truncate font-bold">
                     {(activeLecture || spotlightEpisode).programName || (activeLecture || spotlightEpisode).seriesTitle || 'بودكاست وقفة'}
                   </p>
                 </div>
@@ -661,7 +663,7 @@ export default function PodcastsPage() {
 
               {/* Center: Interactive Visualizer Canvas & Mode Selector */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center space-y-2">
-                <div className="w-full h-16 rounded-2xl bg-black/50 border border-white/10 p-2 overflow-hidden flex items-center justify-center backdrop-blur-sm">
+                <div className="w-full h-16 rounded-2xl bg-[#0D2E22] border border-border p-2 overflow-hidden flex items-center justify-center">
                   <canvas ref={canvasRef} className="w-full h-full" />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -670,10 +672,10 @@ export default function PodcastsPage() {
                       key={style}
                       onClick={() => setVisualizerStyle(style)}
                       className={cn(
-                        "text-[10px] px-2.5 py-0.5 rounded-full transition-all font-medium",
+                        "text-[10px] px-3 py-1 rounded-full transition-all font-bold border",
                         visualizerStyle === style 
-                          ? "bg-violet-600 text-white font-bold shadow-md shadow-violet-600/30" 
-                          : "bg-white/5 text-white/40 hover:text-white"
+                          ? "bg-primary text-primary-foreground border-primary" 
+                          : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
                       )}
                     >
                       {style === 'columns' ? 'أعمدة' : style === 'waves' ? 'أمواج' : 'نبض'}
@@ -690,9 +692,9 @@ export default function PodcastsPage() {
                     size="icon"
                     variant="ghost"
                     onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
-                    className="text-white/60 hover:text-white h-8 w-8 shrink-0"
+                    className="text-muted-foreground hover:text-foreground h-8 w-8 shrink-0 rounded-full"
                   >
-                    {volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                    {volume === 0 ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4 text-primary" />}
                   </Button>
                   <Slider
                     value={[volume * 100]}
@@ -709,7 +711,7 @@ export default function PodcastsPage() {
                     size="icon"
                     variant="outline"
                     onClick={() => seekTo(Math.max(0, currentTime - 15))}
-                    className="rounded-2xl w-10 h-10 border-white/10 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white"
+                    className="rounded-full w-10 h-10"
                     title="تأخير 15 ثانية"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -724,7 +726,7 @@ export default function PodcastsPage() {
                         togglePlay();
                       }
                     }}
-                    className="rounded-full w-14 h-14 bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/30 shrink-0 transition-transform active:scale-95"
+                    className="rounded-full w-14 h-14 bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shrink-0 transition-transform active:scale-95"
                   >
                     {isBuffering && !isPlaying ? (
                       <Loader2 className="w-6 h-6 animate-spin" />
@@ -739,7 +741,7 @@ export default function PodcastsPage() {
                     size="icon"
                     variant="outline"
                     onClick={() => seekTo(Math.min(duration || currentTime + 15, currentTime + 15))}
-                    className="rounded-2xl w-10 h-10 border-white/10 bg-white/5 hover:bg-white/10 text-white/80 hover:text-white"
+                    className="rounded-full w-10 h-10"
                     title="تقديم 15 ثانية"
                   >
                     <RotateCw className="w-4 h-4" />
@@ -757,21 +759,21 @@ export default function PodcastsPage() {
                 onValueChange={(val) => seekTo(val[0])}
                 className="w-full cursor-pointer"
               />
-              <div className="flex justify-between text-[11px] text-white/40 font-mono">
+              <div className="flex justify-between text-[11px] text-muted-foreground font-mono tabular-nums">
                 <span>{formatTimerDigits(currentTime)}</span>
                 <span>{duration ? formatTimerDigits(duration) : formatDuration((activeLecture || spotlightEpisode).duration)}</span>
               </div>
             </div>
 
             {/* ── Sub-Bar: Ambient Sounds Accompaniment & Sleep Timer & Speed ── */}
-            <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-4 text-xs">
               {/* Ambient Sounds */}
-              <div className="flex items-center gap-2">
-                <span className="text-white/40 font-bold flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground font-bold flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
                   أصوات مرافقة:
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {AMBIENT_SOUNDS.map(sound => (
                     <Button
                       key={sound.id}
@@ -779,10 +781,10 @@ export default function PodcastsPage() {
                       variant="outline"
                       onClick={() => toggleAmbient(sound.id)}
                       className={cn(
-                        "rounded-xl text-[11px] h-7 px-2.5 gap-1 transition-all",
+                        "rounded-full text-[11px] h-7 px-3 gap-1 transition-all",
                         activeAmbient === sound.id 
-                          ? "bg-violet-600/30 border-violet-500/50 text-violet-300 font-bold" 
-                          : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10"
+                          ? "bg-primary/15 border-primary/40 text-primary font-bold" 
+                          : ""
                       )}
                     >
                       <span>{sound.icon}</span>
@@ -795,14 +797,14 @@ export default function PodcastsPage() {
               {/* Right Side: Speed Chips & Sleep Timer & Share */}
               <div className="flex items-center gap-2 ms-auto">
                 {/* Speed Multiplier */}
-                <div className="flex items-center rounded-xl bg-white/5 border border-white/10 p-0.5">
+                <div className="flex items-center rounded-full bg-muted/50 border border-border p-0.5">
                   {[1, 1.25, 1.5, 2].map((rate) => (
                     <button
                       key={rate}
                       onClick={() => setPlaybackRate(rate)}
                       className={cn(
-                        "px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all",
-                        playbackRate === rate ? "bg-violet-600 text-white" : "text-white/40 hover:text-white"
+                        "px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all",
+                        playbackRate === rate ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                       )}
                     >
                       {rate}x
@@ -816,12 +818,12 @@ export default function PodcastsPage() {
                   variant="outline"
                   onClick={() => startSleepTimer(sleepTimerMinutes ? sleepTimerMinutes : 30)}
                   className={cn(
-                    "rounded-xl text-[11px] h-7 px-2.5 gap-1.5 transition-all",
-                    sleepTimerRemaining ? "bg-amber-500/20 border-amber-500/40 text-amber-300 font-bold" : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10"
+                    "rounded-full text-[11px] h-7 px-3 gap-1.5 transition-all",
+                    sleepTimerRemaining ? "bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300 font-bold" : ""
                   )}
                 >
                   <Moon className="w-3 h-3" />
-                  <span>{sleepTimerRemaining ? `مؤقت: ${formatTimerDigits(sleepTimerRemaining)}` : 'مؤقت النوم'}</span>
+                  <span className="tabular-nums">{sleepTimerRemaining ? `مؤقت: ${formatTimerDigits(sleepTimerRemaining)}` : 'مؤقت النوم'}</span>
                 </Button>
 
                 {/* Share Episode */}
@@ -838,7 +840,7 @@ export default function PodcastsPage() {
                       toast({ title: 'تم نسخ رابط الحلقة بنجاح' });
                     }
                   }}
-                  className="rounded-xl text-[11px] h-7 px-2.5 border-white/10 bg-white/5 hover:bg-white/10 text-white/70 gap-1"
+                  className="rounded-full text-[11px] h-7 px-3 gap-1"
                 >
                   <Share2 className="w-3 h-3" />
                   <span>مشاركة</span>
@@ -850,16 +852,16 @@ export default function PodcastsPage() {
       )}
 
       {/* ── Search & Filter Tabs ── */}
-      <section className="container px-4 max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+      <section className="container px-4 max-w-6xl mx-auto space-y-5">
+        <div className="bento-card p-3.5 sm:p-4 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Search bar */}
           <div className="relative w-full md:max-w-md">
-            <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث في حلقات وسلاسل البودكاست..."
-              className="pr-11 rounded-2xl bg-zinc-900/60 border-white/10 text-white placeholder:text-white/30 h-12"
+              className="pr-11 rounded-full bg-muted/40 border-border text-foreground h-11"
             />
           </div>
 
@@ -867,7 +869,7 @@ export default function PodcastsPage() {
           <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-1 justify-between md:justify-end">
             {/* Duration Filter Pills */}
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-xs text-white/40 font-bold shrink-0 me-1">المدة:</span>
+              <span className="text-xs text-muted-foreground font-bold shrink-0 me-1">المدة:</span>
               {[
                 { id: 'all', label: 'الكل' },
                 { id: 'short', label: 'أقل من 15 د' },
@@ -878,10 +880,10 @@ export default function PodcastsPage() {
                   key={d.id}
                   onClick={() => setDurationFilter(d.id as any)}
                   className={cn(
-                    "px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border",
+                    "px-3 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 border",
                     durationFilter === d.id
-                      ? "bg-violet-600 border-violet-500 text-white"
-                      : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white"
+                      ? "bg-primary border-primary text-primary-foreground"
+                      : "bg-background border-border text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {d.label}
@@ -890,12 +892,12 @@ export default function PodcastsPage() {
             </div>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-xl shrink-0">
+            <div className="flex items-center gap-1 bg-muted/50 border border-border p-1 rounded-full shrink-0">
               <button
                 onClick={() => setViewMode('grid')}
                 className={cn(
-                  "p-1.5 rounded-lg transition-colors",
-                  viewMode === 'grid' ? "bg-violet-600 text-white" : "text-white/40 hover:text-white"
+                  "p-1.5 rounded-full transition-colors",
+                  viewMode === 'grid' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
                 title="عرض شبكي"
               >
@@ -904,8 +906,8 @@ export default function PodcastsPage() {
               <button
                 onClick={() => setViewMode('list')}
                 className={cn(
-                  "p-1.5 rounded-lg transition-colors",
-                  viewMode === 'list' ? "bg-violet-600 text-white" : "text-white/40 hover:text-white"
+                  "p-1.5 rounded-full transition-colors",
+                  viewMode === 'list' ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
                 title="عرض قائمة"
               >
@@ -927,10 +929,10 @@ export default function PodcastsPage() {
                 variant={isSelected ? 'default' : 'outline'}
                 size="sm"
                 className={cn(
-                  "rounded-2xl text-xs gap-2 shrink-0 transition-all h-10 px-4",
+                  "rounded-full text-xs gap-2 shrink-0 transition-all h-9 px-4 font-bold",
                   isSelected
-                    ? "bg-violet-600 hover:bg-violet-500 text-white font-bold shadow-lg shadow-violet-600/20"
-                    : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : ""
                 )}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -947,17 +949,17 @@ export default function PodcastsPage() {
           /* Series Grid with Direct RSS Feeds */
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <Layers className="w-5 h-5 text-violet-400" />
+              <h3 className="text-lg font-black text-foreground flex items-center gap-2">
+                <Layers className="w-5 h-5 text-primary" />
                 السلاسل البودكاستية المكتملة
               </h3>
-              <span className="text-xs text-white/40 font-bold">{allSeries?.length || 0} سلسلة</span>
+              <span className="text-xs text-muted-foreground font-bold tabular-nums">{allSeries?.length || 0} سلسلة</span>
             </div>
 
             {isLoadingSeries ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="h-64 rounded-3xl bg-white/5 animate-pulse" />
+                  <div key={i} className="h-64 rounded-[24px] bg-muted/50 animate-pulse border border-border" />
                 ))}
               </div>
             ) : (
@@ -965,36 +967,36 @@ export default function PodcastsPage() {
                 {allSeries?.map(series => (
                   <div
                     key={series.id}
-                    className="p-6 rounded-3xl bg-zinc-900/60 border border-white/10 hover:border-violet-500/40 transition-all space-y-4 flex flex-col justify-between group"
+                    className="bento-card p-6 hover:border-primary/40 transition-all space-y-4 flex flex-col justify-between group"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <Badge variant="outline" className="bg-violet-500/10 border-violet-500/30 text-violet-300 text-[10px]">
+                        <Badge variant="outline" className="bg-primary/10 border-primary/25 text-primary text-[10px] rounded-full font-bold tabular-nums">
                           {series.lectureCount || 0} حلقة
                         </Badge>
                         <Button
                           size="icon"
                           variant="ghost"
                           onClick={() => setSelectedSeriesForRss(series)}
-                          className="h-8 w-8 rounded-full text-white/40 hover:text-amber-400"
+                          className="h-8 w-8 rounded-full text-muted-foreground hover:text-amber-500"
                           title="خلاصة البودكاست RSS"
                         >
                           <Rss className="w-4 h-4" />
                         </Button>
                       </div>
 
-                      <h4 className="text-lg font-bold text-white group-hover:text-violet-300 transition-colors line-clamp-1">
+                      <h4 className="text-lg font-black text-foreground group-hover:text-primary transition-colors line-clamp-1">
                         {series.title}
                       </h4>
-                      <p className="text-xs text-white/50 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                         {series.description || 'سلسلة بودكاستية متكاملة تتناول موضوعات علمية وإيمانية عميقة.'}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-white/5">
+                    <div className="flex items-center justify-between pt-3 border-t border-border">
                       <Link
                         href={`/series/${series.slug}`}
-                        className="text-xs text-violet-400 hover:text-violet-300 font-bold flex items-center gap-1"
+                        className="text-xs text-primary hover:underline font-bold flex items-center gap-1"
                       >
                         <span>عرض الحلقات</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1004,9 +1006,9 @@ export default function PodcastsPage() {
                         size="sm"
                         variant="outline"
                         onClick={() => copyRssUrl(series.slug)}
-                        className="rounded-xl text-[11px] h-8 border-white/10 bg-white/5 hover:bg-white/10 text-white/80 gap-1.5"
+                        className="rounded-full text-[11px] h-8 gap-1.5 px-3"
                       >
-                        <Copy className="w-3 h-3 text-amber-400" />
+                        <Copy className="w-3 h-3 text-amber-500" />
                         <span>نسخ RSS</span>
                       </Button>
                     </div>
@@ -1019,28 +1021,28 @@ export default function PodcastsPage() {
           /* Episodes Section: Grid or List */
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <Headphones className="w-5 h-5 text-violet-400" />
+              <h3 className="text-lg font-black text-foreground flex items-center gap-2">
+                <Headphones className="w-5 h-5 text-primary" />
                 حلقات البودكاست
               </h3>
-              <span className="text-xs text-white/40 font-bold">{filteredLectures.length} حلقة متوفرة</span>
+              <span className="text-xs text-muted-foreground font-bold tabular-nums">{filteredLectures.length} حلقة متوفرة</span>
             </div>
 
             {isLoadingLectures ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i} className="h-60 rounded-3xl bg-white/5 animate-pulse" />
+                  <div key={i} className="h-60 rounded-[24px] bg-muted/50 animate-pulse border border-border" />
                 ))}
               </div>
             ) : filteredLectures.length === 0 ? (
-              <div className="p-12 text-center rounded-3xl bg-white/5 border border-white/10 space-y-3">
-                <Mic2 className="w-10 h-10 text-white/20 mx-auto" />
-                <h4 className="text-lg font-bold text-white">لم يتم العثور على حلقات</h4>
-                <p className="text-xs text-white/50">جرب البحث بكلمات أخرى أو اختر تصنيفاً مختلفاً.</p>
+              <div className="bento-card p-12 text-center space-y-3">
+                <Mic2 className="w-10 h-10 text-muted-foreground/40 mx-auto" />
+                <h4 className="text-lg font-black text-foreground">لم يتم العثور على حلقات</h4>
+                <p className="text-xs text-muted-foreground">جرب البحث بكلمات أخرى أو اختر تصنيفاً مختلفاً.</p>
               </div>
             ) : viewMode === 'list' ? (
               /* List View Mode */
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {visibleLectures.map((lecture, idx) => {
                   const isCurrent = currentStation?.id === `podcast_${lecture.id}`;
                   const isThisPlaying = isCurrent && isPlaying;
@@ -1052,18 +1054,23 @@ export default function PodcastsPage() {
                       layout
                       onClick={() => handlePlayEpisode(lecture)}
                       className={cn(
-                        "p-3 sm:p-4 rounded-2xl border transition-all cursor-pointer group flex items-center gap-4 relative overflow-hidden",
+                        "bento-card p-3 sm:p-4 transition-all cursor-pointer group flex items-center gap-4 relative overflow-hidden",
                         isCurrent
-                          ? "bg-violet-600/15 border-violet-500/50 shadow-lg shadow-violet-600/10 ring-1 ring-violet-500/30"
-                          : "bg-zinc-900/60 hover:bg-zinc-800/80 border-white/10 hover:border-white/20"
+                          ? "border-primary ring-2 ring-primary/20 bg-primary/[0.04]"
+                          : "hover:border-primary/35"
                       )}
                     >
                       {/* Index / Play indicator */}
-                      <div className="w-10 h-10 rounded-xl bg-zinc-950 border border-white/10 flex items-center justify-center shrink-0 text-xs font-bold text-white/60 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                      <div className={cn(
+                        "w-10 h-10 rounded-full border flex items-center justify-center shrink-0 text-xs font-black transition-colors tabular-nums",
+                        isCurrent
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-muted/60 border-border text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary"
+                      )}>
                         {isThisPlaying ? (
-                          <Pause className="w-4 h-4 fill-current text-violet-400 group-hover:text-white" />
+                          <Pause className="w-4 h-4 fill-current" />
                         ) : isCurrent ? (
-                          <Play className="w-4 h-4 fill-current text-violet-400 group-hover:text-white ms-0.5" />
+                          <Play className="w-4 h-4 fill-current ms-0.5" />
                         ) : (
                           <span>{(idx + 1).toString().padStart(2, '0')}</span>
                         )}
@@ -1072,20 +1079,20 @@ export default function PodcastsPage() {
                       {/* Main Details */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] text-violet-400 font-bold truncate">
+                          <span className="text-[11px] text-primary font-bold truncate">
                             {lecture.programName || lecture.seriesTitle || 'بودكاست وقفة'}
                           </span>
                         </div>
                         <h4 className={cn(
-                          "font-bold text-sm truncate group-hover:text-violet-300 transition-colors",
-                          isCurrent ? "text-violet-400 font-black" : "text-white"
+                          "font-bold text-sm truncate group-hover:text-primary transition-colors",
+                          isCurrent ? "text-primary font-black" : "text-foreground"
                         )}>
                           {lecture.title}
                         </h4>
                       </div>
 
                       {/* Duration */}
-                      <div className="text-xs text-white/40 font-mono shrink-0 hidden sm:block">
+                      <div className="text-xs text-muted-foreground font-mono shrink-0 hidden sm:block tabular-nums">
                         {formatDuration(lecture.duration)}
                       </div>
 
@@ -1097,7 +1104,7 @@ export default function PodcastsPage() {
                           onClick={(e) => toggleFavorite(lecture.id, e)}
                           className={cn(
                             "h-8 w-8 rounded-full",
-                            isFav ? "text-rose-500" : "text-white/30 hover:text-rose-400"
+                            isFav ? "text-rose-500" : "text-muted-foreground hover:text-rose-500"
                           )}
                           title="إضافة للمفضلة"
                         >
@@ -1119,14 +1126,14 @@ export default function PodcastsPage() {
                               toast({ title: 'تم نسخ رابط الحلقة بنجاح' });
                             }
                           }}
-                          className="h-8 w-8 rounded-full text-white/30 hover:text-white"
+                          className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground"
                           title="مشاركة"
                         >
                           <Share2 className="w-3.5 h-3.5" />
                         </Button>
                         <Link
                           href={`/lectures/${lecture.slug}`}
-                          className="h-8 w-8 rounded-full text-white/30 hover:text-violet-400 inline-flex items-center justify-center"
+                          className="bento-arrow-btn h-8 w-8 inline-flex items-center justify-center"
                           title="عرض صفحة المادة"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -1150,14 +1157,14 @@ export default function PodcastsPage() {
                       layout
                       onClick={() => handlePlayEpisode(lecture)}
                       className={cn(
-                        "p-4 rounded-3xl border transition-all cursor-pointer group flex flex-col justify-between relative overflow-hidden",
+                        "bento-card p-4 transition-all cursor-pointer group flex flex-col justify-between relative overflow-hidden hover:-translate-y-0.5",
                         isCurrent
-                          ? "bg-violet-600/15 border-violet-500/50 shadow-xl shadow-violet-600/15 ring-1 ring-violet-500/30"
-                          : "bg-zinc-900/60 hover:bg-zinc-800/80 border-white/10 hover:border-white/20"
+                          ? "border-primary ring-2 ring-primary/20 bg-primary/[0.04]"
+                          : "hover:border-primary/35"
                       )}
                     >
                       {/* Top Row: Thumbnail + Play Overlay */}
-                      <div className="relative aspect-video rounded-2xl bg-zinc-950 overflow-hidden mb-3">
+                      <div className="relative aspect-video rounded-2xl bg-muted overflow-hidden mb-3 border border-border/50">
                         <img
                           src={lecture.youtubeUrl ? `https://img.youtube.com/vi/${lecture.youtubeUrl.match(/([a-zA-Z0-9_-]{11})/)?.[1]}/hqdefault.jpg` : '/icon.jpg'}
                           alt={lecture.title}
@@ -1171,8 +1178,8 @@ export default function PodcastsPage() {
                           isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                         )}>
                           <div className={cn(
-                            "w-10 h-10 rounded-full text-white flex items-center justify-center shadow-lg transition-transform active:scale-90",
-                            isThisPlaying ? "bg-violet-500 ring-4 ring-violet-500/30" : "bg-violet-600"
+                            "w-10 h-10 rounded-full text-primary-foreground flex items-center justify-center shadow-lg transition-transform active:scale-90",
+                            isThisPlaying ? "bg-primary ring-4 ring-primary/30" : "bg-primary"
                           )}>
                             {isThisPlaying ? (
                               <Pause className="w-4 h-4 fill-current" />
@@ -1181,27 +1188,27 @@ export default function PodcastsPage() {
                             )}
                           </div>
                         </div>
-                        <div className="absolute bottom-2 left-2 bg-black/75 backdrop-blur-sm px-2 py-0.5 rounded-[6px] text-[11px] text-white font-bold tabular-nums">
+                        <div className="absolute bottom-2 left-2 bg-black/75 backdrop-blur-sm px-2 py-0.5 rounded-full text-[11px] text-white font-bold tabular-nums">
                           {formatDuration(lecture.duration)}
                         </div>
                       </div>
 
                       {/* Middle: Details */}
                       <div className="space-y-1.5 flex-1">
-                        <p className="text-[11px] text-violet-400 font-bold truncate">
+                        <p className="text-[11px] text-primary font-bold truncate">
                           {lecture.programName || lecture.seriesTitle || 'بودكاست وقفة'}
                         </p>
                         <h4 className={cn(
-                          "font-bold text-sm line-clamp-2 leading-snug group-hover:text-violet-300 transition-colors",
-                          isCurrent ? "text-violet-400 font-black" : "text-white"
+                          "font-bold text-sm line-clamp-2 leading-snug group-hover:text-primary transition-colors",
+                          isCurrent ? "text-primary font-black" : "text-foreground"
                         )}>
                           {lecture.title}
                         </h4>
                       </div>
 
                       {/* Bottom Row: Actions */}
-                      <div className="flex items-center justify-between pt-3 mt-3 border-t border-white/5">
-                        <span className="text-[10px] text-white/40">
+                      <div className="flex items-center justify-between pt-3 mt-3 border-t border-border">
+                        <span className="text-[10px] text-muted-foreground font-semibold">
                           {isCurrent ? (isPlaying ? 'يتم التشغيل الآن' : 'متوقف مؤقتاً') : 'تشغيل الحلقة'}
                         </span>
 
@@ -1212,7 +1219,7 @@ export default function PodcastsPage() {
                             onClick={(e) => toggleFavorite(lecture.id, e)}
                             className={cn(
                               "h-7 w-7 rounded-full",
-                              isFav ? "text-rose-500" : "text-white/30 hover:text-rose-400"
+                              isFav ? "text-rose-500" : "text-muted-foreground hover:text-rose-500"
                             )}
                             title="إضافة للمفضلة"
                           >
@@ -1234,14 +1241,14 @@ export default function PodcastsPage() {
                                 toast({ title: 'تم نسخ رابط الحلقة بنجاح' });
                               }
                             }}
-                            className="h-7 w-7 rounded-full text-white/30 hover:text-white"
+                            className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
                             title="مشاركة"
                           >
                             <Share2 className="w-3.5 h-3.5" />
                           </Button>
                           <Link
                             href={`/lectures/${lecture.slug}`}
-                            className="h-7 w-7 rounded-full text-white/30 hover:text-violet-400 inline-flex items-center justify-center"
+                            className="h-7 w-7 rounded-full text-muted-foreground hover:text-primary inline-flex items-center justify-center"
                             title="عرض صفحة المادة"
                           >
                             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1263,7 +1270,7 @@ export default function PodcastsPage() {
                     setFetchLimit(prev => prev + 48);
                   }}
                   size="lg"
-                  className="rounded-full bg-violet-600/20 hover:bg-violet-600 text-violet-300 hover:text-white border border-violet-500/40 px-8 h-12 font-bold text-sm gap-2 transition-all shadow-lg hover:shadow-violet-600/20"
+                  className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground px-8 h-12 font-black text-sm gap-2 transition-all shadow-sm"
                 >
                   <TrendingUp className="w-4 h-4" />
                   <span>تحميل المزيد من الحلقات</span>
@@ -1281,7 +1288,7 @@ export default function PodcastsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setSelectedSeriesForRss(null)}
           >
             <motion.div
@@ -1289,38 +1296,39 @@ export default function PodcastsPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg p-6 sm:p-8 rounded-[2.5rem] bg-zinc-900 border border-white/15 shadow-2xl space-y-6"
+              className="bento-card w-full max-w-lg p-6 sm:p-8 rounded-[28px] shadow-2xl space-y-6"
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center justify-between border-b border-border pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400">
                     <Rss className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">الاشتراك عبر تطبيقات البودكاست</h3>
-                    <p className="text-xs text-white/50">{selectedSeriesForRss.title}</p>
+                    <h3 className="text-base font-black text-foreground">الاشتراك عبر تطبيقات البودكاست</h3>
+                    <p className="text-xs text-muted-foreground">{selectedSeriesForRss.title}</p>
                   </div>
                 </div>
-                <Button size="icon" variant="ghost" onClick={() => setSelectedSeriesForRss(null)} className="rounded-full text-white/50">
-                  ✕
+                <Button size="icon" variant="ghost" onClick={() => setSelectedSeriesForRss(null)} className="rounded-full text-muted-foreground">
+                  <X className="w-4 h-4" />
                 </Button>
               </div>
 
               <div className="space-y-3">
-                <p className="text-xs text-white/70 leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   انسخ رابط الـ RSS المباشر التالي والصقه في أي تطبيق بودكاست تفضله (Apple Podcasts, Spotify, Pocket Casts, Castbox) للاستماع لجميع حلقات السلسلة ومتابعة جديدها تلقائياً:
                 </p>
 
-                <div className="flex items-center gap-2 p-3 rounded-2xl bg-zinc-950 border border-white/10">
+                <div className="flex items-center gap-2 p-3 rounded-2xl bg-muted/40 border border-border">
                   <input
                     readOnly
                     value={typeof window !== 'undefined' ? `${window.location.origin}/api/podcasts/${selectedSeriesForRss.slug}` : ''}
-                    className="bg-transparent text-xs text-amber-300 font-mono w-full outline-none"
+                    className="bg-transparent text-xs text-primary font-mono w-full outline-none"
+                    dir="ltr"
                   />
                   <Button
                     size="sm"
                     onClick={() => copyRssUrl(selectedSeriesForRss.slug)}
-                    className="rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shrink-0 gap-1.5"
+                    className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-black text-xs shrink-0 gap-1.5 px-4"
                   >
                     {isCopiedRss ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{isCopiedRss ? 'تم النسخ' : 'نسخ'}</span>
@@ -1329,7 +1337,7 @@ export default function PodcastsPage() {
               </div>
 
               <div className="pt-2 flex justify-end">
-                <Button variant="ghost" onClick={() => setSelectedSeriesForRss(null)} className="rounded-xl text-xs">
+                <Button variant="ghost" onClick={() => setSelectedSeriesForRss(null)} className="rounded-full text-xs">
                   إغلاق
                 </Button>
               </div>
