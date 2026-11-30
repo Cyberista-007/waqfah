@@ -230,9 +230,9 @@ export function SiteHeader() {
       <header
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "sticky top-0 z-50 w-full transition-all duration-200",
+          "sticky top-0 z-50 w-full max-w-full overflow-x-clip transition-all duration-200",
           isHeaderHidden && "-translate-y-full opacity-0 pointer-events-none",
-          scrolled ? "px-3 sm:px-6 pt-2" : "px-0 pt-0"
+          scrolled ? "px-2 sm:px-6 pt-2" : "px-0 pt-0"
         )}
       >
         <div
@@ -240,10 +240,10 @@ export function SiteHeader() {
             "mx-auto transition-all duration-200",
             scrolled
               ? "max-w-[1440px] rounded-2xl border border-border bg-background/95 shadow-md px-3 sm:px-5"
-              : "w-full border-b border-border/80 bg-background/95 px-4 sm:px-8"
+              : "w-full border-b border-border/80 bg-background/95 px-3 sm:px-8"
           )}
         >
-          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3">
+          <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3">
             {/* Start Zone: Navigation Drawer + Brand Logo */}
             <div className="flex items-center gap-2.5 shrink-0">
               <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -403,8 +403,8 @@ export function SiteHeader() {
                 </span>
               </Link>
 
-              {/* Back & Forward Navigation Controls */}
-              <div className="flex items-center rounded-xl border border-border/80 bg-muted/40 p-0.5 shrink-0">
+              {/* Back & Forward Navigation Controls (Desktop/Tablet) */}
+              <div className="hidden sm:flex items-center rounded-xl border border-border/80 bg-muted/40 p-0.5 shrink-0">
                 <Button
                   type="button"
                   variant="ghost"

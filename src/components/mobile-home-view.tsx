@@ -127,7 +127,7 @@ export function MobileHomeView({
     segmentMode === 'series' || activeCircle === 'series' || activeCircle === 'programs';
 
   return (
-    <div className="md:hidden px-4 pt-3 pb-2 space-y-5" dir="rtl">
+    <div className="md:hidden w-full max-w-full overflow-x-clip px-4 pt-3 pb-2 space-y-5" dir="rtl">
       {/* 1. Greeting Header */}
       <div className="flex items-center justify-between gap-3">
         <Link
@@ -185,8 +185,8 @@ export function MobileHomeView({
               <SlidersHorizontal className="w-4 h-4" />
             </button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="rounded-t-3xl bg-card border-border p-5" dir="rtl">
-            <SheetHeader className="text-right pb-4 border-b border-border">
+          <SheetContent side="bottom" className="inset-x-0 w-full max-w-none rounded-t-3xl bg-card border-border p-5" dir="rtl">
+            <SheetHeader className="text-right pl-8 pb-4 border-b border-border">
               <SheetTitle className="text-base font-black font-headline text-foreground">
                 الوصول السريع والأقسام
               </SheetTitle>

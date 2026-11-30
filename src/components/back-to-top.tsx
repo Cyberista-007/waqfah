@@ -53,8 +53,8 @@ export function BackToTop() {
           aria-label="الرجوع إلى أعلى الصفحة"
           title="الرجوع إلى أعلى الصفحة"
           className={cn(
-            'fixed bottom-8 right-8 z-40 flex items-center justify-center w-12 h-12 rounded-full',
-            'bg-background/80 backdrop-blur-xl border border-white/10 shadow-2xl text-foreground',
+            'fixed bottom-24 right-4 md:bottom-8 md:right-8 z-30 flex items-center justify-center w-11 h-11 md:w-12 md:h-12 rounded-full',
+            'bg-background/90 backdrop-blur-xl border border-border shadow-xl text-foreground',
             'hover:border-primary/40 hover:text-primary transition-colors group cursor-pointer'
           )}
         >

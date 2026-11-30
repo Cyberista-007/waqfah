@@ -172,7 +172,7 @@ export default async function RootLayout({
                 <AnnouncementBar text={announcement.text} link={announcement.link} />
               </div>
             )}
-            <div className="relative flex min-h-screen flex-col">
+            <div className="relative flex min-h-screen flex-col w-full max-w-full overflow-x-clip">
               <div className="hide-in-reading-mode">
                 <SiteHeader />
               </div>
