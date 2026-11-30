@@ -904,7 +904,9 @@
 
   /* Dynamic Font Families */
   .font-body { font-family: var(--font-body), sans-serif; }
-  .font-headline { font-family: var(--font-headline), sans-serif; }
+  /* font-headline shares the same body font; --font-headline is not separately defined,
+     so we fall back to --font-body to prevent browser system-font substitution on Arabic text. */
+  .font-headline { font-family: var(--font-body), sans-serif; }
   .font-cairo { font-family: var(--font-cairo); }
   .font-noto-sans-arabic { font-family: var(--font-noto-sans-arabic); }
   .font-lalezar { font-family: var(--font-lalezar); }

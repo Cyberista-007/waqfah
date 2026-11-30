@@ -24,7 +24,7 @@ export default {
     extend: {
       fontFamily: {
         body: ['var(--font-body)', 'sans-serif'],
-        headline: ['var(--font-body)', 'sans-serif'],
+        headline: ['var(--font-body)', 'sans-serif'], // font-headline = same font stack as body (Cairo)
         code: ['var(--font-code)'],
         'tajawal': ['var(--font-tajawal)'],
         'amiri': ['var(--font-amiri)'],
