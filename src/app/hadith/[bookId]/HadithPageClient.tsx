@@ -261,9 +261,10 @@ export default function HadithPageClient({ params }: { params: any }) {
     }
   }, []);
 
-  const [fontSize, setFontSize] = useState(40); 
-  const [fontFamily, setFontFamily] = useState('font-headline');
+  const [fontSize, setFontSize] = useState(25); 
+  const [fontFamily, setFontFamily] = useState('font-serif');
   const [showSettings, setShowSettings] = useState(false);
+  const [hideTashkeel, setHideTashkeel] = useState(false);
   
   const [favourites, setFavourites] = useState<Set<number>>(new Set());
   const [readChapters, setReadChapters] = useState<Set<string>>(new Set());
@@ -295,6 +296,8 @@ export default function HadithPageClient({ params }: { params: any }) {
     if (savedSize) setFontSize(parseInt(savedSize));
     const savedFont = localStorage.getItem('hadith_font_family');
     if (savedFont) setFontFamily(savedFont);
+    const savedHideTashkeel = localStorage.getItem('hadith_hide_tashkeel');
+    if (savedHideTashkeel) setHideTashkeel(savedHideTashkeel === 'true');
     
     // Load read chapters
     try {
@@ -688,13 +691,35 @@ export default function HadithPageClient({ params }: { params: any }) {
                 <Info className="w-4 h-4 text-amber-300" /> تنبيه: هذه النسخة الرقمية قد تكون غير مكتملة حالياً.
               </motion.div>
             )}
+          </div>
+        </div>
 
-            <div className="max-w-xl mx-auto pt-4">
-              <div className="relative group">
-                <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-white/60 transition-colors" />
-                <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={selectedSection ? "بحث في هذا القسم..." : "بحث في عناوين الأبواب..."} className="w-full h-13 pr-14 pl-6 rounded-full bg-white/15 border border-white/20 focus:border-[#BFEF45] focus:bg-white/20 outline-none font-bold text-sm sm:text-base text-white placeholder:text-white/60 transition-all text-right" />
-              </div>
+        {/* ─── PROMINENT HIGH-VISIBILITY SEARCH BAR ─── */}
+        <div className="mt-5 bento-card p-3 sm:p-4 rounded-[24px] shadow-md">
+          <div className="relative flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <Search className="w-5 h-5" />
             </div>
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                selectedSection
+                  ? `ابحث داخل «${sections?.[selectedSection] || 'هذا الباب'}» أو برقم الحديث...`
+                  : `ابحث في عناوين أبواب ${config.name}...`
+              }
+              className="w-full h-12 bg-transparent outline-none font-bold text-base sm:text-lg text-foreground placeholder:text-muted-foreground text-right"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="px-3.5 py-2 rounded-full bg-muted hover:bg-muted/80 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors shrink-0"
+              >
+                مسح
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -736,13 +761,44 @@ export default function HadithPageClient({ params }: { params: any }) {
             </div>
           ) : (
             <motion.div key="hadiths" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} className="space-y-8">
-              <div className="bento-card flex justify-between items-center p-4 rounded-[24px] flex-wrap gap-3">
-                 <button onClick={() => setSelectedSection(null)} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-muted/50 hover:bg-muted border border-border text-foreground font-black text-xs sm:text-sm transition-colors"><ArrowRight className="w-4 h-4" /> الفهرس</button>
-                 <div className="flex gap-2">
+              <div className="bento-card flex flex-col md:flex-row md:items-center justify-between p-4 sm:p-5 rounded-[24px] gap-4">
+                 <div className="flex items-center gap-3 min-w-0">
+                   <button onClick={() => setSelectedSection(null)} className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-muted/60 hover:bg-muted border border-border text-foreground font-black text-xs sm:text-sm transition-colors shrink-0"><ArrowRight className="w-4 h-4" /> الفهرس</button>
+                   <div className="min-w-0">
+                     <div className="flex items-center gap-2">
+                       <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-black tabular-nums shrink-0">باب {selectedSection}</span>
+                       {!loadingHadiths && (
+                         <span className="text-[11px] font-bold text-muted-foreground tabular-nums shrink-0">({filteredHadiths.length} حديث)</span>
+                       )}
+                     </div>
+                     <h2 className="text-base sm:text-xl font-black text-foreground truncate mt-0.5">
+                       {sections?.[selectedSection] || 'بدون عنوان'}
+                     </h2>
+                   </div>
+                 </div>
+                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                   <button
+                     type="button"
+                     onClick={() => {
+                       const next = !hideTashkeel;
+                       setHideTashkeel(next);
+                       localStorage.setItem('hadith_hide_tashkeel', String(next));
+                     }}
+                     className={cn(
+                       "flex items-center gap-1.5 px-4 py-2.5 rounded-full font-black text-xs sm:text-sm border transition-all",
+                       hideTashkeel
+                         ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                         : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
+                     )}
+                     title="إظهار أو إزالة التشكيل من نص الحديث"
+                   >
+                     <Type className="w-4 h-4" />
+                     <span>{hideTashkeel ? 'بدون تشكيل' : 'إزالة التشكيل'}</span>
+                   </button>
                    <button 
                      onClick={() => toggleChapterRead(selectedSection)} 
                      className={cn(
-                       "flex items-center gap-2 px-5 py-2.5 rounded-full font-black text-xs sm:text-sm border transition-all",
+                       "flex items-center gap-2 px-4 py-2.5 rounded-full font-black text-xs sm:text-sm border transition-all",
                        readChapters.has(selectedSection) 
                          ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400" 
                          : "bg-muted/50 border-border text-muted-foreground hover:text-foreground"
@@ -751,7 +807,7 @@ export default function HadithPageClient({ params }: { params: any }) {
                      <CheckCircle className="w-4 h-4" />
                      {readChapters.has(selectedSection) ? 'مكتمل' : 'تحديد كمقروء'}
                    </button>
-                   <button onClick={() => setShowSettings(!showSettings)} className={cn("p-3 rounded-full border transition-all", showSettings ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-border hover:text-foreground")}><Settings className="w-4 h-4" /></button>
+                   <button onClick={() => setShowSettings(!showSettings)} className={cn("p-2.5 rounded-full border transition-all", showSettings ? "bg-primary text-primary-foreground border-primary" : "bg-muted/50 text-muted-foreground border-border hover:text-foreground")} title="إعدادات القراءة"><Settings className="w-4 h-4" /></button>
                  </div>
               </div>
               <AnimatePresence>
@@ -760,14 +816,28 @@ export default function HadithPageClient({ params }: { params: any }) {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <div className="space-y-2">
                            <label className="text-xs font-black text-foreground block text-right tabular-nums">حجم خط الحديث: {fontSize}px</label>
-                           <input type="range" min="20" max="80" value={fontSize} onChange={(e) => setFontSize(parseInt(e.target.value))} className="w-full h-2 bg-muted rounded-lg accent-primary cursor-pointer" />
+                           <input
+                             type="range"
+                             min="18"
+                             max="60"
+                             value={fontSize}
+                             onChange={(e) => {
+                               const val = parseInt(e.target.value, 10);
+                               setFontSize(val);
+                               localStorage.setItem('hadith_font_size', String(val));
+                             }}
+                             className="w-full h-2 bg-muted rounded-lg accent-primary cursor-pointer"
+                           />
                          </div>
                          <div className="space-y-2">
                            <label className="text-xs font-black text-foreground block text-right">نوع الخط العربي:</label>
-                           <div className="flex flex-wrap gap-2 justify-end"> {['font-headline', 'font-sans', 'font-serif'].map(f => (
+                           <div className="flex flex-wrap gap-2 justify-end"> {['font-serif', 'font-sans', 'font-headline'].map(f => (
                              <button 
                                key={f} 
-                               onClick={() => setFontFamily(f)} 
+                               onClick={() => {
+                                 setFontFamily(f);
+                                 localStorage.setItem('hadith_font_family', f);
+                               }} 
                                className={cn("px-4 py-2 rounded-full text-xs font-bold border transition-all", fontFamily === f ? "bg-primary text-primary-foreground border-primary" : "bg-muted/40 border-border text-muted-foreground hover:text-foreground")}
                              >
                                {f === 'font-headline' ? 'خط العناوين' : f === 'font-sans' ? 'خط بسيط' : 'خط كلاسيكي'}
@@ -908,7 +978,9 @@ export default function HadithPageClient({ params }: { params: any }) {
                               </Button>
                            </div>
                         </div>
-                        <p style={{ fontSize: `${fontSize}px` }} className={cn("font-bold leading-[1.85] text-foreground text-right", fontFamily)}>{highlightMatch(h.text, searchQuery)}</p>
+                        <p style={{ fontSize: `${fontSize}px` }} className={cn("font-bold leading-[1.85] text-foreground text-right", fontFamily)}>
+                          {highlightMatch(hideTashkeel ? h.text.replace(/[\u064B-\u065F\u0670]/g, '') : h.text, searchQuery)}
+                        </p>
                          
                          <AnimatePresence>
                            {editingNoteId === h.hadithnumber && (
