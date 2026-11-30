@@ -63,6 +63,7 @@ import { Button } from '@/components/ui/button';
 import { LatestLecturesSection } from '@/components/latest-lectures-section';
 import { FeaturedProgramsSection } from '@/components/featured-programs-section';
 import { HomeSearch } from '@/components/home-search';
+import { MobileHomeView } from '@/components/mobile-home-view';
 import {
   Accordion,
   AccordionContent,
@@ -865,11 +866,21 @@ export function HomePageClient({
     DIRECTORY_GROUPS.find((g) => g.id === activeDirectoryTab) || DIRECTORY_GROUPS[0];
 
   return (
-    <div className="pb-14 space-y-16 md:space-y-20">
+    <div className="pb-14 space-y-10 md:space-y-20">
       {/* ══════════════════════════════════════════════════════════════════
-          1. EDITORIAL HERO SECTION (Thmanyah-Inspired Clarity & Hierarchy)
+          0. MOBILE APP-STYLE EXPERIENCE (< md)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="hero" className="container px-4 pt-4">
+      <MobileHomeView
+        latestLectures={latestLectures}
+        topPrograms={topPrograms}
+        latestSeries={latestSeries}
+        hijriDate={hijriDate}
+      />
+
+      {/* ══════════════════════════════════════════════════════════════════
+          1. EDITORIAL HERO SECTION (Thmanyah-Inspired Clarity & Hierarchy — Desktop)
+      ══════════════════════════════════════════════════════════════════ */}
+      <section id="hero" className="hidden md:block container px-4 pt-4">
         <div
           onMouseEnter={() => setIsHeroHovered(true)}
           onMouseLeave={() => setIsHeroHovered(false)}

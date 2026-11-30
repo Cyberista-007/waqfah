@@ -149,9 +149,8 @@ const MORE_NAV_ITEMS: NavItem[] = [
 
 const MOBILE_DOCK_ITEMS: NavItem[] = [
   { href: "/", icon: Home, label: "الرئيسية", enLabel: "Home" },
-  { href: "/programs", icon: Podcast, label: "البرامج", enLabel: "Programs" },
-  { href: "/palestine", icon: Flag, label: "فلسطين", enLabel: "Palestine" },
-  { href: "/search", icon: Search, label: "بحث", enLabel: "Search" },
+  { href: "/lectures", icon: ListVideo, label: "المحاضرات", enLabel: "Lectures" },
+  { href: "/books", icon: BookOpen, label: "الكتب", enLabel: "Books" },
   { href: "/profile", icon: UserIcon, label: "حسابي", enLabel: "Profile" },
 ]
 
@@ -729,13 +728,13 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Mobile Bottom Dock (Expandable Pill Style) */}
+      {/* Mobile Bottom Navigation Bar (Clean 4-Tab App Dock) */}
       <nav
         aria-label={t("شريط التنقل السريع للهاتف", "Mobile navigation")}
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "md:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md z-40 rounded-full p-1.5 bg-card border border-border shadow-lg flex items-center justify-between gap-1 transition-all duration-200",
-          isHeaderHidden && "translate-y-24 opacity-0 pointer-events-none"
+          "md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-4 transition-all duration-200",
+          isHeaderHidden && "translate-y-full opacity-0 pointer-events-none"
         )}
       >
         {MOBILE_DOCK_ITEMS.map((item) => {
@@ -754,26 +753,29 @@ export function SiteHeader() {
               aria-label={label}
               title={label}
               className={cn(
-                "relative flex items-center justify-center rounded-full h-11 transition-all duration-200 select-none",
+                "relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors duration-200 select-none",
                 active
-                  ? "px-4 gap-2 text-background shrink-0"
-                  : "flex-1 min-w-[2.75rem] text-muted-foreground hover:text-foreground"
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {active && (
-                <span className="absolute inset-0 rounded-full bg-foreground shadow-sm" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-primary" />
               )}
               <item.icon
                 className={cn(
-                  "relative z-10 transition-transform duration-200 shrink-0",
-                  active ? "h-4 w-4 stroke-[2.25]" : "h-5 w-5 stroke-[1.75]"
+                  "h-5 w-5 transition-transform duration-200 shrink-0",
+                  active ? "stroke-[2.25] scale-105" : "stroke-[1.75]"
                 )}
               />
-              {active && (
-                <span className="relative z-10 text-xs font-black whitespace-nowrap">
-                  {label}
-                </span>
-              )}
+              <span
+                className={cn(
+                  "text-[11px] leading-none whitespace-nowrap",
+                  active ? "font-black" : "font-semibold"
+                )}
+              >
+                {label}
+              </span>
             </Link>
           )
         })}
