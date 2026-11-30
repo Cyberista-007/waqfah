@@ -273,7 +273,7 @@ const LectureCardComponent = ({
 
   return (
     <TooltipProvider delayDuration={100}>
-      <article className="relative w-full h-full group flex flex-col rounded-[22px] bg-card border border-border p-2.5 shadow-[0_6px_22px_-8px_rgba(15,23,42,0.05)] dark:shadow-[0_6px_22px_-8px_rgba(0,0,0,0.3)] hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(15,23,42,0.09)] transition-all duration-200">
+      <article className="relative w-full h-full group flex flex-col rounded-[22px] bg-transparent border border-transparent p-2.5 shadow-none hover:bg-card hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-10px_rgba(15,23,42,0.09)] dark:hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.4)] transition-all duration-200">
         {/* Thumbnail */}
         <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-muted">
           <Link
