@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { SiteHeader } from '@/components/site-header';
+import { SiteBreadcrumb } from '@/components/site-breadcrumb';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 import { PWARegistry } from '@/components/pwa-registry';
@@ -175,6 +176,7 @@ export default async function RootLayout({
             <div className="relative flex min-h-screen flex-col w-full max-w-full overflow-x-clip">
               <div className="hide-in-reading-mode">
                 <SiteHeader />
+                <SiteBreadcrumb />
               </div>
               <main className="flex-1 w-full overflow-hidden">
                 <PageTransition>

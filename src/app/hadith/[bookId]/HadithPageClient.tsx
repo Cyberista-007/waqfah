@@ -774,6 +774,9 @@ export default function HadithPageClient({ params }: { params: any }) {
                      <h2 className="text-base sm:text-xl font-black text-foreground truncate mt-0.5">
                        {sections?.[selectedSection] || 'بدون عنوان'}
                      </h2>
+                     <p className="text-[11px] font-bold text-muted-foreground truncate mt-0.5">
+                       الحديث النبوي / {config.name} / {sections?.[selectedSection] || `باب ${selectedSection}`}
+                     </p>
                    </div>
                  </div>
                  <div className="flex flex-wrap items-center gap-2 shrink-0">
