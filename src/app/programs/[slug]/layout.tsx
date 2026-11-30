@@ -17,6 +17,7 @@ import {
   Verified,
   Sparkles,
   X,
+  ArrowUpLeft,
 } from 'lucide-react';
 import { FollowButton } from '@/components/follow-button';
 import { useCollection } from '@/firebase';
@@ -47,13 +48,13 @@ function ProgramHeader({
   const featuredVideoId = featuredLecture ? getVideoIdFromUrl(featuredLecture.youtubeUrl) : null;
   const featuredThumbnail = featuredVideoId
     ? `https://img.youtube.com/vi/${featuredVideoId}/maxresdefault.jpg`
-    : bannerUrl || `https://picsum.photos/seed/${program.slug}-banner/1920/600`;
+    : bannerUrl || null;
 
   const tabs = [
     { href: `/programs/${program.slug}`, label: 'الرئيسية', icon: Home },
     { href: `/programs/${program.slug}/lectures`, label: 'المحاضرات', icon: Clapperboard, count: contentCounts.lectures },
-    { href: `/programs/${program.slug}/shorts`, label: 'مقاطع قصيرة', icon: Video, count: contentCounts.shorts },
     { href: `/programs/${program.slug}/series`, label: 'السلاسل', icon: ListVideo, count: contentCounts.series },
+    { href: `/programs/${program.slug}/shorts`, label: 'مقاطع قصيرة', icon: Video, count: contentCounts.shorts },
   ];
 
   useEffect(() => {
@@ -95,117 +96,171 @@ function ProgramHeader({
     }
   };
 
+  const quickStats = [
+    {
+      label: 'المتابعون',
+      value: (program.followerCount || 0).toLocaleString('ar-EG'),
+      icon: Users,
+      pastel: 'bento-pastel-sky',
+      href: undefined,
+    },
+    {
+      label: 'المحاضرات',
+      value: contentCounts.lectures.toLocaleString('ar-EG'),
+      icon: Clapperboard,
+      pastel: 'bento-pastel-mint',
+      href: `/programs/${program.slug}/lectures`,
+    },
+    {
+      label: 'السلاسل',
+      value: contentCounts.series.toLocaleString('ar-EG'),
+      icon: ListVideo,
+      pastel: 'bento-pastel-lavender',
+      href: `/programs/${program.slug}/series`,
+    },
+    {
+      label: 'المقاطع',
+      value: contentCounts.shorts.toLocaleString('ar-EG'),
+      icon: Video,
+      pastel: 'bento-pastel-amber',
+      href: `/programs/${program.slug}/shorts`,
+    },
+  ];
+
   return (
-    <header className="w-full" dir="rtl">
-      <div className="container mx-auto px-3 sm:px-6 pt-4 md:pt-6 space-y-6">
-        {/* ─── CLEAN CHANNEL BANNER ─── */}
-        <div className="relative h-40 sm:h-52 md:h-64 w-full rounded-2xl md:rounded-3xl overflow-hidden border border-border/60 bg-muted shadow-sm">
-          <img
-            src={bannerUrl || featuredThumbnail}
-            alt={program.name}
-            className="w-full h-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none" />
-        </div>
-
-        {/* ─── CHANNEL IDENTITY & ACTIONS ─── */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-1">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-right">
-            {/* Avatar */}
-            <div className="relative shrink-0">
-              <Avatar className="h-24 w-24 sm:h-28 sm:w-28 border-4 border-background shadow-xl ring-2 ring-primary/20">
-                {imageUrl && <AvatarImage src={imageUrl} alt={program.name} className="object-cover" />}
-                <AvatarFallback className="text-3xl font-black bg-primary/15 text-primary">
-                  {getInitials(program.name)}
-                </AvatarFallback>
-              </Avatar>
-              <div
-                className="absolute bottom-1 left-1 w-7 h-7 bg-primary rounded-full flex items-center justify-center shadow-md ring-2 ring-background"
-                title="قناة موثقة"
-              >
-                <Verified className="w-3.5 h-3.5 text-primary-foreground" />
+    <header className="w-full pt-4 md:pt-6" dir="rtl">
+      <div className="container mx-auto px-3 sm:px-6 space-y-5">
+        {/* ─── BENTO HERO SPLIT (Inspired by Waqfah Reference) ─── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
+          {/* Main Spotlight Channel Card (8 cols) */}
+          <div className="lg:col-span-8 bento-spotlight p-5 sm:p-7 md:p-8 flex flex-col justify-between gap-6">
+            {/* Subtle Banner Backdrop */}
+            {featuredThumbnail && (
+              <div className="absolute inset-0 pointer-events-none opacity-20 mix-blend-luminosity">
+                <img
+                  src={featuredThumbnail}
+                  alt=""
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-l from-black/60 via-black/40 to-transparent" />
               </div>
-            </div>
-
-            {/* Name, Bio & Stats */}
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-black font-headline text-foreground tracking-tight">
-                  {program.name}
-                </h1>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-bold">
-                  <Sparkles className="w-3 h-3" />
-                  قناة علمية
-                </span>
-              </div>
-
-              {program.bio && (
-                <p className="text-sm md:text-base text-muted-foreground leading-relaxed line-clamp-2">
-                  {program.bio}
-                </p>
-              )}
-
-              {/* Compact Stats Pills */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1 text-xs font-semibold text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/60 text-foreground">
-                  <Users className="w-3.5 h-3.5 text-primary" />
-                  <span>{program.followerCount || 0} متابع</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/60">
-                  <Clapperboard className="w-3.5 h-3.5 text-blue-500" />
-                  <span>{contentCounts.lectures} محاضرة</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/60">
-                  <ListVideo className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>{contentCounts.series} سلسلة</span>
-                </span>
-                {contentCounts.shorts > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/60 border border-border/60">
-                    <Video className="w-3.5 h-3.5 text-orange-500" />
-                    <span>{contentCounts.shorts} مقطع قصير</span>
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2.5 shrink-0">
-            <FollowButton
-              programId={program.id}
-              className="h-11 px-6 rounded-xl text-sm font-bold shadow-sm"
-            />
-
-            {featuredVideoId && (
-              <Button
-                onClick={() => setShowPlayer(true)}
-                variant="outline"
-                className="h-11 px-4 rounded-xl text-sm font-bold gap-2"
-              >
-                <Play className="w-4 h-4 fill-current text-primary" />
-                <span>أحدث محاضرة</span>
-              </Button>
             )}
 
-            <Button
-              onClick={handleShare}
-              variant="outline"
-              size="icon"
-              className="h-11 w-11 rounded-xl"
-              aria-label="مشاركة القناة"
-              title="مشاركة القناة"
-            >
-              <Share2 className="w-4 h-4" />
-            </Button>
+            <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-right flex-1 min-w-0">
+                {/* Avatar */}
+                <div className="relative shrink-0">
+                  <Avatar className="h-24 w-24 sm:h-28 sm:w-28 border-4 border-white/25 shadow-2xl">
+                    {imageUrl && <AvatarImage src={imageUrl} alt={program.name} className="object-cover" />}
+                    <AvatarFallback className="text-3xl font-black bg-white/15 text-white">
+                      {getInitials(program.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div
+                    className="absolute -bottom-1 -left-1 w-8 h-8 rounded-full bento-lime-pill flex items-center justify-center shadow-lg ring-2 ring-black/20"
+                    title="قناة علمية موثقة"
+                  >
+                    <Verified className="w-4 h-4" />
+                  </div>
+                </div>
+
+                {/* Channel Identity */}
+                <div className="space-y-2.5 flex-1 min-w-0">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/15 text-xs font-bold">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>قناة علمية • وقف رقمي</span>
+                  </div>
+
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl font-black font-headline tracking-tight leading-tight">
+                    {program.name}
+                  </h1>
+
+                  {program.bio && (
+                    <p className="text-sm md:text-base opacity-90 leading-relaxed line-clamp-2 max-w-2xl">
+                      {program.bio}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Action Pills Row */}
+            <div className="relative z-10 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+              <FollowButton
+                programId={program.id}
+                className="h-11 px-6 rounded-full text-sm font-black bento-lime-pill hover:opacity-95 border-0 shadow-md"
+              />
+
+              {featuredVideoId && (
+                <Button
+                  onClick={() => setShowPlayer(true)}
+                  className="h-11 px-5 rounded-full text-sm font-bold gap-2 bg-white text-slate-900 hover:bg-white/90 shadow-sm"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>شاهد أحدث محاضرة</span>
+                </Button>
+              )}
+
+              <Button
+                onClick={handleShare}
+                variant="ghost"
+                className="h-11 px-4 rounded-full text-sm font-bold gap-2 bg-white/15 hover:bg-white/25 text-current border border-white/20 backdrop-blur-md"
+                aria-label="مشاركة القناة"
+              >
+                <Share2 className="w-4 h-4" />
+                <span className="hidden sm:inline">مشاركة</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Left Bento Card: Channel Portals & Stats (4 cols) */}
+          <div className="lg:col-span-4 bento-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-black text-foreground">بوابات القناة</h2>
+              <span className="text-xs font-bold text-primary">ملخص المحتوى</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              {quickStats.map((stat) => {
+                const Icon = stat.icon;
+                const inner = (
+                  <div className="group flex items-center gap-3 p-3 rounded-2xl border border-border/60 bg-background/60 hover:border-primary/40 hover:bg-muted/40 transition-all">
+                    <div
+                      className={cn(
+                        'w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105',
+                        stat.pastel
+                      )}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-black text-foreground leading-none">{stat.value}</p>
+                      <p className="text-[11px] font-semibold text-muted-foreground mt-1 truncate">
+                        {stat.label}
+                      </p>
+                    </div>
+                    {stat.href && (
+                      <ArrowUpLeft className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                    )}
+                  </div>
+                );
+
+                return stat.href ? (
+                  <Link key={stat.label} href={stat.href}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div key={stat.label}>{inner}</div>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* ─── CHANNEL NAVIGATION TABS ─── */}
-      <div className="sticky top-16 z-30 mt-6 border-b border-border bg-background/85 backdrop-blur-xl">
-        <div className="container mx-auto px-3 sm:px-6">
+        {/* ─── BENTO PILL NAVIGATION TABS ─── */}
+        <div className="sticky top-16 z-30 py-2 bg-background/85 backdrop-blur-xl">
           <nav
-            className="flex items-center gap-1 overflow-x-auto no-scrollbar py-2"
+            className="bento-card p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
             aria-label="أقسام القناة"
           >
             {tabs.map((tab) => {
@@ -215,7 +270,7 @@ function ProgramHeader({
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    'relative inline-flex items-center gap-2 px-4 py-2 text-sm font-bold whitespace-nowrap rounded-xl transition-all',
+                    'relative inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold whitespace-nowrap rounded-2xl transition-all',
                     isActive
                       ? 'text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
@@ -224,7 +279,7 @@ function ProgramHeader({
                   {isActive && (
                     <motion.div
                       layoutId="activeProgramTab"
-                      className="absolute inset-0 bg-primary rounded-xl -z-10 shadow-sm"
+                      className="absolute inset-0 bg-primary rounded-2xl -z-10 shadow-sm"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
@@ -369,9 +424,9 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <ProgramHeader program={program} contentCounts={contentCounts} featuredLecture={featuredLecture} />
-      <main className="container mx-auto px-3 sm:px-6 py-8" dir="rtl">
+      <main className="container mx-auto px-3 sm:px-6 py-6 md:py-8" dir="rtl">
         {children}
       </main>
     </div>

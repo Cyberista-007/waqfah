@@ -5,85 +5,106 @@ import type { Program, Series } from '@/lib/types';
 import { SeriesCard } from '@/components/series-card';
 import { useCollection } from '@/firebase';
 import { useMemo, useState } from 'react';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2, ListVideo } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { HomePageSkeleton } from '@/components/skeletons';
 
 function ProgramSeriesContent({ program }: { program: Program }) {
-    const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
 
-    const { data: seriesList, isLoading } = useCollection<Series>('series', {
-        where: ['programId', '==', program.id],
-        limit: 100
-    });
+  const { data: seriesList, isLoading } = useCollection<Series>('series', {
+    where: ['programId', '==', program.id],
+    limit: 100,
+  });
 
-    const filteredSeries = useMemo(() => {
-        if (!seriesList) return [];
-        return seriesList.filter(s =>
-            s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            s.description?.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-    }, [seriesList, searchTerm]);
-
-    if (isLoading) {
-        return (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-muted-foreground animate-pulse">جاري تحميل السلاسل...</p>
-            </div>
-        );
-    }
-
-    return (
-        <div className="container mx-auto px-4 py-12 space-y-12">
-            <header className="space-y-6 text-center">
-                <div className="space-y-2">
-                    <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight">سلاسل {program.name}</h1>
-                    <p className="text-xl text-muted-foreground max-w-2xl mx-auto">تصفح جميع السلاسل العلمية والدروس المرتبة لهذا البرنامج</p>
-                </div>
-
-                <div className="relative max-w-xl mx-auto group">
-                    <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                        className="h-14 pr-12 rounded-2xl bg-white/5 border-white/10 focus:border-primary/50 transition-all text-lg"
-                        placeholder="ابحث في عناوين السلاسل..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-            </header>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredSeries.map((series) => (
-                    <SeriesCard key={series.id} series={series} />
-                ))}
-            </div>
-
-            {filteredSeries.length === 0 && (
-                <div className="text-center py-20 border-2 border-dashed border-white/5 rounded-[3rem]">
-                    <p className="text-xl text-muted-foreground">
-                        {searchTerm ? "لا توجد نتائج تطابق بحثك حالياً." : "لا توجد سلاسل متاحة في هذا البرنامج حالياً."}
-                    </p>
-                </div>
-            )}
-        </div>
+  const filteredSeries = useMemo(() => {
+    if (!seriesList) return [];
+    return seriesList.filter(
+      (s) =>
+        s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        s.description?.toLowerCase().includes(searchTerm.toLowerCase())
     );
+  }, [seriesList, searchTerm]);
+
+  if (isLoading) {
+    return (
+      <div className="bento-card flex flex-col items-center justify-center py-20 gap-4">
+        <Loader2 className="w-9 h-9 text-primary animate-spin" />
+        <p className="text-sm font-bold text-muted-foreground">جاري تحميل السلاسل...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" dir="rtl">
+      <div className="bento-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-full bento-pastel-lavender border flex items-center justify-center shrink-0">
+            <ListVideo className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl sm:text-2xl font-black font-headline text-foreground">
+                سلاسل {program.name}
+              </h2>
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+                {filteredSeries.length}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+              تصفح جميع السلاسل العلمية والدروس المرتبة لهذه القناة
+            </p>
+          </div>
+        </div>
+
+        <div className="relative w-full md:w-80 group">
+          <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Input
+            className="h-11 pr-10 rounded-full bg-background border-border focus:border-primary transition-all text-sm"
+            placeholder="ابحث في عناوين السلاسل..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {filteredSeries.map((series, idx) => (
+          <SeriesCard key={series.id} series={series} index={idx} />
+        ))}
+      </div>
+
+      {filteredSeries.length === 0 && (
+        <div className="bento-card text-center py-20 px-6">
+          <p className="text-lg font-bold text-muted-foreground">
+            {searchTerm
+              ? 'لا توجد نتائج تطابق بحثك حالياً.'
+              : 'لا توجد سلاسل متاحة في هذه القناة حالياً.'}
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function ProgramSeriesPageClient() {
-    const params = useParams();
-    const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-    const slug = decodeURIComponent(slugParam as string);
+  const params = useParams();
+  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
+  const slug = decodeURIComponent(slugParam as string);
 
-    const { data: allPrograms, isLoading: programsLoading } = useCollection<Program>('programs');
+  const { data: programs, isLoading: programsLoading } = useCollection<Program>('programs', {
+    where: ['slug', '==', slug],
+    limit: 1,
+    once: true,
+  });
 
-    const program = useMemo(() => {
-        if (!allPrograms) return null;
-        return allPrograms.find(p => p.slug === slug);
-    }, [allPrograms, slug]);
+  const program = programs?.[0] || null;
 
-    if (programsLoading) return <HomePageSkeleton />;
-    if (!program) { notFound(); return null; }
+  if (programsLoading) return <HomePageSkeleton />;
+  if (!program) {
+    notFound();
+    return null;
+  }
 
-    return <ProgramSeriesContent program={program} />;
+  return <ProgramSeriesContent program={program} />;
 }
