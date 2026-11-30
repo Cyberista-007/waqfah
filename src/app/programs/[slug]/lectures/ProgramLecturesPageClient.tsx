@@ -2,7 +2,7 @@
 
 import { useParams, notFound } from 'next/navigation';
 import type { Program, Lecture } from '@/lib/types';
-import { LectureListItem } from '@/components/lecture-list-item';
+import { LectureCard } from '@/components/lecture-card';
 import { useCollection } from '@/firebase';
 import { useMemo, useState } from 'react';
 import { Search, Loader2, Clapperboard } from 'lucide-react';
@@ -70,9 +70,9 @@ function ProgramLecturesContent({ program }: { program: Program }) {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {filteredLectures.map((lecture, index) => (
-          <LectureListItem key={lecture.id} lecture={lecture} index={index + 1} />
+          <LectureCard key={lecture.id} lecture={lecture} index={index} />
         ))}
       </div>
 
