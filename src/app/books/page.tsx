@@ -219,7 +219,7 @@ export default function BooksPage() {
       const q = normalizeArabic(searchTerm.toLowerCase());
       result = result.filter(
         (b) =>
-          normalizeArabic(b.title.toLowerCase()).includes(q) ||
+          normalizeArabic((b.title || '').toLowerCase()).includes(q) ||
           normalizeArabic(getBookCategory(b).toLowerCase()).includes(q) ||
           normalizeArabic(getBookAuthor(b).toLowerCase()).includes(q) ||
           normalizeArabic((b.description || '').toLowerCase()).includes(q)

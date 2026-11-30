@@ -62,9 +62,9 @@ const QUICK_PORTALS = [
 ];
 
 export function MobileHomeView({
-  latestLectures,
-  topPrograms,
-  latestSeries,
+  latestLectures = [],
+  topPrograms = [],
+  latestSeries = [],
   hijriDate,
 }: MobileHomeViewProps) {
   const { user } = useUser();

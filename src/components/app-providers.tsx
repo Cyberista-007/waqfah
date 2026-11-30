@@ -14,6 +14,7 @@ import { FirebaseClientProvider } from '@/firebase';
 import { DEFAULT_DARK_THEME, isLightTheme, themes } from './theme-switcher';
 import { SearchProvider } from './search-provider';
 import { MoodProvider } from './mood-provider';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 function ThemeModeClassSync() {
   const { theme, resolvedTheme } = useTheme();
@@ -91,10 +92,12 @@ export function AppProviders({
                     <AudioPlayerProvider>
                         <SearchProvider>
                             <MoodProvider>
-                                {/* ══ Content ══ */}
-                                {children}
-                                <FloatingAudioPlayer />
-                                <FloatingVideoPlayer />
+                                <TooltipProvider delayDuration={300}>
+                                    {/* ══ Content ══ */}
+                                    {children}
+                                    <FloatingAudioPlayer />
+                                    <FloatingVideoPlayer />
+                                </TooltipProvider>
                             </MoodProvider>
                         </SearchProvider>
                     </AudioPlayerProvider>
