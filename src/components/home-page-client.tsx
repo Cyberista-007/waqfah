@@ -44,7 +44,6 @@ import { cn } from '@/lib/utils';
 import { getPlaceholderImage } from '@/lib/images';
 import { IMPACTFUL_HADITHS } from '@/data/impactful-hadiths';
 import type {
-  HeroBanner,
   HomepageDetailedConfig,
   HomepagePathConfig,
   Inspiration,
@@ -56,13 +55,11 @@ import type {
   ScheduleItem,
   Series,
 } from '@/lib/types';
-import { useAppearance } from '@/components/appearance-provider';
 import { useTranslation } from '@/lib/i18n';
 import { useCollection, useFirestore, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { LatestLecturesSection } from '@/components/latest-lectures-section';
 import { FeaturedProgramsSection } from '@/components/featured-programs-section';
-import { HomeSearch } from '@/components/home-search';
 import { MobileHomeView } from '@/components/mobile-home-view';
 import {
   Accordion,
@@ -126,45 +123,6 @@ const STRIP_TOPICS = [
     accentColor: '#f59e0b',
     keywords: ['توحيد', 'عقيدة', 'إيمان', 'شرك', 'سنة', 'أصول العقيدة'],
     viewAllHref: '/lectures',
-  },
-];
-
-const HERO_QUICK_LINKS = [
-  { label: 'إذاعة القرآن', href: '/quran?view=radio', icon: Radio },
-  { label: 'المصحف الشامل', href: '/quran', icon: BookOpenCheck },
-  { label: 'العقيدة', href: '/aqeedah', icon: ShieldCheck },
-  { label: 'السيرة النبوية', href: '/seerah', icon: Compass },
-  { label: 'الأذكار اليومية', href: '/adhkar', icon: Headphones },
-];
-
-const TRUST_PILLARS = [
-  {
-    title: '+٢٦,٠٠٠ حديث نبوي',
-    desc: 'مسند الإمام أحمد ومصادر السنة المحققة',
-    icon: BookOpen,
-    color: 'text-amber-500',
-    bg: 'bg-amber-500/10 border-amber-500/20',
-  },
-  {
-    title: 'نخبة من كبار العلماء',
-    desc: 'دروس ومحاضرات منتقاة على منهج السلف',
-    icon: ShieldCheck,
-    color: 'text-blue-500',
-    bg: 'bg-blue-500/10 border-blue-500/20',
-  },
-  {
-    title: 'أدوات تدبر تفاعلية',
-    desc: 'تفريغ ذكي، حفظ المتون، ومحاسبة النفس',
-    icon: Sparkles,
-    color: 'text-emerald-500',
-    bg: 'bg-emerald-500/10 border-emerald-500/20',
-  },
-  {
-    title: 'وقفي وخيري ١٠٠٪',
-    desc: 'خالص لوجه الله، بلا إعلانات تجارية',
-    icon: Heart,
-    color: 'text-rose-500',
-    bg: 'bg-rose-500/10 border-rose-500/20',
   },
 ];
 
@@ -672,10 +630,8 @@ export function HomePageClient({
   homepageConfig: initialHomepageConfig,
   stripLectures = [],
 }: HomePageClientProps) {
-  const { heroImageUrl: customHeroUrl, heroTitle, heroSubtitle, heroBanners } = useAppearance();
-  const { t, lang, isRtl } = useTranslation();
+  const { t, lang } = useTranslation();
   const firestore = useFirestore();
-  const heroImagePlaceholder = getPlaceholderImage('hero-background');
 
   // Use SSR data immediately; hydrate from client only if SSR yielded empty (e.g., static export)
   const [fallbackLectures, setFallbackLectures] = useState<Lecture[]>(initialLectures);
@@ -721,8 +677,6 @@ export function HomePageClient({
     };
   }, [firestore, initialLectures.length, initialPrograms.length, initialSeries.length]);
 
-  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
-  const [isHeroHovered, setIsHeroHovered] = useState(false);
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [activeDirectoryTab, setActiveDirectoryTab] = useState<string>('worship');
   const [hijriDate, setHijriDate] = useState<string>('');
@@ -747,26 +701,6 @@ export function HomePageClient({
       // Ignore if Intl Islamic calendar is unavailable
     }
   }, [lang, t]);
-
-  const banners = useMemo(() => {
-    if (heroBanners && heroBanners.length > 0) return heroBanners;
-    return [
-      {
-        imageUrl: customHeroUrl || heroImagePlaceholder?.imageUrl || '',
-        title: heroTitle || 'العلم الشرعي بين يديك',
-        subtitle: heroSubtitle || 'منصة شاملة لمحاضرات ودروس نخبة من العلماء. تصفح، استمع، وتعلم.',
-        link: undefined,
-      },
-    ] as HeroBanner[];
-  }, [heroBanners, customHeroUrl, heroTitle, heroSubtitle, heroImagePlaceholder?.imageUrl]);
-
-  useEffect(() => {
-    if (banners.length <= 1 || isHeroHovered) return;
-    const interval = setInterval(() => {
-      setActiveBannerIndex((prev) => (prev + 1) % banners.length);
-    }, 8000);
-    return () => clearInterval(interval);
-  }, [banners.length, isHeroHovered]);
 
   const { shorts, regularLectures } = useMemo(() => {
     if (!latestLectures) return { shorts: [], regularLectures: [] };
@@ -843,19 +777,6 @@ export function HomePageClient({
   const playlistsPath = user ? `users/${user.uid}/playlists` : null;
   const { data: playlists } = useCollection<Playlist>(playlistsPath);
 
-  const activeBanner = banners[activeBannerIndex] || banners[0];
-  const rawTitle =
-    lang === 'en' && (!activeBanner?.title || activeBanner.title === 'العلم الشرعي بين يديك')
-      ? 'Islamic Knowledge Within Reach'
-      : activeBanner?.title || t('العلم الشرعي بين يديك', 'Islamic Knowledge Within Reach');
-  const titleWords = rawTitle.split(' ');
-  const headlineFirst = titleWords.slice(0, Math.ceil(titleWords.length / 2)).join(' ');
-  const headlineSecond = titleWords.slice(Math.ceil(titleWords.length / 2)).join(' ');
-  const resolvedSubtitle =
-    lang === 'en'
-      ? 'A comprehensive platform for authentic Islamic lectures, Quran, Hadith, and structured learning paths.'
-      : activeBanner?.subtitle || heroSubtitle;
-
   const paths = homepageConfig?.paths?.length ? homepageConfig.paths : DEFAULT_PATHS;
   const faqs = homepageConfig?.faqs?.length ? homepageConfig.faqs : DEFAULT_FAQS;
   const testimonials = homepageConfig?.testimonials?.length
@@ -866,192 +787,18 @@ export function HomePageClient({
     DIRECTORY_GROUPS.find((g) => g.id === activeDirectoryTab) || DIRECTORY_GROUPS[0];
 
   return (
-    <div className="pb-14 space-y-10 md:space-y-20">
+    <div className="pb-14 space-y-10 md:space-y-16">
       {/* ══════════════════════════════════════════════════════════════════
-          0. MOBILE APP-STYLE EXPERIENCE (< md)
+          1. UNIFIED APP-STYLE EXPERIENCE (Mobile & Desktop)
       ══════════════════════════════════════════════════════════════════ */}
       <MobileHomeView
         latestLectures={latestLectures}
         topPrograms={topPrograms}
         latestSeries={latestSeries}
         hijriDate={hijriDate}
+        timeGreeting={timeGreeting}
+        onOpenAbout={() => setIsAboutModalOpen(true)}
       />
-
-      {/* ══════════════════════════════════════════════════════════════════
-          1. EDITORIAL HERO SECTION (Thmanyah-Inspired Clarity & Hierarchy — Desktop)
-      ══════════════════════════════════════════════════════════════════ */}
-      <section id="hero" className="hidden md:block container px-4 pt-4">
-        <div
-          onMouseEnter={() => setIsHeroHovered(true)}
-          onMouseLeave={() => setIsHeroHovered(false)}
-          className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card shadow-sm"
-        >
-          {/* Subtle Static Background Image */}
-          {activeBanner?.imageUrl && (
-            <div className="absolute inset-0 z-0 pointer-events-none">
-              <Image
-                src={activeBanner.imageUrl}
-                alt={activeBanner.title || 'منصة وقفة العلمية'}
-                fill
-                priority
-                className="object-cover opacity-[0.14]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-card via-card/85 to-card/70" />
-            </div>
-          )}
-
-          {/* Top Bar Inside Hero */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 pt-5 sm:pt-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-muted border border-border text-foreground text-xs font-black">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>{t('وقف علمي رقمي • بلا إعلانات', 'Digital Islamic Endowment • Ad-Free')}</span>
-              </div>
-              <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted/60 border border-border text-muted-foreground text-xs font-bold">
-                <span>{timeGreeting}</span>
-                {hijriDate && (
-                  <>
-                    <span>•</span>
-                    <span className="text-primary font-black">{hijriDate}</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {banners.length > 1 && (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveBannerIndex((prev) => (prev - 1 + banners.length) % banners.length)}
-                  aria-label="الشريحة السابقة"
-                  className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
-                </button>
-                <div className="flex items-center gap-1.5">
-                  {banners.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setActiveBannerIndex(idx)}
-                      aria-label={`الشريحة ${idx + 1}`}
-                      className={cn(
-                        'h-1.5 rounded-full transition-all duration-200 cursor-pointer',
-                        idx === activeBannerIndex ? 'w-7 bg-primary' : 'w-2 bg-muted-foreground/30'
-                      )}
-                    />
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveBannerIndex((prev) => (prev + 1) % banners.length)}
-                  aria-label="الشريحة التالية"
-                  className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-foreground hover:border-primary/50 transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Center Editorial Content */}
-          <div className="relative z-10 flex flex-col items-center text-center px-5 py-9 sm:py-12 max-w-4xl mx-auto">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight leading-[1.15] text-foreground mb-4">
-              <span className="block">{headlineFirst}</span>
-              {headlineSecond && (
-                <span className="block text-primary mt-1">{headlineSecond}</span>
-              )}
-            </h1>
-
-            <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-7 leading-relaxed font-tajawal">
-              {resolvedSubtitle}
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Button
-                asChild
-                size="lg"
-                className="rounded-full px-7 h-12 text-sm sm:text-base font-black bg-primary text-primary-foreground shadow-sm"
-              >
-                <Link href={activeBanner?.link || '/pathways'} className="flex items-center gap-2">
-                  <span>{t('ابدأ رحلتك العلمية', 'Start Learning')}</span>
-                  <ArrowLeft className={cn('w-4 h-4', !isRtl && 'rotate-180')} />
-                </Link>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAboutModalOpen(true)}
-                size="lg"
-                className="rounded-full px-6 h-12 text-sm sm:text-base font-bold border-border bg-background hover:bg-muted flex items-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-primary" />
-                <span>{t('التعريف بـ وقفة', 'About Waqfah')}</span>
-              </Button>
-            </div>
-
-            {regularLectures[0] && (
-              <div className="mt-6">
-                <Link
-                  href={`/lectures/${regularLectures[0].slug}`}
-                  className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-muted/70 hover:bg-muted border border-border hover:border-primary/40 text-xs sm:text-sm text-foreground transition-colors max-w-full group/spot"
-                >
-                  <span className="w-6 h-6 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
-                    <Play className="w-3 h-3 text-primary fill-primary" />
-                  </span>
-                  <span className="text-primary font-black shrink-0">جديد المنصة:</span>
-                  <span className="font-bold truncate max-w-[210px] sm:max-w-sm">{regularLectures[0].title}</span>
-                  <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground group-hover/spot:-translate-x-1 transition-transform shrink-0" />
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* Search + Quick Access Bar */}
-          <div className="relative z-10 px-4 sm:px-8 pb-6 sm:pb-8 space-y-4">
-            <HomeSearch />
-
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              {HERO_QUICK_LINKS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-muted/70 hover:bg-primary/10 border border-border hover:border-primary/40 text-foreground text-xs font-bold transition-colors"
-                  >
-                    <Icon className="w-3.5 h-3.5 text-primary" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Clean 4-Pillar Trust Bar */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-5" dir="rtl">
-          {TRUST_PILLARS.map((pillar, idx) => {
-            const PillarIcon = pillar.icon;
-            return (
-              <div key={idx} className="luxury-stat-card flex items-center gap-3.5">
-                <div
-                  className={cn(
-                    'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border',
-                    pillar.bg
-                  )}
-                >
-                  <PillarIcon className={cn('w-5 h-5', pillar.color)} />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-black font-headline text-foreground truncate">{pillar.title}</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 font-medium">{pillar.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
 
       {/* ══════════════════════════════════════════════════════════════════
           2. PERSONALIZED RESUME SHELF (Pinned & Continue Watching)
