@@ -331,25 +331,28 @@ function SectionHeading({
   actionLabel?: string;
 }) {
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4 border-b border-border/70">
-      <div className="space-y-2.5">
-        <div className="luxury-badge luxury-badge-primary w-fit">
-          <Sparkles className="w-3.5 h-3.5" />
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+      <div className="space-y-1.5">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-black w-fit">
+          <Sparkles className="w-3 h-3" />
           <span>{badge}</span>
         </div>
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-headline tracking-tight text-foreground">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-black font-headline tracking-tight text-foreground">
           {title} {highlight && <span className="text-primary">{highlight}</span>}
         </h2>
         {subtitle && (
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl font-medium leading-relaxed">
             {subtitle}
           </p>
         )}
       </div>
       {actionHref && actionLabel && (
-        <Link href={actionHref} className="luxury-pill-btn group self-start md:self-auto shrink-0">
+        <Link
+          href={actionHref}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-bold text-primary transition-colors self-start sm:self-auto shrink-0 shadow-sm"
+        >
           <span>{actionLabel}</span>
-          <ArrowLeft className="h-4 w-4 text-primary group-hover:-translate-x-1 transition-transform duration-200" />
+          <ArrowLeft className="h-3.5 w-3.5" />
         </Link>
       )}
     </div>
@@ -418,38 +421,41 @@ function PaginatedSection({
 
   return (
     <section className="relative">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-border/70">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
         <div>
-          <div className={cn('luxury-badge mb-2.5', meta.badgeClass)}>
-            <SectionIcon className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-black mb-2">
+            <SectionIcon className="w-3 h-3" />
             <span>{meta.badge}</span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-black font-headline text-foreground tracking-tight flex items-center gap-3">
+          <h2 className="text-xl md:text-2xl font-black font-headline text-foreground tracking-tight flex items-center gap-2.5">
             <span>{title}</span>
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
               {items.length}
             </span>
           </h2>
-          <p className="text-sm text-muted-foreground mt-1 font-medium max-w-2xl">{meta.subtitle}</p>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium max-w-2xl">{meta.subtitle}</p>
         </div>
-        <Link href={viewAllHref} className="luxury-pill-btn group self-start sm:self-auto">
+        <Link
+          href={viewAllHref}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-bold text-primary transition-colors self-start sm:self-auto shadow-sm"
+        >
           <span>عرض الكل</span>
-          <ArrowLeft className="h-4 w-4 text-primary group-hover:-translate-x-1 transition-transform duration-200" />
+          <ArrowLeft className="h-3.5 w-3.5" />
         </Link>
       </div>
 
       {filterBar && <div className="mb-6">{filterBar}</div>}
 
-      <div className={cn('grid gap-6', gridClassName || 'grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]')}>
+      <div className={cn('grid gap-5', gridClassName || 'grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]')}>
         {items.slice(0, visibleCount).map((item, index) => renderItem(item, index))}
       </div>
 
       {hasMoreToLoad && (
-        <div className="text-center mt-8">
+        <div className="text-center mt-7">
           <button
             type="button"
             onClick={handleShowMore}
-            className="luxury-pill-btn px-7 py-3 text-sm font-black cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-black text-foreground cursor-pointer shadow-sm transition-colors"
           >
             <span>تحميل المزيد من {title}</span>
             <ChevronDown className="w-4 h-4 text-primary" />
@@ -787,7 +793,7 @@ export function HomePageClient({
     DIRECTORY_GROUPS.find((g) => g.id === activeDirectoryTab) || DIRECTORY_GROUPS[0];
 
   return (
-    <div className="pb-14 space-y-10 md:space-y-16">
+    <div className="pb-14 space-y-10 md:space-y-14">
       {/* ══════════════════════════════════════════════════════════════════
           1. UNIFIED APP-STYLE EXPERIENCE (Mobile & Desktop)
       ══════════════════════════════════════════════════════════════════ */}
@@ -795,6 +801,8 @@ export function HomePageClient({
         latestLectures={latestLectures}
         topPrograms={topPrograms}
         latestSeries={latestSeries}
+        listenHistory={listenHistory}
+        playlists={playlists}
         hijriDate={hijriDate}
         timeGreeting={timeGreeting}
         onOpenAbout={() => setIsAboutModalOpen(true)}
@@ -803,7 +811,7 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           2. PERSONALIZED RESUME SHELF (Pinned & Continue Watching)
       ══════════════════════════════════════════════════════════════════ */}
-      <div className="container px-4 space-y-10 empty:hidden">
+      <div className="container mx-auto px-4 space-y-8 empty:hidden">
         <Suspense>
           <PinnedItems />
         </Suspense>
@@ -813,9 +821,9 @@ export function HomePageClient({
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════
-          3. EDITORIAL KNOWLEDGE HUB — "أبواب العلم والتزكية"
+          3. UNIFIED KNOWLEDGE HUB — "أبواب العلم والتزكية"
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="categories" className="container px-4">
+      <section id="categories" className="container mx-auto px-4">
         <SectionHeading
           badge={t('خريطة المعرفة الشرعية', 'Islamic Knowledge Map')}
           title={t('أبواب العلم', 'Doors of')}
@@ -828,26 +836,28 @@ export function HomePageClient({
         {/* Primary Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" dir="rtl">
           <div className="md:col-span-2 lg:row-span-2">
-            <div className="flex flex-col justify-between h-full min-h-[300px] p-7 sm:p-8 rounded-2xl luxury-card">
+            <div className="flex flex-col justify-between h-full min-h-[280px] p-6 sm:p-7 rounded-3xl bg-card border border-border shadow-sm hover:border-emerald-500/40 transition-colors">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-500">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-500">
                     <BookOpenCheck className="w-6 h-6" />
                   </div>
-                  <span className="luxury-badge luxury-badge-emerald">الركن الأعظم</span>
+                  <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-black">
+                    الركن الأعظم
+                  </span>
                 </div>
-                <div className="space-y-2.5 pt-2">
-                  <h3 className="text-2xl sm:text-3xl font-black font-headline text-foreground leading-tight">
+                <div className="space-y-2 pt-1">
+                  <h3 className="text-xl sm:text-2xl font-black font-headline text-foreground leading-tight">
                     القرآن الكريم والتدبر
                   </h3>
-                  <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-md font-medium">
+                  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed max-w-md font-medium">
                     تصفح المصحف الشامل مع التفسير الموضوعي، واستمع إلى البث المباشر لإذاعة القرآن الكريم وكبار القراء.
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-6">
-                <Button asChild className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6">
+              <div className="flex flex-wrap gap-2.5 pt-5">
+                <Button asChild className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 h-10 text-xs sm:text-sm">
                   <Link href="/quran" prefetch={false} className="flex items-center gap-2">
                     <span>المصحف والتدبر</span>
                     <ArrowLeft className="w-4 h-4" />
@@ -856,7 +866,7 @@ export function HomePageClient({
                 <Button
                   asChild
                   variant="outline"
-                  className="rounded-full border-emerald-500/30 hover:bg-emerald-500/10 text-foreground font-bold px-5"
+                  className="rounded-full border-emerald-500/30 hover:bg-emerald-500/10 text-foreground font-bold px-4 h-10 text-xs sm:text-sm"
                 >
                   <Link href="/quran?view=radio" className="flex items-center gap-2">
                     <Radio className="w-4 h-4 text-emerald-500" />
@@ -871,10 +881,10 @@ export function HomePageClient({
             const Icon = cat.icon;
             return (
               <Link key={cat.href} href={cat.href} className="block h-full group">
-                <div className="luxury-card p-6 h-full flex flex-col justify-between gap-5">
+                <div className="rounded-3xl bg-card border border-border p-5 h-full flex flex-col justify-between gap-4 shadow-sm hover:border-primary/40 hover:shadow-md transition-all">
                   <div className="flex items-center justify-between">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center"
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center"
                       style={{
                         backgroundColor: `${cat.accent}15`,
                         border: `1px solid ${cat.accent}35`,
@@ -887,9 +897,9 @@ export function HomePageClient({
                       style={{ color: cat.accent }}
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <h3 className="font-black text-lg text-foreground font-headline">{cat.name}</h3>
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium">
+                  <div className="space-y-1">
+                    <h3 className="font-black text-base sm:text-lg text-foreground font-headline">{cat.name}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed font-medium">
                       {cat.desc}
                     </p>
                   </div>
@@ -922,8 +932,8 @@ export function HomePageClient({
             const Icon = spotlight.icon;
             return (
               <Link key={spotlight.href} href={spotlight.href} className="group block">
-                <div className="relative luxury-card p-6 sm:p-7 overflow-hidden flex items-center justify-between gap-5 min-h-[135px]">
-                  <div className="absolute inset-0 z-0 opacity-[0.08] group-hover:opacity-[0.14] transition-opacity duration-300">
+                <div className="relative rounded-3xl bg-card border border-border p-5 sm:p-6 overflow-hidden flex items-center justify-between gap-4 min-h-[120px] shadow-sm hover:border-primary/40 hover:shadow-md transition-all">
+                  <div className="absolute inset-0 z-0 opacity-[0.07] group-hover:opacity-[0.13] transition-opacity duration-300">
                     <Image
                       src={spotlight.image}
                       alt={spotlight.name}
@@ -933,9 +943,9 @@ export function HomePageClient({
                     />
                     <div className="absolute inset-0 bg-gradient-to-l from-card via-card/75 to-transparent" />
                   </div>
-                  <div className="relative z-10 flex items-start gap-4">
+                  <div className="relative z-10 flex items-center gap-3.5">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
                       style={{
                         backgroundColor: `${spotlight.accent}15`,
                         border: `1px solid ${spotlight.accent}35`,
@@ -944,8 +954,8 @@ export function HomePageClient({
                       <Icon className="w-5 h-5" style={{ color: spotlight.accent }} />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-lg sm:text-xl font-black font-headline text-foreground">{spotlight.name}</h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground font-medium max-w-md">{spotlight.desc}</p>
+                      <h3 className="text-base sm:text-lg font-black font-headline text-foreground">{spotlight.name}</h3>
+                      <p className="text-xs text-muted-foreground font-medium max-w-md">{spotlight.desc}</p>
                     </div>
                   </div>
                   <ArrowLeft className="relative z-10 w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:-translate-x-1 transition-all shrink-0" />
@@ -956,10 +966,10 @@ export function HomePageClient({
         </div>
 
         {/* Tabbed Compact Directory */}
-        <div className="mt-6 p-5 sm:p-7 rounded-2xl bg-card border border-border" dir="rtl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
+        <div className="mt-5 p-5 sm:p-6 rounded-3xl bg-card border border-border shadow-sm" dir="rtl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/70">
             <div>
-              <h3 className="text-lg font-black font-headline text-foreground">استكشف بقية الأقسام والأدوات</h3>
+              <h3 className="text-base sm:text-lg font-black font-headline text-foreground">استكشف بقية الأقسام والأدوات</h3>
               <p className="text-xs text-muted-foreground font-medium mt-0.5">
                 وصول سريع للأذكار، المتون، المبادرات، وأدوات المتابعة
               </p>
@@ -998,9 +1008,9 @@ export function HomePageClient({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-2.5 p-2.5 rounded-xl bg-muted/40 hover:bg-primary/10 border border-border/70 hover:border-primary/40 transition-colors group"
+                  className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-muted/40 hover:bg-primary/10 border border-border/70 hover:border-primary/40 transition-colors group"
                 >
-                  <div className={cn('w-8 h-8 rounded-lg bg-background border border-border flex items-center justify-center shrink-0', item.color)}>
+                  <div className={cn('w-8 h-8 rounded-full bg-background border border-border flex items-center justify-center shrink-0', item.color)}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <span className="text-xs font-bold text-foreground/85 group-hover:text-foreground truncate">
@@ -1016,7 +1026,7 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           4. DAILY SPIRITUAL SANCTUARY (Verse of the Day & Prescription)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="spiritual" className="space-y-8">
+      <section id="spiritual" className="space-y-6">
         <VerseOfTheDay />
         <SpiritualPrescription />
       </section>
@@ -1024,8 +1034,8 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           5. MEDIA DISCOVERY: RECOMMENDED, SHORTS, STRIPS & LATEST
       ══════════════════════════════════════════════════════════════════ */}
-      <div className="container px-4 space-y-16">
-        <div className="py-10 px-4 sm:px-8 rounded-2xl bg-card border border-border space-y-12">
+      <div className="container mx-auto px-4 space-y-12">
+        <div className="py-7 px-4 sm:px-7 rounded-3xl bg-card border border-border shadow-sm space-y-10">
           <Suspense>
             <RecommendedLectures />
           </Suspense>
@@ -1034,17 +1044,19 @@ export function HomePageClient({
         </div>
 
         {featuredStrips.length > 0 && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div className="flex items-center gap-3">
               <div className="flex-1 h-px bg-border" />
-              <div className="luxury-badge luxury-badge-primary">محتوى مختار ومنظم</div>
+              <div className="px-4 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black">
+                محتوى مختار ومنظم
+              </div>
               <div className="flex-1 h-px bg-border" />
             </div>
             <FeaturedStrips strips={featuredStrips} />
           </div>
         )}
 
-        <div id="latest" className="space-y-16">
+        <div id="latest" className="space-y-12">
           <FeaturedProgramsSection programs={topPrograms} />
 
           <LatestLecturesSection
@@ -1068,63 +1080,59 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           6. STRUCTURED LEARNING PATHWAYS
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="pathways" className="container px-4">
-        <div className="text-center mb-10 space-y-3">
-          <div className="luxury-badge luxury-badge-primary mx-auto">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('مسارات علمية متدرجة', 'Structured Learning Paths')}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-black font-headline tracking-tight text-foreground">
-            {t('خارطة طريقٍ', 'Structured')} <span className="text-primary">{t('ممنهجة', 'Roadmaps')}</span>
-          </h2>
-          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto font-medium">
-            {t('«من أراد العلم فليقرأ القرآن، ومن أراد الفهم فليقرأ سيرة النبي ﷺ، ومن أراد الحكمة فليأخذ من كل فن نصيباً»', 'Guided curriculums designed step-by-step for seekers of beneficial knowledge.')}
-          </p>
-        </div>
+      <section id="pathways" className="container mx-auto px-4">
+        <SectionHeading
+          badge={t('مسارات علمية متدرجة', 'Structured Learning Paths')}
+          title={t('خارطة طريقٍ', 'Structured')}
+          highlight={t('ممنهجة', 'Roadmaps')}
+          subtitle={t('«من أراد العلم فليقرأ القرآن، ومن أراد الفهم فليقرأ سيرة النبي ﷺ، ومن أراد الحكمة فليأخذ من كل فن نصيباً»', 'Guided curriculums designed step-by-step for seekers of beneficial knowledge.')}
+          actionHref="/pathways"
+          actionLabel={t('جميع المسارات', 'All Pathways')}
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6" dir="rtl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5" dir="rtl">
           {paths.map((path, idx) => {
             const IconComponent = iconMap[path.icon as string] || BookOpen;
             return (
               <div
                 key={idx}
-                className="luxury-card p-7 flex flex-col justify-between relative overflow-hidden"
+                className="rounded-3xl bg-card border border-border p-6 flex flex-col justify-between relative overflow-hidden shadow-sm hover:border-primary/40 hover:shadow-md transition-all"
               >
-                <div className="absolute top-5 left-5 text-6xl font-black text-foreground/[0.04] select-none pointer-events-none">
+                <div className="absolute top-5 left-5 text-5xl font-black text-foreground/[0.04] select-none pointer-events-none">
                   0{idx + 1}
                 </div>
 
                 <div>
                   <div
                     className={cn(
-                      'w-12 h-12 rounded-xl flex items-center justify-center mb-5 border bg-primary/10',
+                      'w-12 h-12 rounded-2xl flex items-center justify-center mb-4 border bg-primary/10',
                       path.border || 'border-primary/20'
                     )}
                   >
                     <IconComponent className={cn('w-6 h-6', path.color || 'text-primary')} />
                   </div>
 
-                  <h3 className="text-xl font-black font-headline mb-2.5 text-foreground">{path.title}</h3>
-                  <p className="text-muted-foreground text-sm mb-5 leading-relaxed font-medium">
+                  <h3 className="text-lg sm:text-xl font-black font-headline mb-2 text-foreground">{path.title}</h3>
+                  <p className="text-muted-foreground text-xs sm:text-sm mb-4 leading-relaxed font-medium">
                     {path.desc}
                   </p>
 
                   <div className="space-y-2.5 pt-4 border-t border-border/70">
-                    <div className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                    <div className="text-[11px] font-black text-muted-foreground">
                       منهج المسار
                     </div>
                     {path.parts.map((part, i) => (
-                      <div key={i} className="flex items-center gap-3">
+                      <div key={i} className="flex items-center gap-2.5">
                         <span
                           className={cn(
-                            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-black border bg-muted/60',
+                            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-black border bg-muted/60 shrink-0',
                             path.border || 'border-primary/25',
                             path.color || 'text-primary'
                           )}
                         >
                           {i + 1}
                         </span>
-                        <span className="text-sm font-bold text-foreground/90">{part}</span>
+                        <span className="text-xs sm:text-sm font-bold text-foreground/90">{part}</span>
                       </div>
                     ))}
                   </div>
@@ -1132,7 +1140,7 @@ export function HomePageClient({
 
                 <Button
                   asChild
-                  className="w-full mt-7 h-11 rounded-xl font-black bg-muted hover:bg-primary text-foreground hover:text-primary-foreground border border-border hover:border-primary transition-colors"
+                  className="w-full mt-6 h-10 rounded-full font-black bg-muted hover:bg-primary text-foreground hover:text-primary-foreground border border-border hover:border-primary transition-colors text-xs sm:text-sm"
                 >
                   <Link href={getPathHref(path)} className="flex items-center justify-center gap-2">
                     <span>ابدأ المسار الآن</span>
@@ -1148,31 +1156,29 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           7. INSPIRATION, TESTIMONIALS & FAQ
       ══════════════════════════════════════════════════════════════════ */}
-      <section className="container px-4 space-y-16">
+      <section className="container mx-auto px-4 space-y-12">
         <div className="max-w-4xl mx-auto">
           <InspirationSlider />
         </div>
 
         <div>
-          <div className="text-center mb-10 space-y-2.5">
-            <h2 className="text-2xl md:text-4xl font-black font-headline tracking-tight text-foreground">
-              أصوات من رحاب المنصة
-            </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto text-sm sm:text-base font-medium">
-              أثر الوقف العلمي لا يقاس بالأرقام فحسب، بل بحياة تغيرت وعقول استنارت.
-            </p>
-          </div>
+          <SectionHeading
+            badge="تجارب طلاب العلم"
+            title="أصوات من رحاب"
+            highlight="المنصة"
+            subtitle="أثر الوقف العلمي لا يقاس بالأرقام فحسب، بل بحياة تغيرت وعقول استنارت."
+          />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5" dir="rtl">
             {testimonials.map((tItem, idx) => (
-              <div key={idx} className="p-6 rounded-2xl luxury-card relative flex flex-col justify-between">
-                <Quote className="absolute top-5 left-5 w-8 h-8 text-primary/15" />
+              <div key={idx} className="p-6 rounded-3xl bg-card border border-border shadow-sm relative flex flex-col justify-between">
+                <Quote className="absolute top-5 left-5 w-7 h-7 text-primary/15" />
                 <div>
-                  <div className="flex gap-1 mb-3.5">
+                  <div className="flex gap-1 mb-3">
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className="w-4 h-4 text-amber-500 fill-amber-500" />
+                      <Star key={s} className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                     ))}
                   </div>
-                  <p className="text-sm sm:text-base leading-relaxed mb-5 text-foreground/90 font-medium">«{tItem.quote}»</p>
+                  <p className="text-xs sm:text-sm leading-relaxed mb-5 text-foreground/90 font-medium">«{tItem.quote}»</p>
                 </div>
                 <div className="flex items-center gap-3 pt-4 border-t border-border/60">
                   <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center font-black text-sm text-primary">
@@ -1189,11 +1195,11 @@ export function HomePageClient({
         </div>
 
         <div id="faq" className="max-w-4xl mx-auto">
-          <div className="text-center mb-8 space-y-2.5">
-            <h2 className="text-2xl md:text-4xl font-black font-headline tracking-tight text-foreground">
+          <div className="text-center mb-6 space-y-2">
+            <h2 className="text-2xl md:text-3xl font-black font-headline tracking-tight text-foreground">
               الأسئلة الشائعة
             </h2>
-            <p className="text-muted-foreground text-sm sm:text-base font-medium">
+            <p className="text-muted-foreground text-xs sm:text-sm font-medium">
               كل ما تحتاج معرفته عن استخدام المنصة ودعم المشروع.
             </p>
           </div>
@@ -1202,12 +1208,12 @@ export function HomePageClient({
               <AccordionItem
                 key={idx}
                 value={`item-${idx}`}
-                className="bg-card rounded-2xl px-6 border border-border overflow-hidden transition-colors hover:border-primary/40"
+                className="bg-card rounded-2xl px-5 border border-border overflow-hidden transition-colors hover:border-primary/40 shadow-sm"
               >
-                <AccordionTrigger className="text-right py-4 font-bold text-base text-foreground hover:no-underline hover:text-primary transition-colors">
+                <AccordionTrigger className="text-right py-4 font-bold text-sm sm:text-base text-foreground hover:no-underline hover:text-primary transition-colors">
                   {item.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-right text-muted-foreground leading-relaxed pb-4 text-sm sm:text-base">
+                <AccordionContent className="text-right text-muted-foreground leading-relaxed pb-4 text-xs sm:text-sm">
                   {item.a}
                 </AccordionContent>
               </AccordionItem>
@@ -1219,18 +1225,18 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           8. UNIFIED CLOSING: WAQF CONTRIBUTION & NEWSLETTER
       ══════════════════════════════════════════════════════════════════ */}
-      <section className="container px-4">
+      <section className="container mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5" dir="rtl">
-          <div className="lg:col-span-7 rounded-2xl bg-card border border-primary/25 p-7 sm:p-9 flex flex-col justify-between gap-7">
-            <div className="space-y-3.5">
-              <div className="luxury-badge luxury-badge-primary w-fit">
+          <div className="lg:col-span-7 rounded-3xl bg-card border border-primary/25 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-sm">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black w-fit">
                 <HeartHandshake className="w-4 h-4" />
                 <span>{t('ساهم في الأجر', 'Share the Reward')}</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black font-headline tracking-tight text-foreground">
+              <h2 className="text-xl sm:text-3xl font-black font-headline tracking-tight text-foreground">
                 {t('كن جزءاً من رحلة', 'Be part of spreading')} <span className="text-primary">{t('نشر العلم', 'knowledge')}</span>
               </h2>
-              <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed max-w-xl">
                 {t('ساهم في استكمال هذا المشروع الوقفي وتوسيع انتشاره ليصل العلم لكل طالب وراغب. وقفتك اليوم هي صدقة جارية وأجر مستمر.', 'Support this non-profit Islamic endowment so beneficial knowledge reaches every seeker worldwide.')}
               </p>
             </div>
@@ -1238,7 +1244,7 @@ export function HomePageClient({
               <Button
                 asChild
                 size="lg"
-                className="h-12 px-7 rounded-xl text-sm sm:text-base font-black bg-primary text-primary-foreground"
+                className="h-11 px-6 rounded-full text-xs sm:text-sm font-black bg-primary text-primary-foreground"
               >
                 <Link href="/donations" prefetch={false} className="flex items-center gap-2">
                   <Heart className="w-4 h-4 fill-current" />
@@ -1249,7 +1255,7 @@ export function HomePageClient({
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 px-6 rounded-xl text-sm sm:text-base font-bold border-border hover:border-primary/50"
+                className="h-11 px-6 rounded-full text-xs sm:text-sm font-bold border-border hover:border-primary/50"
               >
                 <Link href="/contact" prefetch={false} className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-primary" />
@@ -1259,19 +1265,19 @@ export function HomePageClient({
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-card border border-border p-7 sm:p-9 flex flex-col justify-between gap-6">
-            <div className="space-y-2.5">
-              <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+          <div className="lg:col-span-5 rounded-3xl bg-card border border-border p-6 sm:p-8 flex flex-col justify-between gap-5 shadow-sm">
+            <div className="space-y-2">
+              <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                 <Mail className="w-5 h-5" />
               </div>
-              <h3 className="text-xl sm:text-2xl font-black font-headline text-foreground">{t('ابقَ على اتصال بكل جديد', 'Stay Updated')}</h3>
-              <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+              <h3 className="text-lg sm:text-xl font-black font-headline text-foreground">{t('ابقَ على اتصال بكل جديد', 'Stay Updated')}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed">
                 {t('اشترك لتصلك أحدث المحاضرات والسلاسل العلمية فور صدورها.', 'Subscribe to receive the latest lectures and series upon release.')}
               </p>
             </div>
 
             <form
-              className="space-y-3"
+              className="space-y-2.5"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!newsletterEmail.trim()) return;
@@ -1279,7 +1285,7 @@ export function HomePageClient({
                 setNewsletterEmail('');
               }}
             >
-              <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="email"
                   value={newsletterEmail}
@@ -1288,9 +1294,9 @@ export function HomePageClient({
                     if (newsletterSent) setNewsletterSent(false);
                   }}
                   placeholder="بريدك الإلكتروني"
-                  className="flex-1 h-11 px-4 rounded-xl bg-background border border-border text-sm font-bold outline-none"
+                  className="flex-1 h-11 px-4 rounded-full bg-muted/40 border border-border text-xs sm:text-sm font-bold outline-none focus:border-primary"
                 />
-                <Button type="submit" className="h-11 px-5 rounded-xl font-bold shrink-0 cursor-pointer">
+                <Button type="submit" className="h-11 px-5 rounded-full font-bold shrink-0 cursor-pointer text-xs sm:text-sm">
                   <Send className="w-4 h-4 ml-1.5" />
                   <span>اشترك</span>
                 </Button>
@@ -1305,14 +1311,14 @@ export function HomePageClient({
               <Link
                 href="/contact"
                 aria-label="التواصل عبر الواتساب"
-                className="p-2 rounded-xl bg-muted border border-border hover:border-sky-500/40 transition-colors"
+                className="p-2 rounded-full bg-muted border border-border hover:border-sky-500/40 transition-colors"
               >
                 <MessageCircle className="w-4 h-4 text-sky-500" />
               </Link>
               <Link
                 href="/contact"
                 aria-label="التواصل عبر تليجرام"
-                className="p-2 rounded-xl bg-muted border border-border hover:border-blue-500/40 transition-colors"
+                className="p-2 rounded-full bg-muted border border-border hover:border-blue-500/40 transition-colors"
               >
                 <Send className="w-4 h-4 text-blue-500" />
               </Link>

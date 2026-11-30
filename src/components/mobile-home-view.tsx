@@ -12,7 +12,6 @@ import {
   Headphones,
   Layers,
   Mic2,
-  Play,
   Podcast,
   Radio,
   Search,
@@ -31,18 +30,20 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { MediaThumbnail } from '@/components/media-thumbnail';
-import { FavoriteButton } from '@/components/favorite-button';
-import { useAudioPlayer } from '@/components/audio-player-provider';
+import { LectureCard } from '@/components/lecture-card';
+import { SeriesCard } from '@/components/series-card';
 import { useSearch } from '@/components/search-provider';
 import { useUser } from '@/firebase';
-import { cn, formatDuration, getVideoIdFromUrl } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { getPlaceholderImage } from '@/lib/images';
-import type { Lecture, Program, Series } from '@/lib/types';
+import type { Lecture, ListenHistoryItem, Playlist, Program, Series } from '@/lib/types';
 
 interface MobileHomeViewProps {
   latestLectures: Lecture[];
   topPrograms: Program[];
   latestSeries: Series[];
+  listenHistory?: ListenHistoryItem[] | null;
+  playlists?: Playlist[] | null;
   hijriDate?: string;
   timeGreeting?: string;
   onOpenAbout?: () => void;
@@ -75,19 +76,30 @@ export function MobileHomeView({
   latestLectures = [],
   topPrograms = [],
   latestSeries = [],
+  listenHistory,
+  playlists,
   hijriDate,
   timeGreeting,
   onOpenAbout,
 }: MobileHomeViewProps) {
   const { user } = useUser();
   const { openSearch } = useSearch();
-  const { playTrack, playIframe } = useAudioPlayer();
 
   const [activeCircle, setActiveCircle] = useState<CircleCategory>('all');
   const [segmentMode, setSegmentMode] = useState<SegmentMode>('lectures');
   const [sortMode, setSortMode] = useState<SortMode>('latest');
 
   const userName = user?.displayName || 'طالب العلم';
+
+  const programImageMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const prog of topPrograms) {
+      if (prog.id && prog.imageUrl) {
+        map[prog.id] = prog.imageUrl;
+      }
+    }
+    return map;
+  }, [topPrograms]);
 
   const handleCircleSelect = (id: CircleCategory) => {
     setActiveCircle(id);
@@ -108,32 +120,6 @@ export function MobileHomeView({
     }
     return list.slice(0, 8);
   }, [latestLectures, sortMode]);
-
-  const handleQuickPlay = (lecture: Lecture) => {
-    const videoId = getVideoIdFromUrl(lecture.youtubeUrl);
-    if (videoId) {
-      playIframe({
-        type: 'youtube',
-        src: videoId,
-        title: lecture.title,
-        lectureId: lecture.id,
-        programName: lecture.programName,
-        slug: lecture.slug,
-      });
-      return;
-    }
-    if (lecture.audioSrc) {
-      playTrack({
-        id: lecture.id,
-        title: lecture.title,
-        audioSrc: lecture.audioSrc,
-        imageId: lecture.imageId,
-        slug: lecture.slug,
-        programName: lecture.programName || 'وقفة',
-        youtubeUrl: lecture.youtubeUrl,
-      });
-    }
-  };
 
   const showSeriesOrPrograms =
     segmentMode === 'series' || activeCircle === 'series' || activeCircle === 'programs';
@@ -192,7 +178,7 @@ export function MobileHomeView({
           <button
             type="button"
             onClick={openSearch}
-            className="flex-1 h-11 rounded-2xl bg-card md:bg-muted/40 border border-border px-3.5 flex items-center gap-2.5 text-right shadow-sm md:shadow-none hover:border-primary/40 active:scale-[0.99] transition-all"
+            className="flex-1 h-11 rounded-2xl bg-card md:bg-muted/40 border border-border px-3.5 flex items-center gap-2.5 text-right shadow-sm md:shadow-none hover:border-primary/40 active:scale-[0.99] transition-all cursor-pointer"
           >
             <Search className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs sm:text-sm font-medium text-muted-foreground truncate">
@@ -205,7 +191,7 @@ export function MobileHomeView({
               <button
                 type="button"
                 aria-label="تصفية سريعة وأقسام المنصة"
-                className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
+                className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-sm hover:bg-primary/90 active:scale-95 transition-all cursor-pointer"
               >
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
@@ -354,7 +340,7 @@ export function MobileHomeView({
                   size="sm"
                   variant="ghost"
                   onClick={onOpenAbout}
-                  className="hidden sm:inline-flex h-10 rounded-full px-4 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground font-bold text-xs sm:text-sm"
+                  className="hidden sm:inline-flex h-10 rounded-full px-4 bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground font-bold text-xs sm:text-sm cursor-pointer"
                 >
                   التعريف بـ وقفة
                 </Button>
@@ -444,7 +430,7 @@ export function MobileHomeView({
         </button>
       </div>
 
-      {/* 5. Featured Showcase (Horizontal Swipe on Mobile, 4-Col Grid on Desktop) */}
+      {/* 5. Featured Showcase — Uses Original LectureCard / SeriesCard */}
       <div className="space-y-3.5">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-xl font-black font-headline text-foreground">
@@ -470,7 +456,7 @@ export function MobileHomeView({
         </div>
 
         {activeCircle === 'programs' ? (
-          <div className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
+          <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
             {topPrograms.slice(0, 8).map((prog) => {
               const placeholder = getPlaceholderImage(prog.imageId);
               const imgSrc = prog.imageUrl || placeholder?.imageUrl;
@@ -490,9 +476,6 @@ export function MobileHomeView({
                     <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-bold">
                       قناة علمية
                     </span>
-                    <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-primary text-primary-foreground text-[11px] font-black shadow group-hover:scale-105 transition-transform">
-                      تصفح القناة
-                    </span>
                   </div>
                   <div className="p-3.5 space-y-0.5">
                     <h3 className="text-sm font-black font-headline text-foreground line-clamp-1 group-hover:text-primary transition-colors">
@@ -507,105 +490,34 @@ export function MobileHomeView({
             })}
           </div>
         ) : showSeriesOrPrograms ? (
-          <div className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
-            {latestSeries.slice(0, 8).map((ser) => {
-              const placeholder = getPlaceholderImage(ser.imageId);
-              return (
-                <Link
-                  key={ser.id}
-                  href={`/series/${ser.slug}`}
-                  className="w-[78vw] max-w-[290px] md:w-full md:max-w-none shrink-0 snap-start rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:border-primary/40 hover:shadow-md transition-all group"
-                >
-                  <div className="relative h-44 bg-muted overflow-hidden">
-                    <MediaThumbnail
-                      src={placeholder?.imageUrl}
-                      alt={ser.title}
-                      fallbackTitle={ser.title}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                    <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-bold">
-                      {ser.lectureCount || 0} درس
-                    </span>
-                    <span className="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[11px] font-black shadow-lg group-hover:scale-105 transition-transform whitespace-nowrap">
-                      استعراض السلسلة
-                    </span>
-                  </div>
-                  <div className="p-3.5 space-y-1">
-                    <h3 className="text-sm font-black font-headline text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-                      {ser.title}
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground line-clamp-1">
-                      {ser.programName || 'سلسلة علمية'}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
+          <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
+            {latestSeries.slice(0, 6).map((ser, index) => (
+              <div
+                key={ser.id}
+                className="w-[80vw] max-w-[320px] md:w-full md:max-w-none shrink-0 snap-start"
+              >
+                <SeriesCard series={ser} index={index} />
+              </div>
+            ))}
           </div>
         ) : (
-          <div className="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
-            {featuredLectures.map((lecture) => {
-              const videoId = getVideoIdFromUrl(lecture.youtubeUrl);
-              const placeholder = getPlaceholderImage(lecture.imageId);
-              const thumbSrc = videoId
-                ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
-                : placeholder?.imageUrl;
-
-              return (
-                <div
-                  key={lecture.id}
-                  className="w-[82vw] max-w-[310px] md:w-full md:max-w-none shrink-0 snap-start rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:border-primary/40 hover:shadow-md transition-all flex flex-col group"
-                >
-                  <div className="relative h-44 bg-muted overflow-hidden">
-                    <MediaThumbnail
-                      src={thumbSrc}
-                      videoId={videoId}
-                      alt={lecture.title}
-                      fallbackTitle={lecture.title}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-
-                    {/* Top-right duration badge */}
-                    <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-bold">
-                      {formatDuration(lecture.duration)}
-                    </span>
-
-                    {/* Top-left quick action circles */}
-                    <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
-                      <button
-                        type="button"
-                        onClick={() => handleQuickPlay(lecture)}
-                        aria-label="تشغيل سريع"
-                        className="w-8 h-8 rounded-full bg-black/55 hover:bg-primary backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                      </button>
-                      <FavoriteButton
-                        lectureId={lecture.id}
-                        className="w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white"
-                      />
-                    </div>
-
-                    {/* Center-bottom primary pill action */}
-                    <Link
-                      href={`/lectures/${lecture.slug}`}
-                      className="absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[11px] font-black shadow-lg whitespace-nowrap hover:scale-105 transition-transform"
-                    >
-                      عرض المحاضرة
-                    </Link>
-                  </div>
-
-                  <Link href={`/lectures/${lecture.slug}`} className="p-3.5 space-y-1 block">
-                    <h3 className="text-sm font-black font-headline text-foreground line-clamp-1 group-hover:text-primary transition-colors">
-                      {lecture.title}
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground line-clamp-1">
-                      {lecture.programName || 'منصة وقفة العلمية'}
-                    </p>
-                  </Link>
-                </div>
-              );
-            })}
+          <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
+            {featuredLectures.map((lecture, index) => (
+              <div
+                key={lecture.id}
+                className="w-[82vw] max-w-[315px] md:w-full md:max-w-none shrink-0 snap-start"
+              >
+                <LectureCard
+                  lecture={lecture}
+                  index={index}
+                  listenHistory={listenHistory || undefined}
+                  playlists={playlists || undefined}
+                  programImageUrl={
+                    lecture.programId ? programImageMap[lecture.programId] : undefined
+                  }
+                />
+              </div>
+            ))}
           </div>
         )}
       </div>
