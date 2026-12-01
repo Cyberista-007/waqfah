@@ -39,6 +39,7 @@ function LecturesListPageClient() {
   const currentPage = Number(searchParams.get("page")) || 1;
   const seriesFilter = searchParams.get("series");
   const programFilter = searchParams.get("program");
+  const formatFilter = searchParams.get("type") || "all";
   const sortOrder = searchParams.get("sort") || "newest";
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -53,7 +54,14 @@ function LecturesListPageClient() {
   const [loadFullArchive, setLoadFullArchive] = useState(false);
   useEffect(() => {
     if (loadFullArchive) return;
-    if (searchTerm.trim() || seriesFilter || programFilter || currentPage > 2 || sortOrder !== "newest") {
+    if (
+      searchTerm.trim() ||
+      seriesFilter ||
+      programFilter ||
+      formatFilter !== "all" ||
+      currentPage > 2 ||
+      sortOrder !== "newest"
+    ) {
       setLoadFullArchive(true);
       return;
     }
@@ -61,7 +69,7 @@ function LecturesListPageClient() {
       const timer = setTimeout(() => setLoadFullArchive(true), 120);
       return () => clearTimeout(timer);
     }
-  }, [initialLoading, loadFullArchive, searchTerm, seriesFilter, programFilter, currentPage, sortOrder]);
+  }, [initialLoading, loadFullArchive, searchTerm, seriesFilter, programFilter, formatFilter, currentPage, sortOrder]);
 
   const { data: fullLectures } = useCollection<Lecture>(loadFullArchive ? "lectures" : null, {
     orderBy: ["createdAt", "desc"],
@@ -96,9 +104,42 @@ function LecturesListPageClient() {
     return map;
   }, [allPrograms]);
 
-  const handleFilterChange = (type: "series" | "sort" | "program", value: string | null) => {
+  const channelSeriesIds = useMemo(() => {
+    if (!selectedProgram || !allLectures) return null;
+    const ids = new Set<string>();
+    for (const l of allLectures) {
+      const matchesChannel =
+        l.programId === selectedProgram.id ||
+        (selectedProgram.slug && l.programSlug === selectedProgram.slug) ||
+        l.programName === selectedProgram.name;
+      if (matchesChannel && l.seriesId) {
+        ids.add(l.seriesId);
+      }
+    }
+    return ids;
+  }, [selectedProgram, allLectures]);
+
+  const availableSeries = useMemo(() => {
+    if (!allSeries) return [];
+    if (!selectedProgram) return allSeries;
+    return allSeries.filter(
+      (s) =>
+        s.programId === selectedProgram.id ||
+        s.programName === selectedProgram.name ||
+        (channelSeriesIds && channelSeriesIds.has(s.id))
+    );
+  }, [allSeries, selectedProgram, channelSeriesIds]);
+
+  const handleFilterChange = (
+    type: "series" | "sort" | "program" | "type",
+    value: string | null
+  ) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     current.set("page", "1");
+
+    if (type === "program") {
+      current.delete("series");
+    }
 
     if (!value || value === "all") {
       current.delete(type);
@@ -116,6 +157,7 @@ function LecturesListPageClient() {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     current.delete("series");
     current.delete("program");
+    current.delete("type");
     current.set("page", "1");
     const search = current.toString();
     router.push(search ? `${pathname}?${search}` : pathname);
@@ -152,6 +194,12 @@ function LecturesListPageClient() {
 
     if (seriesFilter && seriesFilter !== "all") {
       lectures = lectures.filter((l) => l.seriesId === seriesFilter);
+    }
+
+    if (formatFilter === "long") {
+      lectures = lectures.filter((l) => (l.duration || 0) > 180);
+    } else if (formatFilter === "shorts") {
+      lectures = lectures.filter((l) => (l.duration || 0) > 0 && (l.duration || 0) <= 180);
     }
 
     if (searchTerm.trim()) {
@@ -201,7 +249,7 @@ function LecturesListPageClient() {
     });
 
     return lectures;
-  }, [allLectures, selectedProgram, seriesFilter, sortOrder, searchTerm]);
+  }, [allLectures, selectedProgram, seriesFilter, formatFilter, sortOrder, searchTerm]);
 
   const totalPages = Math.ceil(filteredLectures.length / ITEMS_PER_PAGE);
   const lecturesForPage = filteredLectures.slice(
@@ -212,7 +260,10 @@ function LecturesListPageClient() {
   const isLoading = lecturesLoading;
 
   const hasActiveFilters = Boolean(
-    searchTerm.trim() || selectedProgram || (seriesFilter && seriesFilter !== "all")
+    searchTerm.trim() ||
+      selectedProgram ||
+      (seriesFilter && seriesFilter !== "all") ||
+      formatFilter !== "all"
   );
 
   return (
@@ -286,14 +337,44 @@ function LecturesListPageClient() {
                     <SelectValue placeholder="فلترة حسب السلسلة" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
-                    <SelectItem value="all">كل السلاسل</SelectItem>
-                    {allSeries?.map((s) => (
+                    <SelectItem value="all">
+                      {selectedProgram
+                        ? `كل سلاسل القناة (${availableSeries.length})`
+                        : "كل السلاسل"}
+                    </SelectItem>
+                    {availableSeries.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
                         {s.title}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              {/* Video Format Filter (Long Videos vs Shorts) */}
+              <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full overflow-x-auto no-scrollbar">
+                {[
+                  { value: "all", label: "الكل" },
+                  { value: "long", label: "فيديوهات طويلة" },
+                  { value: "shorts", label: "شورتس" },
+                ].map((opt) => {
+                  const isActive = formatFilter === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handleFilterChange("type", opt.value)}
+                      className={cn(
+                        "px-3.5 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap",
+                        isActive
+                          ? "bento-lime-pill shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Sort Segmented Control */}
