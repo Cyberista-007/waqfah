@@ -39,7 +39,16 @@ export const viewport: Viewport = {
   ],
 };
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://waqfa.vercel.app').replace(/\/$/, '');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: '/',
+  },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   title: {
     default: 'وقفة | المنصة العلمية',
     template: '%s | وقفة',
@@ -92,23 +101,23 @@ const siteJsonLd = {
   '@graph': [
     {
       '@type': 'WebSite',
-      '@id': 'https://waqfah.app/#website',
-      'url': 'https://waqfah.app',
+      '@id': `${siteUrl}/#website`,
+      'url': siteUrl,
       'name': 'وقفة - المنصة العلمية',
       'description': 'منصة إسلامية علمية شاملة للمحاضرات والدروس والقرآن والحديث ومواقيت الصلاة',
       'inLanguage': 'ar',
       'potentialAction': {
         '@type': 'SearchAction',
-        'target': 'https://waqfah.app/search?q={search_term_string}',
+        'target': `${siteUrl}/search?q={search_term_string}`,
         'query-input': 'required name=search_term_string'
       }
     },
     {
       '@type': 'EducationalOrganization',
-      '@id': 'https://waqfah.app/#organization',
+      '@id': `${siteUrl}/#organization`,
       'name': 'منصة وقفة العلمية',
-      'url': 'https://waqfah.app',
-      'logo': 'https://waqfah.app/icon.jpg',
+      'url': siteUrl,
+      'logo': `${siteUrl}/icon.jpg`,
       'description': 'منصة تعليمية إسلامية موثوقة لتعليم العلوم الشرعية والقرآن الكريم والحديث النبوي الشريف'
     }
   ]

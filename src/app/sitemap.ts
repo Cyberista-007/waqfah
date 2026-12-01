@@ -15,7 +15,7 @@ const toDate = (timestamp: any): Date => {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com';
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://waqfa.vercel.app').replace(/\/$/, '');
 
   // Fetch minimal metadata only for sitemap (prevents pulling large transcript blobs)
   const [lectures, series, programs, topics, curriculums] = await Promise.all([
