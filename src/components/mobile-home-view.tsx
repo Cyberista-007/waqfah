@@ -36,6 +36,7 @@ import { SeriesCard } from '@/components/series-card';
 import { useSearch } from '@/components/search-provider';
 import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
+import { SECTION_LOGO_ITEMS } from '@/components/section-logos';
 import { getPlaceholderImage } from '@/lib/images';
 import type { Lecture, ListenHistoryItem, Playlist, Program, Series } from '@/lib/types';
 
@@ -311,6 +312,31 @@ export function MobileHomeView({
             </Link>
           );
         })}
+      </div>
+
+      {/* 2.5. Sections Marquee Ticker (شريط الأقسام المتحرك) */}
+      <div className="waqfah-marquee-viewport py-1" dir="ltr" aria-label="شريط أقسام المنصة">
+        <div className="waqfah-marquee-track gap-2.5">
+          {[...SECTION_LOGO_ITEMS, ...SECTION_LOGO_ITEMS].map((item, idx) => (
+            <Link
+              key={`${item.href}-${idx}`}
+              href={item.href}
+              prefetch={false}
+              dir="rtl"
+              className="inline-flex items-center gap-2.5 pl-3.5 pr-1.5 py-1.5 rounded-2xl bg-card border border-border hover:border-primary/45 hover:bg-primary/5 shadow-sm transition-colors group shrink-0"
+            >
+              <img
+                src={item.logo}
+                alt={item.label}
+                loading="lazy"
+                className="w-7 h-7 rounded-lg object-cover shrink-0 ring-1 ring-black/10 dark:ring-white/10"
+              />
+              <span className="text-xs font-bold text-foreground/85 group-hover:text-primary whitespace-nowrap transition-colors">
+                {item.label}
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* 3. Signature Bento Hero Spotlight + Desktop Quick Portals Card */}

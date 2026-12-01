@@ -32,6 +32,35 @@ export const SECTION_LOGO_MAP: Record<string, string> = {
   '/contact': '/logos/contact.svg',
 };
 
+export const SECTION_LOGO_ITEMS: { href: string; label: string; logo: string }[] = [
+  { href: '/hadith', label: 'الحديث النبوي', logo: '/logos/hadith.jpg' },
+  { href: '/quran', label: 'آيات قرآنية', logo: '/logos/quran.jpg' },
+  { href: '/adhkar', label: 'الأذكار والتسبيحات', logo: '/logos/adhkar.jpg' },
+  { href: '/dua', label: 'الأدعية المأثورة', logo: '/logos/dua.svg' },
+  { href: '/books', label: 'الكتب', logo: '/logos/books.svg' },
+  { href: '/playlists', label: 'قوائم التشغيل', logo: '/logos/playlists.svg' },
+  { href: '/bayan', label: 'بيان', logo: '/logos/bayan.jpg' },
+  { href: '/athar', label: 'أثر', logo: '/logos/athar.jpg' },
+  { href: '/namaa', label: 'نماء', logo: '/logos/namaa.jpg' },
+  { href: '/mirath', label: 'المواريث', logo: '/logos/mirath.svg' },
+  { href: '/adab', label: 'أدب', logo: '/logos/adab.svg' },
+  { href: '/kanaf', label: 'كنف', logo: '/logos/kanaf.jpg' },
+  { href: '/aqeedah', label: 'العقيدة', logo: '/logos/aqeedah.jpg' },
+  { href: '/essentials', label: 'ما لا يسع المسلم جهله', logo: '/logos/essentials.svg' },
+  { href: '/sciences-tree', label: 'شجرة العلوم', logo: '/logos/sciences-tree.svg' },
+  { href: '/memorize', label: 'حافظ المتون', logo: '/logos/memorize.svg' },
+  { href: '/curriculums', label: 'المناهج التعليمية', logo: '/logos/curriculums.svg' },
+  { href: '/shubuhat', label: 'تفنيد الشبهات', logo: '/logos/shubuhat.svg' },
+  { href: '/muhlikat', label: 'المهلكات', logo: '/logos/muhlikat.svg' },
+  { href: '/chastity', label: 'درع العفة', logo: '/logos/chastity.jpg' },
+  { href: '/accountability', label: 'محاسبة النفس', logo: '/logos/accountability.svg' },
+  { href: '/challenges', label: 'التحديات', logo: '/logos/challenges.svg' },
+  { href: '/badges', label: 'الأوسمة', logo: '/logos/badges.svg' },
+  { href: '/leaderboard', label: 'لوحة الصدارة', logo: '/logos/leaderboard.svg' },
+  { href: '/qa', label: 'سؤال وجواب', logo: '/logos/qa.svg' },
+  { href: '/contact', label: 'تواصل معنا', logo: '/logos/contact.svg' },
+];
+
 function BrandLogoImg({ src, alt, className }: { src: string; alt: string; className?: string }) {
   return (
     <img

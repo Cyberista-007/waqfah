@@ -1705,3 +1705,28 @@ body:has(#seerah-page) [data-site-background] {
   size: A4;
   margin: 20mm;
 }
+
+@keyframes waqfah-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.waqfah-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+.waqfah-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: waqfah-marquee 55s linear infinite;
+}
+
+.waqfah-marquee-viewport:hover .waqfah-marquee-track {
+  animation-play-state: paused;
+}
