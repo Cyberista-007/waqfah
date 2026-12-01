@@ -14,7 +14,8 @@ import { useCollection } from "@/firebase";
 import type { Lecture, Program, Series } from "@/lib/types";
 import { getPlaceholderImage } from "@/lib/images";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useMemo, useState, Suspense } from "react";
+import { useMemo, useState, useEffect, Suspense } from "react";
+import dynamic from "next/dynamic";
 import { Search, Sparkles, Clapperboard, Clock, ListVideo, Filter, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,11 @@ import Fuse from "fuse.js";
 import { normalizeArabic, cn } from "@/lib/utils";
 import { Pagination } from "@/components/pagination";
 import { motion } from "framer-motion";
-import LecturePageClient from "./[slug]/LecturePageClient";
+
+const LecturePageClient = dynamic(() => import("./[slug]/LecturePageClient"), {
+  ssr: false,
+  loading: () => <LecturesFallbackSkeleton />,
+});
 
 const ITEMS_PER_PAGE = 12;
 
@@ -31,19 +36,42 @@ function LecturesListPageClient() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Handle SPA sub-routing for Electron
-  const pathParts = pathname.split("/").filter(Boolean);
-  const isIndividualLecture = pathParts.length > 1;
+  const currentPage = Number(searchParams.get("page")) || 1;
+  const seriesFilter = searchParams.get("series");
+  const programFilter = searchParams.get("program");
+  const sortOrder = searchParams.get("sort") || "newest";
+  const [searchTerm, setSearchTerm] = useState("");
 
-  if (isIndividualLecture) {
-    return <LecturePageClient />;
-  }
+  // Stage 1: Fetch the newest 24 lectures immediately for fast initial render
+  const { data: initialLectures, isLoading: initialLoading } = useCollection<Lecture>("lectures", {
+    orderBy: ["createdAt", "desc"],
+    limit: 24,
+    once: true,
+  });
 
-  const { data: allLectures, isLoading: lecturesLoading } = useCollection<Lecture>("lectures", {
+  // Stage 2: Load the full archive silently after initial paint (or immediately when filtering/searching)
+  const [loadFullArchive, setLoadFullArchive] = useState(false);
+  useEffect(() => {
+    if (loadFullArchive) return;
+    if (searchTerm.trim() || seriesFilter || programFilter || currentPage > 2 || sortOrder !== "newest") {
+      setLoadFullArchive(true);
+      return;
+    }
+    if (!initialLoading) {
+      const timer = setTimeout(() => setLoadFullArchive(true), 120);
+      return () => clearTimeout(timer);
+    }
+  }, [initialLoading, loadFullArchive, searchTerm, seriesFilter, programFilter, currentPage, sortOrder]);
+
+  const { data: fullLectures } = useCollection<Lecture>(loadFullArchive ? "lectures" : null, {
     orderBy: ["createdAt", "desc"],
     once: true,
   });
-  const { data: allSeries, isLoading: seriesLoading } = useCollection<Series>("series", {
+
+  const allLectures = fullLectures ?? initialLectures;
+  const lecturesLoading = initialLoading && !allLectures;
+
+  const { data: allSeries } = useCollection<Series>("series", {
     orderBy: ["title", "asc"],
     once: true,
   });
@@ -51,13 +79,6 @@ function LecturesListPageClient() {
     orderBy: ["followerCount", "desc"],
     once: true,
   });
-
-  const currentPage = Number(searchParams.get("page")) || 1;
-  const seriesFilter = searchParams.get("series");
-  const programFilter = searchParams.get("program");
-  const sortOrder = searchParams.get("sort") || "newest";
-
-  const [searchTerm, setSearchTerm] = useState("");
 
   const selectedProgram = useMemo(() => {
     if (!programFilter || !allPrograms) return null;
@@ -412,10 +433,19 @@ function LecturesFallbackSkeleton() {
   );
 }
 
+function LecturesRouterGate() {
+  const pathname = usePathname();
+  const pathParts = pathname.split("/").filter(Boolean);
+  if (pathParts.length > 1) {
+    return <LecturePageClient />;
+  }
+  return <LecturesListPageClient />;
+}
+
 export default function LecturesPage() {
   return (
     <Suspense fallback={<LecturesFallbackSkeleton />}>
-      <LecturesListPageClient />
+      <LecturesRouterGate />
     </Suspense>
   );
 }
