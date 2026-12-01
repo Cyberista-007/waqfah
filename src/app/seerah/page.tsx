@@ -1,37 +1,37 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import Image from 'next/image';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Sparkles,
-  Calendar,
-  MapPin,
-  Heart,
-  Sword,
-  Users,
-  Compass,
-  BookOpen,
-  HelpCircle,
-  Bookmark,
-  Check,
-  CheckCircle2,
-  Copy,
-  Clock,
-  Crown,
-  ScrollText,
-  Mail,
-  Search,
-  Trophy,
-  RotateCcw,
-  Shield,
-  ArrowUpLeft,
   Star,
+  Moon,
+  Heart,
+  Shield,
+  BookOpen,
   Sun,
+  Wind,
+  Cloud,
+  Users,
+  Sword,
+  Crown,
+  Quote,
+  ArrowLeft,
+  Compass,
+  Check,
+  Bookmark,
+  Layers,
+  ListTree,
+  Search,
+  CheckCircle2,
+  MapPin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { useReadingMode } from '@/components/reading-provider';
-import { ReadingModeToggle } from '@/components/reading-mode-toggle';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
@@ -39,94 +39,152 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+
+// Original Beloved Seerah Storytelling Modules
 import {
-  SEERAH_TIMELINE,
-  SHAMAIL_TRAITS,
-  PROPHETIC_DAY_SLOTS,
-  SEERAH_BATTLES,
-  COMPANIONS_LIST,
-  LINEAGE_CHAIN,
-  MADINAH_CONSTITUTION_CLAUSES,
-  ROYAL_LETTERS,
-  SEERAH_PLACES,
-  MIRACLES_LIST,
-  SEERAH_QUIZ_BANK,
-  type SeerahEraId,
-  type SeerahTimelineEvent,
-  type BattleRecord,
-  type CompanionProfile,
-} from '@/app/seerah/seerah-data';
+  SeerahScrollProgress,
+  SeerahAudioPlayer,
+  SeerahSectionHeader,
+  SeerahBentoCard,
+} from '@/components/seerah/layout/elements';
+import { SeerahHero } from '@/components/seerah/identity/hero';
+import { SeerahTimeline } from '@/components/seerah/history/timeline';
+import { SeerahCompanions } from '@/components/seerah/people/companions';
+import { SeerahQuiz } from '@/components/seerah/interactive/quiz';
+import { SeerahInteractiveMap } from '@/components/seerah/interactive/map';
+import { SeerahPropheticDay } from '@/components/seerah/identity/prophetic-day';
+import { GPSHistory } from '@/components/seerah/history/gps-history';
+import { SeerahBattles } from '@/components/seerah/history/battles';
+import { MiraclesGallery } from '@/components/seerah/miracles/miracles-gallery';
+import { RoyalLetters } from '@/components/seerah/history/royal-letters';
+import { PropheticTraits } from '@/components/seerah/identity/prophetic-traits';
+import { RevelationCave } from '@/components/seerah/history/revelation-cave';
+import { MothersOfBelievers } from '@/components/seerah/people/mothers-of-believers';
+import { BadrSky } from '@/components/seerah/history/badr-sky';
+import { MosqueBuilder } from '@/components/seerah/interactive/mosque-builder';
+import { KiswaSimulator } from '@/components/seerah/interactive/kiswa-simulator';
+import { ArmoryGallery } from '@/components/seerah/history/armory-gallery';
+import { TimeLens } from '@/components/seerah/interactive/time-lens';
+import { LineageTree } from '@/components/seerah/people/lineage-tree';
+import { ParchmentScroll } from '@/components/seerah/history/parchment-scroll';
+import { IsraAscension } from '@/components/seerah/history/isra-ascension';
+import { BattleFog } from '@/components/seerah/interactive/battle-fog';
+import { StellarConquests } from '@/components/seerah/interactive/stellar-conquests';
+import { SEERAH_TIMELINE } from '@/app/seerah/seerah-data';
 
-type MainTab = 'timeline' | 'shamail' | 'battles' | 'people' | 'atlas' | 'quiz';
+type ChapterId =
+  | 'makkah'
+  | 'character'
+  | 'family'
+  | 'hijrah'
+  | 'madinah'
+  | 'battles'
+  | 'companions'
+  | 'legacy';
 
-const READ_STORAGE_KEY = 'waqfah_seerah_read_v1';
-const BOOKMARKS_STORAGE_KEY = 'waqfah_seerah_bookmarks_v1';
-const SUNNAH_STORAGE_KEY = 'waqfah_seerah_sunnah_v1';
-const SALAWAT_STORAGE_KEY = 'waqfah_seerah_salawat_v1';
+interface StoryChapter {
+  id: ChapterId;
+  num: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const STORY_CHAPTERS: StoryChapter[] = [
+  {
+    id: 'makkah',
+    num: '٠١',
+    title: 'فجر الوحي بمكة',
+    subtitle: 'الميلاد، الكعبة، غار حراء، والدعوة الأولى',
+    icon: Sparkles,
+  },
+  {
+    id: 'character',
+    num: '٠٢',
+    title: 'خُلق عظيم ويوم النبوة',
+    subtitle: 'الرحمة، الصدق، الشمائل، والبرنامج اليومي',
+    icon: Heart,
+  },
+  {
+    id: 'family',
+    num: '٠٣',
+    title: 'آل البيت والإسراء',
+    subtitle: 'النسب الشريف، أمهات المؤمنين، ورحلة المعراج',
+    icon: Users,
+  },
+  {
+    id: 'hijrah',
+    num: '٠٤',
+    title: 'طريق الهجرة والخريطة',
+    subtitle: 'غار ثور، مسار الهجرة، والمواقع التاريخية اليوم',
+    icon: Compass,
+  },
+  {
+    id: 'madinah',
+    num: '٠٥',
+    title: 'المدينة وبناء الدولة',
+    subtitle: 'صحيفة المدينة، رسائل الملوك، وبناء المسجد',
+    icon: Star,
+  },
+  {
+    id: 'battles',
+    num: '٠٦',
+    title: 'أيام الله والمعجزات',
+    subtitle: 'الغزوات الخالدة، السلاح النبوي، ودلائل النبوة',
+    icon: Sword,
+  },
+  {
+    id: 'companions',
+    num: '٠٧',
+    title: 'الصحابة والوصية الخالدة',
+    subtitle: 'أصحابي كالنجوم، حجة الوداع، والخلفاء الراشدون',
+    icon: Crown,
+  },
+  {
+    id: 'legacy',
+    num: '٠٨',
+    title: 'الاختبار والفتوحات',
+    subtitle: 'اختبار السيرة، الفتوحات المضيئة، والوصية الأخيرة',
+    icon: BookOpen,
+  },
+];
+
+const CHAPTER_PROGRESS_KEY = 'waqfah_seerah_chapters_read_v1';
+const LAST_CHAPTER_KEY = 'waqfah_seerah_last_chapter_v1';
+const SALAWAT_KEY = 'waqfah_seerah_salawat_v1';
 
 export default function SeerahPage() {
-  const { isReadingMode, fontSize } = useReadingMode();
+  const { scrollY } = useScroll();
+  const parallaxY = useTransform(scrollY, [0, 1000], [0, -200]);
   const { toast } = useToast();
 
-  const [isClient, setIsClient] = useState(false);
-  const [activeTab, setActiveTab] = useState<MainTab>('timeline');
-
-  // Timeline filters & modal
-  const [eraFilter, setEraFilter] = useState<'all' | SeerahEraId>('all');
-  const [timelineSearch, setTimelineSearch] = useState('');
-  const [selectedEvent, setSelectedEvent] = useState<SeerahTimelineEvent | null>(null);
-
-  // Battles & Companions modals / filters
-  const [selectedBattle, setSelectedBattle] = useState<BattleRecord | null>(null);
-  const [companionGroup, setCompanionGroup] = useState<
-    'الكل' | 'الخلفاء الراشدون' | 'أمهات المؤمنين' | 'الصحابة القادة'
-  >('الكل');
-  const [companionSearch, setCompanionSearch] = useState('');
-  const [selectedCompanion, setSelectedCompanion] = useState<CompanionProfile | null>(null);
-
-  // User progress & trackers
-  const [readEventIds, setReadEventIds] = useState<string[]>([]);
-  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
-  const [dailySunnahIds, setDailySunnahIds] = useState<string[]>([]);
+  const [viewMode, setViewMode] = useState<'full' | 'focused'>('full');
+  const [activeChapter, setActiveChapter] = useState<ChapterId>('makkah');
+  const [completedChapters, setCompletedChapters] = useState<ChapterId[]>([]);
+  const [lastStoppedChapter, setLastStoppedChapter] = useState<ChapterId | null>(null);
   const [salawatCount, setSalawatCount] = useState(0);
+  const [isLessonsModalOpen, setIsLessonsModalOpen] = useState(false);
+  const [lessonsQuery, setLessonsQuery] = useState('');
 
-  // Quiz state
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [quizSelected, setQuizSelected] = useState<number | null>(null);
-  const [quizScore, setQuizScore] = useState(0);
-  const [quizFinished, setQuizFinished] = useState(false);
+  // Keep reference to parallaxY so motion transform stays reactive if extended
+  void parallaxY;
 
   useEffect(() => {
-    setIsClient(true);
     const todayKey = new Date().toISOString().slice(0, 10);
-
     try {
-      const savedRead = localStorage.getItem(READ_STORAGE_KEY);
-      if (savedRead) setReadEventIds(JSON.parse(savedRead));
+      const savedChapters = localStorage.getItem(CHAPTER_PROGRESS_KEY);
+      if (savedChapters) setCompletedChapters(JSON.parse(savedChapters));
     } catch {
       // ignore
     }
     try {
-      const savedBookmarks = localStorage.getItem(BOOKMARKS_STORAGE_KEY);
-      if (savedBookmarks) setBookmarkedIds(JSON.parse(savedBookmarks));
+      const savedLast = localStorage.getItem(LAST_CHAPTER_KEY) as ChapterId | null;
+      if (savedLast) setLastStoppedChapter(savedLast);
     } catch {
       // ignore
     }
     try {
-      const savedSunnah = localStorage.getItem(SUNNAH_STORAGE_KEY);
-      if (savedSunnah) {
-        const parsed = JSON.parse(savedSunnah);
-        if (parsed.date === todayKey && Array.isArray(parsed.ids)) {
-          setDailySunnahIds(parsed.ids);
-        }
-      }
-    } catch {
-      // ignore
-    }
-    try {
-      const savedSalawat = localStorage.getItem(SALAWAT_STORAGE_KEY);
+      const savedSalawat = localStorage.getItem(SALAWAT_KEY);
       if (savedSalawat) {
         const parsed = JSON.parse(savedSalawat);
         if (parsed.date === todayKey && typeof parsed.count === 'number') {
@@ -138,1355 +196,788 @@ export default function SeerahPage() {
     }
   }, []);
 
-  const toggleReadEvent = (id: string, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    const next = readEventIds.includes(id)
-      ? readEventIds.filter((x) => x !== id)
-      : [...readEventIds, id];
-    setReadEventIds(next);
+  const jumpToChapter = (chapterId: ChapterId) => {
+    setActiveChapter(chapterId);
+    setLastStoppedChapter(chapterId);
     try {
-      localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(LAST_CHAPTER_KEY, chapterId);
     } catch {
       // ignore
     }
+    if (viewMode === 'full') {
+      const el = document.getElementById(`chapter-${chapterId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
-  const toggleBookmark = (id: string, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    const exists = bookmarkedIds.includes(id);
-    const next = exists
-      ? bookmarkedIds.filter((x) => x !== id)
-      : [...bookmarkedIds, id];
-    setBookmarkedIds(next);
+  const toggleChapterComplete = (chapterId: ChapterId) => {
+    const isDone = completedChapters.includes(chapterId);
+    const next = isDone
+      ? completedChapters.filter((id) => id !== chapterId)
+      : [...completedChapters, chapterId];
+    setCompletedChapters(next);
     try {
-      localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(CHAPTER_PROGRESS_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
     toast({
-      title: exists ? 'تمت الإزالة من المحفوظات' : 'تم حفظ المحطة في مفضلتك',
+      title: isDone ? 'تم إلغاء تمييز الفصل' : 'بارك الله فيك — تم إتمام قراءة الفصل',
     });
   };
 
-  const toggleDailySunnah = (id: string) => {
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const next = dailySunnahIds.includes(id)
-      ? dailySunnahIds.filter((x) => x !== id)
-      : [...dailySunnahIds, id];
-    setDailySunnahIds(next);
-    try {
-      localStorage.setItem(
-        SUNNAH_STORAGE_KEY,
-        JSON.stringify({ date: todayKey, ids: next })
-      );
-    } catch {
-      // ignore
-    }
-  };
-
-  const incrementSalawat = () => {
+  const handleSalawat = () => {
     const todayKey = new Date().toISOString().slice(0, 10);
     const next = salawatCount + 1;
     setSalawatCount(next);
     try {
-      localStorage.setItem(
-        SALAWAT_STORAGE_KEY,
-        JSON.stringify({ date: todayKey, count: next })
-      );
+      localStorage.setItem(SALAWAT_KEY, JSON.stringify({ date: todayKey, count: next }));
     } catch {
       // ignore
     }
   };
 
-  const filteredEvents = useMemo(() => {
-    const q = timelineSearch.trim();
-    return SEERAH_TIMELINE.filter((ev) => {
-      const matchEra = eraFilter === 'all' || ev.era === eraFilter;
-      const matchSearch =
-        !q ||
+  const filteredQuickLessons = useMemo(() => {
+    const q = lessonsQuery.trim();
+    if (!q) return SEERAH_TIMELINE;
+    return SEERAH_TIMELINE.filter(
+      (ev) =>
         ev.title.includes(q) ||
         ev.summary.includes(q) ||
-        ev.location.includes(q);
-      return matchEra && matchSearch;
-    });
-  }, [eraFilter, timelineSearch]);
+        ev.lessons.some((l) => l.includes(q))
+    );
+  }, [lessonsQuery]);
 
-  const filteredCompanions = useMemo(() => {
-    const q = companionSearch.trim();
-    return COMPANIONS_LIST.filter((c) => {
-      const matchGroup = companionGroup === 'الكل' || c.group === companionGroup;
-      const matchSearch =
-        !q || c.name.includes(q) || c.title.includes(q) || c.highlight.includes(q);
-      return matchGroup && matchSearch;
-    });
-  }, [companionGroup, companionSearch]);
-
-  const readPercent = Math.round(
-    (readEventIds.length / SEERAH_TIMELINE.length) * 100
+  const progressPct = Math.round(
+    (completedChapters.length / STORY_CHAPTERS.length) * 100
   );
 
-  const handleQuizOption = (idx: number) => {
-    if (quizSelected !== null) return;
-    setQuizSelected(idx);
-    if (idx === SEERAH_QUIZ_BANK[quizIndex].correct) {
-      setQuizScore((prev) => prev + 1);
-    }
-  };
-
-  const handleNextQuestion = () => {
-    if (quizIndex < SEERAH_QUIZ_BANK.length - 1) {
-      setQuizIndex((prev) => prev + 1);
-      setQuizSelected(null);
-    } else {
-      setQuizFinished(true);
-    }
-  };
-
-  const handleResetQuiz = () => {
-    setQuizIndex(0);
-    setQuizSelected(null);
-    setQuizScore(0);
-    setQuizFinished(false);
-  };
-
-  const handleCopyText = (text: string, label = 'تم النسخ') => {
-    navigator.clipboard.writeText(text);
-    toast({ title: label });
-  };
-
-  if (!isClient) return null;
+  const shouldRenderChapter = (id: ChapterId) =>
+    viewMode === 'full' || activeChapter === id;
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24" dir="rtl">
-      <div
-        className={cn(
-          'container mx-auto max-w-7xl px-3 sm:px-6 pt-5 md:pt-7 space-y-6',
-          isReadingMode && 'reading-content'
-        )}
-      >
-        {/* Top Utility Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-xs font-black">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>السيرة النبوية الشاملة • صلى الله عليه وسلم</span>
-          </div>
+    <main
+      id="seerah-page"
+      className="min-h-screen text-foreground selection:bg-amber-500/30 selection:text-amber-400 overflow-x-hidden relative"
+      dir="rtl"
+    >
+      {/* 🧩 Original Layout Foundation */}
+      <SeerahScrollProgress />
+      <SeerahAudioPlayer />
 
-          <div className="flex items-center gap-2">
-            <ReadingModeToggle />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setActiveTab('quiz')}
-              className="rounded-full h-9 px-4 text-xs font-bold gap-1.5"
-            >
-              <Trophy className="w-3.5 h-3.5 text-amber-500" />
-              <span>اختبر معرفتك</span>
-            </Button>
-          </div>
-        </div>
+      {/* 🧭 NEW: Organized Story Navigator & Progress Bento Strip */}
+      <div className="sticky top-2 z-40 px-3 sm:px-6 pt-3 pointer-events-none">
+        <div className="max-w-7xl mx-auto pointer-events-auto rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-lg p-3 sm:p-4 space-y-3">
+          {/* Top Bar: Story Title + Interactive Tools */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-black">
+                <ListTree className="w-3.5 h-3.5" />
+                <span>فصول قصة السيرة ({completedChapters.length}/{STORY_CHAPTERS.length})</span>
+              </span>
 
-        {/* ─── 1. HERO BENTO SPLIT ─── */}
-        {!isReadingMode && (
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            {/* Spotlight Hero (8 cols) */}
-            <div className="lg:col-span-8 bento-spotlight p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-3 relative z-10">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-xs font-bold">
-                    <Sun className="w-3.5 h-3.5" />
-                    <span>«لَقَدْ كَانَ لَكُمْ فِي رَسُولِ اللَّهِ أُسْوَةٌ حَسَنَةٌ»</span>
-                  </span>
-                  <span className="text-xs font-bold opacity-85">
-                    تاريخ • شمائل • غزوات • اقتداء عملي
-                  </span>
-                </div>
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-muted text-xs font-bold text-muted-foreground tabular-nums">
+                الإنجاز {progressPct}%
+              </span>
 
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline leading-tight">
-                  رحلة النور في السيرة النبوية
-                </h1>
-                <p className="text-sm sm:text-base opacity-90 max-w-2xl leading-relaxed">
-                  استكشف سيرة خير البشر ﷺ منظمةً حسب المراحل الزمنية، الشمائل والأخلاق، الغزوات والوثائق الدستورية، وسير آل البيت والصحابة مع دروس تطبيقية لحياتك اليومية.
-                </p>
-              </div>
-
-              {/* KPI Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10">
-                <div className="p-3.5 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-md">
-                  <span className="text-[11px] font-bold opacity-80 block">
-                    تقدّمك في المحطات
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-black tabular-nums mt-1 block">
-                    {readPercent}%
-                  </span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-md">
-                  <span className="text-[11px] font-bold opacity-80 block">
-                    غزوات ومواقف كبرى
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-black tabular-nums mt-1 block">
-                    {SEERAH_BATTLES.length}
-                  </span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-md">
-                  <span className="text-[11px] font-bold opacity-80 block">
-                    سير الأصحاب والأمهات
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-black tabular-nums mt-1 block">
-                    {COMPANIONS_LIST.length}
-                  </span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white/12 border border-white/15 backdrop-blur-md">
-                  <span className="text-[11px] font-bold opacity-80 block">
-                    محطاتك المحفوظة
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-black tabular-nums mt-1 block">
-                    {bookmarkedIds.length}
-                  </span>
-                </div>
-              </div>
-
-              {/* Quick CTA Pills */}
-              <div className="flex flex-wrap items-center gap-2.5 relative z-10">
-                <Button
+              {lastStoppedChapter && viewMode === 'full' && (
+                <button
                   type="button"
-                  onClick={() => setActiveTab('timeline')}
-                  className="h-10 px-5 rounded-full bento-lime-pill border-0 font-black text-xs sm:text-sm gap-2 hover:opacity-95"
+                  onClick={() => jumpToChapter(lastStoppedChapter)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/20 transition-colors"
                 >
-                  <Calendar className="w-4 h-4" />
-                  <span>تصفح الخط الزمني</span>
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => setActiveTab('shamail')}
-                  variant="ghost"
-                  className="h-10 px-5 rounded-full bg-white/15 hover:bg-white/25 text-current border border-white/20 text-xs sm:text-sm font-bold gap-2"
-                >
-                  <Heart className="w-4 h-4" />
-                  <span>الشمائل والاقتداء</span>
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => setActiveTab('people')}
-                  variant="ghost"
-                  className="h-10 px-5 rounded-full bg-white/15 hover:bg-white/25 text-current border border-white/20 text-xs sm:text-sm font-bold gap-2"
-                >
-                  <Users className="w-4 h-4" />
-                  <span>آل البيت والصحابة</span>
-                </Button>
-              </div>
+                  <Bookmark className="w-3 h-3" />
+                  <span>
+                    متابعة: {STORY_CHAPTERS.find((c) => c.id === lastStoppedChapter)?.title}
+                  </span>
+                </button>
+              )}
             </div>
 
-            {/* Sidebar Bento Stack (4 cols) */}
-            <div className="lg:col-span-4 flex flex-col gap-5">
-              {/* Interactive Salawat Counter Card */}
-              <div className="bento-card bento-pastel-amber p-5 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-sm font-black text-foreground">
-                      وِرد الصلاة على النبي ﷺ اليوم
-                    </h2>
-                    <p className="text-[11px] text-muted-foreground">
-                      «من صلى عليّ واحدة صلى الله عليه عشراً»
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-background/80 border border-border text-sm font-black tabular-nums text-foreground">
-                    {salawatCount}
-                  </span>
-                </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Salawat Interactive Pill */}
+              <button
+                type="button"
+                onClick={handleSalawat}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bento-lime-pill text-xs font-black hover:opacity-95 transition-opacity"
+                title="اضغط للصلاة على النبي ﷺ"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>صلِّ على النبي ﷺ</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-black/15 tabular-nums text-[11px]">
+                  {salawatCount}
+                </span>
+              </button>
 
-                <Button
+              {/* Quick Lessons Search Button */}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setIsLessonsModalOpen(true)}
+                className="rounded-full h-8 px-3 text-xs font-bold gap-1.5"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">ملخص الدروس والبحث</span>
+                <span className="sm:hidden">الدروس</span>
+              </Button>
+
+              {/* Full Story vs Focused Chapter Toggle */}
+              <div className="flex items-center bg-muted/70 p-0.5 rounded-full border border-border">
+                <button
                   type="button"
-                  onClick={incrementSalawat}
-                  className="w-full h-11 rounded-full bento-lime-pill border-0 font-black text-xs sm:text-sm gap-2"
+                  onClick={() => setViewMode('full')}
+                  className={cn(
+                    'px-2.5 py-1 rounded-full text-[11px] font-black transition-colors',
+                    viewMode === 'full'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</span>
-                </Button>
+                  القصة كاملة
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('focused')}
+                  className={cn(
+                    'px-2.5 py-1 rounded-full text-[11px] font-black transition-colors inline-flex items-center gap-1',
+                    viewMode === 'focused'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <Layers className="w-3 h-3" />
+                  <span>فصل بفصل</span>
+                </button>
               </div>
+            </div>
+          </div>
 
-              {/* Daily Prophetic Habit Tracker */}
-              <div className="bento-card p-5 flex-1 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <h2 className="text-sm font-black text-foreground">
-                      سنن الاقتداء اليومي
-                    </h2>
-                  </div>
-                  <span className="text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
-                    {dailySunnahIds.length}/{PROPHETIC_DAY_SLOTS.length}
-                  </span>
-                </div>
+          {/* Horizontal Chapter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {STORY_CHAPTERS.map((ch) => {
+              const Icon = ch.icon;
+              const isSelected = activeChapter === ch.id;
+              const isDone = completedChapters.includes(ch.id);
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => jumpToChapter(ch.id)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all shrink-0',
+                    isSelected
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                      : isDone
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-background/80 border-border text-muted-foreground hover:text-foreground hover:bg-muted'
+                  )}
+                >
+                  <span className="text-[10px] font-black opacity-75">{ch.num}</span>
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{ch.title}</span>
+                  {isDone && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
-                <div className="space-y-2">
-                  {PROPHETIC_DAY_SLOTS.map((slot) => {
-                    const checked = dailySunnahIds.includes(slot.id);
-                    return (
-                      <button
-                        key={slot.id}
-                        type="button"
-                        onClick={() => toggleDailySunnah(slot.id)}
-                        className={cn(
-                          'w-full text-right p-2.5 rounded-xl border transition-all flex items-center gap-2.5',
-                          checked
-                            ? 'bg-emerald-500/10 border-emerald-500/30'
-                            : 'bg-muted/35 border-border hover:bg-muted/60'
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            'w-5 h-5 rounded-md border flex items-center justify-center shrink-0',
-                            checked
-                              ? 'bg-emerald-500 border-emerald-500 text-white'
-                              : 'bg-background border-border text-transparent'
-                          )}
-                        >
-                          <Check className="w-3.5 h-3.5" strokeWidth={3} />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-black text-foreground">
-                            {slot.sunnahHabit}
-                          </p>
-                          <p className="text-[10px] text-muted-foreground">
-                            {slot.timeRange}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 1: MAKKAH - THE DAWN OF REVELATION                      */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('makkah') && (
+        <div id="chapter-makkah" className="scroll-mt-36">
+          <SeerahHero
+            title="مكة المكرمة"
+            subtitle="حيث بدأ النور، ومنبع الرسالة الخالدة التي غيرت مجرى التاريخ البشري.."
+            image="/seerah_hero_cinematic_1777413309420.png"
+          />
+
+          {/* 🕋 Kaaba Kiswa Simulator */}
+          <KiswaSimulator />
+
+          <div className="w-full px-4 md:px-8 lg:px-12">
+            <SeerahSectionHeader
+              title="العهد المكي"
+              subtitle="من الميلاد إلى الهجرة"
+              icon={Sparkles}
+            />
+            <SeerahTimeline era="makkah" />
+          </div>
+
+          {/* 🏔️ The First Revelation */}
+          <RevelationCave />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[0]}
+            isDone={completedChapters.includes('makkah')}
+            onToggle={() => toggleChapterComplete('makkah')}
+            nextChapter={STORY_CHAPTERS[1]}
+            onNext={() => jumpToChapter('character')}
+          />
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 2: THE PROPHET'S CHARACTER & PROPHETIC DAY              */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('character') && (
+        <div id="chapter-character" className="scroll-mt-36">
+          <section className="w-full px-4 md:px-8 lg:px-12 py-28 md:py-36">
+            <SeerahSectionHeader
+              title="خُلق عظيم"
+              subtitle="كان خلقه القرآن"
+              icon={Heart}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 w-full">
+              <SeerahBentoCard
+                title="الرحمة المهداة"
+                subtitle="وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ"
+                icon={<Heart />}
+                image="/prophet_mercy_symbol_cinematic_1777413683628.png"
+                className="md:col-span-8 h-[600px]"
+              >
+                كان أرحم الناس بالصغير والكبير، بالعدو والصديق، وحتى بالحيوان والجماد. شملت رحمته كل ذي كبد رطبة، فكان غيثاً يحيي القلوب الميتة ويزرع الأمل في النفوس المنكسرة.
+              </SeerahBentoCard>
+
+              <SeerahBentoCard
+                title="الصادق الأمين"
+                subtitle="قبل البعثة وبعدها"
+                icon={<Shield />}
+                className="md:col-span-4 h-[600px]"
+              >
+                لم يُعرف عنه كذبة قط، حتى أعداؤه في قمة خصومتهم كانوا يضعون أماناتهم عنده. شهد له القريب والبعيد بنقاء السريرة وصدق الحديث، وكان هذا الصدق هو مفتاح القلوب لرسالته.
+              </SeerahBentoCard>
+
+              <SeerahBentoCard
+                title="التواضع"
+                icon={<Wind />}
+                className="md:col-span-4 h-[450px]"
+                delay={0.2}
+              >
+                كان يجلس حيث ينتهي به المجلس، ويخصف نعله، ويرقع ثوبه، ويخدم في مهنة أهله. لم يكن يطري عليه المديح، بل كان يقول: &ldquo;إنما أنا عبد الله ورسوله&rdquo;.
+              </SeerahBentoCard>
+
+              <SeerahBentoCard
+                title="الحلم والصبر"
+                icon={<Cloud />}
+                className="md:col-span-8 h-[450px]"
+                delay={0.2}
+              >
+                ما خُيّر بين أمرين إلا اختار أيسرهما ما لم يكن إثماً. كان يقابل الإساءة بالإحسان، ويعفو عند المقدرة، ويصبر على الأذى في سبيل الله حتى أتاه اليقين ونصر الله القريب.
+              </SeerahBentoCard>
+            </div>
+          </section>
+
+          {/* ⏰ A Day in the Life */}
+          <SeerahPropheticDay />
+
+          {/* 👤 Prophetic Traits */}
+          <PropheticTraits />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[1]}
+            isDone={completedChapters.includes('character')}
+            onToggle={() => toggleChapterComplete('character')}
+            nextChapter={STORY_CHAPTERS[2]}
+            onNext={() => jumpToChapter('family')}
+          />
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 3: AHL AL-BAYT, MOTHERS & ISRA                          */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('family') && (
+        <div id="chapter-family" className="scroll-mt-36">
+          <div className="w-full px-4 md:px-8 lg:px-12 pt-16">
+            <SeerahSectionHeader
+              title="أهل البيت"
+              subtitle="النسب الشريف والأصل الطيب"
+              icon={Users}
+            />
+          </div>
+          <LineageTree />
+
+          {/* 👑 Mothers of the Believers */}
+          <MothersOfBelievers />
+
+          {/* 🌌 Isra and Mi'raj */}
+          <IsraAscension />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[2]}
+            isDone={completedChapters.includes('family')}
+            onToggle={() => toggleChapterComplete('family')}
+            nextChapter={STORY_CHAPTERS[3]}
+            onNext={() => jumpToChapter('hijrah')}
+          />
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 4: THE HIJRAH & INTERACTIVE MAPS                        */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('hijrah') && (
+        <div id="chapter-hijrah" className="scroll-mt-36">
+          <section className="relative py-28 md:py-36 overflow-hidden border-y border-border bg-card/50">
+            <div className="w-full px-4 md:px-8 lg:px-12 relative z-10 text-center">
+              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-amber-500/10 border-2 border-amber-500/20 flex items-center justify-center mx-auto mb-12 group hover:scale-110 transition-transform duration-700 shadow-[0_0_80px_rgba(245,158,11,0.2)]">
+                <Moon className="w-16 h-16 md:w-20 md:h-20 text-amber-500" />
+              </div>
+              <h2 className="text-5xl md:text-8xl font-black font-headline text-foreground tracking-tight mb-8">
+                طريق الهجرة
+              </h2>
+              <p className="text-xl md:text-3xl text-muted-foreground max-w-5xl mx-auto font-bold leading-relaxed mb-16">
+                &ldquo;لا تحزن إن الله معنا&rdquo; — كلمات خلدها التاريخ في غار ثور، لتبدأ أعظم رحلة غيرت وجه الأرض وأرخت للعالم فجراً جديداً.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <StatCard
+                  icon={<Heart className="text-rose-500" />}
+                  label="الإيثار"
+                  value="آخى بين المهاجرين والأنصار"
+                />
+                <StatCard
+                  icon={<Shield className="text-blue-500" />}
+                  label="التخطيط"
+                  value="الأخذ بالأسباب والتوكل"
+                />
+                <StatCard
+                  icon={<Star className="text-amber-500" />}
+                  label="اليقين"
+                  value="ثقة مطلقة في نصر الله"
+                />
               </div>
             </div>
           </section>
-        )}
 
-        {/* ─── 2. ORGANIZED 6-TAB BAR ─── */}
-        <div className="bento-card p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {[
-            { id: 'timeline', label: 'الخط الزمني', icon: Calendar, count: SEERAH_TIMELINE.length },
-            { id: 'shamail', label: 'الشمائل واليوم النبوي', icon: Heart },
-            { id: 'battles', label: 'الغزوات والوثائق', icon: Sword, count: SEERAH_BATTLES.length },
-            { id: 'people', label: 'آل البيت والصحابة', icon: Users, count: COMPANIONS_LIST.length },
-            { id: 'atlas', label: 'المعالم والمعجزات', icon: Compass },
-            { id: 'quiz', label: 'الاختبار والمحفوظات', icon: HelpCircle },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as MainTab)}
-                className={cn(
-                  'inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-black whitespace-nowrap transition-all',
-                  active
-                    ? 'bento-lime-pill shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-                )}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-                {typeof tab.count === 'number' && (
-                  <span
-                    className={cn(
-                      'px-2 py-0.5 rounded-full text-[11px] tabular-nums',
-                      active ? 'bg-black/15' : 'bg-muted text-foreground'
-                    )}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+          {/* 📍 Interactive Map */}
+          <SeerahInteractiveMap />
+
+          {/* 📍 GPS History */}
+          <GPSHistory />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[3]}
+            isDone={completedChapters.includes('hijrah')}
+            onToggle={() => toggleChapterComplete('hijrah')}
+            nextChapter={STORY_CHAPTERS[4]}
+            onNext={() => jumpToChapter('madinah')}
+          />
         </div>
+      )}
 
-        {/* ─── 3. TAB CONTENT ─── */}
-        <AnimatePresence mode="wait">
-          {/* TAB 1: TIMELINE */}
-          {activeTab === 'timeline' && (
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 5: MADINAH - THE STATE OF LIGHT                         */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('madinah') && (
+        <div id="chapter-madinah" className="scroll-mt-36">
+          <SeerahHero
+            title="المدينة المنورة"
+            subtitle="طابة الطيبة، ومأرز الإيمان، وعاصمة الإسلام الأولى التي احتضنت النور وبنت الدولة.."
+            image="/madinah_early_mosque_cinematic_1777413331481.png"
+            tag="عاصمة النور واليقين"
+          />
+
+          {/* 📜 Madinah Constitution */}
+          <ParchmentScroll />
+
+          {/* ✉️ Royal Letters */}
+          <RoyalLetters />
+
+          {/* 🏗️ Mosque Builder */}
+          <MosqueBuilder />
+
+          <div className="w-full px-4 md:px-8 lg:px-12">
+            <SeerahSectionHeader
+              title="العهد المدني"
+              subtitle="بناء الدولة والتمكين"
+              icon={Star}
+            />
+            <SeerahTimeline era="madinah" />
+          </div>
+
+          {/* 🔍 Time Lens Madinah */}
+          <TimeLens />
+
+          {/* 🌌 Badr Sky */}
+          <BadrSky />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[4]}
+            isDone={completedChapters.includes('madinah')}
+            onToggle={() => toggleChapterComplete('madinah')}
+            nextChapter={STORY_CHAPTERS[5]}
+            onNext={() => jumpToChapter('battles')}
+          />
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 6: BATTLES OF ISLAM, ARMORY & MIRACLES                  */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('battles') && (
+        <div id="chapter-battles" className="scroll-mt-36">
+          <section className="py-28 md:py-36 bg-zinc-950/90 text-white border-y border-white/5">
+            <div className="w-full px-4 md:px-8 lg:px-12">
+              <SeerahSectionHeader
+                title="أيام خالدة"
+                subtitle="غزوات الرسول ﷺ"
+                icon={Sword}
+              />
+              <SeerahBattles />
+            </div>
+          </section>
+
+          {/* 🗡️ Prophetic Armory */}
+          <ArmoryGallery />
+
+          {/* 🌫️ Battle Fog of War */}
+          <BattleFog />
+
+          {/* ✨ Miracles Gallery */}
+          <MiraclesGallery />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[5]}
+            isDone={completedChapters.includes('battles')}
+            onToggle={() => toggleChapterComplete('battles')}
+            nextChapter={STORY_CHAPTERS[6]}
+            onNext={() => jumpToChapter('companions')}
+          />
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 7: THE SAHABA, FAREWELL PILGRIMAGE & RASHIDUN CALIPHS   */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('companions') && (
+        <div id="chapter-companions" className="scroll-mt-36">
+          <section className="w-full px-4 md:px-8 lg:px-12 py-28 md:py-36">
+            <SeerahSectionHeader
+              title="أصحابي كالنجوم"
+              subtitle="جيل النصر والفرقان"
+              icon={Users}
+            />
+            <SeerahCompanions />
+          </section>
+
+          {/* 📜 The Farewell Pilgrimage & Legacy */}
+          <section className="relative py-36 md:py-48 bg-[#050505] text-white overflow-hidden">
+            <div className="absolute inset-0">
+              <Image
+                src="/farewell_pilgrimage_arafat_cinematic_1777414009459.png"
+                fill
+                className="object-cover opacity-20 brightness-50"
+                alt="Legacy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]" />
+            </div>
+            <div className="w-full px-4 md:px-8 lg:px-12 relative z-10 text-center">
+              <SeerahSectionHeader
+                title="الوصية الخالدة"
+                subtitle="حجة الوداع والكمال"
+                icon={Quote}
+              />
+              <div className="max-w-5xl mx-auto p-8 sm:p-14 rounded-[3rem] sm:rounded-[4.5rem] bg-white/[0.03] backdrop-blur-2xl border border-white/10 shadow-2xl transition-all duration-700 hover:border-emerald-500/25">
+                <p className="text-2xl md:text-5xl font-black text-white italic leading-snug mb-10 font-headline">
+                  &ldquo;أيها الناس، إن دماءكم وأموالكم عليكم حرام كحرمة يومكم هذا في شهركم هذا في بلدكم هذا..&rdquo;
+                </p>
+                <div className="h-1 w-40 bg-amber-500 mx-auto opacity-40 mb-10" />
+                <p className="text-lg md:text-xl text-white/60 font-bold leading-relaxed">
+                  أرسى النبي في هذه الخطبة قواعد حقوق الإنسان، والعدالة، والمساواة، وأكمل بها الدين وأتم النعمة على المسلمين أجمعين.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 🏛️ The Rashidun Caliphs */}
+          <section className="relative py-28 md:py-36 overflow-hidden bg-zinc-950 text-white border-y border-white/5">
+            <div className="absolute inset-0 z-0">
+              <Image
+                src="/four_caliphs_pillars_cinematic_1777413858589.png"
+                fill
+                className="object-cover opacity-10 brightness-50"
+                alt="Rashidun Caliphs"
+              />
+            </div>
+
+            <div className="w-full px-4 md:px-8 lg:px-12 relative z-10">
+              <SeerahSectionHeader
+                title="خلفاء الهدى"
+                subtitle="الخلفاء الراشدون"
+                icon={Crown}
+              />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <CaliphCard
+                  name="أبو بكر الصديق"
+                  title="خليفة رسول الله"
+                  desc="رجل الثبات في المحن، ناصر الدين في حروب الردة."
+                  color="border-amber-500/30"
+                />
+                <CaliphCard
+                  name="عمر بن الخطاب"
+                  title="الفاروق"
+                  desc="مؤسس الدولة، ناشر العدل، وفتح في عهده بيت المقدس."
+                  color="border-rose-500/30"
+                />
+                <CaliphCard
+                  name="عثمان بن عفان"
+                  title="ذو النورين"
+                  desc="المنفق السخي، جامع القرآن، وصاحب أول أسطول بحري."
+                  color="border-blue-500/30"
+                />
+                <CaliphCard
+                  name="علي بن أبي طالب"
+                  title="أبو التراب"
+                  desc="باب مدينة العلم، الفدائي الأول، والشجاع الذي لم يُهزم."
+                  color="border-emerald-500/30"
+                />
+              </div>
+            </div>
+          </section>
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[6]}
+            isDone={completedChapters.includes('companions')}
+            onToggle={() => toggleChapterComplete('companions')}
+            nextChapter={STORY_CHAPTERS[7]}
+            onNext={() => jumpToChapter('legacy')}
+          />
+        </div>
+      )}
+
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {/* CHAPTER 8: INTERACTIVE QUIZ, STELLAR CONQUESTS & FINAL LEGACY   */}
+      {/* ════════════════════════════════════════════════════════════════ */}
+      {shouldRenderChapter('legacy') && (
+        <div id="chapter-legacy" className="scroll-mt-36">
+          {/* 💡 Interactive Quiz */}
+          <SeerahQuiz />
+
+          {/* 🌟 Stellar Conquests Map */}
+          <StellarConquests />
+
+          <ChapterFooterMarker
+            chapter={STORY_CHAPTERS[7]}
+            isDone={completedChapters.includes('legacy')}
+            onToggle={() => toggleChapterComplete('legacy')}
+          />
+
+          {/* 📜 Final Footer Quote */}
+          <section className="py-36 md:py-48 text-center bg-black text-white relative">
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-amber-500/5 to-transparent opacity-30" />
             <motion.div
-              key="timeline"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="space-y-5"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              className="w-full px-4 md:px-8 lg:px-12 relative z-10"
             >
-              {/* Era Filters & Search */}
-              {!isReadingMode && (
-                <div className="bento-card p-3 sm:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-                  <div className="relative flex-1">
-                    <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      value={timelineSearch}
-                      onChange={(e) => setTimelineSearch(e.target.value)}
-                      placeholder="ابحث في أحداث السيرة، الأماكن، أو الدروس..."
-                      className="h-11 pr-10 rounded-2xl bg-background border-border text-sm"
-                    />
-                  </div>
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    {[
-                      { id: 'all', label: 'جميع المراحل' },
-                      { id: 'makkah', label: 'العهد المكي' },
-                      { id: 'hijrah', label: 'الهجرة والتأسيس' },
-                      { id: 'madinah', label: 'العهد المدني والفتح' },
-                    ].map((era) => (
-                      <button
-                        key={era.id}
-                        type="button"
-                        onClick={() => setEraFilter(era.id as typeof eraFilter)}
-                        className={cn(
-                          'px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all',
-                          eraFilter === era.id
-                            ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
-                            : 'bg-background border-border text-muted-foreground hover:text-foreground'
-                        )}
-                      >
-                        {era.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <Sun className="w-20 h-20 text-amber-500 mx-auto mb-12 opacity-40" />
+              <h2 className="text-4xl md:text-7xl font-black text-white font-headline leading-tight mb-12">
+                &ldquo;لقد تركت فيكم ما إن تمسكتم به لن تضلوا بعدي أبداً: <br />
+                <span className="text-amber-500">كتاب الله وسنتي</span>&rdquo;
+              </h2>
+              <div className="flex justify-center gap-6 mb-10">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="w-3 h-3 rounded-full bg-amber-500/30" />
+                ))}
+              </div>
+              <p className="text-lg md:text-2xl text-white/40 font-black tracking-[0.25em]">
+                عليه أفضل الصلاة وأتم التسليم
+              </p>
 
-              {/* Chronological Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredEvents.map((ev, index) => {
-                  const isRead = readEventIds.includes(ev.id);
-                  const isBookmarked = bookmarkedIds.includes(ev.id);
-                  return (
-                    <div
-                      key={ev.id}
-                      onClick={() => setSelectedEvent(ev)}
-                      className={cn(
-                        'bento-card p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer group hover:border-amber-500/40 transition-all',
-                        isRead && 'border-emerald-500/35'
-                      )}
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="w-7 h-7 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-black flex items-center justify-center tabular-nums">
-                              {index + 1}
-                            </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-muted border border-border text-[11px] font-bold text-foreground">
-                              {ev.eraLabel}
-                            </span>
-                            <span className="text-[11px] font-bold text-muted-foreground">
-                              {ev.year}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={(e) => toggleBookmark(ev.id, e)}
-                              title="حفظ في المفضلة"
-                              className={cn(
-                                'w-8 h-8 rounded-full border flex items-center justify-center transition-colors',
-                                isBookmarked
-                                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400'
-                                  : 'bg-background border-border text-muted-foreground hover:text-foreground'
-                              )}
-                            >
-                              <Bookmark
-                                className={cn(
-                                  'w-3.5 h-3.5',
-                                  isBookmarked && 'fill-current'
-                                )}
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => toggleReadEvent(ev.id, e)}
-                              title="تمييز كمقروء"
-                              className={cn(
-                                'w-8 h-8 rounded-full border flex items-center justify-center transition-colors',
-                                isRead
-                                  ? 'bg-emerald-500 text-white border-emerald-500'
-                                  : 'bg-background border-border text-muted-foreground hover:text-foreground'
-                              )}
-                            >
-                              <Check className="w-4 h-4" strokeWidth={3} />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h3 className="text-lg sm:text-xl font-black font-headline text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                            {ev.title}
-                          </h3>
-                          <p
-                            className="text-xs sm:text-sm text-muted-foreground mt-1.5 leading-relaxed"
-                            style={isReadingMode ? { fontSize: `${fontSize - 2}px` } : undefined}
-                          >
-                            {ev.summary}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2 text-xs">
-                        <span className="inline-flex items-center gap-1 text-muted-foreground font-bold truncate">
-                          <MapPin className="w-3.5 h-3.5 shrink-0 text-amber-500" />
-                          <span className="truncate">{ev.location}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1 font-black text-foreground shrink-0">
-                          <span>القراءة والدروس</span>
-                          <ArrowUpLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="mt-20 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/"
+                  className="px-10 py-4 rounded-full border border-white/15 bg-white/10 text-white font-black hover:bg-white/20 transition-all inline-flex items-center gap-3"
+                >
+                  <ArrowLeft className="w-5 h-5" /> العودة للرئيسية
+                </Link>
               </div>
             </motion.div>
-          )}
+          </section>
+        </div>
+      )}
 
-          {/* TAB 2: SHAMAIL & PROPHETIC DAY */}
-          {activeTab === 'shamail' && (
-            <motion.div
-              key="shamail"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="space-y-6"
-            >
-              {/* Traits Bento Grid */}
-              <div className="space-y-3">
-                <div className="bento-card p-5">
-                  <h2 className="text-xl font-black font-headline text-foreground">
-                    الشمائل المحمدية والأخلاق العظيمة ﷺ
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    «وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ» — كل خُلق مقرون بسُنة عملية تطبقها في يومك.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {SHAMAIL_TRAITS.map((trait) => (
-                    <div
-                      key={trait.id}
-                      className={cn(
-                        'bento-card p-5 flex flex-col justify-between gap-4 border',
-                        trait.pastelClass
-                      )}
-                    >
-                      <div className="space-y-2.5">
-                        <span className="text-[11px] font-black text-muted-foreground">
-                          {trait.subtitle}
-                        </span>
-                        <h3 className="text-xl font-black font-headline text-foreground">
-                          {trait.title}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
-                          {trait.description}
-                        </p>
-                      </div>
-
-                      <div className="space-y-2 pt-3 border-t border-border/60">
-                        <p className="text-[11px] font-bold text-muted-foreground">
-                          {trait.evidence}
-                        </p>
-                        <div className="p-3 rounded-xl bg-background/80 border border-border/70">
-                          <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-400 block">
-                            الاقتداء العملي:
-                          </span>
-                          <p className="text-xs font-bold text-foreground mt-0.5">
-                            {trait.practicalSunnah}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+      {/* 🔍 Quick Story Summary & Lessons Search Modal */}
+      <Dialog open={isLessonsModalOpen} onOpenChange={setIsLessonsModalOpen}>
+        <DialogContent
+          className="max-w-3xl w-[94vw] max-h-[88vh] p-0 border border-border bg-card text-foreground rounded-[28px] overflow-hidden"
+          dir="rtl"
+        >
+          <div className="flex flex-col max-h-[88vh]">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b border-border bg-muted/30 text-right">
+              <DialogTitle className="text-xl font-black font-headline pl-8">
+                ملخص محطات السيرة والدروس المستفادة
+              </DialogTitle>
+              <div className="relative mt-3">
+                <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  value={lessonsQuery}
+                  onChange={(e) => setLessonsQuery(e.target.value)}
+                  placeholder="ابحث عن محطة، مكان، أو درس من السيرة..."
+                  className="h-10 pr-10 rounded-xl bg-background border-border text-sm"
+                />
               </div>
+            </DialogHeader>
 
-              {/* A Day in the Prophetic Home */}
-              <div className="bento-card p-6 space-y-4">
-                <div>
-                  <h3 className="text-lg sm:text-xl font-black font-headline text-foreground">
-                    يوم في بيت النبوة ﷺ (الجدول الإيماني والحياتي)
-                  </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                    كيف كان يوزع النبي ﷺ ساعات يومه بين العبادة، الأهل، والدعوة وقضاء حوائج الناس.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {PROPHETIC_DAY_SLOTS.map((slot) => (
-                    <div
-                      key={slot.id}
-                      className="p-4 sm:p-5 rounded-2xl bg-muted/35 border border-border space-y-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-black">
-                          {slot.timeRange}
-                        </span>
-                        <span className="text-xs font-bold text-muted-foreground">
-                          {slot.period}
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1.5 text-xs sm:text-sm text-foreground/90 leading-relaxed list-disc list-inside">
-                        {slot.activities.map((act, idx) => (
-                          <li key={idx}>{act}</li>
+            <ScrollArea className="flex-1 min-h-0">
+              <div className="p-6 space-y-3">
+                {filteredQuickLessons.map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="p-4 rounded-2xl bg-muted/35 border border-border space-y-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-black text-base text-foreground">
+                        {ev.title}
+                      </h4>
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {ev.year} — {ev.location}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                      {ev.details}
+                    </p>
+                    <div className="pt-2 border-t border-border/60 space-y-1">
+                      <span className="text-[11px] font-black text-emerald-700 dark:text-emerald-400">
+                        أبرز الدروس:
+                      </span>
+                      <ul className="list-disc list-inside text-xs text-foreground/90 space-y-0.5">
+                        {ev.lessons.map((l, i) => (
+                          <li key={i}>{l}</li>
                         ))}
                       </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* TAB 3: BATTLES, CONSTITUTION & LETTERS */}
-          {activeTab === 'battles' && (
-            <motion.div
-              key="battles"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="space-y-6"
-            >
-              {/* Battles Grid */}
-              <div className="space-y-3">
-                <div className="bento-card p-5">
-                  <h2 className="text-xl font-black font-headline text-foreground">
-                    الغزوات والأيام الخالدة
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    اضغط على أي غزوة لاستعراض خطة المعركة، نقطة التحول، والدروس المستفادة.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {SEERAH_BATTLES.map((battle) => (
-                    <div
-                      key={battle.id}
-                      onClick={() => setSelectedBattle(battle)}
-                      className="bento-card p-5 flex flex-col justify-between gap-4 cursor-pointer group hover:border-rose-500/40 transition-all"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="w-10 h-10 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                            <Sword className="w-5 h-5" />
-                          </span>
-                          <span className="px-3 py-1 rounded-full bg-muted border border-border text-[11px] font-bold text-foreground">
-                            {battle.year}
-                          </span>
-                        </div>
-
-                        <div>
-                          <h3 className="text-lg font-black font-headline text-foreground group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                            {battle.title}
-                          </h3>
-                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
-                            {battle.turningPoint}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2.5 pt-2 border-t border-border/60">
-                        <div className="grid grid-cols-2 gap-2 text-center">
-                          <div className="p-2 rounded-xl bg-muted/50">
-                            <span className="text-[10px] text-muted-foreground block">
-                              المسلمون
-                            </span>
-                            <span className="text-xs font-black text-foreground">
-                              {battle.muslimForce}
-                            </span>
-                          </div>
-                          <div className="p-2 rounded-xl bg-muted/50">
-                            <span className="text-[10px] text-muted-foreground block">
-                              النتيجة
-                            </span>
-                            <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 truncate block px-1">
-                              {battle.result}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between text-xs font-black text-foreground">
-                          <span>عرض تفاصيل الغزوة</span>
-                          <ArrowUpLeft className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Madinah Constitution & Royal Letters Bento Split */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {/* Madinah Constitution */}
-                <div className="bento-card p-6 space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                      <ScrollText className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-base font-black text-foreground">
-                        مبادئ صحيفة المدينة (أول وثيقة دستورية)
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        كتبها النبي ﷺ في السنة الأولى للهجرة لتنظيم الدولة والمواطنة
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {MADINAH_CONSTITUTION_CLAUSES.map((clause, i) => (
-                      <div
-                        key={i}
-                        className="p-3.5 rounded-2xl bg-muted/35 border border-border"
-                      >
-                        <h4 className="text-xs font-black text-foreground">
-                          {i + 1}. {clause.title}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                          {clause.text}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Royal Diplomatic Letters */}
-                <div className="bento-card p-6 space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl bg-sky-500/12 border border-sky-500/25 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                      <Mail className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <h3 className="text-base font-black text-foreground">
-                        رسائل النبي ﷺ إلى ملوك الأرض وأمرائها
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        الدعوة العالمية بعد صلح الحديبية (سنة ٦–٧ هـ)
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    {ROYAL_LETTERS.map((letter, i) => (
-                      <div
-                        key={i}
-                        className="p-3.5 rounded-2xl bg-muted/35 border border-border space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <h4 className="text-xs font-black text-foreground">
-                            إلى {letter.recipient}
-                          </h4>
-                          <span className="text-[11px] font-bold text-muted-foreground">
-                            {letter.location}
-                          </span>
-                        </div>
-                        <p className="text-xs text-primary font-medium">{letter.tone}</p>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {letter.outcome}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* TAB 4: LINEAGE, MOTHERS & COMPANIONS */}
-          {activeTab === 'people' && (
-            <motion.div
-              key="people"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="space-y-6"
-            >
-              {/* Noble Lineage Bento Bar */}
-              <div className="bento-card bento-pastel-amber p-5 sm:p-6 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                  <h2 className="text-lg font-black text-foreground">
-                    النسب الشريف المتصل إلى عدنان ﷺ
-                  </h2>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {LINEAGE_CHAIN.map((ancestor, idx) => (
-                    <React.Fragment key={ancestor}>
-                      <span
-                        className={cn(
-                          'px-3 py-1 rounded-full text-xs font-bold border',
-                          idx === 0
-                            ? 'bento-lime-pill border-transparent font-black'
-                            : 'bg-background/80 border-border text-foreground'
-                        )}
-                      >
-                        {ancestor}
-                      </span>
-                      {idx < LINEAGE_CHAIN.length - 1 && (
-                        <span className="text-muted-foreground text-xs">←</span>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-
-              {/* Filter Companions & Mothers */}
-              <div className="bento-card p-3 sm:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-                <div className="relative flex-1">
-                  <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    value={companionSearch}
-                    onChange={(e) => setCompanionSearch(e.target.value)}
-                    placeholder="ابحث باسم صحابي أو أم للمؤمنين..."
-                    className="h-11 pr-10 rounded-2xl bg-background border-border text-sm"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  {(
-                    [
-                      'الكل',
-                      'الخلفاء الراشدون',
-                      'أمهات المؤمنين',
-                      'الصحابة القادة',
-                    ] as const
-                  ).map((grp) => (
-                    <button
-                      key={grp}
-                      type="button"
-                      onClick={() => setCompanionGroup(grp)}
-                      className={cn(
-                        'px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-all',
-                        companionGroup === grp
-                          ? 'bento-lime-pill border-transparent shadow-sm'
-                          : 'bg-background border-border text-muted-foreground hover:text-foreground'
-                      )}
-                    >
-                      {grp}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Companions Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredCompanions.map((person) => (
-                  <div
-                    key={person.id}
-                    onClick={() => setSelectedCompanion(person)}
-                    className={cn(
-                      'bento-card p-5 flex flex-col justify-between gap-4 cursor-pointer group border hover:border-primary/40 transition-all',
-                      person.pastelClass
-                    )}
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-background/80 border border-border text-[11px] font-bold text-foreground">
-                          {person.group}
-                        </span>
-                        <Star className="w-4 h-4 text-amber-500" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-black font-headline text-foreground">
-                          {person.name}
-                        </h3>
-                        <p className="text-xs font-bold text-primary mt-0.5">
-                          {person.title}
-                        </p>
-                      </div>
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
-                        {person.highlight}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs font-black text-foreground pt-2 border-t border-border/60">
-                      <span>اقرأ السيرة والفضائل</span>
-                      <ArrowUpLeft className="w-4 h-4 text-muted-foreground" />
                     </div>
                   </div>
                 ))}
               </div>
-            </motion.div>
-          )}
+            </ScrollArea>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
+}
 
-          {/* TAB 5: GEOGRAPHY ATLAS & MIRACLES */}
-          {activeTab === 'atlas' && (
-            <motion.div
-              key="atlas"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="space-y-6"
+function ChapterFooterMarker({
+  chapter,
+  isDone,
+  onToggle,
+  nextChapter,
+  onNext,
+}: {
+  chapter: StoryChapter;
+  isDone: boolean;
+  onToggle: () => void;
+  nextChapter?: StoryChapter;
+  onNext?: () => void;
+}) {
+  return (
+    <div className="max-w-5xl mx-auto px-4 my-10">
+      <div className="bento-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 font-black text-sm flex items-center justify-center">
+            {chapter.num}
+          </span>
+          <div>
+            <p className="text-sm font-black text-foreground">
+              نهاية فصل: {chapter.title}
+            </p>
+            <p className="text-xs text-muted-foreground">{chapter.subtitle}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={isDone ? 'secondary' : 'outline'}
+            onClick={onToggle}
+            className="rounded-full h-9 px-4 text-xs font-bold gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>{isDone ? 'تمت القراءة ✓' : 'تمييز الفصل كمقروء'}</span>
+          </Button>
+          {nextChapter && onNext && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={onNext}
+              className="rounded-full h-9 px-4 text-xs font-black bento-lime-pill border-0 gap-1.5"
             >
-              {/* Seerah Geography Places */}
-              <div className="space-y-3">
-                <div className="bento-card p-5">
-                  <h2 className="text-xl font-black font-headline text-foreground">
-                    الأطلس الجغرافي لمواضع السيرة المباركة
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    الأماكن التي شهدت أعظم تحولات التاريخ الإسلامي ومواقف النبوة.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {SEERAH_PLACES.map((place, idx) => (
-                    <div
-                      key={idx}
-                      className="bento-card p-5 flex flex-col justify-between gap-3"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-black text-primary">
-                            <MapPin className="w-3.5 h-3.5" /> {place.city}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-muted text-[11px] font-bold text-muted-foreground">
-                            {place.era}
-                          </span>
-                        </div>
-                        <h3 className="text-lg font-black text-foreground">
-                          {place.name}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                          {place.significance}
-                        </p>
-                      </div>
-                      <div className="p-3 rounded-xl bg-muted/40 border border-border text-xs font-bold text-foreground">
-                        الدرس المستفاد: {place.lesson}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Prophetic Miracles */}
-              <div className="space-y-3">
-                <div className="bento-card p-5">
-                  <h2 className="text-xl font-black font-headline text-foreground">
-                    دلائل النبوة والمعجزات الثابتة
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    آيات باهرة أيّد الله بها رسوله ﷺ، وأعظمها القرآن الكريم الباقي إلى قيام الساعة.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {MIRACLES_LIST.map((miracle, i) => (
-                    <div
-                      key={i}
-                      className="bento-card bento-pastel-sky p-5 space-y-2.5 border"
-                    >
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-black text-foreground">
-                          {miracle.title}
-                        </h3>
-                        <span className="px-2.5 py-0.5 rounded-full bg-background/80 border border-border text-[11px] font-bold text-sky-700 dark:text-sky-300">
-                          {miracle.category}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed">
-                        {miracle.desc}
-                      </p>
-                      <p className="text-[11px] font-bold text-muted-foreground pt-2 border-t border-border/60">
-                        {miracle.ref}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+              <span>الفصل التالي: {nextChapter.title}</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </Button>
           )}
-
-          {/* TAB 6: INTERACTIVE QUIZ & SAVED BOOKMARKS */}
-          {activeTab === 'quiz' && (
-            <motion.div
-              key="quiz"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
-            >
-              {/* Quiz Module (7 cols) */}
-              <div className="lg:col-span-7 bento-card p-6 sm:p-8 space-y-5">
-                <div className="flex items-center justify-between border-b border-border pb-4">
-                  <div>
-                    <h2 className="text-xl font-black font-headline text-foreground">
-                      اختبار المعرفة بالسيرة النبوية
-                    </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      ٨ أسئلة معرفية مع شرح تاريخي فوري لكل إجابة
-                    </p>
-                  </div>
-                  {!quizFinished && (
-                    <span className="px-3 py-1 rounded-full bg-muted text-xs font-black tabular-nums">
-                      {quizIndex + 1} / {SEERAH_QUIZ_BANK.length}
-                    </span>
-                  )}
-                </div>
-
-                {!quizFinished ? (
-                  <div className="space-y-4">
-                    <h3 className="text-base sm:text-lg font-black text-foreground leading-relaxed">
-                      {SEERAH_QUIZ_BANK[quizIndex].question}
-                    </h3>
-
-                    <div className="space-y-2.5">
-                      {SEERAH_QUIZ_BANK[quizIndex].options.map((opt, idx) => {
-                        const isPicked = quizSelected === idx;
-                        const isRight = idx === SEERAH_QUIZ_BANK[quizIndex].correct;
-                        const reveal = quizSelected !== null;
-
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            disabled={reveal}
-                            onClick={() => handleQuizOption(idx)}
-                            className={cn(
-                              'w-full text-right p-3.5 rounded-2xl border text-sm font-bold transition-all flex items-center justify-between gap-2',
-                              !reveal &&
-                                'bg-background border-border hover:border-primary/40 hover:bg-muted/50',
-                              reveal &&
-                                isRight &&
-                                'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400',
-                              reveal &&
-                                isPicked &&
-                                !isRight &&
-                                'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-400',
-                              reveal &&
-                                !isPicked &&
-                                !isRight &&
-                                'bg-muted/30 border-border text-muted-foreground opacity-70'
-                            )}
-                          >
-                            <span>{opt}</span>
-                            {reveal && isRight && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {quizSelected !== null && (
-                      <div className="p-4 rounded-2xl bg-muted/45 border border-border space-y-3">
-                        <p className="text-xs sm:text-sm font-medium text-foreground leading-relaxed">
-                          <strong className="text-primary">الفائدة التاريخية: </strong>
-                          {SEERAH_QUIZ_BANK[quizIndex].explanation}
-                        </p>
-                        <Button
-                          onClick={handleNextQuestion}
-                          className="rounded-full px-6 bento-lime-pill border-0 font-black text-xs sm:text-sm"
-                        >
-                          {quizIndex < SEERAH_QUIZ_BANK.length - 1
-                            ? 'السؤال التالي'
-                            : 'عرض النتيجة النهائية'}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-6 space-y-4">
-                    <div className="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-500 mx-auto flex items-center justify-center">
-                      <Trophy className="w-8 h-8" />
-                    </div>
-                    <div>
-                      <h3 className="text-2xl font-black text-foreground">
-                        نتيجتك: {quizScore} من {SEERAH_QUIZ_BANK.length}
-                      </h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {quizScore >= 7
-                          ? 'ما شاء الله! معرفة متينة وعميقة بسيرة المصطفى ﷺ.'
-                          : quizScore >= 4
-                          ? 'مستوى جيد! تصفح الخط الزمني والغزوات لمزيد من التدبر.'
-                          : 'بداية طيبة! استكشف محطات السيرة ثم أعد الاختبار لترسيخها.'}
-                      </p>
-                    </div>
-                    <Button
-                      onClick={handleResetQuiz}
-                      variant="outline"
-                      className="rounded-full gap-2 font-bold"
-                    >
-                      <RotateCcw className="w-4 h-4" />
-                      <span>إعادة الاختبار</span>
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {/* Saved Bookmarks Panel (5 cols) */}
-              <div className="lg:col-span-5 bento-card p-6 space-y-4">
-                <div className="flex items-center justify-between border-b border-border pb-3">
-                  <div className="flex items-center gap-2">
-                    <Bookmark className="w-4 h-4 text-amber-500" />
-                    <h3 className="text-base font-black text-foreground">
-                      محطاتك المحفوظة للمراجعة
-                    </h3>
-                  </div>
-                  <span className="text-xs font-black tabular-nums text-muted-foreground">
-                    {bookmarkedIds.length}
-                  </span>
-                </div>
-
-                {bookmarkedIds.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-muted-foreground border border-dashed border-border rounded-2xl">
-                    لم تحفظ أي محطة بعد. اضغط على أيقونة الحفظ في بطاقات الخط الزمني لتجميع مراجعاتك هنا.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {SEERAH_TIMELINE.filter((ev) => bookmarkedIds.includes(ev.id)).map(
-                      (ev) => (
-                        <div
-                          key={ev.id}
-                          onClick={() => setSelectedEvent(ev)}
-                          className="p-3.5 rounded-2xl bg-muted/35 hover:bg-muted/65 border border-border cursor-pointer transition-colors flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs font-black text-foreground truncate">
-                              {ev.title}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {ev.year} • {ev.location}
-                            </p>
-                          </div>
-                          <ArrowUpLeft className="w-4 h-4 text-muted-foreground shrink-0" />
-                        </div>
-                      )
-                    )}
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
-
-      {/* Event Detail Modal */}
-      <Dialog
-        open={!!selectedEvent}
-        onOpenChange={(open) => !open && setSelectedEvent(null)}
-      >
-        <DialogContent
-          className="max-w-2xl w-[94vw] max-h-[88vh] p-0 border border-border bg-card text-foreground rounded-[28px] overflow-hidden"
-          dir="rtl"
-        >
-          {selectedEvent && (
-            <div className="flex flex-col max-h-[88vh]">
-              <DialogHeader className="px-6 pt-6 pb-4 border-b border-border bg-muted/30 text-right">
-                <div className="flex flex-wrap items-center gap-2 mb-1 pl-8">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-[11px] font-bold">
-                    {selectedEvent.eraLabel}
-                  </span>
-                  <span className="text-xs font-bold text-muted-foreground">
-                    {selectedEvent.year} • العمر الشريف: {selectedEvent.prophetAge}
-                  </span>
-                </div>
-                <DialogTitle className="text-xl sm:text-2xl font-black font-headline">
-                  {selectedEvent.title}
-                </DialogTitle>
-              </DialogHeader>
-
-              <ScrollArea className="flex-1 min-h-0">
-                <div className="p-6 space-y-4">
-                  <div className="p-4 rounded-2xl bg-muted/35 border border-border space-y-2">
-                    <span className="text-xs font-black text-primary flex items-center gap-1.5">
-                      <BookOpen className="w-4 h-4" /> القصة والسياق التاريخي
-                    </span>
-                    <p
-                      className="text-sm sm:text-base text-foreground leading-relaxed"
-                      style={isReadingMode ? { fontSize: `${fontSize}px` } : undefined}
-                    >
-                      {selectedEvent.details}
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bento-pastel-amber border space-y-1.5">
-                    <span className="text-xs font-black text-amber-700 dark:text-amber-400">
-                      الشاهد القرآني أو النبوي:
-                    </span>
-                    <p className="text-sm font-bold text-foreground leading-relaxed">
-                      {selectedEvent.evidence}
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bento-pastel-mint border space-y-2">
-                    <span className="text-xs font-black text-emerald-700 dark:text-emerald-400">
-                      الدروس والعبر الإيمانية:
-                    </span>
-                    <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm text-foreground leading-relaxed">
-                      {selectedEvent.lessons.map((l, i) => (
-                        <li key={i}>{l}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => toggleReadEvent(selectedEvent.id)}
-                      className="rounded-full bento-lime-pill border-0 font-black text-xs gap-1.5"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>
-                        {readEventIds.includes(selectedEvent.id)
-                          ? 'مقروءة ✓'
-                          : 'تمييز كمقروءة'}
-                      </span>
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        handleCopyText(
-                          `${selectedEvent.title}\n${selectedEvent.details}\n\nالدروس:\n- ${selectedEvent.lessons.join('\n- ')}`,
-                          'تم نسخ ملخص المحطة'
-                        )
-                      }
-                      className="rounded-full text-xs font-bold gap-1.5"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>نسخ البطاقة</span>
-                    </Button>
-                  </div>
-                </div>
-              </ScrollArea>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Battle Detail Modal */}
-      <Dialog
-        open={!!selectedBattle}
-        onOpenChange={(open) => !open && setSelectedBattle(null)}
-      >
-        <DialogContent
-          className="max-w-2xl w-[94vw] max-h-[88vh] p-0 border border-border bg-card text-foreground rounded-[28px] overflow-hidden"
-          dir="rtl"
-        >
-          {selectedBattle && (
-            <div className="flex flex-col max-h-[88vh]">
-              <DialogHeader className="px-6 pt-6 pb-4 border-b border-border bg-muted/30 text-right">
-                <div className="flex flex-wrap items-center gap-2 mb-1 pl-8">
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-[11px] font-bold">
-                    {selectedBattle.year}
-                  </span>
-                  <span className="text-xs font-bold text-muted-foreground">
-                    {selectedBattle.location}
-                  </span>
-                </div>
-                <DialogTitle className="text-xl sm:text-2xl font-black font-headline">
-                  {selectedBattle.title}
-                </DialogTitle>
-              </DialogHeader>
-
-              <ScrollArea className="flex-1 min-h-0">
-                <div className="p-6 space-y-4">
-                  <div className="grid grid-cols-3 gap-2.5 text-center">
-                    <div className="p-3 rounded-2xl bg-muted/40 border border-border">
-                      <span className="text-[11px] text-muted-foreground block">
-                        جيش المسلمين
-                      </span>
-                      <span className="text-sm font-black text-foreground">
-                        {selectedBattle.muslimForce}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-muted/40 border border-border">
-                      <span className="text-[11px] text-muted-foreground block">
-                        جيش الخصوم
-                      </span>
-                      <span className="text-sm font-black text-foreground">
-                        {selectedBattle.enemyForce}
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
-                      <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block">
-                        النتيجة
-                      </span>
-                      <span className="text-xs sm:text-sm font-black text-foreground">
-                        {selectedBattle.result}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bento-pastel-amber border space-y-1">
-                    <span className="text-xs font-black text-amber-700 dark:text-amber-400">
-                      نقطة التحول الحاسمة:
-                    </span>
-                    <p className="text-sm font-medium text-foreground leading-relaxed">
-                      {selectedBattle.turningPoint}
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-muted/35 border border-border space-y-2">
-                    <span className="text-xs font-black text-foreground">
-                      أبرز مجريات الغزوة:
-                    </span>
-                    <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                      {selectedBattle.events.map((ev, i) => (
-                        <li key={i}>{ev}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bento-pastel-mint border space-y-2">
-                    <span className="text-xs font-black text-emerald-700 dark:text-emerald-400">
-                      الدروس التربوية والقيادية:
-                    </span>
-                    <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm text-foreground leading-relaxed">
-                      {selectedBattle.lessons.map((l, i) => (
-                        <li key={i}>{l}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </ScrollArea>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Companion Detail Modal */}
-      <Dialog
-        open={!!selectedCompanion}
-        onOpenChange={(open) => !open && setSelectedCompanion(null)}
-      >
-        <DialogContent
-          className="max-w-xl w-[94vw] p-6 border border-border bg-card text-foreground rounded-[28px]"
-          dir="rtl"
-        >
-          {selectedCompanion && (
-            <div className="space-y-4">
-              <DialogHeader className="text-right">
-                <div className="flex items-center gap-2 mb-1 pl-8">
-                  <span className="px-2.5 py-0.5 rounded-full bg-muted border border-border text-[11px] font-bold">
-                    {selectedCompanion.group}
-                  </span>
-                </div>
-                <DialogTitle className="text-2xl font-black font-headline">
-                  {selectedCompanion.name}
-                </DialogTitle>
-                <p className="text-xs font-bold text-primary">
-                  {selectedCompanion.title}
-                </p>
-              </DialogHeader>
-
-              <div className="p-4 rounded-2xl bg-muted/40 border border-border text-sm text-foreground leading-relaxed">
-                {selectedCompanion.bio}
-              </div>
-
-              <div className="p-4 rounded-2xl bento-pastel-mint border space-y-1">
-                <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5" /> من الفضائل والمناقب:
-                </span>
-                <p className="text-sm font-bold text-foreground leading-relaxed">
-                  {selectedCompanion.virtue}
-                </p>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
+  );
+}
+
+function StatCard({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="p-8 md:p-10 rounded-[2.25rem] bg-card/85 backdrop-blur-xl border border-border shadow-lg transition-all duration-500 hover:border-emerald-500/35 group text-right">
+      <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        {icon}
+      </div>
+      <p className="text-muted-foreground text-xs font-black tracking-wider mb-2">
+        {label}
+      </p>
+      <h4 className="text-xl md:text-2xl font-black text-foreground">{value}</h4>
+    </div>
+  );
+}
+
+function CaliphCard({
+  name,
+  title,
+  desc,
+  color,
+}: {
+  name: string;
+  title: string;
+  desc: string;
+  color: string;
+}) {
+  return (
+    <motion.div
+      whileHover={{ y: -8 }}
+      className={cn(
+        'p-8 md:p-10 rounded-[2.5rem] bg-white/[0.03] backdrop-blur-2xl border transition-all duration-500 group relative overflow-hidden shadow-2xl',
+        color,
+        'hover:bg-white/[0.06]'
+      )}
+    >
+      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+        <Star className="w-24 h-24 text-white" />
+      </div>
+      <h3 className="text-2xl md:text-3xl font-black text-white mb-2 font-headline leading-tight">
+        {name}
+      </h3>
+      <p className="text-amber-400 font-black text-xs mb-6">{title}</p>
+      <p className="text-white/60 text-sm md:text-base leading-relaxed font-medium">
+        {desc}
+      </p>
+
+      <div className="mt-8 flex justify-end">
+        <div className="w-12 h-1 bg-white/10 group-hover:w-24 group-hover:bg-amber-500/50 transition-all duration-500" />
+      </div>
+    </motion.div>
   );
 }
