@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g-badges" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B2F0B"/>
+      <stop offset="100%" stop-color="#6B4F0F"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#g-badges)"/>
+  <g>
+      <circle cx="128" cy="76" r="30" stroke="#FDE68A" stroke-width="6" fill="none"/>
+      <path d="M110 102l-10 34 28-14 28 14-10-34" stroke="#FBBF24" stroke-width="6" stroke-linejoin="round" fill="none"/>
+      <circle cx="128" cy="76" r="10" fill="#FDE68A"/>
+    </g>
+  <text x="128" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Tajawal, Segoe UI, Tahoma, sans-serif" font-weight="900" font-size="44">الأوسمة</text>
+</svg>

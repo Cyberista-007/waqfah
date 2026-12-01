@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g-qa" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#g-qa)"/>
+  <g>
+      <path d="M74 52a12 12 0 0 1 12-12h84a12 12 0 0 1 12 12v54a12 12 0 0 1-12 12h-58l-38 18V52z" stroke="#38BDF8" stroke-width="6" stroke-linejoin="round" fill="none"/>
+      <path d="M118 68a12 12 0 1 1 18 10c-4 2-6 5-6 10" stroke="#FDE68A" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <circle cx="130" cy="102" r="4" fill="#FDE68A"/>
+    </g>
+  <text x="128" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Tajawal, Segoe UI, Tahoma, sans-serif" font-weight="900" font-size="36">سؤال وجواب</text>
+</svg>

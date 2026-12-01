@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { SECTION_LOGO_MAP } from '@/components/section-logos';
 import { getPlaceholderImage } from '@/lib/images';
 import { IMPACTFUL_HADITHS } from '@/data/impactful-hadiths';
 import type {
@@ -1014,15 +1015,25 @@ export function HomePageClient({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-4">
             {currentDirectoryGroup.items.map((item) => {
               const Icon = item.icon;
+              const logoSrc = SECTION_LOGO_MAP[item.href];
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-muted/40 hover:bg-primary/10 border border-border/70 hover:border-primary/40 transition-colors group"
                 >
-                  <div className={cn('w-8 h-8 rounded-full bg-background border border-border flex items-center justify-center shrink-0', item.color)}>
-                    <Icon className="w-4 h-4" />
-                  </div>
+                  {logoSrc ? (
+                    <img
+                      src={logoSrc}
+                      alt={item.label}
+                      loading="lazy"
+                      className="w-8 h-8 rounded-xl object-cover shrink-0 shadow-sm ring-1 ring-black/10 dark:ring-white/10"
+                    />
+                  ) : (
+                    <div className={cn('w-8 h-8 rounded-full bg-background border border-border flex items-center justify-center shrink-0', item.color)}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  )}
                   <span className="text-xs font-bold text-foreground/85 group-hover:text-foreground truncate">
                     {item.label}
                   </span>

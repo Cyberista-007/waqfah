@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g-essentials" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#g-essentials)"/>
+  <g>
+      <path d="M108 118h40M114 132h28" stroke="#A7F3D0" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M98 96a32 32 0 1 1 60 0c-5 6-8 10-8 16h-44c0-6-3-10-8-16z" stroke="#FDE68A" stroke-width="6" fill="none"/>
+      <path d="M128 34v10M82 54l8 8M174 54l-8 8" stroke="#FDE68A" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+  <text x="128" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Tajawal, Segoe UI, Tahoma, sans-serif" font-weight="900" font-size="38">الأساسيات</text>
+</svg>

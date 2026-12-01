@@ -103,6 +103,7 @@ import {
   LogoLeaderboard,
   LogoQA,
   LogoContact,
+  LogoAdmin,
 } from "@/components/section-logos"
 
 const ThemeSwitcherDialog = dynamic(
@@ -228,7 +229,7 @@ export function SiteHeader() {
           href: "/admin/dashboard",
           label: "لوحة التحكم",
           enLabel: "Admin Dashboard",
-          icon: LayoutDashboard,
+          icon: LogoAdmin,
         },
       ]
     : MORE_NAV_ITEMS
@@ -375,7 +376,7 @@ export function SiteHeader() {
                                         : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                                     )}
                                   >
-                                    <item.icon className="h-4 w-4 shrink-0" />
+                                    <item.icon className="w-7 h-7 rounded-lg shrink-0" />
                                     <span>{t(item.label, item.enLabel)}</span>
                                   </Link>
                                 </SheetClose>
@@ -556,15 +557,15 @@ export function SiteHeader() {
                   <DropdownMenuLabel className="px-2 py-1 text-[11px] font-bold text-muted-foreground mt-1">
                     {t("المكتبة والأدوات التفاعلية", "Library & Interactive Tools")}
                   </DropdownMenuLabel>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 mt-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-1">
                     {drawerMore.map((item) => (
                       <DropdownMenuItem key={item.href} asChild className="rounded-xl cursor-pointer">
                         <Link
                           href={item.href}
                           prefetch={false}
-                          className="flex items-center gap-2 px-2.5 py-1.5 text-xs font-semibold"
+                          className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-bold"
                         >
-                          <item.icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                          <item.icon className="w-7 h-7 rounded-lg shrink-0" />
                           <span className="truncate">{t(item.label, item.enLabel)}</span>
                         </Link>
                       </DropdownMenuItem>

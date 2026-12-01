@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g-curriculums" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#g-curriculums)"/>
+  <g>
+      <path d="M68 78l60-28 60 28-60 28-60-28z" stroke="#FDE68A" stroke-width="6" stroke-linejoin="round" fill="none"/>
+      <path d="M92 92v28c0 10 16 18 36 18s36-8 36-18V92" stroke="#93C5FD" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M188 78v34" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  <text x="128" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Tajawal, Segoe UI, Tahoma, sans-serif" font-weight="900" font-size="44">المناهج</text>
+</svg>

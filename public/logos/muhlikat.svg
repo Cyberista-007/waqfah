@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g-muhlikat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#450A0A"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#g-muhlikat)"/>
+  <g>
+      <path d="M128 134s-44-26-44-60a24 24 0 0 1 44-14 24 24 0 0 1 44 14c0 34-44 60-44 60z" stroke="#FCA5A5" stroke-width="6" fill="none"/>
+      <path d="M128 66v24" stroke="#FDE68A" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="128" cy="106" r="4.5" fill="#FDE68A"/>
+    </g>
+  <text x="128" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Cairo, Tajawal, Segoe UI, Tahoma, sans-serif" font-weight="900" font-size="42">المهلكات</text>
+</svg>
