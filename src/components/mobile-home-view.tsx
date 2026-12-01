@@ -315,7 +315,7 @@ export function MobileHomeView({
       </div>
 
       {/* 2.5. Sections Marquee Ticker (شريطا شعارات الأقسام المتحركان باتجاهين متعاكسين) */}
-      <div className="space-y-3 py-2" dir="ltr" aria-label="شريط أقسام المنصة">
+      <div className="space-y-1 py-1" dir="ltr" aria-label="شريط أقسام المنصة">
         {[
           {
             items: SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2)),
@@ -326,7 +326,7 @@ export function MobileHomeView({
             trackClass: 'waqfah-marquee-track-reverse',
           },
         ].map((row, rowIdx) => (
-          <div key={rowIdx} className="waqfah-marquee-viewport py-0.5">
+          <div key={rowIdx} className="waqfah-marquee-viewport py-2.5">
             <div className={`${row.trackClass} gap-3.5 sm:gap-4`}>
               {[...row.items, ...row.items].map((item, idx) => (
                 <Link
