@@ -286,7 +286,7 @@ const LectureCardComponent = ({
     <TooltipProvider delayDuration={100}>
       <article
         dir="rtl"
-        className="relative w-full h-full group flex flex-col rounded-2xl bg-transparent p-1.5 hover:bg-muted/70 transition-colors duration-200"
+        className="relative w-full h-full group flex flex-col rounded-2xl bg-transparent p-1 hover:bg-muted/70 transition-colors duration-200"
       >
         {/* ─── 1. THUMBNAIL ─── */}
         <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-muted">
@@ -369,11 +369,33 @@ const LectureCardComponent = ({
         </div>
 
         {/* ─── 2. EDITORIAL CONTENT & METADATA ─── */}
-        <div className="mt-3 px-1 pb-1 flex flex-col flex-1 justify-between gap-2.5">
-          {/* Title */}
-          <h3 className="font-black text-[15px] leading-[1.45] line-clamp-2 text-foreground group-hover:text-primary transition-colors text-right">
-            <Link href={`/lectures/${lecture.slug}`}>{lecture.title}</Link>
-          </h3>
+        <div className="mt-2.5 px-1 pb-1 flex flex-col flex-1 justify-between gap-2">
+          <div className="space-y-1 text-right">
+            {(dateText || (lecture.youtubeViewCount ?? 0) > 0) && (
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium">
+                {dateText && (
+                  <span className="inline-flex items-center gap-1 truncate">
+                    <Calendar className="w-3 h-3 shrink-0 opacity-70" />
+                    {dateText}
+                  </span>
+                )}
+                {dateText && (lecture.youtubeViewCount ?? 0) > 0 && (
+                  <span className="opacity-50">•</span>
+                )}
+                {(lecture.youtubeViewCount ?? 0) > 0 && (
+                  <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
+                    <Eye className="w-3 h-3 shrink-0 opacity-70" />
+                    {formatViews(lecture.youtubeViewCount ?? 0)}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Title */}
+            <h3 className="font-black text-[15px] leading-[1.45] line-clamp-2 text-foreground group-hover:text-primary transition-colors text-right">
+              <Link href={`/lectures/${lecture.slug}`}>{lecture.title}</Link>
+            </h3>
+          </div>
 
           {/* Pinned Message (if any) */}
           {pinnedMessage && (
@@ -422,26 +444,6 @@ const LectureCardComponent = ({
                       {lecture.programName}
                     </span>
                   ))}
-
-                {(dateText || (lecture.youtubeViewCount ?? 0) > 0) && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium">
-                    {dateText && (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <Calendar className="w-3 h-3 shrink-0 opacity-70" />
-                        {dateText}
-                      </span>
-                    )}
-                    {dateText && (lecture.youtubeViewCount ?? 0) > 0 && (
-                      <span className="opacity-50">•</span>
-                    )}
-                    {(lecture.youtubeViewCount ?? 0) > 0 && (
-                      <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
-                        <Eye className="w-3 h-3 shrink-0 opacity-70" />
-                        {formatViews(lecture.youtubeViewCount ?? 0)}
-                      </span>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
 

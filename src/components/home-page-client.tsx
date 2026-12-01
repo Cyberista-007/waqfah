@@ -453,7 +453,7 @@ function PaginatedSection({
 
       {filterBar && <div className="mb-6">{filterBar}</div>}
 
-      <div className={cn('grid gap-3', gridClassName || 'grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]')}>
+      <div className={cn('grid gap-1.5', gridClassName || 'grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))]')}>
         {items.slice(0, visibleCount).map((item, index) => renderItem(item, index))}
       </div>
 
