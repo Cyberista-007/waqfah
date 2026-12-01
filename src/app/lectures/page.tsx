@@ -13,7 +13,7 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCollection } from "@/firebase";
 import type { Lecture, Program, Series } from "@/lib/types";
 import { getPlaceholderImage } from "@/lib/images";
-import { CinematicAppLoader } from "@/components/skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useMemo, useState, Suspense } from "react";
 import { Search, Sparkles, Clapperboard, Clock, ListVideo, Filter, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -188,11 +188,7 @@ function LecturesListPageClient() {
     currentPage * ITEMS_PER_PAGE
   );
 
-  const isLoading = lecturesLoading || seriesLoading;
-
-  if (isLoading) {
-    return <CinematicAppLoader />;
-  }
+  const isLoading = lecturesLoading;
 
   const hasActiveFilters = Boolean(
     searchTerm.trim() || selectedProgram || (seriesFilter && seriesFilter !== "all")
@@ -345,7 +341,19 @@ function LecturesListPageClient() {
         )}
 
         {/* ── 3. LECTURES GRID ── */}
-        {lecturesForPage.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="bento-card p-3 space-y-3">
+                <Skeleton className="w-full aspect-video rounded-2xl" />
+                <div className="space-y-2 px-1 pb-1">
+                  <Skeleton className="h-4 w-4/5 rounded-lg" />
+                  <Skeleton className="h-3 w-1/2 rounded-lg" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : lecturesForPage.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {lecturesForPage.map((lecture, index) => (
               <LectureCard
@@ -390,9 +398,23 @@ function LecturesListPageClient() {
   );
 }
 
+function LecturesFallbackSkeleton() {
+  return (
+    <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-8" dir="rtl">
+      <Skeleton className="w-full h-44 rounded-[28px]" />
+      <Skeleton className="w-full h-24 rounded-3xl" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <Skeleton key={i} className="w-full h-60 rounded-3xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function LecturesPage() {
   return (
-    <Suspense fallback={<CinematicAppLoader />}>
+    <Suspense fallback={<LecturesFallbackSkeleton />}>
       <LecturesListPageClient />
     </Suspense>
   );
