@@ -425,11 +425,13 @@ export function SiteHeader() {
 
               <Link
                 href="/"
-                className="flex items-center gap-2 shrink-0 whitespace-nowrap group"
+                className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group"
               >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-base shadow-sm group-hover:scale-105 transition-transform">
-                  و
-                </span>
+                <img
+                  src="/logos/waqfah-logo.jpg"
+                  alt={t("وقفة", "WAQFAH")}
+                  className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow-sm ring-1 ring-border/60 group-hover:scale-105 transition-transform"
+                />
                 <span className="text-xl sm:text-2xl font-black font-headline tracking-tight text-foreground group-hover:text-primary transition-colors">
                   {t("وقفة", "WAQFAH")}
                 </span>
