@@ -270,8 +270,15 @@ export default function SeerahPage() {
       <SeerahAudioPlayer />
 
       {/* 🧭 NEW: Organized Story Navigator & Progress Bento Strip */}
-      <div className="sticky top-2 z-40 px-3 sm:px-6 pt-3 pointer-events-none">
-        <div className="max-w-7xl mx-auto pointer-events-auto rounded-3xl border border-border/80 bg-card/90 backdrop-blur-xl shadow-lg p-3 sm:p-4 space-y-3">
+      <div className="sticky top-2 z-40 px-3 sm:px-6 pt-2 pointer-events-none">
+        <div className="max-w-7xl mx-auto pointer-events-auto rounded-2xl border border-border/80 bg-background/85 backdrop-blur-xl shadow-lg px-3 py-2.5 sm:px-4 sm:py-3 space-y-2.5 overflow-hidden relative">
+          {/* Thin Chapter Progress Bar */}
+          <div className="absolute bottom-0 inset-x-0 h-0.5 bg-muted">
+            <div
+              className="h-full bg-amber-500 transition-all duration-500"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
           {/* Top Bar: Story Title + Interactive Tools */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -429,19 +436,19 @@ export default function SeerahPage() {
       {/* ════════════════════════════════════════════════════════════════ */}
       {shouldRenderChapter('character') && (
         <div id="chapter-character" className="scroll-mt-36">
-          <section className="w-full px-4 md:px-8 lg:px-12 py-28 md:py-36">
+          <section className="w-full max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
             <SeerahSectionHeader
               title="خُلق عظيم"
               subtitle="كان خلقه القرآن"
               icon={Heart}
             />
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 w-full">
               <SeerahBentoCard
                 title="الرحمة المهداة"
                 subtitle="وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ"
                 icon={<Heart />}
                 image="/prophet_mercy_symbol_cinematic_1777413683628.png"
-                className="md:col-span-8 h-[600px]"
+                className="md:col-span-8 h-[360px] md:h-[420px]"
               >
                 كان أرحم الناس بالصغير والكبير، بالعدو والصديق، وحتى بالحيوان والجماد. شملت رحمته كل ذي كبد رطبة، فكان غيثاً يحيي القلوب الميتة ويزرع الأمل في النفوس المنكسرة.
               </SeerahBentoCard>
@@ -450,7 +457,7 @@ export default function SeerahPage() {
                 title="الصادق الأمين"
                 subtitle="قبل البعثة وبعدها"
                 icon={<Shield />}
-                className="md:col-span-4 h-[600px]"
+                className="md:col-span-4 h-[360px] md:h-[420px]"
               >
                 لم يُعرف عنه كذبة قط، حتى أعداؤه في قمة خصومتهم كانوا يضعون أماناتهم عنده. شهد له القريب والبعيد بنقاء السريرة وصدق الحديث، وكان هذا الصدق هو مفتاح القلوب لرسالته.
               </SeerahBentoCard>
@@ -458,7 +465,7 @@ export default function SeerahPage() {
               <SeerahBentoCard
                 title="التواضع"
                 icon={<Wind />}
-                className="md:col-span-4 h-[450px]"
+                className="md:col-span-4 h-[320px] md:h-[360px]"
                 delay={0.2}
               >
                 كان يجلس حيث ينتهي به المجلس، ويخصف نعله، ويرقع ثوبه، ويخدم في مهنة أهله. لم يكن يطري عليه المديح، بل كان يقول: &ldquo;إنما أنا عبد الله ورسوله&rdquo;.
@@ -467,7 +474,7 @@ export default function SeerahPage() {
               <SeerahBentoCard
                 title="الحلم والصبر"
                 icon={<Cloud />}
-                className="md:col-span-8 h-[450px]"
+                className="md:col-span-8 h-[320px] md:h-[360px]"
                 delay={0.2}
               >
                 ما خُيّر بين أمرين إلا اختار أيسرهما ما لم يكن إثماً. كان يقابل الإساءة بالإحسان، ويعفو عند المقدرة، ويصبر على الأذى في سبيل الله حتى أتاه اليقين ونصر الله القريب.
