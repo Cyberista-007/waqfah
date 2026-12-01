@@ -7,58 +7,58 @@ export const SECTION_LOGO_MAP: Record<string, string> = {
   '/hadith': '/logos/hadith.jpg',
   '/quran': '/logos/quran.jpg',
   '/adhkar': '/logos/adhkar.jpg',
-  '/dua': '/logos/dua.svg',
-  '/books': '/logos/books.svg',
-  '/playlists': '/logos/playlists.svg',
+  '/dua': '/logos/dua.jpg',
+  '/books': '/logos/books.jpg',
+  '/playlists': '/logos/playlists.jpg',
   '/bayan': '/logos/bayan.jpg',
   '/athar': '/logos/athar.jpg',
   '/namaa': '/logos/namaa.jpg',
-  '/mirath': '/logos/mirath.svg',
-  '/adab': '/logos/adab.svg',
+  '/mirath': '/logos/mirath.jpg',
+  '/adab': '/logos/adab.jpg',
   '/kanaf': '/logos/kanaf.jpg',
   '/aqeedah': '/logos/aqeedah.jpg',
-  '/essentials': '/logos/essentials.svg',
-  '/sciences-tree': '/logos/sciences-tree.svg',
-  '/memorize': '/logos/memorize.svg',
-  '/curriculums': '/logos/curriculums.svg',
+  '/essentials': '/logos/essentials.jpg',
+  '/sciences-tree': '/logos/sciences-tree.jpg',
+  '/memorize': '/logos/memorize.jpg',
+  '/curriculums': '/logos/curriculums.jpg',
   '/shubuhat': '/logos/shubuhat.svg',
   '/muhlikat': '/logos/muhlikat.svg',
   '/chastity': '/logos/chastity.jpg',
   '/accountability': '/logos/accountability.svg',
-  '/challenges': '/logos/challenges.svg',
-  '/badges': '/logos/badges.svg',
-  '/leaderboard': '/logos/leaderboard.svg',
-  '/qa': '/logos/qa.svg',
-  '/contact': '/logos/contact.svg',
+  '/challenges': '/logos/challenges.jpg',
+  '/badges': '/logos/badges.jpg',
+  '/leaderboard': '/logos/leaderboard.jpg',
+  '/qa': '/logos/qa.jpg',
+  '/contact': '/logos/contact.jpg',
 };
 
 export const SECTION_LOGO_ITEMS: { href: string; label: string; logo: string }[] = [
   { href: '/hadith', label: 'الحديث النبوي', logo: '/logos/hadith.jpg' },
   { href: '/quran', label: 'آيات قرآنية', logo: '/logos/quran.jpg' },
   { href: '/adhkar', label: 'الأذكار والتسبيحات', logo: '/logos/adhkar.jpg' },
-  { href: '/dua', label: 'الأدعية المأثورة', logo: '/logos/dua.svg' },
-  { href: '/books', label: 'الكتب', logo: '/logos/books.svg' },
-  { href: '/playlists', label: 'قوائم التشغيل', logo: '/logos/playlists.svg' },
+  { href: '/dua', label: 'الأدعية المأثورة', logo: '/logos/dua.jpg' },
+  { href: '/books', label: 'الكتب', logo: '/logos/books.jpg' },
+  { href: '/playlists', label: 'قوائم التشغيل', logo: '/logos/playlists.jpg' },
   { href: '/bayan', label: 'بيان', logo: '/logos/bayan.jpg' },
   { href: '/athar', label: 'أثر', logo: '/logos/athar.jpg' },
   { href: '/namaa', label: 'نماء', logo: '/logos/namaa.jpg' },
-  { href: '/mirath', label: 'المواريث', logo: '/logos/mirath.svg' },
-  { href: '/adab', label: 'أدب', logo: '/logos/adab.svg' },
+  { href: '/mirath', label: 'المواريث', logo: '/logos/mirath.jpg' },
+  { href: '/adab', label: 'أدب', logo: '/logos/adab.jpg' },
   { href: '/kanaf', label: 'كنف', logo: '/logos/kanaf.jpg' },
   { href: '/aqeedah', label: 'العقيدة', logo: '/logos/aqeedah.jpg' },
-  { href: '/essentials', label: 'ما لا يسع المسلم جهله', logo: '/logos/essentials.svg' },
-  { href: '/sciences-tree', label: 'شجرة العلوم', logo: '/logos/sciences-tree.svg' },
-  { href: '/memorize', label: 'حافظ المتون', logo: '/logos/memorize.svg' },
-  { href: '/curriculums', label: 'المناهج التعليمية', logo: '/logos/curriculums.svg' },
+  { href: '/essentials', label: 'ما لا يسع المسلم جهله', logo: '/logos/essentials.jpg' },
+  { href: '/sciences-tree', label: 'شجرة العلوم', logo: '/logos/sciences-tree.jpg' },
+  { href: '/memorize', label: 'حافظ المتون', logo: '/logos/memorize.jpg' },
+  { href: '/curriculums', label: 'المناهج التعليمية', logo: '/logos/curriculums.jpg' },
   { href: '/shubuhat', label: 'تفنيد الشبهات', logo: '/logos/shubuhat.svg' },
   { href: '/muhlikat', label: 'المهلكات', logo: '/logos/muhlikat.svg' },
   { href: '/chastity', label: 'درع العفة', logo: '/logos/chastity.jpg' },
   { href: '/accountability', label: 'محاسبة النفس', logo: '/logos/accountability.svg' },
-  { href: '/challenges', label: 'التحديات', logo: '/logos/challenges.svg' },
-  { href: '/badges', label: 'الأوسمة', logo: '/logos/badges.svg' },
-  { href: '/leaderboard', label: 'لوحة الصدارة', logo: '/logos/leaderboard.svg' },
-  { href: '/qa', label: 'سؤال وجواب', logo: '/logos/qa.svg' },
-  { href: '/contact', label: 'تواصل معنا', logo: '/logos/contact.svg' },
+  { href: '/challenges', label: 'التحديات', logo: '/logos/challenges.jpg' },
+  { href: '/badges', label: 'الأوسمة', logo: '/logos/badges.jpg' },
+  { href: '/leaderboard', label: 'لوحة الصدارة', logo: '/logos/leaderboard.jpg' },
+  { href: '/qa', label: 'سؤال وجواب', logo: '/logos/qa.jpg' },
+  { href: '/contact', label: 'تواصل معنا', logo: '/logos/contact.jpg' },
 ];
 
 function BrandLogoImg({ src, alt, className }: { src: string; alt: string; className?: string }) {
@@ -78,29 +78,29 @@ function BrandLogoImg({ src, alt, className }: { src: string; alt: string; class
 export const LogoHadith = ({ className }: LogoProps) => <BrandLogoImg src="/logos/hadith.jpg" alt="الحديث" className={className} />;
 export const LogoQuran = ({ className }: LogoProps) => <BrandLogoImg src="/logos/quran.jpg" alt="القرآن" className={className} />;
 export const LogoAdhkar = ({ className }: LogoProps) => <BrandLogoImg src="/logos/adhkar.jpg" alt="الأذكار" className={className} />;
-export const LogoDua = ({ className }: LogoProps) => <BrandLogoImg src="/logos/dua.svg" alt="الأدعية" className={className} />;
-export const LogoBooks = ({ className }: LogoProps) => <BrandLogoImg src="/logos/books.svg" alt="الكتب" className={className} />;
-export const LogoPlaylists = ({ className }: LogoProps) => <BrandLogoImg src="/logos/playlists.svg" alt="قوائم التشغيل" className={className} />;
+export const LogoDua = ({ className }: LogoProps) => <BrandLogoImg src="/logos/dua.jpg" alt="الأدعية" className={className} />;
+export const LogoBooks = ({ className }: LogoProps) => <BrandLogoImg src="/logos/books.jpg" alt="الكتب" className={className} />;
+export const LogoPlaylists = ({ className }: LogoProps) => <BrandLogoImg src="/logos/playlists.jpg" alt="قوائم التشغيل" className={className} />;
 export const LogoBayan = ({ className }: LogoProps) => <BrandLogoImg src="/logos/bayan.jpg" alt="بيان" className={className} />;
 export const LogoAthar = ({ className }: LogoProps) => <BrandLogoImg src="/logos/athar.jpg" alt="أثر" className={className} />;
 export const LogoNamaa = ({ className }: LogoProps) => <BrandLogoImg src="/logos/namaa.jpg" alt="نماء" className={className} />;
-export const LogoMirath = ({ className }: LogoProps) => <BrandLogoImg src="/logos/mirath.svg" alt="المواريث" className={className} />;
-export const LogoAdab = ({ className }: LogoProps) => <BrandLogoImg src="/logos/adab.svg" alt="أدب" className={className} />;
+export const LogoMirath = ({ className }: LogoProps) => <BrandLogoImg src="/logos/mirath.jpg" alt="المواريث" className={className} />;
+export const LogoAdab = ({ className }: LogoProps) => <BrandLogoImg src="/logos/adab.jpg" alt="أدب" className={className} />;
 export const LogoKanaf = ({ className }: LogoProps) => <BrandLogoImg src="/logos/kanaf.jpg" alt="كنف" className={className} />;
 export const LogoAqeedah = ({ className }: LogoProps) => <BrandLogoImg src="/logos/aqeedah.jpg" alt="العقيدة" className={className} />;
-export const LogoEssentials = ({ className }: LogoProps) => <BrandLogoImg src="/logos/essentials.svg" alt="ما لا يسع المسلم جهله" className={className} />;
-export const LogoSciencesTree = ({ className }: LogoProps) => <BrandLogoImg src="/logos/sciences-tree.svg" alt="شجرة العلوم" className={className} />;
-export const LogoMemorize = ({ className }: LogoProps) => <BrandLogoImg src="/logos/memorize.svg" alt="حافظ المتون" className={className} />;
-export const LogoCurriculums = ({ className }: LogoProps) => <BrandLogoImg src="/logos/curriculums.svg" alt="المناهج" className={className} />;
+export const LogoEssentials = ({ className }: LogoProps) => <BrandLogoImg src="/logos/essentials.jpg" alt="ما لا يسع المسلم جهله" className={className} />;
+export const LogoSciencesTree = ({ className }: LogoProps) => <BrandLogoImg src="/logos/sciences-tree.jpg" alt="شجرة العلوم" className={className} />;
+export const LogoMemorize = ({ className }: LogoProps) => <BrandLogoImg src="/logos/memorize.jpg" alt="حافظ المتون" className={className} />;
+export const LogoCurriculums = ({ className }: LogoProps) => <BrandLogoImg src="/logos/curriculums.jpg" alt="المناهج" className={className} />;
 export const LogoShubuhat = ({ className }: LogoProps) => <BrandLogoImg src="/logos/shubuhat.svg" alt="تفنيد الشبهات" className={className} />;
 export const LogoMuhlikat = ({ className }: LogoProps) => <BrandLogoImg src="/logos/muhlikat.svg" alt="المهلكات" className={className} />;
 export const LogoChastity = ({ className }: LogoProps) => <BrandLogoImg src="/logos/chastity.jpg" alt="درع العفة" className={className} />;
 export const LogoAccountability = ({ className }: LogoProps) => <BrandLogoImg src="/logos/accountability.svg" alt="محاسبة النفس" className={className} />;
-export const LogoChallenges = ({ className }: LogoProps) => <BrandLogoImg src="/logos/challenges.svg" alt="التحديات" className={className} />;
-export const LogoBadges = ({ className }: LogoProps) => <BrandLogoImg src="/logos/badges.svg" alt="الأوسمة" className={className} />;
-export const LogoLeaderboard = ({ className }: LogoProps) => <BrandLogoImg src="/logos/leaderboard.svg" alt="لوحة الصدارة" className={className} />;
-export const LogoQA = ({ className }: LogoProps) => <BrandLogoImg src="/logos/qa.svg" alt="سؤال وجواب" className={className} />;
-export const LogoContact = ({ className }: LogoProps) => <BrandLogoImg src="/logos/contact.svg" alt="تواصل معنا" className={className} />;
+export const LogoChallenges = ({ className }: LogoProps) => <BrandLogoImg src="/logos/challenges.jpg" alt="التحديات" className={className} />;
+export const LogoBadges = ({ className }: LogoProps) => <BrandLogoImg src="/logos/badges.jpg" alt="الأوسمة" className={className} />;
+export const LogoLeaderboard = ({ className }: LogoProps) => <BrandLogoImg src="/logos/leaderboard.jpg" alt="لوحة الصدارة" className={className} />;
+export const LogoQA = ({ className }: LogoProps) => <BrandLogoImg src="/logos/qa.jpg" alt="سؤال وجواب" className={className} />;
+export const LogoContact = ({ className }: LogoProps) => <BrandLogoImg src="/logos/contact.jpg" alt="تواصل معنا" className={className} />;
 export const LogoAdmin = ({ className }: LogoProps) => (
   <span
     className={cn(
