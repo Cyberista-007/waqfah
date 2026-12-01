@@ -24,7 +24,6 @@ import { useMemo, useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { collection, query, where, getDocs, documentId } from 'firebase/firestore';
-import { CinematicAppLoader } from '@/components/skeletons';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from '@/lib/i18n';
 
@@ -339,11 +338,7 @@ function MyPlaylists() {
 
 export function PlaylistsClient({ initialPublicPlaylists }: { initialPublicPlaylists: Playlist[] }) {
   const { t, isRtl } = useTranslation();
-  const { user, isUserLoading } = useUser();
-
-  if (isUserLoading) {
-    return <CinematicAppLoader />;
-  }
+  const { user } = useUser();
 
   return (
     <div className="min-h-screen pb-20" dir={isRtl ? 'rtl' : 'ltr'}>

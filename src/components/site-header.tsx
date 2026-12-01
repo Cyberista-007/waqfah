@@ -428,7 +428,7 @@ export function SiteHeader() {
                 className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group"
               >
                 <img
-                  src="/logos/waqfah-logo.jpg"
+                  src="/logos/waqfah-logo.webp"
                   alt={t("وقفة", "WAQFAH")}
                   className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow-sm ring-1 ring-border/60 group-hover:scale-105 transition-transform"
                 />

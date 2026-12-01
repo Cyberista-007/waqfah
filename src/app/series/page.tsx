@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ListVideo, Search, Sparkles, BookOpen, Clapperboard, X } from 'lucide-react';
 import { SeriesCard } from '@/components/series-card';
 import { useCollection } from '@/firebase';
@@ -25,10 +25,34 @@ function SeriesListSkeleton() {
 
 export default function SeriesListPage() {
   const { t, isRtl } = useTranslation();
-  const { data: allSeries, isLoading } = useCollection<Series>('series', {
-    orderBy: ['createdAt', 'desc'],
-  });
   const [searchQuery, setSearchQuery] = useState('');
+
+  const { data: initialSeries, isLoading: initialLoading } = useCollection<Series>('series', {
+    orderBy: ['createdAt', 'desc'],
+    limit: 18,
+    once: true,
+  });
+
+  const [loadFullSeries, setLoadFullSeries] = useState(false);
+  useEffect(() => {
+    if (loadFullSeries) return;
+    if (searchQuery.trim()) {
+      setLoadFullSeries(true);
+      return;
+    }
+    if (!initialLoading) {
+      const timer = setTimeout(() => setLoadFullSeries(true), 120);
+      return () => clearTimeout(timer);
+    }
+  }, [initialLoading, loadFullSeries, searchQuery]);
+
+  const { data: fullSeries } = useCollection<Series>(loadFullSeries ? 'series' : null, {
+    orderBy: ['createdAt', 'desc'],
+    once: true,
+  });
+
+  const allSeries = fullSeries ?? initialSeries;
+  const isLoading = initialLoading && !allSeries;
 
   const totalLecturesCount = useMemo(() => {
     if (!allSeries) return 0;

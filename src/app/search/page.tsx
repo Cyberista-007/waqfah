@@ -34,7 +34,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import Fuse from 'fuse.js';
 import { normalizeArabic } from '@/lib/utils';
-import { CinematicAppLoader } from '@/components/skeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from '@/lib/i18n';
 import type { Lecture, Series, Program, Book } from '@/lib/types';
 
@@ -405,9 +405,22 @@ function SearchPageComponent() {
   );
 }
 
+function SearchFallbackSkeleton() {
+  return (
+    <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-6" dir="rtl">
+      <Skeleton className="h-14 w-full max-w-2xl rounded-2xl" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-56 w-full rounded-3xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function SearchPage() {
   return (
-    <Suspense fallback={<CinematicAppLoader />}>
+    <Suspense fallback={<SearchFallbackSkeleton />}>
       <SearchPageComponent />
     </Suspense>
   );

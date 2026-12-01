@@ -97,6 +97,7 @@ function formatArabicCount(count: number, singular: string, dual: string, plural
 export default function BooksPage() {
   const { data: firestoreBooks, isLoading: isFirestoreLoading } = useCollection<Book>('books', {
     orderBy: ['title', 'asc'],
+    once: true,
   });
   const [publicBooks, setPublicBooks] = useState<Book[]>([]);
   const [isPublicLoading, setIsPublicLoading] = useState(true);
