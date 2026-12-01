@@ -1726,8 +1726,7 @@ body:has(#seerah-page) [data-site-background] {
 
 .waqfah-marquee-viewport {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
-  mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
+  border-radius: 20px;
 }
 
 .waqfah-marquee-track {
