@@ -314,27 +314,40 @@ export function MobileHomeView({
         })}
       </div>
 
-      {/* 2.5. Sections Marquee Ticker (شريط شعارات الأقسام المتحرك) */}
-      <div className="waqfah-marquee-viewport py-2" dir="ltr" aria-label="شريط أقسام المنصة">
-        <div className="waqfah-marquee-track gap-3.5 sm:gap-4">
-          {[...SECTION_LOGO_ITEMS, ...SECTION_LOGO_ITEMS].map((item, idx) => (
-            <Link
-              key={`${item.href}-${idx}`}
-              href={item.href}
-              prefetch={false}
-              title={item.label}
-              aria-label={item.label}
-              className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/10 hover:ring-primary/50 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
-            >
-              <img
-                src={item.logo}
-                alt={item.label}
-                loading="lazy"
-                className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block group-hover:scale-105 transition-transform duration-200"
-              />
-            </Link>
-          ))}
-        </div>
+      {/* 2.5. Sections Marquee Ticker (شريطا شعارات الأقسام المتحركان باتجاهين متعاكسين) */}
+      <div className="space-y-3 py-2" dir="ltr" aria-label="شريط أقسام المنصة">
+        {[
+          {
+            items: SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2)),
+            trackClass: 'waqfah-marquee-track',
+          },
+          {
+            items: SECTION_LOGO_ITEMS.slice(Math.ceil(SECTION_LOGO_ITEMS.length / 2)),
+            trackClass: 'waqfah-marquee-track-reverse',
+          },
+        ].map((row, rowIdx) => (
+          <div key={rowIdx} className="waqfah-marquee-viewport py-0.5">
+            <div className={`${row.trackClass} gap-3.5 sm:gap-4`}>
+              {[...row.items, ...row.items].map((item, idx) => (
+                <Link
+                  key={`${rowIdx}-${item.href}-${idx}`}
+                  href={item.href}
+                  prefetch={false}
+                  title={item.label}
+                  aria-label={item.label}
+                  className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/10 hover:ring-primary/50 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+                >
+                  <img
+                    src={item.logo}
+                    alt={item.label}
+                    loading="lazy"
+                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block group-hover:scale-105 transition-transform duration-200"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* 3. Signature Bento Hero Spotlight + Desktop Quick Portals Card */}

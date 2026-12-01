@@ -1715,6 +1715,15 @@ body:has(#seerah-page) [data-site-background] {
   }
 }
 
+@keyframes waqfah-marquee-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .waqfah-marquee-viewport {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
@@ -1724,9 +1733,16 @@ body:has(#seerah-page) [data-site-background] {
 .waqfah-marquee-track {
   display: flex;
   width: max-content;
-  animation: waqfah-marquee 55s linear infinite;
+  animation: waqfah-marquee 42s linear infinite;
 }
 
-.waqfah-marquee-viewport:hover .waqfah-marquee-track {
+.waqfah-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: waqfah-marquee-reverse 42s linear infinite;
+}
+
+.waqfah-marquee-viewport:hover .waqfah-marquee-track,
+.waqfah-marquee-viewport:hover .waqfah-marquee-track-reverse {
   animation-play-state: paused;
 }
