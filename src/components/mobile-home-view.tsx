@@ -315,8 +315,8 @@ export function MobileHomeView({
       </div>
 
       {/* 2.5. Sections Marquee Ticker (شريط شعارات الأقسام المتحرك) */}
-      <div className="waqfah-marquee-viewport py-1.5" dir="ltr" aria-label="شريط أقسام المنصة">
-        <div className="waqfah-marquee-track gap-3">
+      <div className="waqfah-marquee-viewport py-2" dir="ltr" aria-label="شريط أقسام المنصة">
+        <div className="waqfah-marquee-track gap-3.5 sm:gap-4">
           {[...SECTION_LOGO_ITEMS, ...SECTION_LOGO_ITEMS].map((item, idx) => (
             <Link
               key={`${item.href}-${idx}`}
@@ -324,13 +324,13 @@ export function MobileHomeView({
               prefetch={false}
               title={item.label}
               aria-label={item.label}
-              className="group relative block shrink-0 rounded-2xl overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/10 hover:ring-primary/50 hover:-translate-y-1 hover:shadow-md transition-all duration-200"
+              className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/10 hover:ring-primary/50 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
             >
               <img
                 src={item.logo}
                 alt={item.label}
                 loading="lazy"
-                className="w-14 h-14 sm:w-[68px] sm:h-[68px] object-cover block group-hover:scale-105 transition-transform duration-200"
+                className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block group-hover:scale-105 transition-transform duration-200"
               />
             </Link>
           ))}
