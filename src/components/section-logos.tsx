@@ -21,10 +21,10 @@ export const SECTION_LOGO_MAP: Record<string, string> = {
   '/sciences-tree': '/logos/sciences-tree.jpg',
   '/memorize': '/logos/memorize.jpg',
   '/curriculums': '/logos/curriculums.jpg',
-  '/shubuhat': '/logos/shubuhat.svg',
-  '/muhlikat': '/logos/muhlikat.svg',
+  '/shubuhat': '/logos/shubuhat.jpg',
+  '/muhlikat': '/logos/muhlikat.jpg',
   '/chastity': '/logos/chastity.jpg',
-  '/accountability': '/logos/accountability.svg',
+  '/accountability': '/logos/accountability.jpg',
   '/challenges': '/logos/challenges.jpg',
   '/badges': '/logos/badges.jpg',
   '/leaderboard': '/logos/leaderboard.jpg',
@@ -50,10 +50,10 @@ export const SECTION_LOGO_ITEMS: { href: string; label: string; logo: string }[]
   { href: '/sciences-tree', label: 'شجرة العلوم', logo: '/logos/sciences-tree.jpg' },
   { href: '/memorize', label: 'حافظ المتون', logo: '/logos/memorize.jpg' },
   { href: '/curriculums', label: 'المناهج التعليمية', logo: '/logos/curriculums.jpg' },
-  { href: '/shubuhat', label: 'تفنيد الشبهات', logo: '/logos/shubuhat.svg' },
-  { href: '/muhlikat', label: 'المهلكات', logo: '/logos/muhlikat.svg' },
+  { href: '/shubuhat', label: 'تفنيد الشبهات', logo: '/logos/shubuhat.jpg' },
+  { href: '/muhlikat', label: 'المهلكات', logo: '/logos/muhlikat.jpg' },
   { href: '/chastity', label: 'درع العفة', logo: '/logos/chastity.jpg' },
-  { href: '/accountability', label: 'محاسبة النفس', logo: '/logos/accountability.svg' },
+  { href: '/accountability', label: 'محاسبة النفس', logo: '/logos/accountability.jpg' },
   { href: '/challenges', label: 'التحديات', logo: '/logos/challenges.jpg' },
   { href: '/badges', label: 'الأوسمة', logo: '/logos/badges.jpg' },
   { href: '/leaderboard', label: 'لوحة الصدارة', logo: '/logos/leaderboard.jpg' },
@@ -92,10 +92,10 @@ export const LogoEssentials = ({ className }: LogoProps) => <BrandLogoImg src="/
 export const LogoSciencesTree = ({ className }: LogoProps) => <BrandLogoImg src="/logos/sciences-tree.jpg" alt="شجرة العلوم" className={className} />;
 export const LogoMemorize = ({ className }: LogoProps) => <BrandLogoImg src="/logos/memorize.jpg" alt="حافظ المتون" className={className} />;
 export const LogoCurriculums = ({ className }: LogoProps) => <BrandLogoImg src="/logos/curriculums.jpg" alt="المناهج" className={className} />;
-export const LogoShubuhat = ({ className }: LogoProps) => <BrandLogoImg src="/logos/shubuhat.svg" alt="تفنيد الشبهات" className={className} />;
-export const LogoMuhlikat = ({ className }: LogoProps) => <BrandLogoImg src="/logos/muhlikat.svg" alt="المهلكات" className={className} />;
+export const LogoShubuhat = ({ className }: LogoProps) => <BrandLogoImg src="/logos/shubuhat.jpg" alt="تفنيد الشبهات" className={className} />;
+export const LogoMuhlikat = ({ className }: LogoProps) => <BrandLogoImg src="/logos/muhlikat.jpg" alt="المهلكات" className={className} />;
 export const LogoChastity = ({ className }: LogoProps) => <BrandLogoImg src="/logos/chastity.jpg" alt="درع العفة" className={className} />;
-export const LogoAccountability = ({ className }: LogoProps) => <BrandLogoImg src="/logos/accountability.svg" alt="محاسبة النفس" className={className} />;
+export const LogoAccountability = ({ className }: LogoProps) => <BrandLogoImg src="/logos/accountability.jpg" alt="محاسبة النفس" className={className} />;
 export const LogoChallenges = ({ className }: LogoProps) => <BrandLogoImg src="/logos/challenges.jpg" alt="التحديات" className={className} />;
 export const LogoBadges = ({ className }: LogoProps) => <BrandLogoImg src="/logos/badges.jpg" alt="الأوسمة" className={className} />;
 export const LogoLeaderboard = ({ className }: LogoProps) => <BrandLogoImg src="/logos/leaderboard.jpg" alt="لوحة الصدارة" className={className} />;
