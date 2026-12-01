@@ -286,10 +286,10 @@ const LectureCardComponent = ({
     <TooltipProvider delayDuration={100}>
       <article
         dir="rtl"
-        className="relative w-full h-full group flex flex-col rounded-[22px] bg-transparent p-2.5 hover:bg-muted/70 transition-colors duration-200"
+        className="relative w-full h-full group flex flex-col rounded-2xl bg-transparent p-1.5 hover:bg-muted/70 transition-colors duration-200"
       >
         {/* ─── 1. THUMBNAIL ─── */}
-        <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-muted">
+        <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-muted">
           <Link
             href={`/lectures/${lecture.slug}`}
             className="absolute inset-0 z-10"
