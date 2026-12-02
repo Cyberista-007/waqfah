@@ -25,6 +25,7 @@ export default function ChallengesPage() {
   const { data: challenges, isLoading } = useCollection<Challenge>('challenges', {
     where: ['isActive', '==', true],
     orderBy: ['endDate', 'asc'],
+    once: true,
   });
   const [searchQuery, setSearchQuery] = useState('');
 

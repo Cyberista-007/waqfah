@@ -78,7 +78,7 @@ const CHECKUP_STORAGE_KEY = 'waqfah_muhlikat_checkup_v1';
 export default function MuhlikatPage() {
   const { isReadingMode, fontSize } = useReadingMode();
   const { state: userState, updateState: syncUpdate } = useSync();
-  const { data: sins, isLoading } = useCollection<DestructiveSin>('destructive_sins');
+  const { data: sins, isLoading } = useCollection<DestructiveSin>('destructive_sins', { once: true });
   const db = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();

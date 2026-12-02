@@ -42,7 +42,7 @@ export default function BadgesPage() {
   const { data: userProfile, isLoading: profileLoading } = useDoc<UserProfile>(userDocPath);
   const { data: allBadges, isLoading: badgesLoading } = useCollection<GamificationBadge>(
     'gamification_badges',
-    { orderBy: ['points', 'asc'] }
+    { orderBy: ['points', 'asc'], once: true }
   );
   const { data: earnedBadges, isLoading: earnedBadgesLoading } = useCollection<UserBadge>(userBadgesPath);
 

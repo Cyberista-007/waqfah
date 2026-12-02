@@ -60,10 +60,11 @@ export default function LeaderboardPage() {
   const { data: users, isLoading: usersLoading } = useCollection<UserProfile>('users', {
     orderBy: ['points', 'desc'],
     limit: 100,
+    once: true,
   });
   const { data: allBadges, isLoading: allBadgesLoading } = useCollection<GamificationBadge>(
     'gamification_badges',
-    { orderBy: ['points', 'asc'] }
+    { orderBy: ['points', 'asc'], once: true }
   );
   const userBadgesPath = user ? `users/${user.uid}/user_badges` : null;
   const { data: earnedBadges, isLoading: userBadgesLoading } = useCollection<UserBadge>(userBadgesPath);
