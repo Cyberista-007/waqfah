@@ -72,8 +72,14 @@ export const metadata: Metadata = {
   ],
   manifest: '/manifest.json',
   icons: {
-    icon: '/icon.jpg',
-    apple: '/icon.jpg',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icons/icon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/icon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/icons/icon-192x192.png',
   },
   appleWebApp: {
     capable: true,
@@ -103,7 +109,8 @@ const siteJsonLd = {
       '@type': 'WebSite',
       '@id': `${siteUrl}/#website`,
       'url': siteUrl,
-      'name': 'وقفة - المنصة العلمية',
+      'name': 'وقفة',
+      'alternateName': ['وقفة | المنصة العلمية', 'Waqfah'],
       'description': 'منصة إسلامية علمية شاملة للمحاضرات والدروس والقرآن والحديث ومواقيت الصلاة',
       'inLanguage': 'ar',
       'potentialAction': {
@@ -115,10 +122,22 @@ const siteJsonLd = {
     {
       '@type': 'EducationalOrganization',
       '@id': `${siteUrl}/#organization`,
-      'name': 'منصة وقفة العلمية',
+      'name': 'وقفة',
       'url': siteUrl,
-      'logo': `${siteUrl}/icon.jpg`,
+      'logo': `${siteUrl}/icons/icon-512x512.png`,
       'description': 'منصة تعليمية إسلامية موثوقة لتعليم العلوم الشرعية والقرآن الكريم والحديث النبوي الشريف'
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${siteUrl}/#navigation`,
+      'itemListElement': [
+        { '@type': 'SiteNavigationElement', 'position': 1, 'name': 'مكتبة المحاضرات', 'url': `${siteUrl}/lectures` },
+        { '@type': 'SiteNavigationElement', 'position': 2, 'name': 'القرآن الكريم', 'url': `${siteUrl}/quran` },
+        { '@type': 'SiteNavigationElement', 'position': 3, 'name': 'الحديث النبوي', 'url': `${siteUrl}/hadith` },
+        { '@type': 'SiteNavigationElement', 'position': 4, 'name': 'السيرة النبوية', 'url': `${siteUrl}/seerah` },
+        { '@type': 'SiteNavigationElement', 'position': 5, 'name': 'موسوعة المهلكات', 'url': `${siteUrl}/muhlikat` },
+        { '@type': 'SiteNavigationElement', 'position': 6, 'name': 'مكتبة الكتب', 'url': `${siteUrl}/books` }
+      ]
     }
   ]
 };
