@@ -219,7 +219,7 @@ export default function KanafParentingPage() {
             </h2>
 
             <div className="space-y-6">
-              <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-2 text-right">
+              <div className="bg-muted/35 border border-border p-5 rounded-2xl space-y-2 text-right">
                 <h4 className="font-bold text-sm text-primary flex items-center gap-2 justify-start">
                   <span className="h-2 w-2 rounded-full bg-primary" />
                   <span>التربية العقائدية والعبادية</span>
@@ -227,7 +227,7 @@ export default function KanafParentingPage() {
                 <p className="text-xs text-muted-foreground leading-relaxed">{currentAge.aqeedah}</p>
               </div>
 
-              <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-2 text-right">
+              <div className="bg-muted/35 border border-border p-5 rounded-2xl space-y-2 text-right">
                 <h4 className="font-bold text-sm text-amber-400 flex items-center gap-2 justify-start">
                   <span className="h-2 w-2 rounded-full bg-amber-400" />
                   <span>المهارات والسنن والأخلاق</span>
@@ -235,7 +235,7 @@ export default function KanafParentingPage() {
                 <p className="text-xs text-muted-foreground leading-relaxed">{currentAge.skills}</p>
               </div>
 
-              <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-2 text-right">
+              <div className="bg-muted/35 border border-border p-5 rounded-2xl space-y-2 text-right">
                 <h4 className="font-bold text-sm text-emerald-400 flex items-center gap-2 justify-start">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
                   <span>خطة الحفظ والقرآن الكريم</span>
@@ -314,7 +314,7 @@ export default function KanafParentingPage() {
 
           {/* Printable Worksheet Preview Card */}
           <GlowCard className="bg-card/85 backdrop-blur-xl border-border rounded-3xl p-6 md:p-8 shadow-sm relative overflow-hidden">
-            <div className="flex flex-col border-b border-white/10 pb-4 mb-6 gap-4 hide-in-print">
+            <div className="flex flex-col border-b border-border pb-4 mb-6 gap-4 hide-in-print">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
                 <div>
                   <h3 className="text-xl font-bold flex items-center gap-2">
@@ -328,7 +328,7 @@ export default function KanafParentingPage() {
                     placeholder="اسم الطفل البطل..."
                     value={childName}
                     onChange={(e) => setChildName(e.target.value)}
-                    className="bg-white/5 border-white/10 rounded-xl text-xs max-w-[160px] text-right"
+                    className="bg-muted/35 border-border rounded-xl text-xs max-w-[160px] text-right"
                   />
                   <Button onClick={handlePrint} className="rounded-xl bg-primary hover:bg-primary/90 text-black font-black text-xs">
                     <Printer className="h-3.5 w-3.5 me-1.5" /> طباعة
@@ -336,21 +336,21 @@ export default function KanafParentingPage() {
                 </div>
               </div>
 
-              <div className="flex gap-2 pt-2 border-t border-white/5">
+              <div className="flex gap-2 pt-2 border-t border-border">
                 <Input
                   placeholder="مثال: تنظيف الأسنان بالفرشاة والسواك..."
                   value={newTaskText}
                   onChange={(e) => setNewTaskText(e.target.value)}
-                  className="bg-white/5 border-white/10 rounded-xl text-xs flex-1 text-right"
+                  className="bg-muted/35 border-border rounded-xl text-xs flex-1 text-right"
                 />
-                <Button onClick={addCustomTask} size="sm" className="rounded-xl bg-zinc-900 border border-white/10 text-white hover:bg-white/5 text-xs">
+                <Button onClick={addCustomTask} size="sm" className="rounded-xl bg-zinc-900 border border-border text-foreground hover:bg-muted/50 text-xs">
                   <Plus className="h-4 w-4 me-1" /> إضافة
                 </Button>
               </div>
 
               <div className="flex flex-wrap gap-2 pt-2">
                 {customTasks.map((t, idx) => (
-                  <span key={idx} className="bg-white/5 border border-white/10 text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-white/90">
+                  <span key={idx} className="bg-muted/40 border border-border text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-foreground">
                     <span>{t}</span>
                     <button onClick={() => removeCustomTask(idx)} className="text-muted-foreground hover:text-red-400">
                       <Trash2 className="h-3.5 w-3.5" />
@@ -432,7 +432,7 @@ export default function KanafParentingPage() {
                       className={`flex-1 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                         certTemplate === c
                           ? 'bg-primary/20 border-primary text-primary'
-                          : 'bg-white/5 border-transparent text-muted-foreground hover:bg-white/10'
+                          : 'bg-muted/35 border-transparent text-muted-foreground hover:bg-muted/70'
                       }`}
                     >
                       {c === 'emerald' ? 'أخضر' : c === 'amber' ? 'ذهبي' : 'أزرق'}
@@ -482,7 +482,7 @@ export default function KanafParentingPage() {
                 className={`p-3.5 rounded-2xl border transition-all flex flex-col items-center justify-center gap-1.5 ${
                   adhkarStars.morning
                     ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-md shadow-amber-500/10'
-                    : 'bg-white/5 border-transparent text-muted-foreground'
+                    : 'bg-muted/35 border-transparent text-muted-foreground'
                 }`}
               >
                 <Star className={`h-5 w-5 ${adhkarStars.morning ? 'fill-amber-400 text-amber-400' : ''}`} />
@@ -494,7 +494,7 @@ export default function KanafParentingPage() {
                 className={`p-3.5 rounded-2xl border transition-all flex flex-col items-center justify-center gap-1.5 ${
                   adhkarStars.evening
                     ? 'bg-indigo-500/20 border-indigo-400 text-indigo-300 shadow-md shadow-indigo-500/10'
-                    : 'bg-white/5 border-transparent text-muted-foreground'
+                    : 'bg-muted/35 border-transparent text-muted-foreground'
                 }`}
               >
                 <Star className={`h-5 w-5 ${adhkarStars.evening ? 'fill-indigo-400 text-indigo-400' : ''}`} />
@@ -506,7 +506,7 @@ export default function KanafParentingPage() {
                 className={`p-3.5 rounded-2xl border transition-all flex flex-col items-center justify-center gap-1.5 ${
                   adhkarStars.sleep
                     ? 'bg-purple-500/20 border-purple-400 text-purple-300 shadow-md shadow-purple-500/10'
-                    : 'bg-white/5 border-transparent text-muted-foreground'
+                    : 'bg-muted/35 border-transparent text-muted-foreground'
                 }`}
               >
                 <Star className={`h-5 w-5 ${adhkarStars.sleep ? 'fill-purple-400 text-purple-400' : ''}`} />
@@ -531,17 +531,17 @@ export default function KanafParentingPage() {
                   className={`p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3 text-right ${
                     activeStory?.id === story.id
                       ? 'bg-primary/10 border-primary shadow-lg shadow-primary/5'
-                      : 'bg-white/5 border-transparent hover:bg-white/10'
+                      : 'bg-muted/35 border-transparent hover:bg-muted/70'
                   }`}
                 >
                   <div className="flex justify-between items-start gap-4">
                     <div className="flex-1">
-                      <h4 className="font-bold text-sm text-white">{story.title}</h4>
+                      <h4 className="font-bold text-sm text-foreground">{story.title}</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed mt-1">{story.desc}</p>
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center pt-2 border-t border-white/5 gap-2">
+                  <div className="flex justify-between items-center pt-2 border-t border-border gap-2">
                     <button
                       onClick={() => {
                         setActiveStory(story);
@@ -566,10 +566,10 @@ export default function KanafParentingPage() {
                   </div>
 
                   {activeStory?.id === story.id && (
-                    <div className="mt-3 p-3 bg-black/40 border border-white/5 rounded-xl space-y-2.5 text-xs">
+                    <div className="mt-3 p-3 bg-muted/45 border border-border rounded-xl space-y-2.5 text-xs">
                       {story.id === 1 ? (
                         <>
-                          <div className="font-bold text-white">سؤال القصة: ماذا أرسل الله على جيش أبرهة لحماية الكعبة المشرفة؟</div>
+                          <div className="font-bold text-foreground">سؤال القصة: ماذا أرسل الله على جيش أبرهة لحماية الكعبة المشرفة؟</div>
                           <div className="grid grid-cols-1 gap-1.5 pt-1.5">
                             {[
                               'طيراً أبابيل تحمل حجارة من سجيل',
@@ -591,11 +591,11 @@ export default function KanafParentingPage() {
                                 className={`text-right p-2 rounded-lg border text-[11px] ${
                                   storyQuizAnswered
                                     ? opt === 'طيراً أبابيل تحمل حجارة من سجيل'
-                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold'
                                       : selectedStoryAnswer === opt
-                                      ? 'bg-red-500/20 border-red-500 text-red-300'
+                                      ? 'bg-red-500/20 border-red-500 text-red-700 dark:text-red-300'
                                       : 'bg-transparent border-transparent opacity-65'
-                                    : 'bg-white/5 border-white/5 hover:bg-white/10'
+                                    : 'bg-muted/35 border-border hover:bg-muted/70'
                                 }`}
                               >
                                 {opt}
@@ -605,7 +605,7 @@ export default function KanafParentingPage() {
                         </>
                       ) : (
                         <>
-                          <div className="font-bold text-white">سؤال القصة: ما الذي أمر الله سيدنا نوح بصنعه للنجاة من الطوفان؟</div>
+                          <div className="font-bold text-foreground">سؤال القصة: ما الذي أمر الله سيدنا نوح بصنعه للنجاة من الطوفان؟</div>
                           <div className="grid grid-cols-1 gap-1.5 pt-1.5">
                             {[
                               'سفينة خشبية ضخمة',
@@ -627,11 +627,11 @@ export default function KanafParentingPage() {
                                 className={`text-right p-2 rounded-lg border text-[11px] ${
                                   storyQuizAnswered
                                     ? opt === 'سفينة خشبية ضخمة'
-                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold'
                                       : selectedStoryAnswer === opt
-                                      ? 'bg-red-500/20 border-red-500 text-red-300'
+                                      ? 'bg-red-500/20 border-red-500 text-red-700 dark:text-red-300'
                                       : 'bg-transparent border-transparent opacity-65'
-                                    : 'bg-white/5 border-white/5 hover:bg-white/10'
+                                    : 'bg-muted/35 border-border hover:bg-muted/70'
                                 }`}
                               >
                                 {opt}

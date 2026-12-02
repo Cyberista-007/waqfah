@@ -455,7 +455,7 @@ export default function AtharAtlasPage() {
                   </div>
                   <button
                     onClick={() => setSelectedPoint(null)}
-                    className="text-xs bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded-xl text-muted-foreground border border-white/10"
+                    className="text-xs bg-muted/35 hover:bg-muted/70 px-2.5 py-1 rounded-xl text-muted-foreground border border-border"
                   >
                     إغلاق
                   </button>
@@ -464,7 +464,7 @@ export default function AtharAtlasPage() {
             </div>
 
             {/* Travel route display */}
-            <div className="mt-6 p-4 bg-white/5 border border-white/5 rounded-3xl space-y-3">
+            <div className="mt-6 p-4 bg-muted/35 border border-border rounded-3xl space-y-3">
               <h4 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5 justify-start">
                 <Footprints className="h-4 w-4 text-primary" />
                 <span>الرحلات الجغرافية ومسارات الفتوحات (اختر لعرض المسار المتحرك)</span>
@@ -477,7 +477,7 @@ export default function AtharAtlasPage() {
                     className={`text-xs px-3.5 py-2 rounded-xl border transition-all flex items-center gap-2 ${
                       activeTravelRoute?.name === tr.name
                         ? 'bg-primary text-black font-black border-primary shadow-lg shadow-primary/20'
-                        : 'bg-zinc-900 border-white/5 text-muted-foreground hover:bg-white/5'
+                        : 'bg-muted/40 border-border text-muted-foreground hover:bg-muted/70'
                     }`}
                   >
                     <Footprints className="h-3.5 w-3.5" />
@@ -489,9 +489,9 @@ export default function AtharAtlasPage() {
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
-                  className="p-3 bg-black/40 border border-white/5 rounded-2xl text-xs text-muted-foreground leading-relaxed text-right space-y-1"
+                  className="p-3 bg-muted/45 border border-border rounded-2xl text-xs text-muted-foreground leading-relaxed text-right space-y-1"
                 >
-                  <div className="font-bold text-white">المسار: {activeTravelRoute.path}</div>
+                  <div className="font-bold text-foreground">المسار: {activeTravelRoute.path}</div>
                   <p>{activeTravelRoute.desc}</p>
                 </motion.div>
               )}
@@ -526,7 +526,7 @@ export default function AtharAtlasPage() {
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                     selectedBattleIndex === idx
                       ? 'bg-primary/20 border-primary text-primary'
-                      : 'bg-white/5 border-transparent text-muted-foreground hover:bg-white/10'
+                      : 'bg-muted/35 border-transparent text-muted-foreground hover:bg-muted/70'
                   }`}
                 >
                   {b.title}
@@ -534,7 +534,7 @@ export default function AtharAtlasPage() {
               ))}
             </div>
 
-            <div className="bg-black/40 border border-white/5 p-4 rounded-2xl space-y-4">
+            <div className="bg-muted/45 border border-border p-4 rounded-2xl space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-[10px] text-muted-foreground">مرحلة المحاكاة</span>
                 <Button
@@ -561,7 +561,7 @@ export default function AtharAtlasPage() {
                       key={i}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      className="bg-white/5 p-2.5 rounded-xl border border-white/5 text-xs flex justify-between gap-4"
+                      className="bg-muted/35 p-2.5 rounded-xl border border-border text-xs flex justify-between gap-4"
                     >
                       <span className="font-bold text-primary shrink-0">{det.day}</span>
                       <p className="text-muted-foreground text-right flex-1">{det.log}</p>
@@ -657,11 +657,11 @@ export default function AtharAtlasPage() {
                         className={`w-full text-right p-3 rounded-xl border text-xs leading-relaxed transition-all flex items-center justify-between ${
                           quizAnswered
                             ? isCorrect
-                              ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                              ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold'
                               : isSelected
-                              ? 'bg-red-500/20 border-red-500 text-red-300'
-                              : 'bg-white/5 border-transparent opacity-60'
-                            : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/50'
+                              ? 'bg-red-500/20 border-red-500 text-red-700 dark:text-red-300'
+                              : 'bg-muted/35 border-transparent opacity-60'
+                            : 'bg-muted/35 border-border hover:bg-muted/70 hover:border-primary/50'
                         }`}
                       >
                         <span>{opt}</span>
@@ -676,8 +676,8 @@ export default function AtharAtlasPage() {
                     animate={{ opacity: 1, y: 0 }}
                     className={`p-3.5 rounded-xl border text-xs leading-relaxed flex items-start gap-2 text-right ${
                       selectedQuizAnswer === currentEra.quiz.correctAnswer
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300'
-                        : 'bg-red-500/10 border-red-500/20 text-red-300'
+                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-300'
                     }`}
                   >
                     {selectedQuizAnswer === currentEra.quiz.correctAnswer ? (

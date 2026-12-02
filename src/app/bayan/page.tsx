@@ -29,7 +29,7 @@ const quranicRoots = [
     derivatives: [
       { word: 'الرَّحْمَن', definition: 'الواسع الرحمة الذي وسعت رحمته كل شيء (خاص بالله).', count: 57, verses: ['بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ (الفاتحة: 1)', 'الرَّحْمَنُ عَلَى الْعَرْشِ اسْتَوَى (طه: 5)'] },
       { word: 'الرَّحِيم', definition: 'الموصل رحمته إلى خلقه (خاص بالله في الأغلب، ولغيره بالتقييد).', count: 114, verses: ['إِنَّ اللَّهَ بِالنَّاسِ لَرَؤُوفٌ رَّحِيمٌ (البقرة: 143)', 'وَكَانَ بِالْمُؤْمِنِينَ رَحِيمًا (الأحزاب: 43)'] },
-      { word: 'رَحْمَة', definition: 'النعمة والإحسان والخير واللين والشفقة.', count: 288, verses: ['wوَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ (الأعراف: 156)', 'إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ (الأعراف: 56)'] },
+      { word: 'رَحْمَة', definition: 'النعمة والإحسان والخير واللين والشفقة.', count: 288, verses: ['وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ (الأعراف: 156)', 'إِنَّ رَحْمَتَ اللَّهِ قَرِيبٌ مِّنَ الْمُحْسِنِينَ (الأعراف: 56)'] },
       { word: 'أَرْحَم', definition: 'الأشد رحمة ورأفة والأكثر عطاءً وإحساناً.', count: 4, verses: ['وَأَنتَ أَرْحَمُ الرَّاحِمِينَ (الأنبياء: 83)', 'فَاللَّهُ خَيْرٌ حَافِظًا ۖ وَهُوَ أَرْحَمُ الرَّاحِمِينَ (يوسف: 64)'] },
       { word: 'أَرْحَام', definition: 'قرابات النسب ومواضع الأجنة في بطون الأمهات.', count: 12, verses: ['وَأُولُو الْأَرْحَامِ بَعْضُهُمْ أَوْلَىٰ بِبَعْضٍ (الأنفال: 75)', 'وَيَعْلَمُ مَا فِي الْأَرْحَامِ (لقمان: 34)'] }
     ],
@@ -289,7 +289,7 @@ export default function BayanLexiconPage() {
                   placeholder="مثال: ر ح م، علم..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-white/5 border-white/10 rounded-2xl pr-4 pl-10 focus-visible:ring-primary text-right"
+                  className="bg-muted/35 border-border rounded-2xl pr-4 pl-10 focus-visible:ring-primary text-right"
                 />
               </div>
 
@@ -303,7 +303,7 @@ export default function BayanLexiconPage() {
                       const rootObj = quranicRoots.find(r => r.root === tag);
                       if (rootObj) handleRootSelect(rootObj);
                     }}
-                    className="text-[10px] bg-white/5 hover:bg-white/10 text-primary border border-white/10 px-2 py-0.5 rounded-lg"
+                    className="text-[10px] bg-muted/35 hover:bg-muted/70 text-primary border border-border px-2 py-0.5 rounded-lg"
                   >
                     {tag}
                   </button>
@@ -321,7 +321,7 @@ export default function BayanLexiconPage() {
                       className={`w-full flex items-center justify-between p-4 rounded-2xl transition-all border ${
                         selectedRoot.root === item.root
                           ? 'bg-primary/20 border-primary text-primary font-black shadow-lg shadow-primary/10'
-                          : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/10 text-foreground'
+                          : 'bg-muted/35 border-border hover:bg-muted/70 hover:border-border text-foreground'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -361,11 +361,11 @@ export default function BayanLexiconPage() {
                     exit={{ opacity: 0, x: -20 }}
                     className="space-y-4"
                   >
-                    <div className="text-center py-4 bg-white/5 rounded-2xl border border-white/10 relative overflow-hidden">
+                    <div className="text-center py-4 bg-muted/35 rounded-2xl border border-border relative overflow-hidden">
                       <div className="absolute top-2 left-2 flex gap-1">
                         <button
                           onClick={() => speakWord(currentQuiz.word)}
-                          className="p-1 hover:bg-white/10 rounded text-muted-foreground hover:text-white"
+                          className="p-1 hover:bg-muted/70 rounded text-muted-foreground hover:text-foreground"
                           title="استمع للنطق الصحيح"
                         >
                           <Volume2 className="h-3.5 w-3.5" />
@@ -389,11 +389,11 @@ export default function BayanLexiconPage() {
                             className={`w-full text-right p-3 rounded-xl border text-xs leading-relaxed transition-all flex items-center justify-between ${
                               quizAnswered
                                 ? isCorrect
-                                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold'
+                                  ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold'
                                   : isSelected
-                                  ? 'bg-red-500/20 border-red-500 text-red-300'
-                                  : 'bg-white/5 border-white/5 opacity-60'
-                                : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/50'
+                                  ? 'bg-red-500/20 border-red-500 text-red-700 dark:text-red-300'
+                                  : 'bg-muted/35 border-border opacity-60'
+                                : 'bg-muted/35 border-border hover:bg-muted/70 hover:border-primary/50'
                             }`}
                           >
                             <span>{option}</span>
@@ -470,7 +470,7 @@ export default function BayanLexiconPage() {
                     className={`px-3 py-1.5 rounded-xl text-xs transition-all border ${
                       activeDerivative.word === der.word
                         ? 'bg-primary/20 border-primary text-primary font-bold'
-                        : 'bg-white/5 border-transparent text-muted-foreground hover:bg-white/10'
+                        : 'bg-muted/35 border-transparent text-muted-foreground hover:bg-muted/70'
                     }`}
                   >
                     {der.word}
@@ -489,13 +489,13 @@ export default function BayanLexiconPage() {
                 <div className="flex justify-end gap-2">
                   <button
                     onClick={() => speakWord(activeDerivative.word)}
-                    className="p-1.5 hover:bg-white/10 border border-white/10 rounded-xl text-muted-foreground hover:text-white transition-colors"
+                    className="p-1.5 hover:bg-muted/70 border border-border rounded-xl text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Volume2 className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => toggleFavorite(activeDerivative.word)}
-                    className="p-1.5 hover:bg-white/10 border border-white/10 rounded-xl text-muted-foreground hover:text-red-500 transition-colors"
+                    className="p-1.5 hover:bg-muted/70 border border-border rounded-xl text-muted-foreground hover:text-red-500 transition-colors"
                   >
                     <Heart className={`h-4 w-4 ${favorites.includes(activeDerivative.word) ? 'fill-red-500 text-red-500' : ''}`} />
                   </button>
@@ -504,7 +504,7 @@ export default function BayanLexiconPage() {
                 <div className="space-y-3">
                   <div>
                     <span className="text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded font-bold">المشتق المحدد</span>
-                    <h4 className="text-2xl font-black text-white mt-1">{activeDerivative.word}</h4>
+                    <h4 className="text-2xl font-black text-foreground mt-1">{activeDerivative.word}</h4>
                   </div>
                   <div className="space-y-1">
                     <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5 justify-start">
@@ -520,8 +520,8 @@ export default function BayanLexiconPage() {
                   </span>
                   <div className="space-y-2 max-h-[120px] overflow-y-auto pr-1">
                     {activeDerivative.verses && activeDerivative.verses.map((v: string, idx: number) => (
-                      <div key={idx} className="bg-black/30 border border-white/5 p-2.5 rounded-xl text-xs">
-                        <p className="font-headline font-bold text-center leading-loose text-white/90">&quot;{v.split('(')[0]}&quot;</p>
+                      <div key={idx} className="bg-muted/40 border border-border p-2.5 rounded-xl text-xs">
+                        <p className="font-headline font-bold text-center leading-loose text-foreground">&quot;{v.split('(')[0]}&quot;</p>
                         <div className="text-[10px] text-muted-foreground text-left mt-1">({v.split('(')[1]}</div>
                       </div>
                     ))}
@@ -541,14 +541,14 @@ export default function BayanLexiconPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Noun vs Verb Ratio */}
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/5 space-y-3">
+                <div className="bg-muted/35 p-4 rounded-2xl border border-border space-y-3">
                   <span className="text-xs text-muted-foreground font-bold">توزيع الأقسام النحوية:</span>
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs text-white">
+                    <div className="flex justify-between text-xs text-foreground">
                       <span>الأسماء ({selectedRoot.stats.nounsCount})</span>
                       <span>الأفعال ({selectedRoot.stats.verbsCount})</span>
                     </div>
-                    <div className="w-full bg-white/10 h-2.5 rounded-full overflow-hidden flex">
+                    <div className="w-full bg-muted/60 h-2.5 rounded-full overflow-hidden flex">
                       <div
                         className="bg-primary h-full"
                         style={{ width: `${(selectedRoot.stats.nounsCount / (selectedRoot.stats.nounsCount + selectedRoot.stats.verbsCount)) * 100}%` }}
@@ -562,7 +562,7 @@ export default function BayanLexiconPage() {
                 </div>
 
                 {/* Top Surahs */}
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/5 space-y-2">
+                <div className="bg-muted/35 p-4 rounded-2xl border border-border space-y-2">
                   <span className="text-xs text-muted-foreground font-bold flex items-center gap-1">
                     <Hash className="h-3.5 w-3.5 text-primary" />
                     <span>أكثر السور وروداً للجذر:</span>
@@ -577,12 +577,12 @@ export default function BayanLexiconPage() {
                 </div>
 
                 {/* Morphological Shift Form */}
-                <div className="bg-white/5 p-4 rounded-2xl border border-white/5 space-y-2">
+                <div className="bg-muted/35 p-4 rounded-2xl border border-border space-y-2">
                   <span className="text-xs text-muted-foreground font-bold">التحولات الصرفية للمشتق:</span>
                   <div className="space-y-1">
                     {selectedRoot.stats.morphology.map((m, idx) => (
                       <div key={idx} className="flex justify-between text-xs">
-                        <span className="font-bold text-white">{m.form}</span>
+                        <span className="font-bold text-foreground">{m.form}</span>
                         <span className="text-muted-foreground">{m.translation}</span>
                       </div>
                     ))}
@@ -657,7 +657,7 @@ export default function BayanLexiconPage() {
                     className={`px-3 py-1.5 rounded-xl text-xs transition-all border ${
                       selectedSynonymIndex === idx
                         ? 'bg-primary/20 border-primary text-primary font-bold'
-                        : 'bg-white/5 border-transparent text-muted-foreground hover:bg-white/10'
+                        : 'bg-muted/35 border-transparent text-muted-foreground hover:bg-muted/70'
                     }`}
                   >
                     {syn.pair.split(' ')[0]} / {syn.pair.split(' ').slice(-1)[0]}
@@ -668,33 +668,33 @@ export default function BayanLexiconPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-right">
               {/* Word 1 card */}
-              <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+              <div className="bg-muted/35 border border-border p-5 rounded-2xl space-y-3">
                 <div className="flex justify-between items-center">
                   <h4 className="text-lg font-black text-primary">{currentSynonym.word1}</h4>
-                  <button onClick={() => speakWord(currentSynonym.word1)} className="text-muted-foreground hover:text-white">
+                  <button onClick={() => speakWord(currentSynonym.word1)} className="text-muted-foreground hover:text-foreground">
                     <Volume2 className="h-4 w-4" />
                   </button>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{currentSynonym.word1Desc}</p>
-                <div className="bg-black/30 border border-white/5 p-3 rounded-xl">
+                <div className="bg-muted/40 border border-border p-3 rounded-xl">
                   <span className="text-[10px] text-muted-foreground font-bold">شاهد قرآني:</span>
-                  <p className="text-xs font-headline leading-loose text-white/90 mt-1">&quot;{currentSynonym.word1Verse.split('(')[0]}&quot;</p>
+                  <p className="text-xs font-headline leading-loose text-foreground mt-1">&quot;{currentSynonym.word1Verse.split('(')[0]}&quot;</p>
                   <span className="text-[9px] text-muted-foreground block text-left mt-0.5">({currentSynonym.word1Verse.split('(')[1]}</span>
                 </div>
               </div>
 
               {/* Word 2 card */}
-              <div className="bg-white/5 border border-white/5 p-5 rounded-2xl space-y-3">
+              <div className="bg-muted/35 border border-border p-5 rounded-2xl space-y-3">
                 <div className="flex justify-between items-center">
                   <h4 className="text-lg font-black text-amber-400">{currentSynonym.word2}</h4>
-                  <button onClick={() => speakWord(currentSynonym.word2)} className="text-muted-foreground hover:text-white">
+                  <button onClick={() => speakWord(currentSynonym.word2)} className="text-muted-foreground hover:text-foreground">
                     <Volume2 className="h-4 w-4" />
                   </button>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{currentSynonym.word2Desc}</p>
-                <div className="bg-black/30 border border-white/5 p-3 rounded-xl">
+                <div className="bg-muted/40 border border-border p-3 rounded-xl">
                   <span className="text-[10px] text-muted-foreground font-bold">شاهد قرآني:</span>
-                  <p className="text-xs font-headline leading-loose text-white/90 mt-1">&quot;{currentSynonym.word2Verse.split('(')[0]}&quot;</p>
+                  <p className="text-xs font-headline leading-loose text-foreground mt-1">&quot;{currentSynonym.word2Verse.split('(')[0]}&quot;</p>
                   <span className="text-[9px] text-muted-foreground block text-left mt-0.5">({currentSynonym.word2Verse.split('(')[1]}</span>
                 </div>
               </div>
