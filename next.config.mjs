@@ -51,6 +51,7 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   experimental: {
+    cpus: isCapacitor ? 2 : undefined,
     optimizePackageImports: [
       'lucide-react',
       'framer-motion',
@@ -134,7 +135,7 @@ try {
 
   const withPWA = withPWAInit({
     dest: 'public',
-    disable: process.env.NODE_ENV === 'development',
+    disable: process.env.NODE_ENV === 'development' || isCapacitor,
     register: true,
     skipWaiting: true,
     runtimeCaching: customRuntimeCaching,

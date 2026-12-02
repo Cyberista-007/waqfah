@@ -69,7 +69,7 @@ try {
   }
 
   console.log('[Android Build] Building bundled static assets into ./out ...');
-  execSync('node --max-old-space-size=8192 node_modules/next/dist/bin/next build --webpack', {
+  execSync('node --max-old-space-size=4096 node_modules/next/dist/bin/next build --webpack', {
     stdio: 'inherit',
     env: { ...process.env, EXPORT_STATIC: 'true', CAPACITOR_BUILD: 'true' },
   });
