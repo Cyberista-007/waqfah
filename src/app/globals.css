@@ -28,7 +28,7 @@
   inherits: false;
 }
 
-/* Mobile GPU performance guard */
+/* Mobile GPU & Touch performance guard */
 @media (max-width: 768px) {
   .backdrop-blur-xl,
   .backdrop-blur-2xl,
@@ -38,6 +38,18 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+
+  .bento-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px;
+  }
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Accessibility: respect reduced motion */
@@ -1732,12 +1744,14 @@ body:has(#seerah-page) [data-site-background] {
 .waqfah-marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: waqfah-marquee 42s linear infinite;
 }
 
 .waqfah-marquee-track-reverse {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: waqfah-marquee-reverse 42s linear infinite;
 }
 

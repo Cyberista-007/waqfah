@@ -340,7 +340,10 @@ export function MobileHomeView({
                   <img
                     src={item.logo}
                     alt={item.label}
+                    width={112}
+                    height={112}
                     loading="lazy"
+                    decoding="async"
                     className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block group-hover:scale-105 transition-transform duration-200"
                   />
                 </Link>
