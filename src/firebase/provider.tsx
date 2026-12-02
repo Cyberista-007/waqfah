@@ -55,10 +55,15 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) 
             
             let firestore: Firestore;
             try {
+                const isNativeMobile =
+                    typeof window !== 'undefined' &&
+                    Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
                 firestore = initializeFirestore(app, {
-                    localCache: persistentLocalCache({
-                        tabManager: persistentMultipleTabManager(),
-                    }),
+                    localCache: isNativeMobile
+                        ? persistentLocalCache()
+                        : persistentLocalCache({
+                              tabManager: persistentMultipleTabManager(),
+                          }),
                 });
             } catch (err) {
                 firestore = getFirestore(app);

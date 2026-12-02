@@ -20,11 +20,11 @@ export function LayoutClientWidgets() {
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
       handle = (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
         () => setIdleReady(true),
-        { timeout: 1200 }
+        { timeout: 2000 }
       );
       return () => (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(handle as number);
     }
-    handle = setTimeout(() => setIdleReady(true), 600);
+    handle = setTimeout(() => setIdleReady(true), 1600);
     return () => clearTimeout(handle);
   }, []);
 

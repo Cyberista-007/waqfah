@@ -40,8 +40,16 @@
   }
 
   .bento-card {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 240px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+    transition: border-color 0.15s ease !important;
+  }
+
+  .bento-spotlight {
+    box-shadow: 0 6px 18px -6px rgba(17, 60, 46, 0.35) !important;
+  }
+
+  .bento-spotlight::after {
+    display: none;
   }
 }
 
@@ -1739,6 +1747,7 @@ body:has(#seerah-page) [data-site-background] {
 .waqfah-marquee-viewport {
   overflow: hidden;
   border-radius: 20px;
+  contain: layout paint;
 }
 
 .waqfah-marquee-track {

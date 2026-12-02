@@ -335,16 +335,16 @@ export function MobileHomeView({
                   prefetch={false}
                   title={item.label}
                   aria-label={item.label}
-                  className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/10 hover:ring-primary/50 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
+                  className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/10"
                 >
                   <img
                     src={item.logo}
                     alt={item.label}
                     width={112}
                     height={112}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
-                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block group-hover:scale-105 transition-transform duration-200"
+                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block"
                   />
                 </Link>
               ))}

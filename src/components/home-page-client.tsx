@@ -692,6 +692,12 @@ export function HomePageClient({
   }, [firestore, initialLectures.length, initialPrograms.length, initialSeries.length]);
 
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
+  const [belowFoldReady, setBelowFoldReady] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setBelowFoldReady(true), 250);
+    return () => clearTimeout(timer);
+  }, []);
   const [activeDirectoryTab, setActiveDirectoryTab] = useState<string>('worship');
   const [hijriDate, setHijriDate] = useState<string>('');
   const [timeGreeting, setTimeGreeting] = useState<string>('طاب يومك بالعلم والإيمان');
@@ -819,14 +825,16 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           2. PERSONALIZED RESUME SHELF (Pinned & Continue Watching)
       ══════════════════════════════════════════════════════════════════ */}
-      <div className="container mx-auto px-4 space-y-8 empty:hidden">
-        <Suspense>
-          <PinnedItems />
-        </Suspense>
-        <Suspense>
-          <ContinueWatching />
-        </Suspense>
-      </div>
+      {belowFoldReady && (
+        <div className="container mx-auto px-4 space-y-8 empty:hidden">
+          <Suspense>
+            <PinnedItems />
+          </Suspense>
+          <Suspense>
+            <ContinueWatching />
+          </Suspense>
+        </div>
+      )}
 
       {/* ══════════════════════════════════════════════════════════════════
           3. UNIFIED KNOWLEDGE HUB — "أبواب العلم والتزكية"
@@ -1056,25 +1064,29 @@ export function HomePageClient({
           5. MEDIA DISCOVERY: RECOMMENDED, SHORTS, STRIPS & LATEST
       ══════════════════════════════════════════════════════════════════ */}
       <div className="container mx-auto px-4 space-y-12">
-        <div className="py-7 px-4 sm:px-7 bento-card rounded-[26px] space-y-10">
-          <Suspense>
-            <RecommendedLectures />
-          </Suspense>
-          <div className="border-t border-border/60" />
-          <ShortsCarousel shorts={shorts} />
-        </div>
-
-        {featuredStrips.length > 0 && (
-          <div className="space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-border" />
-              <div className="px-4 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black">
-                محتوى مختار ومنظم
-              </div>
-              <div className="flex-1 h-px bg-border" />
+        {belowFoldReady && (
+          <>
+            <div className="py-7 px-4 sm:px-7 bento-card rounded-[26px] space-y-10">
+              <Suspense>
+                <RecommendedLectures />
+              </Suspense>
+              <div className="border-t border-border/60" />
+              <ShortsCarousel shorts={shorts} />
             </div>
-            <FeaturedStrips strips={featuredStrips} />
-          </div>
+
+            {featuredStrips.length > 0 && (
+              <div className="space-y-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-border" />
+                  <div className="px-4 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black">
+                    محتوى مختار ومنظم
+                  </div>
+                  <div className="flex-1 h-px bg-border" />
+                </div>
+                <FeaturedStrips strips={featuredStrips} />
+              </div>
+            )}
+          </>
         )}
 
         <div id="latest" className="space-y-12">
