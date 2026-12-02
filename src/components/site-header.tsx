@@ -52,8 +52,8 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-  SheetClose,
 } from "@/components/ui/sheet"
+import { CurvedDrawerNav } from "@/components/curved-drawer-nav"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,8 +64,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Separator } from "@/components/ui/separator"
 import { useScroll } from "@/hooks/use-scroll"
 import { useAdminAuth } from "@/hooks/use-admin-auth"
 import { useAppearance } from "@/components/appearance-provider"
@@ -288,18 +286,23 @@ export function SiteHeader() {
                 </SheetTrigger>
                 <SheetContent
                   side={isRtl ? "right" : "left"}
-                  className="w-[310px] sm:w-[360px] p-0 border-border bg-background text-foreground shadow-2xl flex flex-col h-full"
+                  className="w-[310px] sm:w-[360px] p-0 border-white/10 text-white shadow-2xl flex flex-col h-full [&>button]:text-white/80 [&>button:hover]:text-white [&>button:hover]:bg-white/10"
+                  style={{
+                    backgroundColor: "#0e3829",
+                    backgroundImage:
+                      "linear-gradient(180deg, color-mix(in srgb, hsl(var(--primary)) 42%, #071912) 0%, color-mix(in srgb, hsl(var(--primary)) 56%, #05120d) 100%)",
+                  }}
                   dir={isRtl ? "rtl" : "ltr"}
                 >
                   {isMobileMenuOpen && (
                     <div className="flex flex-col h-full">
-                      <div className="p-5 border-b border-border bg-card/50 space-y-3">
+                      <div className="p-5 border-b border-white/15 bg-black/15 space-y-3">
                         <div className="flex items-center justify-between">
-                          <div>
-                            <h2 className="text-xl font-black font-headline text-primary">
+                          <div className={isRtl ? "text-right" : "text-left"}>
+                            <h2 className="text-xl font-black font-headline text-white">
                               {t("وقـــفــــة", "WAQFAH")}
                             </h2>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-xs text-white/70 mt-0.5">
                               {t("القائمة الرئيسية للمنصة", "Main Navigation")}
                             </p>
                           </div>
@@ -310,109 +313,56 @@ export function SiteHeader() {
                             setIsMobileMenuOpen(false)
                             openSearch()
                           }}
-                          className="w-full flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 hover:bg-muted px-3 py-2 text-xs text-muted-foreground transition-colors"
+                          className="w-full flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 px-3 py-2 text-xs text-white/85 transition-colors"
                         >
                           <span className="flex items-center gap-2">
-                            <Search className="h-3.5 w-3.5 text-primary" />
+                            <Search className="h-3.5 w-3.5 text-white/90" />
                             <span>{t("ابحث عن درس أو شيخ...", "Search lectures, scholars...")}</span>
                           </span>
-                          <kbd className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
+                          <kbd className="rounded border border-white/20 bg-black/25 px-1.5 py-0.5 font-mono text-[10px] text-white/80">
                             ⌘K
                           </kbd>
                         </button>
                       </div>
 
-                      <ScrollArea className="flex-1 p-4">
-                        <div className="space-y-6">
-                          <div className="space-y-1">
-                            <p className="px-2.5 pb-1 text-[11px] font-bold text-muted-foreground">
-                              {t("التنقل السريع", "Quick Navigation")}
-                            </p>
-                            {allDrawerMain.map((item) => {
-                              const active = isRouteActive(item.href)
-                              return (
-                                <SheetClose asChild key={item.href}>
-                                  <Link
-                                    href={item.href}
-                                    prefetch={false}
-                                    className={cn(
-                                      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors",
-                                      active
-                                        ? "bg-primary/10 text-primary"
-                                        : "text-foreground/80 hover:text-primary hover:bg-muted/60"
-                                    )}
-                                  >
-                                    <item.icon className="h-4 w-4 shrink-0" />
-                                    <span className="flex-1">{t(item.label, item.enLabel)}</span>
-                                    {item.isLive && (
-                                      <span className="relative flex h-2 w-2">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-                                      </span>
-                                    )}
-                                  </Link>
-                                </SheetClose>
-                              )
-                            })}
-                          </div>
+                      <CurvedDrawerNav
+                        mainItems={allDrawerMain}
+                        moreItems={drawerMore}
+                        mainTitle={t("التنقل السريع", "Quick Navigation")}
+                        moreTitle={t("الأقسام والمعارف", "Sections & Tools")}
+                        isRouteActive={isRouteActive}
+                        isRtl={isRtl}
+                        isOpen={isMobileMenuOpen}
+                        t={t}
+                      />
 
-                          <Separator />
-
-                          <div className="space-y-1">
-                            <p className="px-2.5 pb-1 text-[11px] font-bold text-muted-foreground">
-                              {t("الأقسام والمعارف", "Sections & Tools")}
-                            </p>
-                            {drawerMore.map((item) => {
-                              const active = isRouteActive(item.href)
-                              return (
-                                <SheetClose asChild key={item.href}>
-                                  <Link
-                                    href={item.href}
-                                    prefetch={false}
-                                    className={cn(
-                                      "flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-colors",
-                                      active
-                                        ? "bg-primary/10 text-primary"
-                                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                                    )}
-                                  >
-                                    <item.icon className="w-7 h-7 rounded-lg shrink-0" />
-                                    <span>{t(item.label, item.enLabel)}</span>
-                                  </Link>
-                                </SheetClose>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      </ScrollArea>
-
-                      <div className="p-4 border-t border-border bg-card/40 grid grid-cols-2 gap-2">
+                      <div className="p-4 border-t border-white/15 bg-black/15 grid grid-cols-2 gap-2">
                         <ThemeToggle
                           showLabel
-                          className="h-9 border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+                          className="h-9 border border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                         />
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-9 rounded-xl text-xs font-bold gap-1.5"
+                          className="h-9 rounded-xl text-xs font-bold gap-1.5 border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                           onClick={() => setIsThemeSwitcherOpen(true)}
                         >
-                          <Palette className="h-3.5 w-3.5 text-primary" />
+                          <Palette className="h-3.5 w-3.5 text-white/90" />
                           <span>{t("الثيمات", "Themes")}</span>
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-9 rounded-xl text-xs font-bold gap-1.5"
+                          className="h-9 rounded-xl text-xs font-bold gap-1.5 border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                           onClick={() => setIsFontSwitcherOpen(true)}
                         >
-                          <CaseSensitive className="h-3.5 w-3.5 text-primary" />
+                          <CaseSensitive className="h-3.5 w-3.5 text-white/90" />
                           <span>{t("الخط", "Font")}</span>
                         </Button>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-9 rounded-xl text-xs font-bold"
+                          className="h-9 rounded-xl text-xs font-bold border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                           onClick={() => setIsLanguageSwitcherOpen(true)}
                         >
                           {activeLanguageCode}

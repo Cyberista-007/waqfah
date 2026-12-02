@@ -85,7 +85,7 @@ export function PageIndex() {
   return (
     <div
       ref={containerRef}
-      className="hidden md:block fixed bottom-8 right-24 z-[55]"
+      className="hidden md:block fixed bottom-8 right-24 z-40"
       dir="rtl"
     >
       <AnimatePresence>
