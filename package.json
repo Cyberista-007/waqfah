@@ -13,6 +13,8 @@
     "typecheck": "tsc --noEmit",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
     "electron:build": "node electron/build.js && electron-builder",
+    "mobile:build": "node scripts/build-android-web.js && npx cap sync android",
+    "mobile:sync": "npx cap sync android",
     "test-download": "node test-download.js",
     "inspect-play-dl": "node inspect-play-dl.js"
   },

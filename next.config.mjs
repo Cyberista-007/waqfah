@@ -1,10 +1,11 @@
 const exportStatic = process.env.EXPORT_STATIC === 'true';
+const isCapacitor = process.env.CAPACITOR_BUILD === 'true';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: exportStatic ? 'export' : undefined,
   trailingSlash: true,
-  assetPrefix: exportStatic ? './' : undefined,
+  assetPrefix: exportStatic && !isCapacitor ? './' : undefined,
   compress: true,
   poweredByHeader: false,
   images: {
