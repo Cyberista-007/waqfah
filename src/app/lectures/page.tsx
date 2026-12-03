@@ -444,7 +444,7 @@ function LecturesListPageClient() {
 
         {/* ── 3. LECTURES GRID ── */}
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
             {Array.from({ length: 12 }).map((_, i) => (
               <div key={i} className="bento-card p-3 space-y-3">
                 <Skeleton className="w-full aspect-video rounded-2xl" />
@@ -456,7 +456,7 @@ function LecturesListPageClient() {
             ))}
           </div>
         ) : lecturesForPage.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
             {lecturesForPage.map((lecture, index) => (
               <LectureCard
                 key={lecture.id}
@@ -505,7 +505,7 @@ function LecturesFallbackSkeleton() {
     <div className="container mx-auto px-3 sm:px-6 pt-6 md:pt-10 space-y-8" dir="rtl">
       <Skeleton className="w-full h-44 rounded-[28px]" />
       <Skeleton className="w-full h-24 rounded-3xl" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} className="w-full h-60 rounded-3xl" />
         ))}
