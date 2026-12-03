@@ -11,7 +11,14 @@ import dynamic from 'next/dynamic';
 import { MaintenanceHandler } from '@/components/maintenance-handler';
 import type { AppearanceSettings } from '@/lib/types';
 import { FirebaseClientProvider } from '@/firebase';
-import { DEFAULT_LIGHT_THEME, isLightTheme, themes } from './theme-switcher';
+import {
+  DEFAULT_LIGHT_THEME,
+  NEXT_THEMES_VALUE_MAP,
+  THEME_BY_VALUE,
+  isLightTheme,
+  resolveActiveTheme,
+  themes,
+} from '@/lib/themes';
 import { SearchProvider } from './search-provider';
 import { MoodProvider } from './mood-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -20,9 +27,24 @@ function ThemeModeClassSync() {
   const { theme, resolvedTheme } = useTheme();
 
   useEffect(() => {
-    const active = !theme || theme === 'system' ? resolvedTheme : theme;
+    const active = resolveActiveTheme(theme, resolvedTheme);
     const isLight = isLightTheme(active);
-    document.documentElement.classList.toggle('dark', !isLight);
+    const root = document.documentElement;
+
+    root.classList.toggle('dark', !isLight);
+    root.style.colorScheme = isLight ? 'light' : 'dark';
+    root.dataset.theme = active;
+
+    const metaTheme = THEME_BY_VALUE.get(active);
+    if (metaTheme) {
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', metaTheme.colors[0]);
+    }
   }, [theme, resolvedTheme]);
 
   return null;
@@ -69,12 +91,9 @@ export function AppProviders({
           attribute="class" 
           defaultTheme={defaultTheme || DEFAULT_LIGHT_THEME}
           enableSystem={true}
+          disableTransitionOnChange
           themes={themes.map(t => t.value)}
-          value={{
-            light: 'theme-default-light',
-            dark: 'theme-default-dark',
-            ...Object.fromEntries(themes.map((t) => [t.value, t.value])),
-          }}
+          value={NEXT_THEMES_VALUE_MAP}
         >
           <ThemeModeClassSync />
           <AppearanceProvider 
