@@ -39,9 +39,14 @@ import {
   CheckCircle2,
   ChevronLeft,
   X,
-  Loader2
+  Loader2,
+  Plus,
+  Trash2,
+  ShieldCheck
 } from 'lucide-react';
-import { useCollection } from '@/firebase';
+import { addDoc, collection, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
 import type { Lecture, Series } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -73,6 +78,9 @@ const PODCAST_CATEGORIES = [
 
 export default function PodcastsPage() {
   const { toast } = useToast();
+  const db = useFirestore();
+  const { isAdmin } = useAdminAuth();
+  const { user: adminUser } = useUser();
   const { 
     playStation, 
     currentStation, 
@@ -115,6 +123,84 @@ export default function PodcastsPage() {
   const [selectedSeriesForRss, setSelectedSeriesForRss] = useState<Series | null>(null);
   const [selectedSeriesDetail, setSelectedSeriesDetail] = useState<Series | null>(null);
   const [isCopiedRss, setIsCopiedRss] = useState(false);
+
+  // Admin-only custom RSS links
+  const [rssTitleInput, setRssTitleInput] = useState('');
+  const [rssUrlInput, setRssUrlInput] = useState('');
+  const [isSavingRss, setIsSavingRss] = useState(false);
+  const [localAddedRss, setLocalAddedRss] = useState<Array<{ id: string; title: string; url: string }>>([]);
+  const [deletedRssIds, setDeletedRssIds] = useState<Set<string>>(new Set());
+
+  const { data: savedRssFeeds } = useCollection<{ id: string; title: string; url: string }>(
+    isAdmin ? 'podcast_rss_feeds' : null,
+    { orderBy: ['createdAt', 'desc'], once: true }
+  );
+
+  const adminRssList = useMemo(() => {
+    const merged = new Map<string, { id: string; title: string; url: string }>();
+    for (const item of localAddedRss) {
+      if (!deletedRssIds.has(item.id)) merged.set(item.id, item);
+    }
+    for (const item of savedRssFeeds || []) {
+      if (!deletedRssIds.has(item.id) && !merged.has(item.id)) merged.set(item.id, item);
+    }
+    return Array.from(merged.values());
+  }, [localAddedRss, savedRssFeeds, deletedRssIds]);
+
+  const handleAddAdminRss = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = rssUrlInput.trim();
+    const title = rssTitleInput.trim() || 'خلاصة بودكاست';
+    if (!url || !/^https?:\/\/.+/i.test(url)) {
+      toast({
+        variant: 'destructive',
+        title: 'رابط غير صالح',
+        description: 'يرجى إدخال رابط RSS صحيح يبدأ بـ https:// أو http://',
+      });
+      return;
+    }
+    if (!db || !isAdmin) return;
+
+    setIsSavingRss(true);
+    try {
+      const docRef = await addDoc(collection(db, 'podcast_rss_feeds'), {
+        title,
+        url,
+        createdAt: serverTimestamp(),
+        addedBy: adminUser?.email || adminUser?.uid || 'admin',
+      });
+      setLocalAddedRss((prev) => [{ id: docRef.id, title, url }, ...prev]);
+      setRssTitleInput('');
+      setRssUrlInput('');
+      toast({
+        title: 'تمت إضافة رابط RSS',
+        description: 'تم حفظ الرابط بنجاح في قاعدة البيانات.',
+      });
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'تعذر حفظ الرابط',
+        description: 'تأكد من صلاحيات المدير واتصالك بالإنترنت.',
+      });
+    } finally {
+      setIsSavingRss(false);
+    }
+  };
+
+  const handleDeleteAdminRss = async (id: string) => {
+    if (!db || !isAdmin) return;
+    try {
+      await deleteDoc(doc(db, 'podcast_rss_feeds', id));
+      setDeletedRssIds((prev) => new Set(prev).add(id));
+      toast({ title: 'تم حذف رابط RSS' });
+    } catch {
+      toast({
+        variant: 'destructive',
+        title: 'تعذر حذف الرابط',
+        description: 'حدث خطأ أثناء حذف الرابط.',
+      });
+    }
+  };
 
   // Ambient sound states
   const [activeAmbient, setActiveAmbient] = useState<string | null>(null);
@@ -610,6 +696,102 @@ export default function PodcastsPage() {
           </div>
         </header>
       </div>
+
+      {/* ── Admin-Only RSS Links Box ── */}
+      {isAdmin && (
+        <section className="container mx-auto px-4 max-w-6xl">
+          <div className="bento-card p-5 sm:p-6 rounded-3xl border border-primary/25 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <Rss className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-black text-foreground flex items-center gap-1.5">
+                    <span>إدارة روابط RSS</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <ShieldCheck className="w-3 h-3" />
+                      للمدير فقط
+                    </span>
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    أضف روابط خلاصات RSS الخاصة بالبودكاست واحفظها في المنصة.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleAddAdminRss} className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+              <Input
+                value={rssTitleInput}
+                onChange={(e) => setRssTitleInput(e.target.value)}
+                placeholder="اسم البودكاست أو السلسلة (اختياري)"
+                className="md:col-span-4 h-10 rounded-xl bg-background"
+              />
+              <Input
+                type="url"
+                dir="ltr"
+                value={rssUrlInput}
+                onChange={(e) => setRssUrlInput(e.target.value)}
+                placeholder="https://example.com/podcast/feed.xml"
+                required
+                className="md:col-span-6 h-10 rounded-xl bg-background font-mono text-xs"
+              />
+              <Button
+                type="submit"
+                disabled={isSavingRss}
+                className="md:col-span-2 h-10 rounded-xl font-bold gap-1.5"
+              >
+                {isSavingRss ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                <span>إضافة</span>
+              </Button>
+            </form>
+
+            {adminRssList.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                {adminRssList.map((feed) => (
+                  <div
+                    key={feed.id}
+                    className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-muted/40 px-3 py-2"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-foreground truncate">{feed.title}</p>
+                      <p className="text-[11px] text-primary font-mono truncate" dir="ltr">
+                        {feed.url}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7 rounded-lg"
+                        title="نسخ الرابط"
+                        onClick={() => {
+                          navigator.clipboard.writeText(feed.url);
+                          toast({ title: 'تم نسخ رابط RSS' });
+                        }}
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7 rounded-lg text-destructive hover:text-destructive"
+                        title="حذف"
+                        onClick={() => handleDeleteAdminRss(feed.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ── Active Podcast Live Top Player Dashboard ── */}
       {spotlightEpisode && (
