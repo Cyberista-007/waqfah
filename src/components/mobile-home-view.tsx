@@ -9,6 +9,7 @@ import {
   BookOpen,
   BookOpenCheck,
   Compass,
+  Flag,
   GraduationCap,
   Headphones,
   Layers,
@@ -72,6 +73,7 @@ const DESKTOP_EXTRA_CIRCLES = [
   { href: '/adhkar', label: 'الأذكار', icon: Headphones },
   { href: '/seerah', label: 'السيرة', icon: Compass },
   { href: '/aqeedah', label: 'العقيدة', icon: ShieldCheck },
+  { href: '/palestine', label: 'فلسطين', icon: Flag },
 ];
 
 export function MobileHomeView({
