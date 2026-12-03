@@ -275,6 +275,156 @@ a,
     --gradient-extra: 27 96% 72%;
   }
 
+  /* ── LIGHT THEME: IVORY GOLD ── */
+  .theme-ivory-gold {
+    color-scheme: light;
+    --background: 45 45% 98%;
+    --foreground: 35 28% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 35 28% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 35 28% 12%;
+    --primary: 41 49% 36%;
+    --primary-rgb: 138, 109, 47;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 44 38% 92%;
+    --secondary-foreground: 38 40% 22%;
+    --muted: 42 25% 93%;
+    --muted-foreground: 35 15% 44%;
+    --accent: 43 64% 78%;
+    --accent-foreground: 38 42% 16%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 42 24% 88%;
+    --input: 42 22% 86%;
+    --ring: 41 49% 36%;
+  }
+
+  /* ── LIGHT THEME: LAVENDER MIST ── */
+  .theme-lavender-mist {
+    color-scheme: light;
+    --background: 258 45% 97%;
+    --foreground: 256 32% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 256 32% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 256 32% 12%;
+    --primary: 263 70% 50%;
+    --primary-rgb: 109, 40, 217;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 258 42% 93%;
+    --secondary-foreground: 262 55% 30%;
+    --muted: 256 26% 93%;
+    --muted-foreground: 256 14% 46%;
+    --accent: 255 92% 85%;
+    --accent-foreground: 262 55% 22%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 256 26% 89%;
+    --input: 256 24% 87%;
+    --ring: 263 70% 50%;
+  }
+
+  /* ── LIGHT THEME: MINT BREEZE ── */
+  .theme-mint-breeze {
+    color-scheme: light;
+    --background: 158 55% 97%;
+    --foreground: 168 35% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 168 35% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 168 35% 11%;
+    --primary: 175 84% 32%;
+    --primary-rgb: 13, 148, 136;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 166 45% 92%;
+    --secondary-foreground: 174 68% 20%;
+    --muted: 164 25% 93%;
+    --muted-foreground: 168 15% 42%;
+    --accent: 171 77% 78%;
+    --accent-foreground: 174 70% 15%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 166 26% 88%;
+    --input: 166 24% 86%;
+    --ring: 175 84% 32%;
+  }
+
+  /* ── LIGHT THEME: ROSE BLOSSOM ── */
+  .theme-rose-blossom {
+    color-scheme: light;
+    --background: 346 100% 98%;
+    --foreground: 345 32% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 345 32% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 345 32% 13%;
+    --primary: 345 83% 41%;
+    --primary-rgb: 190, 18, 60;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 348 55% 94%;
+    --secondary-foreground: 345 65% 28%;
+    --muted: 346 28% 94%;
+    --muted-foreground: 345 14% 46%;
+    --accent: 351 95% 86%;
+    --accent-foreground: 345 70% 22%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 348 30% 90%;
+    --input: 348 26% 88%;
+    --ring: 345 83% 41%;
+  }
+
+  /* ── LIGHT THEME: WARM SAND ── */
+  .theme-warm-sand {
+    color-scheme: light;
+    --background: 36 48% 96%;
+    --foreground: 28 32% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 28 32% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 28 32% 12%;
+    --primary: 32 91% 37%;
+    --primary-rgb: 180, 83, 9;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 38 52% 91%;
+    --secondary-foreground: 30 65% 24%;
+    --muted: 36 28% 91%;
+    --muted-foreground: 30 16% 43%;
+    --accent: 46 97% 77%;
+    --accent-foreground: 30 70% 18%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 28% 87%;
+    --input: 36 26% 85%;
+    --ring: 32 91% 37%;
+  }
+
+  /* ── LIGHT THEME: SKY INDIGO ── */
+  .theme-sky-indigo {
+    color-scheme: light;
+    --background: 216 44% 97%;
+    --foreground: 222 36% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 36% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 36% 12%;
+    --primary: 221 83% 53%;
+    --primary-rgb: 37, 99, 235;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 216 54% 93%;
+    --secondary-foreground: 221 68% 30%;
+    --muted: 216 26% 93%;
+    --muted-foreground: 220 14% 45%;
+    --accent: 212 96% 78%;
+    --accent-foreground: 222 65% 20%;
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 28% 89%;
+    --input: 216 26% 87%;
+    --ring: 221 83% 53%;
+  }
+
   /* ── THEME 2: MIDNIGHT INDIGO ── */
   .theme-midnight-indigo {
     --background: 248 28% 5%;

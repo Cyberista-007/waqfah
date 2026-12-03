@@ -149,7 +149,7 @@ export function ThemeSwitcherDialog({
         className="max-w-3xl bg-popover text-popover-foreground border-border rounded-3xl shadow-2xl overflow-hidden p-0 gap-0"
         dir="rtl"
       >
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/70 bg-card/40 text-right space-y-1">
+        <DialogHeader className="px-6 pl-12 pt-5 pb-4 border-b border-border/70 bg-card/40 text-right space-y-1">
           <div className="flex items-center justify-between gap-3">
             <DialogTitle className="text-xl sm:text-2xl font-black font-headline text-foreground flex items-center gap-2">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
