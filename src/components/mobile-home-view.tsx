@@ -85,55 +85,65 @@ function DraggableLogoRow({
   rowIdx: number;
   reverse?: boolean;
 }) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const isHoveredRef = useRef(false);
   const isDraggingRef = useRef(false);
   const didDragRef = useRef(false);
   const startXRef = useRef(0);
-  const startScrollRef = useRef(0);
+  const startOffsetRef = useRef(0);
+  const offsetRef = useRef(0);
+  const halfWidthRef = useRef(0);
   const [isGrabbing, setIsGrabbing] = useState(false);
 
-  useEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
+  const normalizeOffset = (val: number, half: number) => {
+    if (half <= 0) return val;
+    let next = val % half;
+    if (next > 0) next -= half;
+    return next;
+  };
 
-    if (reverse && el.scrollLeft === 0) {
-      el.scrollLeft = el.scrollWidth / 2;
-    }
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const updateHalfWidth = () => {
+      halfWidthRef.current = track.scrollWidth / 2;
+      if (offsetRef.current === 0 && halfWidthRef.current > 0 && reverse) {
+        offsetRef.current = -halfWidthRef.current / 2;
+      }
+      track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
+    };
+
+    updateHalfWidth();
+    const resizeObserver = new ResizeObserver(updateHalfWidth);
+    resizeObserver.observe(track);
 
     let rafId = 0;
     let lastTime = performance.now();
-    let virtualPos = el.scrollLeft;
     let isVisible = true;
-    const pixelsPerSecond = reverse ? -18 : 18;
+    const pixelsPerSecond = reverse ? 18 : -18;
 
-    const observer = new IntersectionObserver(
+    const intersectionObserver = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
         if (isVisible) {
           lastTime = performance.now();
-          virtualPos = el.scrollLeft;
         }
       },
       { threshold: 0.05 }
     );
-    observer.observe(el);
+    intersectionObserver.observe(track);
 
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      if (isVisible && !isHoveredRef.current && !isDraggingRef.current && el.scrollWidth > el.clientWidth) {
-        virtualPos += pixelsPerSecond * dt;
-        const half = el.scrollWidth / 2;
-        if (!reverse && virtualPos >= half) {
-          virtualPos -= half;
-        } else if (reverse && virtualPos <= 0) {
-          virtualPos += half;
-        }
-        el.scrollLeft = virtualPos;
-      } else {
-        virtualPos = el.scrollLeft;
+      if (isVisible && !isHoveredRef.current && !isDraggingRef.current && halfWidthRef.current > 0) {
+        offsetRef.current = normalizeOffset(
+          offsetRef.current + pixelsPerSecond * dt,
+          halfWidthRef.current
+        );
+        track.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -141,21 +151,26 @@ function DraggableLogoRow({
     rafId = window.requestAnimationFrame(tick);
     return () => {
       window.cancelAnimationFrame(rafId);
-      observer.disconnect();
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
     };
   }, [reverse, items.length]);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDraggingRef.current || !scrollerRef.current) return;
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!isDraggingRef.current || !trackRef.current) return;
       const dx = e.clientX - startXRef.current;
       if (Math.abs(dx) > 5) {
         didDragRef.current = true;
       }
-      scrollerRef.current.scrollLeft = startScrollRef.current - dx;
+      offsetRef.current = normalizeOffset(
+        startOffsetRef.current + dx,
+        halfWidthRef.current
+      );
+      trackRef.current.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       if (!isDraggingRef.current) return;
       isDraggingRef.current = false;
       setIsGrabbing(false);
@@ -164,63 +179,69 @@ function DraggableLogoRow({
       }, 60);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, []);
 
   return (
     <div
-      ref={scrollerRef}
       onMouseEnter={() => {
         isHoveredRef.current = true;
       }}
       onMouseLeave={() => {
         isHoveredRef.current = false;
       }}
-      onMouseDown={(e) => {
-        if (e.button !== 0 || !scrollerRef.current) return;
+      onPointerDown={(e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         isDraggingRef.current = true;
         didDragRef.current = false;
         startXRef.current = e.clientX;
-        startScrollRef.current = scrollerRef.current.scrollLeft;
+        startOffsetRef.current = offsetRef.current;
         setIsGrabbing(true);
       }}
       className={cn(
-        'flex items-center gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar py-2.5 select-none',
+        'overflow-hidden py-2.5 select-none touch-pan-y',
         isGrabbing ? 'cursor-grabbing' : 'cursor-grab'
       )}
     >
-      {[...items, ...items].map((item, idx) => (
-        <Link
-          key={`${rowIdx}-${item.href}-${idx}`}
-          href={item.href}
-          prefetch={false}
-          draggable={false}
-          title={item.label}
-          aria-label={item.label}
-          onClick={(e) => {
-            if (didDragRef.current) {
-              e.preventDefault();
-            }
-          }}
-          className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/10"
-        >
-          <img
-            src={item.logo}
-            alt={item.label}
-            width={112}
-            height={112}
+      <div
+        ref={trackRef}
+        className="flex items-center gap-3.5 sm:gap-4 w-max will-change-transform"
+      >
+        {[...items, ...items].map((item, idx) => (
+          <Link
+            key={`${rowIdx}-${item.href}-${idx}`}
+            href={item.href}
+            prefetch={false}
             draggable={false}
-            loading="eager"
-            decoding="async"
-            className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block pointer-events-none"
-          />
-        </Link>
-      ))}
+            title={item.label}
+            aria-label={item.label}
+            onClick={(e) => {
+              if (didDragRef.current) {
+                e.preventDefault();
+              }
+            }}
+            className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/10"
+          >
+            <img
+              src={item.logo}
+              alt={item.label}
+              width={112}
+              height={112}
+              draggable={false}
+              loading={idx < 8 ? 'eager' : 'lazy'}
+              decoding="async"
+              className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block pointer-events-none"
+            />
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
