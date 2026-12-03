@@ -241,6 +241,40 @@ a,
     --aurora-grain: 0.025;
   }
 
+  /* ── THEME: CORAL SLATE ── */
+  .theme-coral-slate {
+    color-scheme: dark;
+    --background: 228 22% 15%;
+    --foreground: 225 25% 96%;
+    --card: 230 20% 20%;
+    --card-foreground: 225 25% 96%;
+    --popover: 230 22% 17%;
+    --popover-foreground: 225 25% 96%;
+    --primary: 350 75% 64%;
+    --primary-rgb: 232, 93, 117;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 230 18% 25%;
+    --secondary-foreground: 225 22% 90%;
+    --muted: 230 18% 23%;
+    --muted-foreground: 228 16% 68%;
+    --accent: 237 96% 74%;
+    --accent-foreground: 228 22% 15%;
+    --destructive: 0 78% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 230 18% 27%;
+    --input: 230 18% 27%;
+    --ring: 350 75% 64%;
+    --chart-1: 350 75% 64%;
+    --chart-2: 237 96% 74%;
+    --chart-3: 142 69% 58%;
+    --chart-4: 27 96% 72%;
+    --chart-5: 199 93% 73%;
+    --gradient-start: 350 75% 64%;
+    --gradient-mid: 237 96% 74%;
+    --gradient-end: 142 69% 58%;
+    --gradient-extra: 27 96% 72%;
+  }
+
   /* ── THEME 2: MIDNIGHT INDIGO ── */
   .theme-midnight-indigo {
     --background: 248 28% 5%;

@@ -47,6 +47,12 @@ export const themes = [
     desc: "أزرق رمادي عميق — احترافي وهادئ ومتطور",
   },
   {
+    name: "Coral Slate 🎨",
+    value: "theme-coral-slate",
+    colors: ["#222536", "#E85D75", "#7C83FD"],
+    desc: "كحلي داكن عصري مع لمسات مرجانية وبنفسجية هادئة — مستوحى من لوحات التحكم الاحترافية",
+  },
+  {
     name: "Midnight Indigo",
     value: "theme-midnight-indigo",
     colors: ["#0d0b1f", "#9171ef", "#1a1640"],
