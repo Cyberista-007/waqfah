@@ -44,8 +44,8 @@ import {
   Trash2,
   ShieldCheck
 } from 'lucide-react';
-import { addDoc, collection, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { useCollection, useDoc, useFirestore, useUser } from '@/firebase';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
 import type { Lecture, Series } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -124,28 +124,20 @@ export default function PodcastsPage() {
   const [selectedSeriesDetail, setSelectedSeriesDetail] = useState<Series | null>(null);
   const [isCopiedRss, setIsCopiedRss] = useState(false);
 
-  // Admin-only custom RSS links
+  // Admin-only custom RSS links (stored under settings/podcast_rss_feeds)
   const [rssTitleInput, setRssTitleInput] = useState('');
   const [rssUrlInput, setRssUrlInput] = useState('');
   const [isSavingRss, setIsSavingRss] = useState(false);
-  const [localAddedRss, setLocalAddedRss] = useState<Array<{ id: string; title: string; url: string }>>([]);
-  const [deletedRssIds, setDeletedRssIds] = useState<Set<string>>(new Set());
+  const [localRssOverride, setLocalRssOverride] = useState<Array<{ id: string; title: string; url: string }> | null>(null);
 
-  const { data: savedRssFeeds } = useCollection<{ id: string; title: string; url: string }>(
-    isAdmin ? 'podcast_rss_feeds' : null,
-    { orderBy: ['createdAt', 'desc'], once: true }
+  const { data: rssSettingsDoc } = useDoc<{ feeds?: Array<{ id: string; title: string; url: string }> }>(
+    isAdmin ? 'settings/podcast_rss_feeds' : null
   );
 
   const adminRssList = useMemo(() => {
-    const merged = new Map<string, { id: string; title: string; url: string }>();
-    for (const item of localAddedRss) {
-      if (!deletedRssIds.has(item.id)) merged.set(item.id, item);
-    }
-    for (const item of savedRssFeeds || []) {
-      if (!deletedRssIds.has(item.id) && !merged.has(item.id)) merged.set(item.id, item);
-    }
-    return Array.from(merged.values());
-  }, [localAddedRss, savedRssFeeds, deletedRssIds]);
+    if (localRssOverride !== null) return localRssOverride;
+    return Array.isArray(rssSettingsDoc?.feeds) ? rssSettingsDoc.feeds : [];
+  }, [localRssOverride, rssSettingsDoc]);
 
   const handleAddAdminRss = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,24 +155,31 @@ export default function PodcastsPage() {
 
     setIsSavingRss(true);
     try {
-      const docRef = await addDoc(collection(db, 'podcast_rss_feeds'), {
-        title,
-        url,
-        createdAt: serverTimestamp(),
-        addedBy: adminUser?.email || adminUser?.uid || 'admin',
-      });
-      setLocalAddedRss((prev) => [{ id: docRef.id, title, url }, ...prev]);
+      const nextFeeds = [
+        { id: `${Date.now()}`, title, url },
+        ...adminRssList.filter((item) => item.url !== url),
+      ];
+      await setDoc(
+        doc(db, 'settings', 'podcast_rss_feeds'),
+        {
+          feeds: nextFeeds,
+          updatedAt: serverTimestamp(),
+          updatedBy: adminUser?.email || adminUser?.uid || 'admin',
+        },
+        { merge: true }
+      );
+      setLocalRssOverride(nextFeeds);
       setRssTitleInput('');
       setRssUrlInput('');
       toast({
         title: 'تمت إضافة رابط RSS',
         description: 'تم حفظ الرابط بنجاح في قاعدة البيانات.',
       });
-    } catch {
+    } catch (err: any) {
       toast({
         variant: 'destructive',
         title: 'تعذر حفظ الرابط',
-        description: 'تأكد من صلاحيات المدير واتصالك بالإنترنت.',
+        description: err?.message || 'تأكد من صلاحيات المدير واتصالك بالإنترنت.',
       });
     } finally {
       setIsSavingRss(false);
@@ -190,14 +189,23 @@ export default function PodcastsPage() {
   const handleDeleteAdminRss = async (id: string) => {
     if (!db || !isAdmin) return;
     try {
-      await deleteDoc(doc(db, 'podcast_rss_feeds', id));
-      setDeletedRssIds((prev) => new Set(prev).add(id));
+      const nextFeeds = adminRssList.filter((item) => item.id !== id);
+      await setDoc(
+        doc(db, 'settings', 'podcast_rss_feeds'),
+        {
+          feeds: nextFeeds,
+          updatedAt: serverTimestamp(),
+          updatedBy: adminUser?.email || adminUser?.uid || 'admin',
+        },
+        { merge: true }
+      );
+      setLocalRssOverride(nextFeeds);
       toast({ title: 'تم حذف رابط RSS' });
-    } catch {
+    } catch (err: any) {
       toast({
         variant: 'destructive',
         title: 'تعذر حذف الرابط',
-        description: 'حدث خطأ أثناء حذف الرابط.',
+        description: err?.message || 'حدث خطأ أثناء حذف الرابط.',
       });
     }
   };
