@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -75,6 +75,131 @@ const DESKTOP_EXTRA_CIRCLES = [
   { href: '/aqeedah', label: 'العقيدة', icon: ShieldCheck },
   { href: '/palestine', label: 'فلسطين', icon: Flag },
 ];
+
+function DraggableLogoRow({
+  items,
+  rowIdx,
+  reverse = false,
+}: {
+  items: { href: string; label: string; logo: string }[];
+  rowIdx: number;
+  reverse?: boolean;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const isHoveredRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const didDragRef = useRef(false);
+  const startXRef = useRef(0);
+  const startScrollRef = useRef(0);
+  const [isGrabbing, setIsGrabbing] = useState(false);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    if (reverse && el.scrollLeft === 0) {
+      el.scrollLeft = el.scrollWidth / 2;
+    }
+
+    let rafId = 0;
+    const speed = reverse ? -0.55 : 0.55;
+
+    const tick = () => {
+      if (!isHoveredRef.current && !isDraggingRef.current && el.scrollWidth > el.clientWidth) {
+        el.scrollLeft += speed;
+        const half = el.scrollWidth / 2;
+        if (!reverse && el.scrollLeft >= half) {
+          el.scrollLeft -= half;
+        } else if (reverse && el.scrollLeft <= 0) {
+          el.scrollLeft += half;
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [reverse, items.length]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDraggingRef.current || !scrollerRef.current) return;
+      const dx = e.clientX - startXRef.current;
+      if (Math.abs(dx) > 5) {
+        didDragRef.current = true;
+      }
+      scrollerRef.current.scrollLeft = startScrollRef.current - dx;
+    };
+
+    const handleMouseUp = () => {
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      setIsGrabbing(false);
+      window.setTimeout(() => {
+        didDragRef.current = false;
+      }, 60);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={scrollerRef}
+      onMouseEnter={() => {
+        isHoveredRef.current = true;
+      }}
+      onMouseLeave={() => {
+        isHoveredRef.current = false;
+      }}
+      onMouseDown={(e) => {
+        if (e.button !== 0 || !scrollerRef.current) return;
+        isDraggingRef.current = true;
+        didDragRef.current = false;
+        startXRef.current = e.clientX;
+        startScrollRef.current = scrollerRef.current.scrollLeft;
+        setIsGrabbing(true);
+      }}
+      className={cn(
+        'flex items-center gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar py-2.5 select-none',
+        isGrabbing ? 'cursor-grabbing' : 'cursor-grab'
+      )}
+    >
+      {[...items, ...items].map((item, idx) => (
+        <Link
+          key={`${rowIdx}-${item.href}-${idx}`}
+          href={item.href}
+          prefetch={false}
+          draggable={false}
+          title={item.label}
+          aria-label={item.label}
+          onClick={(e) => {
+            if (didDragRef.current) {
+              e.preventDefault();
+            }
+          }}
+          className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/10"
+        >
+          <img
+            src={item.logo}
+            alt={item.label}
+            width={112}
+            height={112}
+            draggable={false}
+            loading="eager"
+            decoding="async"
+            className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block pointer-events-none"
+          />
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export function MobileHomeView({
   latestLectures = [],
@@ -316,43 +441,17 @@ export function MobileHomeView({
         })}
       </div>
 
-      {/* 2.5. Sections Marquee Ticker (شريطا شعارات الأقسام المتحركان باتجاهين متعاكسين) */}
+      {/* 2.5. Sections Marquee Ticker (شريطا شعارات الأقسام القابلان للسحب بالماوس) */}
       <div className="space-y-1 py-1" dir="ltr" aria-label="شريط أقسام المنصة">
-        {[
-          {
-            items: SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2)),
-            trackClass: 'waqfah-marquee-track',
-          },
-          {
-            items: SECTION_LOGO_ITEMS.slice(Math.ceil(SECTION_LOGO_ITEMS.length / 2)),
-            trackClass: 'waqfah-marquee-track-reverse',
-          },
-        ].map((row, rowIdx) => (
-          <div key={rowIdx} className="waqfah-marquee-viewport py-2.5">
-            <div className={`${row.trackClass} gap-3.5 sm:gap-4`}>
-              {[...row.items, ...row.items].map((item, idx) => (
-                <Link
-                  key={`${rowIdx}-${item.href}-${idx}`}
-                  href={item.href}
-                  prefetch={false}
-                  title={item.label}
-                  aria-label={item.label}
-                  className="group relative block shrink-0 rounded-[22px] overflow-hidden shadow-sm ring-1 ring-black/10 dark:ring-white/10"
-                >
-                  <img
-                    src={item.logo}
-                    alt={item.label}
-                    width={112}
-                    height={112}
-                    loading="eager"
-                    decoding="async"
-                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-cover block"
-                  />
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
+        <DraggableLogoRow
+          items={SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2))}
+          rowIdx={0}
+        />
+        <DraggableLogoRow
+          items={SECTION_LOGO_ITEMS.slice(Math.ceil(SECTION_LOGO_ITEMS.length / 2))}
+          rowIdx={1}
+          reverse
+        />
       </div>
 
       {/* 3. Signature Bento Hero Spotlight + Desktop Quick Portals Card */}
