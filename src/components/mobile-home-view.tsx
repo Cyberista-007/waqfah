@@ -534,7 +534,7 @@ export function MobileHomeView({
         </div>
 
         {activeCircle === 'programs' ? (
-          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-3.5 md:overflow-visible md:pb-0">
+          <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-2.5 md:overflow-visible md:pb-0">
             {topPrograms.slice(0, 8).map((prog) => {
               const placeholder = getPlaceholderImage(prog.imageId);
               const imgSrc = prog.imageUrl || placeholder?.imageUrl;
@@ -568,7 +568,7 @@ export function MobileHomeView({
             })}
           </div>
         ) : showSeriesOrPrograms ? (
-          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3.5 md:overflow-visible md:pb-0">
+          <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-2.5 md:overflow-visible md:pb-0">
             {latestSeries.slice(0, 6).map((ser, index) => (
               <div
                 key={ser.id}
@@ -579,7 +579,7 @@ export function MobileHomeView({
             ))}
           </div>
         ) : (
-          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-3.5 md:overflow-visible md:pb-0">
+          <div className="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-2.5 md:overflow-visible md:pb-0">
             {featuredLectures.map((lecture, index) => (
               <div
                 key={lecture.id}
