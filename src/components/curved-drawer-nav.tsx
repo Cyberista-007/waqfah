@@ -214,12 +214,13 @@ export function CurvedDrawerNav({
             isRtl ? "right-3 left-0 rounded-r-full" : "left-3 right-0 rounded-l-full",
             indicator.visible ? "opacity-100" : "opacity-0",
             hasMeasuredRef.current
-              ? "transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              ? "transition-[transform,height,opacity] duration-300"
               : "transition-opacity duration-150"
           )}
           style={{
             transform: `translate3d(0, ${indicator.top}px, 0)`,
             height: `${indicator.height}px`,
+            transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           {/* Top Outer Concave Curve */}

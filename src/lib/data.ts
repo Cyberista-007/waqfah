@@ -35,6 +35,12 @@ function serializeValue(val: unknown): any {
         if (typeof obj.seconds === 'number' && typeof obj.nanoseconds === 'number') {
             return new Date(obj.seconds * 1000).toISOString();
         }
+        if (typeof obj.path === 'string' && 'firestore' in obj) {
+            return obj.path;
+        }
+        if (typeof obj.latitude === 'number' && typeof obj.longitude === 'number') {
+            return { latitude: obj.latitude, longitude: obj.longitude };
+        }
         const out: Record<string, any> = {};
         for (const [k, v] of Object.entries(obj)) {
             out[k] = serializeValue(v);
@@ -42,6 +48,10 @@ function serializeValue(val: unknown): any {
         return out;
     }
     return val;
+}
+
+function toPlainDoc<T>(doc: { id: string; data: () => unknown }): T {
+    return serializeValue({ ...(doc.data() as Record<string, unknown>), id: doc.id }) as T;
 }
 
 function decodeRestValue(field: Record<string, any> | undefined): any {
@@ -367,7 +377,7 @@ export const getUpcomingLesson = cache(async (): Promise<ScheduleItem | null> =>
             return null;
         }
         const doc = snapshot.docs[0];
-        return { ...(doc.data() as ScheduleItem), id: doc.id };
+        return toPlainDoc<ScheduleItem>(doc);
     } catch (e) {
         console.error("Failed to fetch upcoming lesson:", e);
         return null;
@@ -387,7 +397,7 @@ export const getLatestQAPair = cache(async (): Promise<QAPair | null> => {
             return null;
         }
         const doc = snapshot.docs[0];
-        return { ...(doc.data() as QAPair), id: doc.id };
+        return toPlainDoc<QAPair>(doc);
     } catch (e) {
         console.error("Failed to fetch latest Q&A:", e);
         return null;
@@ -408,7 +418,7 @@ export const getPublicPlaylists = cache(async (): Promise<Playlist[]> => {
         if (snapshot.empty) {
             return [];
         }
-        return snapshot.docs.map(doc => ({ ...(doc.data() as Playlist), id: doc.id }));
+        return snapshot.docs.map(doc => toPlainDoc<Playlist>(doc));
     } catch (e) {
         console.error("Failed to fetch public playlists:", e);
         return [];
@@ -427,7 +437,7 @@ export const getLectureBySlug = cache(async (slug: string): Promise<Lecture | nu
 
         if (snapshot.empty) return null;
         const doc = snapshot.docs[0];
-        return { ...(doc.data() as Lecture), id: doc.id };
+        return toPlainDoc<Lecture>(doc);
     } catch (e) {
         console.error('getLectureBySlug failed:', e);
         return null;
@@ -446,7 +456,7 @@ export const getProgramBySlug = cache(async (slug: string): Promise<Program | nu
 
         if (snapshot.empty) return null;
         const doc = snapshot.docs[0];
-        return { ...(doc.data() as Program), id: doc.id };
+        return toPlainDoc<Program>(doc);
     } catch (e) {
         console.error('getProgramBySlug failed:', e);
         return null;
@@ -462,7 +472,7 @@ export const getSeriesByProgram = cache(async (programId: string): Promise<Serie
             .where('programId', '==', programId)
             .get();
 
-        return snapshot.docs.map(doc => ({ ...(doc.data() as Series), id: doc.id }));
+        return snapshot.docs.map(doc => toPlainDoc<Series>(doc));
     } catch (e) {
         console.error('getSeriesByProgram failed:', e);
         return [];
@@ -481,7 +491,7 @@ export const getSeriesBySlug = cache(async (slug: string): Promise<Series | null
 
         if (snapshot.empty) return null;
         const doc = snapshot.docs[0];
-        return { ...(doc.data() as Series), id: doc.id };
+        return toPlainDoc<Series>(doc);
     } catch (e) {
         console.error('getSeriesBySlug failed:', e);
         return null;
@@ -498,7 +508,7 @@ export const getLecturesBySeries = cache(async (seriesId: string): Promise<Lectu
             .orderBy('createdAt', 'asc')
             .get();
 
-        return snapshot.docs.map(doc => ({ ...(doc.data() as Lecture), id: doc.id }));
+        return snapshot.docs.map(doc => toPlainDoc<Lecture>(doc));
     } catch (e) {
         console.error('getLecturesBySeries failed:', e);
         return [];
@@ -512,7 +522,7 @@ export const getProgramById = cache(async (id: string): Promise<Program | null> 
     try {
         const docSnap = await firestore.collection('programs').doc(id).get();
         if (!docSnap.exists) return null;
-        return { ...(docSnap.data() as Program), id: docSnap.id };
+        return toPlainDoc<Program>(docSnap);
     } catch (e) {
         console.error('getProgramById failed:', e);
         return null;
@@ -530,7 +540,7 @@ export const getRelatedLectures = cache(async (seriesId: string, currentLectureI
             .get();
 
         return snapshot.docs
-            .map(doc => ({ ...(doc.data() as Lecture), id: doc.id }))
+            .map(doc => toPlainDoc<Lecture>(doc))
             .filter(l => l.id !== currentLectureId)
             .slice(0, 3);
     } catch (e) {
@@ -550,7 +560,7 @@ export const getLecturesByProgram = cache(async (programId: string, limitNum: nu
             .limit(limitNum)
             .get();
 
-        return snapshot.docs.map(doc => ({ ...(doc.data() as Lecture), id: doc.id }));
+        return snapshot.docs.map(doc => toPlainDoc<Lecture>(doc));
     } catch (e) {
         console.error('getLecturesByProgram failed:', e);
         return [];
