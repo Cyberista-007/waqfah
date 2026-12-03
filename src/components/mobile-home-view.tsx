@@ -102,23 +102,47 @@ function DraggableLogoRow({
     }
 
     let rafId = 0;
-    const speed = reverse ? -0.55 : 0.55;
+    let lastTime = performance.now();
+    let virtualPos = el.scrollLeft;
+    let isVisible = true;
+    const pixelsPerSecond = reverse ? -18 : 18;
 
-    const tick = () => {
-      if (!isHoveredRef.current && !isDraggingRef.current && el.scrollWidth > el.clientWidth) {
-        el.scrollLeft += speed;
-        const half = el.scrollWidth / 2;
-        if (!reverse && el.scrollLeft >= half) {
-          el.scrollLeft -= half;
-        } else if (reverse && el.scrollLeft <= 0) {
-          el.scrollLeft += half;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          lastTime = performance.now();
+          virtualPos = el.scrollLeft;
         }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (isVisible && !isHoveredRef.current && !isDraggingRef.current && el.scrollWidth > el.clientWidth) {
+        virtualPos += pixelsPerSecond * dt;
+        const half = el.scrollWidth / 2;
+        if (!reverse && virtualPos >= half) {
+          virtualPos -= half;
+        } else if (reverse && virtualPos <= 0) {
+          virtualPos += half;
+        }
+        el.scrollLeft = virtualPos;
+      } else {
+        virtualPos = el.scrollLeft;
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [reverse, items.length]);
 
   useEffect(() => {
