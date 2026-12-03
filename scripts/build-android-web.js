@@ -68,6 +68,19 @@ try {
     }
   }
 
+  const sitemapFile = path.join(root, 'src/app/sitemap.ts');
+  if (fs.existsSync(sitemapFile)) {
+    const sitemapContent = fs.readFileSync(sitemapFile, 'utf8');
+    if (sitemapContent.includes('export const revalidate')) {
+      savedContents.set(sitemapFile, sitemapContent);
+      fs.writeFileSync(
+        sitemapFile,
+        sitemapContent.replace(/export\s+const\s+revalidate\s*=\s*\d+;?/g, "export const dynamic = 'force-static';"),
+        'utf8'
+      );
+    }
+  }
+
   console.log('[Android Build] Building bundled static assets into ./out ...');
   execSync('node --max-old-space-size=4096 node_modules/next/dist/bin/next build --webpack', {
     stdio: 'inherit',
