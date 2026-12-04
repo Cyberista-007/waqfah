@@ -27,6 +27,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Html5Player } from '@/components/html5-player';
 import { useToast } from '@/hooks/use-toast';
+import { ProgramDataProvider } from './program-context';
 
 function ProgramHeader({
   program,
@@ -371,7 +372,13 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
 
   const programData = useMemo(() => {
     if (isLoading || !matchedProgram) {
-      return { program: null, contentCounts: { lectures: 0, shorts: 0, series: 0 }, featuredLecture: null };
+      return {
+        program: null,
+        sortedLectures: [] as Lecture[],
+        seriesList: [] as Series[],
+        contentCounts: { lectures: 0, shorts: 0, series: 0 },
+        featuredLecture: null,
+      };
     }
 
     const lecturesList = programLectures || [];
@@ -407,12 +414,14 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
 
     return {
       program: matchedProgram,
+      sortedLectures,
+      seriesList,
       contentCounts: { lectures: lectureCount, shorts: shortCount, series: seriesList.length },
       featuredLecture,
     };
   }, [isLoading, matchedProgram, programLectures, programSeries]);
 
-  const { program, contentCounts, featuredLecture } = programData;
+  const { program, sortedLectures, seriesList, contentCounts, featuredLecture } = programData;
 
   if (isLoading) {
     return <CinematicAppLoader />;
@@ -424,11 +433,20 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <ProgramHeader program={program} contentCounts={contentCounts} featuredLecture={featuredLecture} />
-      <main className="container mx-auto px-3 sm:px-6 py-6 md:py-8" dir="rtl">
-        {children}
-      </main>
-    </div>
+    <ProgramDataProvider
+      value={{
+        program,
+        lectures: sortedLectures,
+        series: seriesList,
+        contentCounts,
+      }}
+    >
+      <div className="min-h-screen bg-background">
+        <ProgramHeader program={program} contentCounts={contentCounts} featuredLecture={featuredLecture} />
+        <main className="container mx-auto px-3 sm:px-6 py-6 md:py-8" dir="rtl">
+          {children}
+        </main>
+      </div>
+    </ProgramDataProvider>
   );
 }

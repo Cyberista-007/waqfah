@@ -1,14 +1,11 @@
 'use client';
 
-import { useParams, notFound } from 'next/navigation';
-import type { Program, Series } from '@/lib/types';
-import { SeriesCard } from '@/components/series-card';
-import { useCollection } from '@/firebase';
 import { useMemo, useState } from 'react';
-import { Search, Loader2, ListVideo, Flame, Clock, History } from 'lucide-react';
+import { SeriesCard } from '@/components/series-card';
+import { Search, ListVideo, Flame, Clock, History } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { HomePageSkeleton } from '@/components/skeletons';
 import { cn } from '@/lib/utils';
+import { useProgramData } from '../program-context';
 
 type SortOption = 'newest' | 'popular' | 'oldest';
 
@@ -21,23 +18,19 @@ function getTimestampMs(ts: any): number {
   return isNaN(d.getTime()) ? 0 : d.getTime();
 }
 
-function ProgramSeriesContent({ program }: { program: Program }) {
+export default function ProgramSeriesPageClient() {
+  const { program, series: seriesList } = useProgramData();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
 
-  const { data: seriesList, isLoading } = useCollection<Series>('series', {
-    where: ['programId', '==', program.id],
-    limit: 200,
-    once: true,
-  });
-
   const filteredSeries = useMemo(() => {
-    if (!seriesList) return [];
-    const filtered = seriesList.filter(
-      (s) =>
-        s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.description?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filtered = searchTerm.trim()
+      ? seriesList.filter(
+          (s) =>
+            s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            s.description?.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      : seriesList;
 
     return [...filtered].sort((a, b) => {
       if (sortBy === 'popular') {
@@ -48,15 +41,6 @@ function ProgramSeriesContent({ program }: { program: Program }) {
       return sortBy === 'oldest' ? dateA - dateB : dateB - dateA;
     });
   }, [seriesList, searchTerm, sortBy]);
-
-  if (isLoading) {
-    return (
-      <div className="bento-card flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 className="w-9 h-9 text-primary animate-spin" />
-        <p className="text-sm font-bold text-muted-foreground">جاري تحميل السلاسل...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-6" dir="rtl">
@@ -135,26 +119,4 @@ function ProgramSeriesContent({ program }: { program: Program }) {
       )}
     </div>
   );
-}
-
-export default function ProgramSeriesPageClient() {
-  const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
-
-  const { data: programs, isLoading: programsLoading } = useCollection<Program>('programs', {
-    where: ['slug', '==', slug],
-    limit: 1,
-    once: true,
-  });
-
-  const program = programs?.[0] || null;
-
-  if (programsLoading) return <HomePageSkeleton />;
-  if (!program) {
-    notFound();
-    return null;
-  }
-
-  return <ProgramSeriesContent program={program} />;
 }

@@ -1,14 +1,12 @@
 'use client';
 
-import { useParams, notFound } from 'next/navigation';
-import type { Program, Lecture } from '@/lib/types';
+import { useMemo, useState, useEffect } from 'react';
 import { LectureCard } from '@/components/lecture-card';
-import { useCollection } from '@/firebase';
-import { useMemo, useState } from 'react';
-import { Search, Loader2, Clapperboard, Flame, Clock, History } from 'lucide-react';
+import { Search, Clapperboard, Flame, Clock, History } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { HomePageSkeleton } from '@/components/skeletons';
+import { Button } from '@/components/ui/button';
 import { cn, isShortLecture } from '@/lib/utils';
+import { useProgramData } from '../program-context';
 
 type SortOption = 'newest' | 'popular' | 'oldest';
 
@@ -21,24 +19,25 @@ function getTimestampMs(ts: any): number {
   return isNaN(d.getTime()) ? 0 : d.getTime();
 }
 
-function ProgramLecturesContent({ program }: { program: Program }) {
+export default function ProgramLecturesPageClient() {
+  const { program, lectures } = useProgramData();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [displayLimit, setDisplayLimit] = useState(24);
 
-  const { data: lectures, isLoading } = useCollection<Lecture>('lectures', {
-    where: ['programId', '==', program.id],
-    limit: 2000,
-    once: true,
-  });
+  useEffect(() => {
+    setDisplayLimit(24);
+  }, [searchTerm, sortBy]);
 
   const filteredLectures = useMemo(() => {
-    if (!lectures) return [];
     const regular = lectures.filter((l) => !isShortLecture(l));
-    const filtered = regular.filter(
-      (l) =>
-        l.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        l.description?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filtered = searchTerm.trim()
+      ? regular.filter(
+          (l) =>
+            l.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            l.description?.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      : regular;
 
     return [...filtered].sort((a, b) => {
       if (sortBy === 'popular') {
@@ -52,14 +51,10 @@ function ProgramLecturesContent({ program }: { program: Program }) {
     });
   }, [lectures, searchTerm, sortBy]);
 
-  if (isLoading) {
-    return (
-      <div className="bento-card flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 className="w-9 h-9 text-primary animate-spin" />
-        <p className="text-sm font-bold text-muted-foreground">جاري تحميل المحاضرات...</p>
-      </div>
-    );
-  }
+  const visibleLectures = useMemo(
+    () => filteredLectures.slice(0, displayLimit),
+    [filteredLectures, displayLimit]
+  );
 
   return (
     <div className="space-y-6" dir="rtl">
@@ -122,10 +117,23 @@ function ProgramLecturesContent({ program }: { program: Program }) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-        {filteredLectures.map((lecture, index) => (
+        {visibleLectures.map((lecture, index) => (
           <LectureCard key={lecture.id} lecture={lecture} index={index} />
         ))}
       </div>
+
+      {visibleLectures.length < filteredLectures.length && (
+        <div className="flex justify-center pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setDisplayLimit((prev) => prev + 24)}
+            className="rounded-full px-8 h-11 font-bold"
+          >
+            عرض المزيد ({filteredLectures.length - visibleLectures.length} متبقية)
+          </Button>
+        </div>
+      )}
 
       {filteredLectures.length === 0 && (
         <div className="bento-card text-center py-20 px-6">
@@ -138,26 +146,4 @@ function ProgramLecturesContent({ program }: { program: Program }) {
       )}
     </div>
   );
-}
-
-export default function ProgramLecturesPageClient() {
-  const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
-
-  const { data: programs, isLoading: programsLoading } = useCollection<Program>('programs', {
-    where: ['slug', '==', slug],
-    limit: 1,
-    once: true,
-  });
-
-  const program = programs?.[0] || null;
-
-  if (programsLoading) return <HomePageSkeleton />;
-  if (!program) {
-    notFound();
-    return null;
-  }
-
-  return <ProgramLecturesContent program={program} />;
 }

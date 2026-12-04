@@ -1,14 +1,12 @@
 'use client';
 
-import { useParams, notFound } from 'next/navigation';
-import type { Program, Lecture } from '@/lib/types';
+import { useMemo, useState, useEffect } from 'react';
 import { ShortCard } from '@/components/ShortCard';
-import { useCollection } from '@/firebase';
-import { useMemo, useState } from 'react';
-import { Search, Loader2, Video, Flame, Clock, History } from 'lucide-react';
+import { Search, Video, Flame, Clock, History } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { HomePageSkeleton } from '@/components/skeletons';
+import { Button } from '@/components/ui/button';
 import { cn, isShortLecture } from '@/lib/utils';
+import { useProgramData } from '../program-context';
 
 type SortOption = 'newest' | 'popular' | 'oldest';
 
@@ -21,24 +19,25 @@ function getTimestampMs(ts: any): number {
   return isNaN(d.getTime()) ? 0 : d.getTime();
 }
 
-function ProgramShortsContent({ program }: { program: Program }) {
+export default function ProgramShortsPageClient() {
+  const { program, lectures } = useProgramData();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [displayLimit, setDisplayLimit] = useState(30);
 
-  const { data: lectures, isLoading } = useCollection<Lecture>('lectures', {
-    where: ['programId', '==', program.id],
-    limit: 2000,
-    once: true,
-  });
+  useEffect(() => {
+    setDisplayLimit(30);
+  }, [searchTerm, sortBy]);
 
   const filteredShorts = useMemo(() => {
-    if (!lectures) return [];
     const shortsOnly = lectures.filter((l) => isShortLecture(l));
-    const filtered = shortsOnly.filter(
-      (l) =>
-        l.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        l.description?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filtered = searchTerm.trim()
+      ? shortsOnly.filter(
+          (l) =>
+            l.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            l.description?.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      : shortsOnly;
 
     return [...filtered].sort((a, b) => {
       if (sortBy === 'popular') {
@@ -52,14 +51,10 @@ function ProgramShortsContent({ program }: { program: Program }) {
     });
   }, [lectures, searchTerm, sortBy]);
 
-  if (isLoading) {
-    return (
-      <div className="bento-card flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 className="w-9 h-9 text-primary animate-spin" />
-        <p className="text-sm font-bold text-muted-foreground">جاري تحميل المقاطع...</p>
-      </div>
-    );
-  }
+  const visibleShorts = useMemo(
+    () => filteredShorts.slice(0, displayLimit),
+    [filteredShorts, displayLimit]
+  );
 
   return (
     <div className="space-y-6" dir="rtl">
@@ -122,10 +117,23 @@ function ProgramShortsContent({ program }: { program: Program }) {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-        {filteredShorts.map((short) => (
+        {visibleShorts.map((short) => (
           <ShortCard key={short.id} lecture={short} />
         ))}
       </div>
+
+      {visibleShorts.length < filteredShorts.length && (
+        <div className="flex justify-center pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setDisplayLimit((prev) => prev + 30)}
+            className="rounded-full px-8 h-11 font-bold"
+          >
+            عرض المزيد ({filteredShorts.length - visibleShorts.length} متبقية)
+          </Button>
+        </div>
+      )}
 
       {filteredShorts.length === 0 && (
         <div className="bento-card text-center py-20 px-6">
@@ -138,26 +146,4 @@ function ProgramShortsContent({ program }: { program: Program }) {
       )}
     </div>
   );
-}
-
-export default function ProgramShortsPageClient() {
-  const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
-
-  const { data: programs, isLoading: programsLoading } = useCollection<Program>('programs', {
-    where: ['slug', '==', slug],
-    limit: 1,
-    once: true,
-  });
-
-  const program = programs?.[0] || null;
-
-  if (programsLoading) return <HomePageSkeleton />;
-  if (!program) {
-    notFound();
-    return null;
-  }
-
-  return <ProgramShortsContent program={program} />;
 }

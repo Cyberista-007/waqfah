@@ -1,51 +1,16 @@
 'use client';
 
-import { useParams, notFound } from 'next/navigation';
-import type { Program, Lecture, Series } from '@/lib/types';
-import { useCollection } from '@/firebase';
 import { ProgramClientPage } from '@/components/program-client-page';
-import { CinematicAppLoader } from '@/components/skeletons';
+import { useProgramData } from './program-context';
 
 export default function ProgramPageClient() {
-  const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
-
-  const { data: programs, isLoading: programsLoading } = useCollection<Program>('programs', { 
-    where: ['slug', '==', slug], 
-    limit: 1 
-  });
-  
-  const program = programs?.[0];
-
-  const { data: programLectures, isLoading: lecturesLoading } = useCollection<Lecture>('lectures', { 
-    where: ['programId', '==', program?.id || 'none'], 
-    limit: 2000,
-    once: true,
-  });
-  
-  const { data: programSeries, isLoading: seriesLoading } = useCollection<Series>('series', { 
-    where: ['programId', '==', program?.id || 'none'], 
-    limit: 200,
-    once: true,
-  });
-
-  const isLoading = programsLoading || (!!program && (lecturesLoading || seriesLoading));
-
-  if (isLoading) {
-    return <CinematicAppLoader />;
-  }
-
-  if (!program) {
-    notFound();
-    return null;
-  }
+  const { program, lectures, series } = useProgramData();
 
   return (
-    <ProgramClientPage 
-      program={program} 
-      lectures={programLectures || []} 
-      series={programSeries || []} 
+    <ProgramClientPage
+      program={program}
+      lectures={lectures}
+      series={series}
     />
   );
 }

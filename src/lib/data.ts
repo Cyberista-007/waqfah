@@ -261,6 +261,7 @@ const LECTURE_SUMMARY_FIELDS = [
     'seriesSlug',
     'seriesTitle',
     'duration',
+    'isShort',
     'audioSrc',
     'imageId',
     'youtubeUrl',
