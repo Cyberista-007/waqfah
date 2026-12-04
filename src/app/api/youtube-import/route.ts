@@ -24,6 +24,53 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
+/**
+ * Checks whether a <= 3 min YouTube video is an actual vertical Short (200)
+ * rather than a regular horizontal video (303 redirect to /watch).
+ */
+async function checkIsYouTubeShort(videoId: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://www.youtube.com/shorts/${videoId}`, {
+      method: 'HEAD',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(2500),
+    });
+    if (res.status === 200) return true;
+    if (res.status >= 300 && res.status < 400) return false;
+  } catch {
+    // Fallback if HEAD fails or times out
+  }
+  return true;
+}
+
+async function splitVideosAndShorts(candidates: any[]): Promise<{ videos: any[]; shorts: any[] }> {
+  const shortCandidates = candidates.filter((c) => c.durationInSeconds > 0 && c.durationInSeconds <= 180);
+  const shortFlags = new Map<string, boolean>();
+
+  for (let i = 0; i < shortCandidates.length; i += 15) {
+    const batch = shortCandidates.slice(i, i + 15);
+    const results = await Promise.all(
+      batch.map(async (c) => [c.videoId, await checkIsYouTubeShort(c.videoId)] as const)
+    );
+    results.forEach(([id, flag]) => shortFlags.set(id, flag));
+  }
+
+  const videos: any[] = [];
+  const shorts: any[] = [];
+
+  for (const item of candidates) {
+    const isShort = shortFlags.get(item.videoId) ?? false;
+    const enriched = { ...item, isShort };
+    if (isShort) {
+      shorts.push(enriched);
+    } else {
+      videos.push(enriched);
+    }
+  }
+
+  return { videos, shorts };
+}
+
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, {
     status: 204,
@@ -290,15 +337,14 @@ export async function POST(req: NextRequest) {
             }
 
             const seenResultIds = new Set<string>();
-            const plVideos: any[] = [];
-            const plShorts: any[] = [];
+            const candidates: any[] = [];
             allDetails.forEach((item) => {
                 if (!item.id || seenResultIds.has(item.id)) return;
                 const title = item.snippet?.title || 'بدون عنوان';
                 if (title === 'Private video' || title === 'Deleted video') return;
                 seenResultIds.add(item.id);
                 const durationInSeconds = item.contentDetails?.duration ? parseISO8601Duration(item.contentDetails.duration) : 0;
-                const videoData = {
+                candidates.push({
                     videoId: item.id,
                     title,
                     description: item.snippet?.description || '',
@@ -307,13 +353,10 @@ export async function POST(req: NextRequest) {
                     publishedAt: item.snippet?.publishedAt,
                     channelId: item.snippet?.channelId,
                     channelTitle: item.snippet?.channelTitle,
-                };
-                if (durationInSeconds > 0 && durationInSeconds <= 180) {
-                    plShorts.push(videoData);
-                } else {
-                    plVideos.push(videoData);
-                }
+                });
             });
+
+            const { videos: plVideos, shorts: plShorts } = await splitVideosAndShorts(candidates);
 
             return NextResponse.json({ videos: plVideos, shorts: plShorts, playlists: [], channelInfo: null }, { headers: corsHeaders });
         }
@@ -428,15 +471,14 @@ export async function POST(req: NextRequest) {
         }
         
         const seenVideoIds = new Set<string>();
-        const videos: any[] = [];
-        const shorts: any[] = [];
+        const candidates: any[] = [];
         allVideosDetails.forEach(item => {
             if (!item.id || seenVideoIds.has(item.id)) return;
             const title = item.snippet?.title || 'بدون عنوان';
             if (title === 'Private video' || title === 'Deleted video') return;
             seenVideoIds.add(item.id);
             const durationInSeconds = item.contentDetails?.duration ? parseISO8601Duration(item.contentDetails.duration) : 0;
-            const videoData = { 
+            candidates.push({ 
                 videoId: item.id, 
                 title, 
                 description: item.snippet?.description || '', 
@@ -445,13 +487,10 @@ export async function POST(req: NextRequest) {
                 publishedAt: item.snippet?.publishedAt,
                 channelId: item.snippet?.channelId,
                 channelTitle: item.snippet?.channelTitle
-            };
-            if (durationInSeconds > 0 && durationInSeconds <= 180) {
-                shorts.push(videoData);
-            } else {
-                videos.push(videoData);
-            }
+            });
         });
+
+        const { videos, shorts } = await splitVideosAndShorts(candidates);
 
         // 7. Return everything
         return NextResponse.json({ videos, shorts, playlists: formattedPlaylists, channelInfo }, { headers: corsHeaders });

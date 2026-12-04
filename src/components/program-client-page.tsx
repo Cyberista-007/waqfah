@@ -23,7 +23,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { cn, getVideoIdFromUrl } from '@/lib/utils';
+import { cn, getVideoIdFromUrl, isShortLecture } from '@/lib/utils';
 import { Html5Player } from '@/components/html5-player';
 import { useCollection, useUser } from '@/firebase';
 
@@ -98,7 +98,7 @@ export function ProgramClientPage({
     const shortsArr: Lecture[] = [];
     const regularArr: Lecture[] = [];
     lectures.forEach((l) => {
-      if (l.duration <= 180) shortsArr.push(l);
+      if (isShortLecture(l)) shortsArr.push(l);
       else regularArr.push(l);
     });
     return { shorts: shortsArr, regularLectures: regularArr };

@@ -117,3 +117,8 @@ export function getVideoIdFromUrl(url: string | undefined): string | null {
     }
     return null;
 }
+
+export function isShortLecture(lecture: { isShort?: boolean; duration?: number }): boolean {
+    if (typeof lecture.isShort === 'boolean') return lecture.isShort;
+    return (lecture.duration || 0) > 0 && (lecture.duration || 0) <= 180;
+}

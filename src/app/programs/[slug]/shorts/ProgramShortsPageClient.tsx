@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { Search, Loader2, Video, Flame, Clock, History } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { HomePageSkeleton } from '@/components/skeletons';
-import { cn } from '@/lib/utils';
+import { cn, isShortLecture } from '@/lib/utils';
 
 type SortOption = 'newest' | 'popular' | 'oldest';
 
@@ -33,7 +33,7 @@ function ProgramShortsContent({ program }: { program: Program }) {
 
   const filteredShorts = useMemo(() => {
     if (!lectures) return [];
-    const shortsOnly = lectures.filter((l) => (l.duration || 0) <= 180);
+    const shortsOnly = lectures.filter((l) => isShortLecture(l));
     const filtered = shortsOnly.filter(
       (l) =>
         l.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

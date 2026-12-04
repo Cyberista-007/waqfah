@@ -5,7 +5,7 @@ import type { Program, Lecture, Series } from '@/lib/types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { getPlaceholderImage } from '@/lib/images';
-import { getInitials, getVideoIdFromUrl, cn } from '@/lib/utils';
+import { getInitials, getVideoIdFromUrl, isShortLecture, cn } from '@/lib/utils';
 import {
   Users,
   Video,
@@ -395,7 +395,7 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
     );
 
     sortedLectures.forEach((l) => {
-      if ((l.duration || 0) <= 180) {
+      if (isShortLecture(l)) {
         shortCount++;
       } else {
         lectureCount++;

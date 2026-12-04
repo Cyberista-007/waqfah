@@ -23,6 +23,7 @@ interface FetchedVideo {
     title: string;
     description: string;
     durationInSeconds: number;
+    isShort?: boolean;
     publishedAt: string;
     viewCount?: number;
 }
@@ -357,6 +358,7 @@ function ImportPageComponent() {
                                 audioSrc: `https://www.youtube.com/watch?v=${video.videoId}`,
                                 youtubeUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
                                 duration: video.durationInSeconds || 0,
+                        isShort: Boolean(video.isShort),
                                 imageId: `lecture-thumbnail-${Math.floor(Math.random() * 4) + 1}`,
                                 rating: 0,
                                 ratingCount: 0,
@@ -443,6 +445,7 @@ function ImportPageComponent() {
                         audioSrc: `https://www.youtube.com/watch?v=${video.videoId}`,
                         youtubeUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
                         duration: video.durationInSeconds || 0,
+                        isShort: Boolean(video.isShort),
                         imageId: `lecture-thumbnail-${Math.floor(Math.random() * 4) + 1}`,
                         rating: 0,
                         ratingCount: 0,

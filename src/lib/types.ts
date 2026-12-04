@@ -156,6 +156,7 @@ export type Lecture = Serializable<{
   seriesSlug?: string;
   seriesTitle?: string; 
   duration: number; // in seconds
+  isShort?: boolean;
   audioSrc: string;
   imageId: string;
   youtubeUrl?: string;
