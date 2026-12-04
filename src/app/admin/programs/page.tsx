@@ -22,8 +22,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { Program, Series } from "@/lib/types";
 import { useCollection, useFirestore } from "@/firebase";
-import { doc, runTransaction, collection, query, where, getDocs, increment, writeBatch, setDoc, Timestamp } from "firebase/firestore";
-import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw } from "lucide-react";
+import { doc, collection, query, where, getDocs, increment, writeBatch, setDoc, Timestamp, type DocumentReference } from "firebase/firestore";
+import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw, Sparkles } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/admin/delete-dialog";
 import { ProgramForm } from "@/app/admin/program-form";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -52,6 +52,13 @@ function AdminProgramsContent() {
     const [programToEdit, setProgramToEdit] = useState<Program | null>(null);
     const [isFormOpen, setIsFormOpen] = useState(!!youtubeUrl);
     const [isSyncingAll, setIsSyncingAll] = useState(false);
+    const [isScanningOrphans, setIsScanningOrphans] = useState(false);
+    const [isDeletingOrphans, setIsDeletingOrphans] = useState(false);
+    const [orphanPreview, setOrphanPreview] = useState<{
+      lectureRefs: DocumentReference[];
+      seriesRefs: DocumentReference[];
+      summary: string;
+    } | null>(null);
     const [syncProgress, setSyncProgress] = useState<{
       current: number;
       total: number;
@@ -241,6 +248,121 @@ function AdminProgramsContent() {
             setProgramToDelete(null);
         }
     };
+
+    const handleScanOrphans = async () => {
+        if (!firestore) return;
+        setIsScanningOrphans(true);
+        try {
+            const [programsSnap, seriesSnap, lecturesSnap] = await Promise.all([
+                getDocs(collection(firestore, 'programs')),
+                getDocs(collection(firestore, 'series')),
+                getDocs(collection(firestore, 'lectures')),
+            ]);
+
+            const validProgramIds = new Set(programsSnap.docs.map((d) => d.id));
+            if (validProgramIds.size === 0) {
+                toast({
+                    variant: "destructive",
+                    title: "تعذر الفحص بأمان",
+                    description: "لم يتم العثور على برامج حالية — تم إيقاف الفحص لحماية البيانات.",
+                });
+                return;
+            }
+
+            const orphanSeriesRefs: DocumentReference[] = [];
+            const orphanSeriesIds = new Set<string>();
+            const channelCounts = new Map<string, number>();
+
+            seriesSnap.forEach((d) => {
+                const s = d.data();
+                if (s.programId && !validProgramIds.has(s.programId)) {
+                    orphanSeriesRefs.push(d.ref);
+                    orphanSeriesIds.add(d.id);
+                    const label = s.programName || s.programId;
+                    channelCounts.set(label, (channelCounts.get(label) || 0) + 1);
+                }
+            });
+
+            const orphanLectureRefs: DocumentReference[] = [];
+            lecturesSnap.forEach((d) => {
+                const l = d.data();
+                const hasMissingProgram = Boolean(l.programId) && !validProgramIds.has(l.programId);
+                const hasOrphanSeries = Boolean(l.seriesId) && orphanSeriesIds.has(l.seriesId);
+                if (hasMissingProgram || hasOrphanSeries) {
+                    orphanLectureRefs.push(d.ref);
+                    const label = l.programName || l.programId || 'قناة محذوفة';
+                    channelCounts.set(label, (channelCounts.get(label) || 0) + 1);
+                }
+            });
+
+            if (orphanLectureRefs.length === 0 && orphanSeriesRefs.length === 0) {
+                toast({
+                    title: "قاعدة البيانات نظيفة تماماً",
+                    description: "لا توجد أي محاضرات أو سلاسل يتيمة تابعة لقنوات محذوفة.",
+                });
+                return;
+            }
+
+            const channelsSummary = Array.from(channelCounts.entries())
+                .slice(0, 5)
+                .map(([name, count]) => `${name} (${count})`)
+                .join('، ');
+
+            setOrphanPreview({
+                lectureRefs: orphanLectureRefs,
+                seriesRefs: orphanSeriesRefs,
+                summary: `تم العثور على ${orphanLectureRefs.length} محاضرة و${orphanSeriesRefs.length} سلسلة لقنوات محذوفة: ${channelsSummary}. هل أنت متأكد من حذفها نهائياً؟`,
+            });
+        } catch (err) {
+            console.error("Orphan scan failed:", err);
+            toast({
+                variant: "destructive",
+                title: "فشل فحص البقايا",
+                description: "حدث خطأ أثناء قراءة البيانات من Firestore.",
+            });
+        } finally {
+            setIsScanningOrphans(false);
+        }
+    };
+
+    const handleConfirmDeleteOrphans = async () => {
+        if (!firestore || !orphanPreview) return;
+        setIsDeletingOrphans(true);
+        try {
+            const allRefs = [...orphanPreview.lectureRefs, ...orphanPreview.seriesRefs];
+            for (let i = 0; i < allRefs.length; i += 400) {
+                const batch = writeBatch(firestore);
+                allRefs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+                await batch.commit();
+            }
+
+            const statsUpdate: Record<string, any> = {};
+            if (orphanPreview.lectureRefs.length > 0) {
+                statsUpdate.lectures = increment(-orphanPreview.lectureRefs.length);
+            }
+            if (orphanPreview.seriesRefs.length > 0) {
+                statsUpdate.series = increment(-orphanPreview.seriesRefs.length);
+            }
+            if (Object.keys(statsUpdate).length > 0) {
+                await setDoc(doc(firestore, 'stats', 'global'), statsUpdate, { merge: true });
+            }
+
+            toast({
+                title: "تم التنظيف بنجاح",
+                description: `تم حذف ${orphanPreview.lectureRefs.length} محاضرة و${orphanPreview.seriesRefs.length} سلسلة يتيمة.`,
+            });
+            setOrphanPreview(null);
+        } catch (err) {
+            console.error("Orphan delete failed:", err);
+            toast({
+                variant: "destructive",
+                title: "فشل الحذف",
+                description: "حدث خطأ أثناء حذف البقايا.",
+            });
+        } finally {
+            setIsDeletingOrphans(false);
+        }
+    };
     
     const handleNew = () => {
       setProgramToEdit(null);
@@ -300,6 +422,19 @@ function AdminProgramsContent() {
                   استيراد جميع القنوات
                 </Button>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleScanOrphans}
+                disabled={isLoading || isSyncingAll || isScanningOrphans || isDeletingOrphans}
+              >
+                {isScanningOrphans ? (
+                  <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="ml-2 h-4 w-4 text-amber-500" />
+                )}
+                تنظيف البقايا اليتيمة
+              </Button>
               <Button onClick={handleNew} disabled={isLoading || isSyncingAll}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 إضافة برنامج جديد
@@ -369,6 +504,14 @@ function AdminProgramsContent() {
           onConfirm={handleDelete}
           title="حذف البرنامج"
           description={`هل أنت متأكد من رغبتك في حذف البرنامج "${programToDelete?.name}"؟ سيتم حذف جميع المحاضرات والسلاسل المرتبطة به بشكل دائم.`}
+        />
+
+        <DeleteConfirmationDialog
+          isOpen={!!orphanPreview}
+          onClose={() => !isDeletingOrphans && setOrphanPreview(null)}
+          onConfirm={handleConfirmDeleteOrphans}
+          title="تنظيف الفيديوهات بلا قناة"
+          description={orphanPreview?.summary || ''}
         />
       </>
     );
