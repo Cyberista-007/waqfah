@@ -17,10 +17,13 @@ export function RecommendedLectures() {
   const listenHistoryPath = user ? `users/${user.uid}/listenHistory` : null;
   const { data: listenHistory, isLoading: historyLoading } = useCollection<ListenHistoryItem>(
       listenHistoryPath, 
-      { orderBy: ['lastListened', 'desc'], limit: 10 }
+      { orderBy: ['lastListened', 'desc'], limit: 10, once: true }
   );
   
-  const { data: allLectures, isLoading: lecturesLoading } = useCollection<Lecture>('lectures');
+  const { data: allLectures, isLoading: lecturesLoading } = useCollection<Lecture>(
+    user ? 'lectures' : null,
+    { orderBy: ['createdAt', 'desc'], limit: 48, once: true }
+  );
 
 
   useEffect(() => {
@@ -123,9 +126,9 @@ export function RecommendedLectures() {
   }
 
   return (
-    <section>
+    <section className="py-7 px-4 sm:px-7 bento-card rounded-[26px]">
         <h2 className="text-3xl font-bold mb-6 font-headline flex items-center gap-2"><BrainCircuit /> نرشح لك</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {recommendations.map((lecture, index) => (
                 <LectureCard key={lecture.id} lecture={lecture} index={index} />
             ))}

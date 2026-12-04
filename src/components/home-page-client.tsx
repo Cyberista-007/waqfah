@@ -1066,13 +1066,15 @@ export function HomePageClient({
       <div className="container mx-auto px-4 space-y-12">
         {belowFoldReady && (
           <>
-            <div className="py-7 px-4 sm:px-7 bento-card rounded-[26px] space-y-10">
-              <Suspense>
-                <RecommendedLectures />
-              </Suspense>
-              <div className="border-t border-border/60" />
-              <ShortsCarousel shorts={shorts} />
-            </div>
+            <Suspense>
+              <RecommendedLectures />
+            </Suspense>
+
+            {shorts.length > 0 && (
+              <div className="py-7 px-4 sm:px-7 bento-card rounded-[26px]">
+                <ShortsCarousel shorts={shorts} />
+              </div>
+            )}
 
             {featuredStrips.length > 0 && (
               <div className="space-y-5">
