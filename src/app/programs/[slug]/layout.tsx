@@ -360,11 +360,11 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
 
   const { data: programLectures, isLoading: lecturesLoading } = useCollection<Lecture>(
     matchedProgram ? 'lectures' : null,
-    matchedProgram ? { where: ['programId', '==', matchedProgram.id], limit: 200, once: true } : undefined
+    matchedProgram ? { where: ['programId', '==', matchedProgram.id], limit: 2000, once: true } : undefined
   );
   const { data: programSeries, isLoading: seriesLoading } = useCollection<Series>(
     matchedProgram ? 'series' : null,
-    matchedProgram ? { where: ['programId', '==', matchedProgram.id], limit: 50, once: true } : undefined
+    matchedProgram ? { where: ['programId', '==', matchedProgram.id], limit: 200, once: true } : undefined
   );
 
   const isLoading = programsLoading || (!!matchedProgram && (lecturesLoading || seriesLoading));
@@ -395,7 +395,7 @@ export default function ProgramLayout({ children }: { children: React.ReactNode 
     );
 
     sortedLectures.forEach((l) => {
-      if (l.duration <= 180) {
+      if ((l.duration || 0) <= 180) {
         shortCount++;
       } else {
         lectureCount++;

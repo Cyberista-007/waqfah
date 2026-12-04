@@ -20,12 +20,14 @@ export default function ProgramPageClient() {
 
   const { data: programLectures, isLoading: lecturesLoading } = useCollection<Lecture>('lectures', { 
     where: ['programId', '==', program?.id || 'none'], 
-    limit: 100 
+    limit: 2000,
+    once: true,
   });
   
   const { data: programSeries, isLoading: seriesLoading } = useCollection<Series>('series', { 
     where: ['programId', '==', program?.id || 'none'], 
-    limit: 50 
+    limit: 200,
+    once: true,
   });
 
   const isLoading = programsLoading || (!!program && (lecturesLoading || seriesLoading));
