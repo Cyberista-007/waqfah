@@ -23,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Program, Series } from "@/lib/types";
 import { useCollection, useFirestore } from "@/firebase";
 import { doc, collection, query, where, getDocs, increment, writeBatch, setDoc, Timestamp, type DocumentReference } from "firebase/firestore";
-import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw, Sparkles } from "lucide-react";
+import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw, Sparkles, Database } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/admin/delete-dialog";
 import { ProgramForm } from "@/app/admin/program-form";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -52,6 +52,7 @@ function AdminProgramsContent() {
     const [programToEdit, setProgramToEdit] = useState<Program | null>(null);
     const [isFormOpen, setIsFormOpen] = useState(!!youtubeUrl);
     const [isSyncingAll, setIsSyncingAll] = useState(false);
+    const [isRefreshingAll, setIsRefreshingAll] = useState(false);
     const [isScanningOrphans, setIsScanningOrphans] = useState(false);
     const [isDeletingOrphans, setIsDeletingOrphans] = useState(false);
     const [orphanPreview, setOrphanPreview] = useState<{
@@ -60,10 +61,11 @@ function AdminProgramsContent() {
       summary: string;
     } | null>(null);
     const [syncProgress, setSyncProgress] = useState<{
+      mode: 'import' | 'refresh';
       current: number;
       total: number;
       programName: string;
-      imported: number;
+      count: number;
     } | null>(null);
     const cancelSyncRef = useRef(false);
     
@@ -91,10 +93,11 @@ function AdminProgramsContent() {
         const prog = targets[i];
         const targetUrl = prog.youtubeUrl || `https://www.youtube.com/channel/${prog.channelId}`;
         setSyncProgress({
+          mode: 'import',
           current: i + 1,
           total: targets.length,
           programName: prog.name,
-          imported: totalImported,
+          count: totalImported,
         });
 
         try {
@@ -182,6 +185,173 @@ function AdminProgramsContent() {
       toast({
         title: cancelSyncRef.current ? "تم إيقاف الاستيراد" : "اكتمل استيراد جميع القنوات",
         description: `تم استيراد ${totalImported} مقطع جديد${failedCount > 0 ? ` (تعذر فحص ${failedCount} قناة)` : ''}.`,
+      });
+    };
+
+    const handleRefreshAllChannels = async () => {
+      if (!firestore) return;
+      const targets = (allPrograms || []).filter((p) => Boolean(p.youtubeUrl || p.channelId));
+      if (targets.length === 0) {
+        toast({
+          variant: "destructive",
+          title: "لا توجد قنوات مرتبطة",
+          description: "أضف رابط يوتيوب للبرامج أولاً ليتم تحديث بياناتها.",
+        });
+        return;
+      }
+
+      cancelSyncRef.current = false;
+      setIsRefreshingAll(true);
+      let updatedProgramsCount = 0;
+      let updatedLecturesCount = 0;
+      let failedCount = 0;
+
+      for (let i = 0; i < targets.length; i++) {
+        if (cancelSyncRef.current) break;
+        const prog = targets[i];
+        const targetUrl = prog.youtubeUrl || `https://www.youtube.com/channel/${prog.channelId}`;
+        setSyncProgress({
+          mode: 'refresh',
+          current: i + 1,
+          total: targets.length,
+          programName: prog.name,
+          count: updatedLecturesCount,
+        });
+
+        try {
+          const res = await fetch('/api/youtube-import', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: targetUrl, fetchChannelInfo: true }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            failedCount++;
+            continue;
+          }
+
+          // 1. Update program metadata safely (never overwrite custom Arabic name/bio)
+          const progPatch: Record<string, any> = {};
+          const ch = data.channelInfo;
+          if (ch?.imageUrl && ch.imageUrl !== prog.imageUrl) {
+            progPatch.imageUrl = ch.imageUrl;
+          }
+          if (ch?.id && !prog.channelId) {
+            progPatch.channelId = ch.id;
+          }
+          if (ch?.description && !prog.bio?.trim()) {
+            progPatch.bio = ch.description;
+          }
+          if (Object.keys(progPatch).length > 0) {
+            const batch = writeBatch(firestore);
+            batch.update(doc(firestore, 'programs', prog.id), progPatch);
+            await batch.commit();
+            updatedProgramsCount++;
+          }
+
+          // 2. Refresh existing lectures for this program (isShort, youtubeViewCount, duration)
+          const ytMap = new Map<string, any>();
+          for (const item of [...(data.videos || []), ...(data.shorts || [])]) {
+            if (item?.videoId && !ytMap.has(item.videoId)) {
+              ytMap.set(item.videoId, item);
+            }
+          }
+
+          if (ytMap.size > 0) {
+            const existingSnap = await getDocs(
+              query(collection(firestore, 'lectures'), where('programId', '==', prog.id))
+            );
+            const pendingUpdates: Array<{ ref: DocumentReference; patch: Record<string, any> }> = [];
+
+            existingSnap.forEach((d) => {
+              const l = d.data();
+              const vid = getVideoIdFromUrl(l.youtubeUrl || l.audioSrc || '');
+              const yt = vid ? ytMap.get(vid) : null;
+              if (!yt) return;
+
+              const patch: Record<string, any> = {};
+              if (typeof yt.isShort === 'boolean' && l.isShort !== yt.isShort) {
+                patch.isShort = yt.isShort;
+              }
+              if (typeof yt.viewCount === 'number' && yt.viewCount > 0 && l.youtubeViewCount !== yt.viewCount) {
+                patch.youtubeViewCount = yt.viewCount;
+              }
+              if ((!l.duration || l.duration === 0) && yt.durationInSeconds > 0) {
+                patch.duration = yt.durationInSeconds;
+              }
+
+              if (Object.keys(patch).length > 0) {
+                pendingUpdates.push({ ref: d.ref, patch });
+              }
+            });
+
+            for (let c = 0; c < pendingUpdates.length; c += 400) {
+              const batch = writeBatch(firestore);
+              pendingUpdates.slice(c, c + 400).forEach(({ ref, patch }) => {
+                batch.update(ref, patch);
+              });
+              await batch.commit();
+            }
+            updatedLecturesCount += pendingUpdates.length;
+          }
+        } catch {
+          failedCount++;
+        }
+      }
+
+      // 3. Reconcile series lectureCounts and global stats if not cancelled
+      let updatedSeriesCount = 0;
+      if (!cancelSyncRef.current) {
+        try {
+          const [programsSnap, seriesSnap, lecturesSnap] = await Promise.all([
+            getDocs(collection(firestore, 'programs')),
+            getDocs(collection(firestore, 'series')),
+            getDocs(collection(firestore, 'lectures')),
+          ]);
+
+          const seriesCounts = new Map<string, number>();
+          lecturesSnap.forEach((d) => {
+            const sid = d.data()?.seriesId;
+            if (sid) seriesCounts.set(sid, (seriesCounts.get(sid) || 0) + 1);
+          });
+
+          const seriesUpdates: Array<{ ref: DocumentReference; count: number }> = [];
+          seriesSnap.forEach((d) => {
+            const actual = seriesCounts.get(d.id) || 0;
+            if (d.data()?.lectureCount !== actual) {
+              seriesUpdates.push({ ref: d.ref, count: actual });
+            }
+          });
+
+          for (let c = 0; c < seriesUpdates.length; c += 400) {
+            const batch = writeBatch(firestore);
+            seriesUpdates.slice(c, c + 400).forEach(({ ref, count }) => {
+              batch.update(ref, { lectureCount: count });
+            });
+            await batch.commit();
+          }
+          updatedSeriesCount = seriesUpdates.length;
+
+          await setDoc(
+            doc(firestore, 'stats', 'global'),
+            {
+              programs: programsSnap.size,
+              series: seriesSnap.size,
+              lectures: lecturesSnap.size,
+            },
+            { merge: true }
+          );
+        } catch (statsErr) {
+          console.error("Failed reconciling global stats:", statsErr);
+        }
+      }
+
+      setIsRefreshingAll(false);
+      setSyncProgress(null);
+
+      toast({
+        title: cancelSyncRef.current ? "تم إيقاف التحديث" : "اكتمل تحديث بيانات القنوات",
+        description: `تم تحديث ${updatedProgramsCount} قناة، و${updatedLecturesCount} محاضرة، ومزامنة ${updatedSeriesCount} سلسلة والعدادات العامة${failedCount > 0 ? ` (تعذر فحص ${failedCount} قناة)` : ''}.`,
       });
     };
 
@@ -395,12 +565,14 @@ function AdminProgramsContent() {
             </CardDescription>
             {syncProgress && (
               <p className="mt-2 text-xs font-bold text-primary">
-                جاري استيراد ({syncProgress.current}/{syncProgress.total}): {syncProgress.programName} — تم استيراد {syncProgress.imported} جديد
+                {syncProgress.mode === 'import'
+                  ? `جاري استيراد (${syncProgress.current}/${syncProgress.total}): ${syncProgress.programName} — تم استيراد ${syncProgress.count} جديد`
+                  : `جاري تحديث (${syncProgress.current}/${syncProgress.total}): ${syncProgress.programName} — تم تحديث ${syncProgress.count} محاضرة`}
               </p>
             )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {isSyncingAll ? (
+              {isSyncingAll || isRefreshingAll ? (
                 <Button
                   type="button"
                   variant="destructive"
@@ -409,24 +581,35 @@ function AdminProgramsContent() {
                   }}
                 >
                   <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-                  إيقاف الاستيراد
+                  {isRefreshingAll ? 'إيقاف التحديث' : 'إيقاف الاستيراد'}
                 </Button>
               ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleSyncAllChannels}
-                  disabled={isLoading || !allPrograms?.length}
-                >
-                  <RefreshCw className="ml-2 h-4 w-4" />
-                  استيراد جميع القنوات
-                </Button>
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleSyncAllChannels}
+                    disabled={isLoading || !allPrograms?.length}
+                  >
+                    <RefreshCw className="ml-2 h-4 w-4" />
+                    استيراد جميع القنوات
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleRefreshAllChannels}
+                    disabled={isLoading || !allPrograms?.length}
+                  >
+                    <Database className="ml-2 h-4 w-4 text-primary" />
+                    تحديث بيانات القنوات
+                  </Button>
+                </>
               )}
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleScanOrphans}
-                disabled={isLoading || isSyncingAll || isScanningOrphans || isDeletingOrphans}
+                disabled={isLoading || isSyncingAll || isRefreshingAll || isScanningOrphans || isDeletingOrphans}
               >
                 {isScanningOrphans ? (
                   <Loader2 className="ml-2 h-4 w-4 animate-spin" />
@@ -435,7 +618,7 @@ function AdminProgramsContent() {
                 )}
                 تنظيف البقايا اليتيمة
               </Button>
-              <Button onClick={handleNew} disabled={isLoading || isSyncingAll}>
+              <Button onClick={handleNew} disabled={isLoading || isSyncingAll || isRefreshingAll}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 إضافة برنامج جديد
               </Button>
