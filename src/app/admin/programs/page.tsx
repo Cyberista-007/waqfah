@@ -22,13 +22,22 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { Program, Series } from "@/lib/types";
 import { useCollection, useFirestore } from "@/firebase";
-import { doc, runTransaction, collection, query, where, getDocs, increment } from "firebase/firestore";
+import { doc, runTransaction, collection, query, where, getDocs, increment, writeBatch, setDoc, Timestamp } from "firebase/firestore";
 import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/admin/delete-dialog";
 import { ProgramForm } from "@/app/admin/program-form";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getPlaceholderImage } from "@/lib/images";
-import { getInitials } from "@/lib/utils";
+import { getInitials, getVideoIdFromUrl } from "@/lib/utils";
+
+const toSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -54,6 +63,7 @@ function AdminProgramsContent() {
     const { data: allPrograms, isLoading } = useCollection<Program>('programs', { orderBy: ['name', 'asc'] });
 
     const handleSyncAllChannels = async () => {
+      if (!firestore) return;
       const targets = (allPrograms || []).filter((p) => Boolean(p.youtubeUrl || p.channelId));
       if (targets.length === 0) {
         toast({
@@ -72,6 +82,7 @@ function AdminProgramsContent() {
       for (let i = 0; i < targets.length; i++) {
         if (cancelSyncRef.current) break;
         const prog = targets[i];
+        const targetUrl = prog.youtubeUrl || `https://www.youtube.com/channel/${prog.channelId}`;
         setSyncProgress({
           current: i + 1,
           total: targets.length,
@@ -80,17 +91,78 @@ function AdminProgramsContent() {
         });
 
         try {
-          const res = await fetch('/api/cron/youtube-sync', {
+          const res = await fetch('/api/youtube-import', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ programId: prog.id }),
+            body: JSON.stringify({ url: targetUrl }),
           });
           const data = await res.json().catch(() => ({}));
-          if (res.ok && typeof data?.totalImported === 'number') {
-            totalImported += data.totalImported;
-          } else if (!res.ok) {
+          if (!res.ok) {
             failedCount++;
+            continue;
           }
+
+          const fetchedMap = new Map<string, any>();
+          for (const item of [...(data.videos || []), ...(data.shorts || [])]) {
+            if (item?.videoId && !fetchedMap.has(item.videoId)) {
+              fetchedMap.set(item.videoId, item);
+            }
+          }
+          if (fetchedMap.size === 0) continue;
+
+          const existingSnap = await getDocs(
+            query(collection(firestore, 'lectures'), where('programId', '==', prog.id))
+          );
+          const existingIds = new Set<string>();
+          existingSnap.forEach((d) => {
+            const l = d.data();
+            const vid = getVideoIdFromUrl(l.youtubeUrl || l.audioSrc || '');
+            if (vid) existingIds.add(vid);
+          });
+
+          const newVideos = Array.from(fetchedMap.values()).filter((v) => !existingIds.has(v.videoId));
+          if (newVideos.length === 0) continue;
+
+          const programSlugSafe = prog.slug || toSlug(prog.name) || prog.id;
+          for (let c = 0; c < newVideos.length; c += 400) {
+            const batch = writeBatch(firestore);
+            const slice = newVideos.slice(c, c + 400);
+            slice.forEach((video) => {
+              const baseSlug = toSlug(video.title || video.videoId) || 'lecture';
+              const slug = `${baseSlug}-${video.videoId.slice(0, 6)}`;
+              const pubDate = video.publishedAt ? new Date(video.publishedAt) : new Date();
+              const lectureRef = doc(collection(firestore, 'lectures'));
+              batch.set(lectureRef, {
+                title: video.title,
+                slug,
+                description: video.description || '',
+                programId: prog.id,
+                programName: prog.name,
+                programSlug: programSlugSafe,
+                audioSrc: `https://www.youtube.com/watch?v=${video.videoId}`,
+                youtubeUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+                duration: video.durationInSeconds || 0,
+                imageId: `lecture-thumbnail-${Math.floor(Math.random() * 4) + 1}`,
+                rating: 0,
+                ratingCount: 0,
+                viewCount: 0,
+                youtubeViewCount: video.viewCount || 0,
+                transcript: [],
+                createdAt: Timestamp.now(),
+                publishedAt: Timestamp.fromDate(isNaN(pubDate.getTime()) ? new Date() : pubDate),
+                language: 'ar',
+              });
+            });
+            await batch.commit();
+          }
+
+          await setDoc(
+            doc(firestore, 'stats', 'global'),
+            { lectures: increment(newVideos.length) },
+            { merge: true }
+          );
+
+          totalImported += newVideos.length;
         } catch {
           failedCount++;
         }
