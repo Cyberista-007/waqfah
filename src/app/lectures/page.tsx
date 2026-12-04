@@ -1,12 +1,11 @@
 "use client";
 
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { LectureCard } from "@/components/lecture-card";
 import { ChannelFilterStrip } from "@/components/channel-filter-strip";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -16,11 +15,11 @@ import { getPlaceholderImage } from "@/lib/images";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMemo, useState, useEffect, Suspense } from "react";
 import dynamic from "next/dynamic";
-import { Search, Sparkles, Clapperboard, Clock, ListVideo, Filter, X } from "lucide-react";
+import { Search, Sparkles, Clapperboard, Clock, ListVideo, Filter, X, Check, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Fuse from "fuse.js";
-import { normalizeArabic, cn } from "@/lib/utils";
+import { normalizeArabic, cn, isShortLecture } from "@/lib/utils";
 import { Pagination } from "@/components/pagination";
 import { motion } from "framer-motion";
 
@@ -39,9 +38,11 @@ function LecturesListPageClient() {
   const currentPage = Number(searchParams.get("page")) || 1;
   const seriesFilter = searchParams.get("series");
   const programFilter = searchParams.get("program");
-  const formatFilter = searchParams.get("type") || "all";
+  const formatFilter = searchParams.get("type") === "shorts" ? "shorts" : "long";
   const sortOrder = searchParams.get("sort") || "newest";
   const [searchTerm, setSearchTerm] = useState("");
+  const [isSeriesOpen, setIsSeriesOpen] = useState(false);
+  const [seriesSearch, setSeriesSearch] = useState("");
 
   // Stage 1: Fetch the newest 24 lectures immediately for fast initial render
   const { data: initialLectures, isLoading: initialLoading } = useCollection<Lecture>("lectures", {
@@ -58,7 +59,7 @@ function LecturesListPageClient() {
       searchTerm.trim() ||
       seriesFilter ||
       programFilter ||
-      formatFilter !== "all" ||
+      formatFilter === "shorts" ||
       currentPage > 2 ||
       sortOrder !== "newest"
     ) {
@@ -197,9 +198,9 @@ function LecturesListPageClient() {
     }
 
     if (formatFilter === "long") {
-      lectures = lectures.filter((l) => (l.duration || 0) > 180);
+      lectures = lectures.filter((l) => !isShortLecture(l));
     } else if (formatFilter === "shorts") {
-      lectures = lectures.filter((l) => (l.duration || 0) > 0 && (l.duration || 0) <= 180);
+      lectures = lectures.filter((l) => isShortLecture(l));
     }
 
     if (searchTerm.trim()) {
@@ -263,7 +264,7 @@ function LecturesListPageClient() {
     searchTerm.trim() ||
       selectedProgram ||
       (seriesFilter && seriesFilter !== "all") ||
-      formatFilter !== "all"
+      formatFilter === "shorts"
   );
 
   return (
@@ -326,36 +327,113 @@ function LecturesListPageClient() {
 
             {/* Filters & Sort */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              {/* Series Select */}
-              <div className="relative w-full sm:w-60">
-                <Filter className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
-                <Select
-                  onValueChange={(value) => handleFilterChange("series", value)}
-                  value={seriesFilter || "all"}
+              {/* Elegant Series Picker */}
+              <Popover open={isSeriesOpen} onOpenChange={setIsSeriesOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="h-11 w-full sm:w-64 px-3.5 rounded-xl bg-background border border-border hover:border-primary/50 transition-colors flex items-center justify-between gap-2 text-sm font-semibold text-foreground cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <ListVideo className="h-4 w-4 text-primary shrink-0" />
+                      <span className="truncate">
+                        {seriesFilter && seriesFilter !== "all"
+                          ? availableSeries.find((s) => s.id === seriesFilter)?.title || "سلسلة مختارة"
+                          : selectedProgram
+                            ? `كل سلاسل القناة (${availableSeries.length})`
+                            : "كل السلاسل"}
+                      </span>
+                    </span>
+                    <ChevronDown className={cn("h-4 w-4 text-muted-foreground shrink-0 transition-transform", isSeriesOpen && "rotate-180")} />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  sideOffset={8}
+                  dir="rtl"
+                  className="w-[300px] sm:w-[340px] p-2.5 rounded-2xl border-border bg-popover text-popover-foreground shadow-2xl space-y-2"
                 >
-                  <SelectTrigger className="h-11 pr-9 bg-background border-border rounded-xl text-sm font-semibold">
-                    <SelectValue placeholder="فلترة حسب السلسلة" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl">
-                    <SelectItem value="all">
-                      {selectedProgram
-                        ? `كل سلاسل القناة (${availableSeries.length})`
-                        : "كل السلاسل"}
-                    </SelectItem>
-                    {availableSeries.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={seriesSearch}
+                      onChange={(e) => setSeriesSearch(e.target.value)}
+                      placeholder="ابحث عن سلسلة..."
+                      className="h-9 pr-8 pl-3 rounded-xl text-xs bg-muted/50 border-border"
+                    />
+                  </div>
+                  <ScrollArea className="max-h-64 pr-1" dir="rtl">
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleFilterChange("series", "all");
+                          setIsSeriesOpen(false);
+                        }}
+                        className={cn(
+                          "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-colors text-right cursor-pointer",
+                          !seriesFilter || seriesFilter === "all"
+                            ? "bg-primary/15 text-primary"
+                            : "text-foreground hover:bg-muted"
+                        )}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Filter className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {selectedProgram
+                              ? `كل سلاسل القناة (${availableSeries.length})`
+                              : "كل السلاسل"}
+                          </span>
+                        </span>
+                        {(!seriesFilter || seriesFilter === "all") && <Check className="w-3.5 h-3.5 shrink-0" />}
+                      </button>
 
-              {/* Video Format Filter (Long Videos vs Shorts) */}
-              <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full overflow-x-auto no-scrollbar">
+                      {availableSeries
+                        .filter((s) =>
+                          !seriesSearch.trim() ||
+                          normalizeArabic(s.title.toLowerCase()).includes(normalizeArabic(seriesSearch.toLowerCase()))
+                        )
+                        .map((s) => {
+                          const isSelected = seriesFilter === s.id;
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => {
+                                handleFilterChange("series", s.id);
+                                setIsSeriesOpen(false);
+                              }}
+                              className={cn(
+                                "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors text-right cursor-pointer",
+                                isSelected
+                                  ? "bg-primary/15 text-primary font-bold"
+                                  : "text-foreground/85 hover:bg-muted hover:text-foreground"
+                              )}
+                            >
+                              <span className="flex items-center gap-2 min-w-0 flex-1">
+                                <span className={cn("w-2 h-2 rounded-full shrink-0", isSelected ? "bg-primary" : "bg-muted-foreground/40")} />
+                                <span className="truncate">{s.title}</span>
+                              </span>
+                              <span className="flex items-center gap-1.5 shrink-0">
+                                {typeof s.lectureCount === "number" && s.lectureCount > 0 && (
+                                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground tabular-nums">
+                                    {s.lectureCount}
+                                  </span>
+                                )}
+                                {isSelected && <Check className="w-3.5 h-3.5 text-primary" />}
+                              </span>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
+
+              {/* Video Format Filter (Videos vs Shorts) */}
+              <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full overflow-x-auto no-scrollbar shrink-0">
                 {[
-                  { value: "all", label: "الكل" },
-                  { value: "long", label: "فيديوهات طويلة" },
+                  { value: "long", label: "الفيديوهات" },
                   { value: "shorts", label: "شورتس" },
                 ].map((opt) => {
                   const isActive = formatFilter === opt.value;
@@ -365,7 +443,7 @@ function LecturesListPageClient() {
                       type="button"
                       onClick={() => handleFilterChange("type", opt.value)}
                       className={cn(
-                        "px-3.5 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap",
+                        "px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap cursor-pointer",
                         isActive
                           ? "bento-lime-pill shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
