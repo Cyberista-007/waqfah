@@ -182,60 +182,54 @@ function AdminProgramsContent() {
         if (!programToDelete || !firestore) return;
 
         try {
-            await runTransaction(firestore, async (transaction) => {
-                const programRef = doc(firestore, 'programs', programToDelete.id);
-                const statsRef = doc(firestore, 'stats', 'global');
-                
-                // Find all series belonging to this program
-                const seriesQuery = query(collection(firestore, 'series'), where("programId", "==", programToDelete.id));
-                const seriesSnapshot = await getDocs(seriesQuery);
-                const seriesIds = seriesSnapshot.docs.map(d => d.id);
-                
-                let lecturesToDeleteCount = 0;
+            const programRef = doc(firestore, 'programs', programToDelete.id);
+            const statsRef = doc(firestore, 'stats', 'global');
 
-                // Delete lectures belonging directly to the program (if any)
-                const directLecturesQuery = query(collection(firestore, 'lectures'), where("programId", "==", programToDelete.id), where("seriesId", "==", ""));
-                const directLecturesSnapshot = await getDocs(directLecturesQuery);
-                directLecturesSnapshot.forEach(doc => {
-                    transaction.delete(doc.ref);
-                    lecturesToDeleteCount++;
-                });
+            const [seriesSnap, lecturesByProgramSnap] = await Promise.all([
+                getDocs(query(collection(firestore, 'series'), where('programId', '==', programToDelete.id))),
+                getDocs(query(collection(firestore, 'lectures'), where('programId', '==', programToDelete.id))),
+            ]);
 
-                // Delete lectures belonging to the program's series
-                if (seriesIds.length > 0) {
-                    // Firestore 'in' query is limited to 30 items per query
-                    for (let i = 0; i < seriesIds.length; i += 30) {
-                        const chunk = seriesIds.slice(i, i + 30);
-                        const seriesLecturesQuery = query(collection(firestore, 'lectures'), where("seriesId", "in", chunk));
-                        const seriesLecturesSnapshot = await getDocs(seriesLecturesQuery);
-                        seriesLecturesSnapshot.forEach(doc => {
-                            transaction.delete(doc.ref);
-                            lecturesToDeleteCount++;
-                        });
-                    }
-                }
-                
-                // Delete all series
-                seriesSnapshot.forEach(doc => transaction.delete(doc.ref));
+            const refsToDelete = new Map<string, ReturnType<typeof doc>>();
+            lecturesByProgramSnap.forEach((d) => refsToDelete.set(`lectures/${d.id}`, d.ref));
 
-                // Update stats
-                const seriesToDeleteCount = seriesSnapshot.size;
-                transaction.update(statsRef, {
+            const seriesIds = seriesSnap.docs.map((d) => d.id);
+            for (let i = 0; i < seriesIds.length; i += 30) {
+                const chunk = seriesIds.slice(i, i + 30);
+                const seriesLecturesSnap = await getDocs(
+                    query(collection(firestore, 'lectures'), where('seriesId', 'in', chunk))
+                );
+                seriesLecturesSnap.forEach((d) => refsToDelete.set(`lectures/${d.id}`, d.ref));
+            }
+
+            const lecturesToDeleteCount = refsToDelete.size;
+            const seriesToDeleteCount = seriesSnap.size;
+
+            seriesSnap.forEach((d) => refsToDelete.set(`series/${d.id}`, d.ref));
+            refsToDelete.set(`programs/${programToDelete.id}`, programRef);
+
+            const allRefs = Array.from(refsToDelete.values());
+            for (let i = 0; i < allRefs.length; i += 400) {
+                const batch = writeBatch(firestore);
+                allRefs.slice(i, i + 400).forEach((ref) => batch.delete(ref));
+                await batch.commit();
+            }
+
+            await setDoc(
+                statsRef,
+                {
                     programs: increment(-1),
                     series: increment(-seriesToDeleteCount),
                     lectures: increment(-lecturesToDeleteCount),
-                });
-                
-                // Finally, delete the program itself
-                transaction.delete(programRef);
-            });
+                },
+                { merge: true }
+            );
 
             toast({
                 variant: "destructive",
                 title: "تم الحذف بنجاح",
-                description: `تم حذف البرنامج "${programToDelete.name}" وكل المحتوى المرتبط به.`,
+                description: `تم حذف البرنامج "${programToDelete.name}" و(${lecturesToDeleteCount} محاضرة، ${seriesToDeleteCount} سلسلة) مرتبطة به.`,
             });
-        
         } catch (error) {
             console.error("Error deleting program and related content:", error);
             toast({
