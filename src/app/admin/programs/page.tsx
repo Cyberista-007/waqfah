@@ -2,7 +2,7 @@
 
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Program, Series } from "@/lib/types";
 import { useCollection, useFirestore } from "@/firebase";
 import { doc, runTransaction, collection, query, where, getDocs, increment } from "firebase/firestore";
-import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload } from "lucide-react";
+import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/admin/delete-dialog";
 import { ProgramForm } from "@/app/admin/program-form";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -42,8 +42,68 @@ function AdminProgramsContent() {
     const [programToDelete, setProgramToDelete] = useState<Program | null>(null);
     const [programToEdit, setProgramToEdit] = useState<Program | null>(null);
     const [isFormOpen, setIsFormOpen] = useState(!!youtubeUrl);
+    const [isSyncingAll, setIsSyncingAll] = useState(false);
+    const [syncProgress, setSyncProgress] = useState<{
+      current: number;
+      total: number;
+      programName: string;
+      imported: number;
+    } | null>(null);
+    const cancelSyncRef = useRef(false);
     
     const { data: allPrograms, isLoading } = useCollection<Program>('programs', { orderBy: ['name', 'asc'] });
+
+    const handleSyncAllChannels = async () => {
+      const targets = (allPrograms || []).filter((p) => Boolean(p.youtubeUrl || p.channelId));
+      if (targets.length === 0) {
+        toast({
+          variant: "destructive",
+          title: "لا توجد قنوات مرتبطة",
+          description: "أضف رابط يوتيوب للبرامج أولاً ليتم الاستيراد منها.",
+        });
+        return;
+      }
+
+      cancelSyncRef.current = false;
+      setIsSyncingAll(true);
+      let totalImported = 0;
+      let failedCount = 0;
+
+      for (let i = 0; i < targets.length; i++) {
+        if (cancelSyncRef.current) break;
+        const prog = targets[i];
+        setSyncProgress({
+          current: i + 1,
+          total: targets.length,
+          programName: prog.name,
+          imported: totalImported,
+        });
+
+        try {
+          const res = await fetch('/api/cron/youtube-sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ programId: prog.id }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && typeof data?.totalImported === 'number') {
+            totalImported += data.totalImported;
+          } else if (!res.ok) {
+            failedCount++;
+          }
+        } catch {
+          failedCount++;
+        }
+      }
+
+      setIsSyncingAll(false);
+      setSyncProgress(null);
+
+      toast({
+        title: cancelSyncRef.current ? "تم إيقاف الاستيراد" : "اكتمل استيراد جميع القنوات",
+        description: `تم استيراد ${totalImported} مقطع جديد${failedCount > 0 ? ` (تعذر فحص ${failedCount} قناة)` : ''}.`,
+      });
+    };
 
     const handleDelete = async () => {
         if (!programToDelete || !firestore) return;
@@ -138,17 +198,46 @@ function AdminProgramsContent() {
     return (
         <>
         <Card>
-        <CardHeader className="flex flex-row justify-between items-start">
+        <CardHeader className="flex flex-col sm:flex-row justify-between items-start gap-4">
             <div>
             <CardTitle className="text-2xl font-headline flex items-center gap-2"><Podcast/>إدارة البرامج</CardTitle>
             <CardDescription>
                 أضف أو عدّل أو احذف البرامج في الموقع.
             </CardDescription>
+            {syncProgress && (
+              <p className="mt-2 text-xs font-bold text-primary">
+                جاري استيراد ({syncProgress.current}/{syncProgress.total}): {syncProgress.programName} — تم استيراد {syncProgress.imported} جديد
+              </p>
+            )}
             </div>
-            <Button onClick={handleNew} disabled={isLoading}>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              إضافة برنامج جديد
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {isSyncingAll ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => {
+                    cancelSyncRef.current = true;
+                  }}
+                >
+                  <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                  إيقاف الاستيراد
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleSyncAllChannels}
+                  disabled={isLoading || !allPrograms?.length}
+                >
+                  <RefreshCw className="ml-2 h-4 w-4" />
+                  استيراد جميع القنوات
+                </Button>
+              )}
+              <Button onClick={handleNew} disabled={isLoading || isSyncingAll}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                إضافة برنامج جديد
+              </Button>
+            </div>
         </CardHeader>
         <CardContent>
             <Table>
