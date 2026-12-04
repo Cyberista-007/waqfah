@@ -95,7 +95,7 @@ const WISDOMS = [
   },
 ];
 
-export function VerseOfTheDay() {
+export function VerseOfTheDay({ embedded = false }: { embedded?: boolean }) {
   const [activeTab, setActiveTab] = useState<'verse' | 'hadith' | 'dua' | 'wisdom'>('verse');
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -119,11 +119,10 @@ export function VerseOfTheDay() {
 
   const item = getActiveItem();
 
-  return (
-    <section className="container px-4 sm:px-6 lg:px-12 py-8 md:py-12">
-      <div className="max-w-4xl mx-auto">
-        {/* Clean Bento Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-card border border-border rounded-full mb-7 max-w-lg mx-auto shadow-sm">
+  const content = (
+    <div className={cn(!embedded && 'max-w-4xl mx-auto')}>
+      {/* Clean Bento Tabs */}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 p-1.5 bg-card border border-border rounded-full mb-6 max-w-lg mx-auto shadow-sm">
           {[
             { id: 'verse', label: 'آية اليوم', icon: Sparkles },
             { id: 'hadith', label: 'حديث اليوم', icon: BookOpen },
@@ -222,7 +221,16 @@ export function VerseOfTheDay() {
             </div>
           </div>
         </div>
-      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return content;
+  }
+
+  return (
+    <section className="container px-4 sm:px-6 lg:px-12 py-8 md:py-12">
+      {content}
     </section>
   );
 }

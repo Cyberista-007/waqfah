@@ -116,7 +116,7 @@ const PRESCRIPTIONS: Record<
   },
 };
 
-export function SpiritualPrescription() {
+export function SpiritualPrescription({ embedded = false }: { embedded?: boolean }) {
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [isFormulating, setIsFormulating] = useState(false);
   const [formulationStep, setFormulationStep] = useState(0);
@@ -145,9 +145,9 @@ export function SpiritualPrescription() {
     );
   };
 
-  return (
-    <section className="container px-4 py-12 sm:py-16">
-      <div className="max-w-5xl mx-auto">
+  const innerContent = (
+    <div className={cn(!embedded && 'max-w-5xl mx-auto')}>
+      {!embedded && (
         <div className="text-center mb-10 sm:mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-500 text-xs font-black mb-4">
             <Heart className="w-3.5 h-3.5 fill-current" /> الوصفة الإيمانية
@@ -159,6 +159,7 @@ export function SpiritualPrescription() {
             اختر حالتك النفسية لنقترح عليك ورداً علاجياً مخصصاً من آيات الذكر الحكيم وأوراد النبوة.
           </p>
         </div>
+      )}
 
         {!selectedMood ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -315,7 +316,16 @@ export function SpiritualPrescription() {
             </div>
           </div>
         ) : null}
-      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return innerContent;
+  }
+
+  return (
+    <section className="container px-4 py-12 sm:py-16">
+      {innerContent}
     </section>
   );
 }

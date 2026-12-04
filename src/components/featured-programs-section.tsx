@@ -10,11 +10,12 @@ import type { Program } from '@/lib/types';
 
 interface FeaturedProgramsSectionProps {
   programs: Program[];
+  embedded?: boolean;
 }
 
 const INITIAL_VISIBLE = 12;
 
-export function FeaturedProgramsSection({ programs }: FeaturedProgramsSectionProps) {
+export function FeaturedProgramsSection({ programs, embedded = false }: FeaturedProgramsSectionProps) {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
 
   if (!programs || programs.length === 0) {
@@ -27,25 +28,26 @@ export function FeaturedProgramsSection({ programs }: FeaturedProgramsSectionPro
 
   return (
     <section className="relative" dir="rtl">
-      {/* Minimal Header matching Thmanyah Featured Programs style */}
-      <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
-        <div className="flex items-center gap-3">
-          <h2 className="text-2xl sm:text-3xl font-black font-headline text-foreground tracking-tight">
-            أبرز البرامج
-          </h2>
-          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/80">
-            {programs.length}
-          </span>
-        </div>
+      {!embedded && (
+        <div className="flex items-center justify-between gap-4 mb-6 sm:mb-8">
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl sm:text-3xl font-black font-headline text-foreground tracking-tight">
+              أبرز البرامج
+            </h2>
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/80">
+              {programs.length}
+            </span>
+          </div>
 
-        <Link
-          href="/programs"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-muted-foreground hover:text-primary transition-colors group shrink-0"
-        >
-          <span>عرض الكل</span>
-          <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-        </Link>
-      </div>
+          <Link
+            href="/programs"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-muted-foreground hover:text-primary transition-colors group shrink-0"
+          >
+            <span>عرض الكل</span>
+            <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
+          </Link>
+        </div>
+      )}
 
       {/* 6-Column Square Artwork Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">

@@ -10,9 +10,10 @@ interface ShortsCarouselProps {
     shorts: Lecture[];
     searchTerm?: string;
     onSearchTermChange?: (term: string) => void;
+    embedded?: boolean;
 }
 
-export function ShortsCarousel({ shorts, searchTerm, onSearchTermChange }: ShortsCarouselProps) {
+export function ShortsCarousel({ shorts, searchTerm, onSearchTermChange, embedded = false }: ShortsCarouselProps) {
    
     if (!shorts || shorts.length === 0) {
         return null;
@@ -22,23 +23,27 @@ export function ShortsCarousel({ shorts, searchTerm, onSearchTermChange }: Short
 
     return (
         <section>
-            <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
-                <h2 className="text-2xl font-bold font-headline flex items-center gap-2 shrink-0">
-                    <Sparkles className="text-primary h-7 w-7" />
-                    <span>مقاطع قصيرة</span>
-                </h2>
-                {showSearch && (
-                    <div className="relative w-full md:max-w-xs">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="ابحث في المقاطع القصيرة..."
-                            className="ps-10"
-                            value={searchTerm}
-                            onChange={(e) => onSearchTermChange(e.target.value)}
-                        />
-                    </div>
-                )}
-            </div>
+            {(!embedded || showSearch) && (
+                <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                    {!embedded && (
+                        <h2 className="text-2xl font-bold font-headline flex items-center gap-2 shrink-0">
+                            <Sparkles className="text-primary h-7 w-7" />
+                            <span>مقاطع قصيرة</span>
+                        </h2>
+                    )}
+                    {showSearch && (
+                        <div className="relative w-full md:max-w-xs">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                placeholder="ابحث في المقاطع القصيرة..."
+                                className="ps-10"
+                                value={searchTerm}
+                                onChange={(e) => onSearchTermChange(e.target.value)}
+                            />
+                        </div>
+                    )}
+                </div>
+            )}
             <Carousel opts={{ align: "start", direction: "rtl", dragFree: true }} className="w-full relative">
                 <CarouselContent className="-ml-4">
                     {shorts.map((short, index) => (

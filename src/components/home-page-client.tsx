@@ -698,6 +698,8 @@ export function HomePageClient({
     const timer = setTimeout(() => setBelowFoldReady(true), 250);
     return () => clearTimeout(timer);
   }, []);
+  const [spiritualTab, setSpiritualTab] = useState<'verse' | 'prescription'>('verse');
+  const [activeMediaTab, setActiveMediaTab] = useState<'lectures' | 'series' | 'programs' | 'shorts' | 'recommended'>('lectures');
   const [activeDirectoryTab, setActiveDirectoryTab] = useState<string>('worship');
   const [hijriDate, setHijriDate] = useState<string>('');
   const [timeGreeting, setTimeGreeting] = useState<string>('طاب يومك بالعلم والإيمان');
@@ -809,7 +811,7 @@ export function HomePageClient({
   return (
     <div className="pb-14 space-y-10 md:space-y-14">
       {/* ══════════════════════════════════════════════════════════════════
-          1. UNIFIED APP-STYLE EXPERIENCE (Mobile & Desktop)
+          1. DAILY & RESUME HUB (Hero + Resume Shelf + Daily Spiritual Sanctuary)
       ══════════════════════════════════════════════════════════════════ */}
       <MobileHomeView
         latestLectures={latestLectures}
@@ -822,9 +824,6 @@ export function HomePageClient({
         onOpenAbout={() => setIsAboutModalOpen(true)}
       />
 
-      {/* ══════════════════════════════════════════════════════════════════
-          2. PERSONALIZED RESUME SHELF (Pinned & Continue Watching)
-      ══════════════════════════════════════════════════════════════════ */}
       {belowFoldReady && (
         <div className="container mx-auto px-4 space-y-8 empty:hidden">
           <Suspense>
@@ -835,6 +834,179 @@ export function HomePageClient({
           </Suspense>
         </div>
       )}
+
+      {/* Daily Spiritual Sanctuary (Tabbed: Verse of the Day & Spiritual Prescription) */}
+      <section id="spiritual" className="container mx-auto px-4" dir="rtl">
+        <div className="bento-card rounded-[28px] p-5 sm:p-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bento-pastel-mint border text-[11px] font-black w-fit">
+                <Sparkles className="w-3 h-3" />
+                <span>الوجبة الإيمانية اليومية</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black font-headline text-foreground">
+                زاد القلب <span className="text-primary">اليومي</span>
+              </h2>
+            </div>
+
+            <div className="inline-flex items-center p-1 rounded-full bg-muted/70 border border-border self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setSpiritualTab('verse')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
+                  spiritualTab === 'verse'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <BookOpenCheck className="w-3.5 h-3.5" />
+                <span>الورد اليومي</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSpiritualTab('prescription')}
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
+                  spiritualTab === 'prescription'
+                    ? 'bg-rose-500 text-white shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Heart className="w-3.5 h-3.5" />
+                <span>الوصفة الإيمانية</span>
+              </button>
+            </div>
+          </div>
+
+          {spiritualTab === 'verse' ? (
+            <VerseOfTheDay embedded />
+          ) : (
+            <SpiritualPrescription embedded />
+          )}
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════
+          2. TABBED MEDIA DISCOVERY HUB (Lectures, Series, Programs, Shorts, Strips, Recommended)
+      ══════════════════════════════════════════════════════════════════ */}
+      <section id="latest" className="container mx-auto px-4" dir="rtl">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bento-pastel-mint border text-[11px] font-black w-fit">
+              <Headphones className="w-3 h-3" />
+              <span>مكتبة الصوتيات والمرئيات</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-black font-headline tracking-tight text-foreground">
+              مركز <span className="text-primary">الوسائط والمحاضرات</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl font-medium">
+              تصفح أحدث المحاضرات، السلاسل العلمية، البرامج، والمقاطع القصيرة في مكان واحد منظم.
+            </p>
+          </div>
+
+          <Link
+            href={
+              activeMediaTab === 'series'
+                ? '/series'
+                : activeMediaTab === 'programs'
+                ? '/programs'
+                : '/lectures'
+            }
+            className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-bold text-primary transition-colors self-start lg:self-auto shrink-0 shadow-sm"
+          >
+            <span>عرض الكل</span>
+            <span className="bento-arrow-btn !w-6 !h-6">
+              <ArrowUpLeft className="h-3 w-3" />
+            </span>
+          </Link>
+        </div>
+
+        {/* Media Hub Tab Switcher */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+          {[
+            { id: 'lectures' as const, label: 'أحدث المحاضرات', icon: Headphones, count: regularLectures.length },
+            { id: 'series' as const, label: 'السلاسل العلمية', icon: Layers, count: latestSeries.length },
+            { id: 'programs' as const, label: 'البرامج والقنوات', icon: Podcast, count: topPrograms.length },
+            ...(shorts.length > 0
+              ? [{ id: 'shorts' as const, label: 'مقاطع قصيرة', icon: Play, count: shorts.length }]
+              : []),
+            { id: 'recommended' as const, label: 'مختارات لك', icon: Sparkles },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeMediaTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveMediaTab(tab.id)}
+                className={cn(
+                  'inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-black transition-all cursor-pointer border shrink-0',
+                  isActive
+                    ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                    : 'bg-card text-muted-foreground border-border hover:text-foreground hover:border-primary/40'
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+                {tab.count !== undefined && (
+                  <span
+                    className={cn(
+                      'text-[10px] px-2 py-0.5 rounded-full tabular-nums',
+                      isActive ? 'bg-white/20 text-primary-foreground' : 'bg-muted text-muted-foreground'
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Media Hub Active Content */}
+        <div className="space-y-8">
+          {activeMediaTab === 'lectures' && (
+            <LatestLecturesSection
+              programs={topPrograms}
+              regularLectures={regularLectures}
+              listenHistory={listenHistory}
+              playlists={playlists}
+              embedded
+            />
+          )}
+
+          {activeMediaTab === 'series' && (
+            <PaginatedSection
+              title="أحدث السلاسل"
+              items={latestSeries}
+              viewAllHref="/series"
+              itemsPerPage={6}
+              gridClassName="md:grid-cols-2 lg:grid-cols-3"
+              renderItem={(item, index) => <SeriesCard series={item} index={index} key={item.id} />}
+            />
+          )}
+
+          {activeMediaTab === 'programs' && (
+            <FeaturedProgramsSection programs={topPrograms} embedded />
+          )}
+
+          {activeMediaTab === 'shorts' && shorts.length > 0 && (
+            <div className="py-6 px-4 sm:px-7 bento-card rounded-[26px]">
+              <ShortsCarousel shorts={shorts} embedded />
+            </div>
+          )}
+
+          {activeMediaTab === 'recommended' && (
+            <div className="space-y-8">
+              <Suspense>
+                <RecommendedLectures />
+              </Suspense>
+              {featuredStrips.length > 0 && <FeaturedStrips strips={featuredStrips} />}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* ══════════════════════════════════════════════════════════════════
           3. UNIFIED KNOWLEDGE HUB — "أبواب العلم والتزكية"
@@ -1053,67 +1225,7 @@ export function HomePageClient({
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          4. DAILY SPIRITUAL SANCTUARY (Verse of the Day & Prescription)
-      ══════════════════════════════════════════════════════════════════ */}
-      <section id="spiritual" className="space-y-6">
-        <VerseOfTheDay />
-        <SpiritualPrescription />
-      </section>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          5. MEDIA DISCOVERY: RECOMMENDED, SHORTS, STRIPS & LATEST
-      ══════════════════════════════════════════════════════════════════ */}
-      <div className="container mx-auto px-4 space-y-12">
-        {belowFoldReady && (
-          <>
-            <Suspense>
-              <RecommendedLectures />
-            </Suspense>
-
-            {shorts.length > 0 && (
-              <div className="py-7 px-4 sm:px-7 bento-card rounded-[26px]">
-                <ShortsCarousel shorts={shorts} />
-              </div>
-            )}
-
-            {featuredStrips.length > 0 && (
-              <div className="space-y-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-px bg-border" />
-                  <div className="px-4 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black">
-                    محتوى مختار ومنظم
-                  </div>
-                  <div className="flex-1 h-px bg-border" />
-                </div>
-                <FeaturedStrips strips={featuredStrips} />
-              </div>
-            )}
-          </>
-        )}
-
-        <div id="latest" className="space-y-12">
-          <FeaturedProgramsSection programs={topPrograms} />
-
-          <LatestLecturesSection
-            programs={topPrograms}
-            regularLectures={regularLectures}
-            listenHistory={listenHistory}
-            playlists={playlists}
-          />
-
-          <PaginatedSection
-            title="أحدث السلاسل"
-            items={latestSeries}
-            viewAllHref="/series"
-            itemsPerPage={3}
-            gridClassName="md:grid-cols-2 lg:grid-cols-3"
-            renderItem={(item, index) => <SeriesCard series={item} index={index} key={item.id} />}
-          />
-        </div>
-      </div>
-
-      {/* ══════════════════════════════════════════════════════════════════
-          6. STRUCTURED LEARNING PATHWAYS
+          4. STRUCTURED LEARNING PATHWAYS
       ══════════════════════════════════════════════════════════════════ */}
       <section id="pathways" className="container mx-auto px-4">
         <SectionHeading

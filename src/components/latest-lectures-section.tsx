@@ -23,6 +23,7 @@ interface LatestLecturesSectionProps {
   regularLectures: Lecture[];
   listenHistory?: ListenHistoryItem[] | null;
   playlists?: Playlist[] | null;
+  embedded?: boolean;
 }
 
 function getTimestampSeconds(val: unknown): number {
@@ -44,6 +45,7 @@ export function LatestLecturesSection({
   regularLectures,
   listenHistory,
   playlists,
+  embedded = false,
 }: LatestLecturesSectionProps) {
   const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(6);
@@ -121,28 +123,30 @@ export function LatestLecturesSection({
   return (
     <section className="relative">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-border/60">
-        <div>
-          <div className="luxury-badge bento-pastel-mint border mb-3">
-            <Clapperboard className="w-3.5 h-3.5" />
-            <span>طرحٌ متجدد</span>
+      {!embedded && (
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-border/60">
+          <div>
+            <div className="luxury-badge bento-pastel-mint border mb-3">
+              <Clapperboard className="w-3.5 h-3.5" />
+              <span>طرحٌ متجدد</span>
+            </div>
+            <h2 className="text-2xl md:text-3xl font-black font-headline text-foreground tracking-tight flex items-center gap-3">
+              <span>أحدث المحاضرات</span>
+              <span className="text-xs font-black px-2.5 py-1 rounded-full bento-pastel-mint border tabular-nums">
+                {selectedProgram ? channelLatest20.length : regularLectures.length}
+              </span>
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1.5 font-medium max-w-2xl">
+              محاضرات وتوجيهات منتقاة بعناية لترسيخ العلم الشرعي وتزكية النفوس
+            </p>
           </div>
-          <h2 className="text-2xl md:text-3xl font-black font-headline text-foreground tracking-tight flex items-center gap-3">
-            <span>أحدث المحاضرات</span>
-            <span className="text-xs font-black px-2.5 py-1 rounded-full bento-pastel-mint border tabular-nums">
-              {selectedProgram ? channelLatest20.length : regularLectures.length}
-            </span>
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1.5 font-medium max-w-2xl">
-            محاضرات وتوجيهات منتقاة بعناية لترسيخ العلم الشرعي وتزكية النفوس
-          </p>
-        </div>
 
-        <Link href="/lectures" className="luxury-pill-btn group self-start sm:self-auto">
-          <span>عرض الكل</span>
-          <ArrowLeft className="h-4 w-4 text-primary group-hover:-translate-x-1.5 transition-transform duration-300" />
-        </Link>
-      </div>
+          <Link href="/lectures" className="luxury-pill-btn group self-start sm:self-auto">
+            <span>عرض الكل</span>
+            <ArrowLeft className="h-4 w-4 text-primary group-hover:-translate-x-1.5 transition-transform duration-300" />
+          </Link>
+        </div>
+      )}
 
       {/* Square Channel Tiles Showcase (Thmanyah-style) */}
       {programs.length > 0 && (
