@@ -814,7 +814,7 @@ export function SiteHeader() {
         <SheetContent
           side="bottom"
           dir={isRtl ? "rtl" : "ltr"}
-          className="md:hidden rounded-t-[28px] border-t border-border bg-card/98 text-card-foreground px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[78vh] flex flex-col gap-4 [&>button]:hidden"
+          className="md:hidden rounded-t-[28px] border-t border-border bg-card text-card-foreground px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[78vh] flex flex-col gap-4 [&>button]:hidden"
         >
           <div className="flex flex-col items-center gap-2 shrink-0">
             <span className="w-10 h-1 rounded-full bg-muted-foreground/30" />
