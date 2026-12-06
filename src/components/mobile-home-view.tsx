@@ -205,21 +205,18 @@ export function DraggableLogoRow({
                 e.preventDefault();
               }
             }}
-            className="group relative flex items-center gap-2.5 pl-3.5 pr-2 py-1.5 rounded-2xl bg-card border border-border/80 hover:border-primary/40 shadow-sm transition-colors shrink-0"
+            className="group relative block w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl overflow-hidden border border-border/40 hover:border-primary/50 hover:scale-105 shadow-sm transition-all shrink-0"
           >
             <img
               src={item.logo}
               alt={item.label}
-              width={36}
-              height={36}
+              width={74}
+              height={74}
               draggable={false}
               loading="lazy"
               decoding="async"
-              className="w-9 h-9 rounded-xl object-cover block pointer-events-none shrink-0"
+              className="w-full h-full object-cover block pointer-events-none"
             />
-            <span className="text-xs font-bold text-foreground/90 group-hover:text-primary transition-colors whitespace-nowrap">
-              {item.label}
-            </span>
           </Link>
         ))}
       </div>
