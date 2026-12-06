@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { resolveDynamicParam, resolveApiUrl } from '@/lib/route-param';
 import { HADITH_SECTIONS_FALLBACK } from '../hadith-data-hub';
 import { RIYADUSSALIHIN_FALLBACK_HADITHS } from '../riyadussalihin-data';
 import { ImanCardGenerator } from '@/components/iman-card-generator';
@@ -176,7 +177,7 @@ class GoogleTTSPlayer {
     }
 
     const chunk = this.audioChunks[this.currentChunkIndex];
-    const url = `/api/tts?text=${encodeURIComponent(chunk)}`;
+    const url = resolveApiUrl(`/api/tts?text=${encodeURIComponent(chunk)}`);
     
     if (this.audio) {
       this.audio.pause();
@@ -214,7 +215,7 @@ class GoogleTTSPlayer {
 
 export default function HadithPageClient({ params }: { params: any }) {
   const unwrappedParams = use(params) as any;
-  const rawBookId = unwrappedParams.bookId || 'bukhari';
+  const rawBookId = resolveDynamicParam(unwrappedParams?.bookId, 1) || 'bukhari';
   const bookId = rawBookId.trim().toLowerCase();
   const config = GLOBAL_BOOKS_CONFIG[bookId] || GLOBAL_BOOKS_CONFIG['bukhari'];
   

@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams, notFound, useSearchParams } from 'next/navigation';
+import { resolveDynamicParam } from '@/lib/route-param';
 import { useCollection, useDoc, useFirestore, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
 import { doc, arrayRemove, updateDoc, serverTimestamp } from 'firebase/firestore';
 import type { Playlist, Lecture, UserProfile } from '@/lib/types';
@@ -79,7 +80,7 @@ function PlaylistPageContent() {
   const { toast } = useToast();
   const { user: currentUser } = useUser();
 
-  const playlistId = params.id as string;
+  const playlistId = resolveDynamicParam(params.id, 1);
   const urlUserId = searchParams.get('u');
   const prefixUserId = playlistId?.includes('_') ? playlistId.split('_')[0] : null;
   const userId = urlUserId || prefixUserId || currentUser?.uid;

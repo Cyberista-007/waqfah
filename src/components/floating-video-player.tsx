@@ -8,6 +8,7 @@ import { Button } from './ui/button';
 import { useEffect, useCallback, useState, useRef, useMemo } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
+import { resolveApiUrl } from '@/lib/route-param';
 
 export default function FloatingVideoPlayer() {
     const { iframeTrack, videoPlayerRef, isPlayerVisible, hidePlayer, onPlayerStateChange, markVideoAsComplete } = useAudioPlayer();
@@ -196,7 +197,7 @@ export default function FloatingVideoPlayer() {
         const video = document.createElement('video');
         
         // Use the proxy download URL with itag 18 (360p mp4)
-        video.src = `/api/download?videoId=${iframeTrack.src}&itag=18`;
+        video.src = resolveApiUrl(`/api/download?videoId=${iframeTrack.src}&itag=18`);
         video.currentTime = currentTime;
         video.playsInline = true;
         video.width = 640;

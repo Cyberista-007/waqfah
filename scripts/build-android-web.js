@@ -81,6 +81,12 @@ try {
     }
   }
 
+  const outDir = path.join(root, 'out');
+  if (fs.existsSync(outDir)) {
+    console.log('[Android Build] Cleaning previous ./out directory...');
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+
   console.log('[Android Build] Building bundled static assets into ./out ...');
   execSync('node --max-old-space-size=4096 node_modules/next/dist/bin/next build --webpack', {
     stdio: 'inherit',

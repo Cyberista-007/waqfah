@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams, notFound, usePathname } from 'next/navigation';
+import { resolveDynamicParam } from '@/lib/route-param';
 import type { Program, Lecture, Series } from '@/lib/types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -349,8 +350,7 @@ function ProgramHeader({
 
 export default function ProgramLayout({ children }: { children: React.ReactNode }) {
   const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
+  const slug = resolveDynamicParam(params.slug, 1);
 
   const { data: matchedPrograms, isLoading: programsLoading } = useCollection<Program>('programs', {
     where: ['slug', '==', slug],

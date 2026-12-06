@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams, notFound, useSearchParams } from 'next/navigation';
+import { resolveDynamicParam } from '@/lib/route-param';
 import { useCollection, useFirestore } from '@/firebase';
 import { useMemo, useEffect, useState } from 'react';
 import type { Lecture, Playlist } from '@/lib/types';
@@ -21,8 +22,7 @@ const MOOD_COLORS: Record<string, string> = {
 export default function LecturePageClient() {
   const { setMoodColor } = useMood();
   const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
+  const slug = resolveDynamicParam(params.slug, 1);
   const searchParams = useSearchParams();
   const playlistId = searchParams.get('playlist');
   const playlistOwnerId = searchParams.get('u');

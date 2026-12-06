@@ -1,6 +1,7 @@
 'use client';
 
 import { useParams, notFound } from 'next/navigation';
+import { resolveDynamicParam } from '@/lib/route-param';
 import { useCollection, useDoc } from '@/firebase';
 import type { Lecture, Program, Series } from '@/lib/types';
 import { SeriesClientPage } from '@/components/series-client-page';
@@ -9,8 +10,7 @@ import { useMemo } from 'react';
 
 export default function SeriesPageClient() {
   const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
+  const slug = resolveDynamicParam(params.slug, 1);
 
   const { data: seriesList, isLoading: seriesLoading } = useCollection<Series>('series', {
     where: ['slug', '==', slug],

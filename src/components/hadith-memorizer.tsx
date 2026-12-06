@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { resolveApiUrl } from '@/lib/route-param';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Dialog, 
@@ -129,7 +130,7 @@ class GoogleTTSPlayer {
     }
 
     const chunk = this.audioChunks[this.currentChunkIndex];
-    const url = `/api/tts?text=${encodeURIComponent(chunk)}`;
+    const url = resolveApiUrl(`/api/tts?text=${encodeURIComponent(chunk)}`);
     
     if (this.audio) {
       this.audio.pause();

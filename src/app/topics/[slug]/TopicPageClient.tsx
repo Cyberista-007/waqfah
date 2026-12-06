@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { resolveDynamicParam } from '@/lib/route-param';
 import { useCollection } from '@/firebase';
 import { LectureCard } from '@/components/lecture-card';
 import { SeriesCard } from '@/components/series-card';
@@ -14,8 +15,7 @@ import type { Lecture, Series } from '@/lib/types';
 export default function TopicPageClient() {
   const { t, isRtl } = useTranslation();
   const params = useParams();
-  const slugParam = Array.isArray(params.slug) ? params.slug[0] : params.slug;
-  const slug = decodeURIComponent(slugParam as string);
+  const slug = resolveDynamicParam(params.slug, 1);
 
   const { data: lectures, isLoading: lecturesLoading } = useCollection<Lecture>('lectures', {
     where: ['topic', '==', slug],

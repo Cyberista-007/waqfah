@@ -22,6 +22,35 @@ import {
 import { SearchProvider } from './search-provider';
 import { MoodProvider } from './mood-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { isCapacitorNative, resolveApiUrl } from '@/lib/route-param';
+
+function CapacitorApiBridge() {
+  useEffect(() => {
+    if (!isCapacitorNative()) return;
+    const w = window as unknown as { __waqfahFetchPatched?: boolean };
+    if (w.__waqfahFetchPatched) return;
+    w.__waqfahFetchPatched = true;
+
+    const origFetch = window.fetch.bind(window);
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      if (typeof input === 'string') {
+        return origFetch(resolveApiUrl(input), init);
+      }
+      if (input instanceof URL) {
+        return origFetch(resolveApiUrl(input.toString()), init);
+      }
+      if (input instanceof Request) {
+        const rewritten = resolveApiUrl(input.url);
+        if (rewritten !== input.url) {
+          return origFetch(new Request(rewritten, input), init);
+        }
+      }
+      return origFetch(input, init);
+    };
+  }, []);
+
+  return null;
+}
 
 function ThemeModeClassSync() {
   const { theme, resolvedTheme } = useTheme();
@@ -96,6 +125,7 @@ export function AppProviders({
           value={NEXT_THEMES_VALUE_MAP}
         >
           <ThemeModeClassSync />
+          <CapacitorApiBridge />
           <AppearanceProvider 
             defaultFont={defaultFont}
             quranIconUrl={quranIconUrl}
