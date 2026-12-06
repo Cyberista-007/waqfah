@@ -6,7 +6,6 @@ import { Shield, Zap, BookOpen } from 'lucide-react';
 import { PILLARS, TERMINOLOGY } from './data';
 import { ReadingModeToggle } from '@/components/reading-mode-toggle';
 import { useReadingMode } from '@/components/reading-provider';
-import { DailyChallenges } from '@/components/daily-challenges';
 
 export default function AqeedahPage() {
   const { isReadingMode, fontSize } = useReadingMode();
@@ -155,10 +154,6 @@ export default function AqeedahPage() {
             ))}
           </div>
         </section>
-
-        <div className={cn(isReadingMode && 'hidden')}>
-          <DailyChallenges />
-        </div>
       </div>
     </div>
   );
