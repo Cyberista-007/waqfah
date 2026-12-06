@@ -133,6 +133,7 @@ interface NavItem {
 
 const PRIMARY_NAV_ITEMS: NavItem[] = [
   { href: "/", label: "الرئيسية", enLabel: "Home", icon: Home },
+  { href: "/lectures", label: "المحاضرات", enLabel: "Lectures", icon: ListVideo },
   { href: "/podcasts", label: "البودكاست", enLabel: "Podcasts", icon: Mic2 },
   { href: "/radio", label: "الإذاعة", enLabel: "Radio", icon: Headphones },
   { href: "/pathways", label: "المسارات", enLabel: "Pathways", icon: GraduationCap },
