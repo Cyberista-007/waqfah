@@ -248,6 +248,7 @@ const getDocsWithQuery = async <T>(collectionName: string, options: { orderBy: [
 const LECTURE_SUMMARY_FIELDS = [
     'slug',
     'title',
+    'topic',
     'programId',
     'programName',
     'programSlug',
@@ -271,6 +272,8 @@ const LECTURE_SUMMARY_FIELDS = [
 
 export const getLatestSeries = cache(() => getDocsWithQuery<Series>('series', { orderBy: ['createdAt', 'desc'], limit: 12 }));
 export const getLatestLectures = cache(() => getDocsWithQuery<Lecture>('lectures', { orderBy: ['createdAt', 'desc'], limit: 12, select: LECTURE_SUMMARY_FIELDS }));
+export const getLecturesArchiveInitial = cache(() => getDocsWithQuery<Lecture>('lectures', { orderBy: ['createdAt', 'desc'], limit: 48, select: LECTURE_SUMMARY_FIELDS }));
+export const getSeriesArchiveList = cache(() => getDocsWithQuery<Series>('series', { orderBy: ['title', 'asc'], limit: 200 }));
 export const getTopPrograms = cache(() => getDocsWithQuery<Program>('programs', { orderBy: ['followerCount', 'desc'], limit: 50 }));
 
 // Fetch specific lectures by their document IDs (used for homepage strips)

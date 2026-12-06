@@ -149,6 +149,7 @@ export type Lecture = Serializable<{
   id: string; // Document ID from Firestore
   slug: string;
   title: string;
+  topic?: string;
   programId?: string;
   programName?: string;
   programSlug?: string;
