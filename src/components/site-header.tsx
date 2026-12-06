@@ -76,6 +76,7 @@ import { useTranslation } from "@/lib/i18n"
 import { languages } from "@/components/language-switcher"
 import { ThemeToggle } from "@/components/theme-toggle"
 import {
+  SECTION_LOGO_MAP,
   LogoHadith,
   LogoQuran,
   LogoAdhkar,
@@ -837,7 +838,7 @@ export function SiteHeader() {
                     ? `/auth/login?redirect_to=${item.href}`
                     : item.href
                 const label = t(item.label, item.enLabel)
-                const isCustomLogo = item.icon.name?.startsWith("Logo")
+                const brandLogoSrc = SECTION_LOGO_MAP[item.href]
 
                 return (
                   <Link
@@ -855,8 +856,13 @@ export function SiteHeader() {
                           : "bg-muted/70 border-border text-foreground group-hover:border-primary/40"
                       )}
                     >
-                      {isCustomLogo ? (
-                        <item.icon className="w-12 h-12 rounded-full" />
+                      {brandLogoSrc ? (
+                        <img
+                          src={brandLogoSrc}
+                          alt={label}
+                          loading="lazy"
+                          className="w-12 h-12 object-cover"
+                        />
                       ) : (
                         <item.icon className="w-5 h-5" />
                       )}
