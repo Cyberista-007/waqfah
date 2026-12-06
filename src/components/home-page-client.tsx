@@ -74,8 +74,6 @@ import { SeriesCard } from '@/components/series-card';
 // Dynamically imported interactive & below-the-fold widgets
 const RecommendedLectures = dynamic(() => import('@/components/recommended-lectures').then((m) => m.RecommendedLectures), { ssr: false });
 const ContinueWatching = dynamic(() => import('@/components/continue-listening').then((m) => m.ContinueWatching), { ssr: false });
-const SpiritualPrescription = dynamic(() => import('./spiritual-prescription').then((m) => m.SpiritualPrescription), { ssr: false });
-const VerseOfTheDay = dynamic(() => import('./verse-of-the-day').then((m) => m.VerseOfTheDay), { ssr: false });
 const AboutPlatformModal = dynamic(() => import('@/components/about-platform-modal').then((m) => m.AboutPlatformModal), { ssr: false });
 const PinnedItems = dynamic(() => import('@/app/pinned-items').then((m) => m.PinnedItems), { ssr: false, loading: () => null });
 const ShortsCarousel = dynamic(() => import('@/components/ShortsCarousel').then((m) => m.ShortsCarousel), { ssr: false, loading: () => null });
@@ -692,7 +690,6 @@ export function HomePageClient({
   }, [firestore, initialLectures.length, initialPrograms.length, initialSeries.length]);
 
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
-  const [spiritualTab, setSpiritualTab] = useState<'verse' | 'prescription'>('verse');
   const [activeMediaTab, setActiveMediaTab] = useState<'lectures' | 'series' | 'programs' | 'shorts' | 'recommended'>('lectures');
   const [activeDirectoryTab, setActiveDirectoryTab] = useState<string>('worship');
   const [hijriDate, setHijriDate] = useState<string>('');
@@ -832,58 +829,6 @@ export function HomePageClient({
           <ContinueWatching />
         </Suspense>
       </div>
-
-      {/* Daily Spiritual Sanctuary (Tabbed: Verse of the Day & Spiritual Prescription) */}
-      <section id="spiritual" className="container mx-auto px-4" dir="rtl">
-        <div className="bento-card rounded-[28px] p-5 sm:p-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bento-pastel-mint border text-[11px] font-black w-fit">
-                <Sparkles className="w-3 h-3" />
-                <span>الوجبة الإيمانية اليومية</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black font-headline text-foreground">
-                زاد القلب <span className="text-primary">اليومي</span>
-              </h2>
-            </div>
-
-            <div className="inline-flex items-center p-1 rounded-full bg-muted/70 border border-border self-start sm:self-auto">
-              <button
-                type="button"
-                onClick={() => setSpiritualTab('verse')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
-                  spiritualTab === 'verse'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <BookOpenCheck className="w-3.5 h-3.5" />
-                <span>الورد اليومي</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSpiritualTab('prescription')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
-                  spiritualTab === 'prescription'
-                    ? 'bg-rose-500 text-white shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <Heart className="w-3.5 h-3.5" />
-                <span>الوصفة الإيمانية</span>
-              </button>
-            </div>
-          </div>
-
-          {spiritualTab === 'verse' ? (
-            <VerseOfTheDay embedded />
-          ) : (
-            <SpiritualPrescription embedded />
-          )}
-        </div>
-      </section>
 
       {/* ══════════════════════════════════════════════════════════════════
           2. TABBED MEDIA DISCOVERY HUB (Lectures, Series, Programs, Shorts, Strips, Recommended)
