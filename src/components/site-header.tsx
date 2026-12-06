@@ -726,12 +726,12 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar (5-Tab App Dock with More Sheet) */}
+      {/* Mobile Bottom Navigation Bar (Redesigned 5-Tab Dock with Prominent More Button) */}
       <nav
         aria-label={t("شريط التنقل السريع للهاتف", "Mobile navigation")}
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 transition-all duration-200",
+          "md:hidden fixed bottom-0 inset-x-0 z-40 w-full bg-card/95 backdrop-blur-xl border-t border-border/80 shadow-[0_-8px_28px_rgba(0,0,0,0.08)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-center gap-1 transition-all duration-200",
           isHeaderHidden && "translate-y-full opacity-0 pointer-events-none"
         )}
       >
@@ -751,14 +751,14 @@ export function SiteHeader() {
               aria-label={label}
               title={label}
               className={cn(
-                "relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors duration-200 select-none",
+                "relative min-w-0 flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-2xl transition-all duration-200 select-none active:scale-95",
                 active
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-primary bg-primary/10"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               )}
             >
               {active && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-primary" />
+                <span className="absolute top-0 w-6 h-0.5 rounded-full bg-primary" />
               )}
               <item.icon
                 className={cn(
@@ -768,7 +768,7 @@ export function SiteHeader() {
               />
               <span
                 className={cn(
-                  "text-[11px] leading-none whitespace-nowrap",
+                  "text-[11px] leading-none whitespace-nowrap truncate max-w-full",
                   active ? "font-black" : "font-semibold"
                 )}
               >
@@ -784,27 +784,24 @@ export function SiteHeader() {
           aria-label={t("المزيد", "More")}
           title={t("المزيد", "More")}
           className={cn(
-            "relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors duration-200 select-none cursor-pointer",
+            "relative min-w-0 flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-2xl transition-all duration-200 select-none cursor-pointer active:scale-95",
             isMoreSheetOpen
-              ? "text-primary"
-              : "text-muted-foreground hover:text-foreground"
+              ? "text-primary bg-primary/15"
+              : "text-primary/90 hover:text-primary hover:bg-primary/10"
           )}
         >
           {isMoreSheetOpen && (
-            <span className="absolute top-0 w-7 h-0.5 rounded-full bg-primary" />
+            <span className="absolute top-0 w-6 h-0.5 rounded-full bg-primary" />
           )}
-          <MoreHorizontal
-            className={cn(
-              "h-5 w-5 transition-transform duration-200 shrink-0",
-              isMoreSheetOpen ? "stroke-[2.25] scale-105" : "stroke-[1.75]"
-            )}
-          />
           <span
             className={cn(
-              "text-[11px] leading-none whitespace-nowrap",
-              isMoreSheetOpen ? "font-black" : "font-semibold"
+              "flex h-6 w-9 items-center justify-center rounded-full transition-colors",
+              isMoreSheetOpen ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary"
             )}
           >
+            <Grid2x2 className="h-4 w-4 shrink-0" />
+          </span>
+          <span className="text-[11px] leading-none font-black whitespace-nowrap truncate max-w-full">
             {t("المزيد", "More")}
           </span>
         </button>

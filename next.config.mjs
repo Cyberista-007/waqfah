@@ -82,6 +82,17 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async headers() {
+    if (exportStatic) return [];
+    return [
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+        ],
+      },
+    ];
+  },
 };
 
 let finalConfig = nextConfig;
@@ -141,6 +152,8 @@ try {
     disable: process.env.NODE_ENV === 'development' || isCapacitor,
     register: true,
     skipWaiting: true,
+    clientsClaim: true,
+    cleanupOutdatedCaches: true,
     runtimeCaching: customRuntimeCaching,
   });
 
