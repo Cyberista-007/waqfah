@@ -204,13 +204,13 @@ export function DraggableLogoRow({
                 e.preventDefault();
               }
             }}
-            className="group relative block w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl overflow-hidden border border-border/40 hover:border-primary/50 hover:scale-105 shadow-sm transition-all shrink-0"
+            className="group relative block w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-2xl sm:rounded-3xl overflow-hidden border border-border/40 hover:border-primary/50 hover:scale-105 shadow-sm transition-all shrink-0"
           >
             <img
               src={item.logo}
               alt={item.label}
-              width={74}
-              height={74}
+              width={128}
+              height={128}
               draggable={false}
               loading="lazy"
               decoding="async"
@@ -346,11 +346,7 @@ export function MobileHomeView({
       </div>
 
       {/* 1.5. Sections Marquee Ticker (شريطا شعارات الأقسام القابلان للسحب بالماوس) */}
-      <div
-        className="max-w-4xl mx-auto space-y-1.5 py-1 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
-        dir="ltr"
-        aria-label="شريط أقسام المنصة"
-      >
+      <div className="space-y-2 py-1" dir="ltr" aria-label="شريط أقسام المنصة">
         <DraggableLogoRow
           items={SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2))}
           rowIdx={0}
@@ -363,7 +359,7 @@ export function MobileHomeView({
       </div>
 
       {/* 2. Compact Bento Hero Banner */}
-      <div className="max-w-4xl mx-auto bento-spotlight px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bento-spotlight px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5 relative z-10 flex-1">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-black text-[#D9F99D]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#BFEF45]" />
