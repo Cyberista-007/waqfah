@@ -44,6 +44,7 @@ import {
   Compass,
   Mic2,
   Grid2x2,
+  MoreHorizontal,
 } from "lucide-react"
 
 import { cn, getInitials } from "@/lib/utils"
@@ -195,6 +196,7 @@ export function SiteHeader() {
   const [isLanguageSwitcherOpen, setIsLanguageSwitcherOpen] = useState(false)
   const [isHeaderHidden, setIsHeaderHidden] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false)
 
   const { openSearch } = useSearch()
   const { language: activeLanguage } = useAppearance()
@@ -231,6 +233,17 @@ export function SiteHeader() {
         },
       ]
     : MORE_NAV_ITEMS
+
+  const allMobileSections = Array.from(
+    new Map(
+      [
+        ...PRIMARY_NAV_ITEMS,
+        ...SECONDARY_QUICK_ITEMS,
+        ...drawerMore,
+        { href: "/settings", label: "الإعدادات", enLabel: "Settings", icon: Settings },
+      ].map((item) => [item.href, item])
+    ).values()
+  )
 
   return (
     <>
@@ -712,12 +725,12 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar (Clean 4-Tab App Dock) */}
+      {/* Mobile Bottom Navigation Bar (5-Tab App Dock with More Sheet) */}
       <nav
         aria-label={t("شريط التنقل السريع للهاتف", "Mobile navigation")}
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-4 transition-all duration-200",
+          "md:hidden fixed bottom-0 inset-x-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5 transition-all duration-200",
           isHeaderHidden && "translate-y-full opacity-0 pointer-events-none"
         )}
       >
@@ -763,7 +776,106 @@ export function SiteHeader() {
             </Link>
           )
         })}
+
+        <button
+          type="button"
+          onClick={() => setIsMoreSheetOpen(true)}
+          aria-label={t("المزيد", "More")}
+          title={t("المزيد", "More")}
+          className={cn(
+            "relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition-colors duration-200 select-none cursor-pointer",
+            isMoreSheetOpen
+              ? "text-primary"
+              : "text-muted-foreground hover:text-foreground"
+          )}
+        >
+          {isMoreSheetOpen && (
+            <span className="absolute top-0 w-7 h-0.5 rounded-full bg-primary" />
+          )}
+          <MoreHorizontal
+            className={cn(
+              "h-5 w-5 transition-transform duration-200 shrink-0",
+              isMoreSheetOpen ? "stroke-[2.25] scale-105" : "stroke-[1.75]"
+            )}
+          />
+          <span
+            className={cn(
+              "text-[11px] leading-none whitespace-nowrap",
+              isMoreSheetOpen ? "font-black" : "font-semibold"
+            )}
+          >
+            {t("المزيد", "More")}
+          </span>
+        </button>
       </nav>
+
+      {/* Mobile "More" Bottom Sheet with 4-Column Circular Section Grid */}
+      <Sheet open={isMoreSheetOpen} onOpenChange={setIsMoreSheetOpen}>
+        <SheetContent
+          side="bottom"
+          dir={isRtl ? "rtl" : "ltr"}
+          className="md:hidden rounded-t-[28px] border-t border-border bg-card/98 text-card-foreground px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-h-[78vh] flex flex-col gap-4 [&>button]:hidden"
+        >
+          <div className="flex flex-col items-center gap-2 shrink-0">
+            <span className="w-10 h-1 rounded-full bg-muted-foreground/30" />
+            <div className="w-full flex items-center justify-between px-1">
+              <h3 className="text-sm font-black text-foreground">
+                {t("جميع الأقسام", "All Sections")}
+              </h3>
+              <span className="text-[11px] font-bold text-muted-foreground tabular-nums">
+                {allMobileSections.length}
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-y-auto no-scrollbar pb-2">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-5">
+              {allMobileSections.map((item) => {
+                const active = isRouteActive(item.href)
+                const href =
+                  (item.href === "/profile" || item.href === "/settings") && !user
+                    ? `/auth/login?redirect_to=${item.href}`
+                    : item.href
+                const label = t(item.label, item.enLabel)
+                const isCustomLogo = item.icon.name?.startsWith("Logo")
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={href}
+                    prefetch={false}
+                    onClick={() => setIsMoreSheetOpen(false)}
+                    className="flex flex-col items-center gap-2 group select-none"
+                  >
+                    <span
+                      className={cn(
+                        "w-12 h-12 rounded-full flex items-center justify-center border transition-all shadow-sm group-active:scale-95 overflow-hidden",
+                        active
+                          ? "bg-primary/15 border-primary text-primary ring-2 ring-primary/25"
+                          : "bg-muted/70 border-border text-foreground group-hover:border-primary/40"
+                      )}
+                    >
+                      {isCustomLogo ? (
+                        <item.icon className="w-12 h-12 rounded-full" />
+                      ) : (
+                        <item.icon className="w-5 h-5" />
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-[11px] font-bold text-center leading-tight line-clamp-2 px-0.5",
+                        active ? "text-primary" : "text-foreground/90"
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {isThemeSwitcherOpen && (
         <ThemeSwitcherDialog
