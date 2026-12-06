@@ -8,9 +8,11 @@ import { Search, ChevronDown, ChevronUp, X } from "lucide-react";
 
 interface InteractiveTranscriptProps {
     transcript: TranscriptItem[];
+    onSeek?: (timestamp: number) => void;
+    activeTime?: number;
 }
 
-export function InteractiveTranscript({ transcript }: InteractiveTranscriptProps) {
+export function InteractiveTranscript({ transcript, onSeek, activeTime }: InteractiveTranscriptProps) {
     const { audioRef, playTrack, track, videoPlayerRef } = useAudioPlayer();
     const [currentTime, setCurrentTime] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -41,16 +43,25 @@ export function InteractiveTranscript({ transcript }: InteractiveTranscriptProps
         return () => clearInterval(interval);
     }, [audioRef, videoPlayerRef]);
 
+    const effectiveTime = activeTime && activeTime > 0 ? activeTime : currentTime;
+
     const handleLineClick = (timestamp: number) => {
+        if (onSeek) {
+            onSeek(timestamp);
+            return;
+        }
         if (audioRef.current && track) {
             audioRef.current.currentTime = timestamp;
-            if (audioRef.current.paused) playTrack(track); 
+            if (audioRef.current.paused) playTrack(track);
+        } else if (videoPlayerRef.current?.seekTo) {
+            videoPlayerRef.current.seekTo(timestamp, true);
+            videoPlayerRef.current.playVideo?.();
         } else if (videoPlayerRef.current?.plyr) {
             videoPlayerRef.current.plyr.currentTime = timestamp;
             videoPlayerRef.current.plyr.play();
         }
     };
-    
+
     // Sort items safety
     const sorted = useMemo(() => {
         return [...transcript].sort((a,b) => a.timestamp - b.timestamp);
@@ -58,7 +69,7 @@ export function InteractiveTranscript({ transcript }: InteractiveTranscriptProps
 
     // Find active index
     const activeIdx = sorted.reduce((acc, current, idx) => {
-        return currentTime >= current.timestamp ? idx : acc;
+        return effectiveTime >= current.timestamp ? idx : acc;
     }, -1);
 
     // Auto-scroll to active line
