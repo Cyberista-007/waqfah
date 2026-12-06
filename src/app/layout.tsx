@@ -43,9 +43,6 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://waqfa.vercel.app')
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  alternates: {
-    canonical: '/',
-  },
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,

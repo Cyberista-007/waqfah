@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { HomePageClient } from '@/components/home-page-client';
 import {
   getHomepageConfig,
@@ -6,6 +7,12 @@ import {
   getLecturesByIds,
   getTopPrograms,
 } from '@/lib/data';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
 
 export const revalidate = 120;
 
