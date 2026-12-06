@@ -7,7 +7,6 @@ import {
   BookOpen,
   BookOpenCheck,
   Compass,
-  GraduationCap,
   Headphones,
   Layers,
   Mic2,
@@ -190,7 +189,7 @@ export function DraggableLogoRow({
     >
       <div
         ref={trackRef}
-        className="flex items-center gap-3 w-max will-change-transform"
+        className="flex items-center gap-4 sm:gap-5 w-max will-change-transform"
       >
         {[...items, ...items].map((item, idx) => (
           <Link
@@ -347,7 +346,11 @@ export function MobileHomeView({
       </div>
 
       {/* 1.5. Sections Marquee Ticker (شريطا شعارات الأقسام القابلان للسحب بالماوس) */}
-      <div className="space-y-1 py-1" dir="ltr" aria-label="شريط أقسام المنصة">
+      <div
+        className="max-w-4xl mx-auto space-y-1.5 py-1 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+        dir="ltr"
+        aria-label="شريط أقسام المنصة"
+      >
         <DraggableLogoRow
           items={SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2))}
           rowIdx={0}
@@ -359,112 +362,43 @@ export function MobileHomeView({
         />
       </div>
 
-      {/* 2. Signature Bento Hero Spotlight + Unified Quick Portals Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bento-spotlight p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-3 relative z-10 flex-1">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-black text-[#D9F99D]">
-              <span className="w-2 h-2 rounded-full bg-[#BFEF45]" />
-              <span>وقف علمي رقمي • بلا إعلانات</span>
-            </span>
-            <h1 className="text-xl sm:text-3xl font-black font-headline leading-snug text-white">
-              ابدأ مسارك العلمي{' '}
-              <span className="text-[#BFEF45]">مجاناً</span>
-            </h1>
-            <p className="text-xs sm:text-sm font-medium text-white/80 leading-relaxed max-w-lg">
-              منهجية واضحة في القرآن الكريم والحديث النبوي والعقيدة والتزكية لنخبة من العلماء والمشايخ.
-            </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Button
-                asChild
-                size="sm"
-                className="h-10 rounded-full px-5 bento-lime-pill hover:opacity-95 font-black text-xs sm:text-sm shadow-sm border-0"
-              >
-                <Link href="/pathways" className="inline-flex items-center gap-2">
-                  <span>ابدأ رحلتك الآن</span>
-                  <ArrowUpLeft className="w-4 h-4" />
-                </Link>
-              </Button>
-              {onOpenAbout && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={onOpenAbout}
-                  className="h-10 rounded-full px-4 bg-white/12 hover:bg-white/20 text-white border border-white/15 font-bold text-xs sm:text-sm cursor-pointer"
-                >
-                  التعريف بـ وقفة
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Mini Bento KPI Cluster */}
-          <div className="relative z-10 flex sm:flex-col gap-2.5 shrink-0">
-            <div className="flex-1 sm:w-40 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 text-right">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-white/75">المحاضرات</span>
-                <GraduationCap className="w-4 h-4 text-[#BFEF45]" />
-              </div>
-              <div className="text-2xl font-black text-white tabular-nums mt-1">
-                {latestLectures.length.toLocaleString('ar-EG')}+
-              </div>
-            </div>
-            <div className="flex-1 sm:w-40 rounded-2xl bg-black/20 border border-white/10 p-3.5 text-right">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-white/75">
-                <span>السلاسل والبرامج</span>
-                <span className="px-1.5 py-0.5 rounded-full bg-[#BFEF45]/20 text-[#BFEF45] text-[10px] font-black">
-                  متجدد
-                </span>
-              </div>
-              <div className="text-xl font-black text-[#D9F99D] tabular-nums mt-1">
-                {(latestSeries.length + topPrograms.length).toLocaleString('ar-EG')}
-              </div>
-            </div>
-          </div>
+      {/* 2. Compact Bento Hero Banner */}
+      <div className="max-w-4xl mx-auto bento-spotlight px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1.5 relative z-10 flex-1">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-black text-[#D9F99D]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#BFEF45]" />
+            <span>وقف علمي رقمي • بلا إعلانات</span>
+          </span>
+          <h1 className="text-lg sm:text-xl font-black font-headline leading-snug text-white">
+            ابدأ مسارك العلمي <span className="text-[#BFEF45]">مجاناً</span>
+          </h1>
+          <p className="text-xs font-medium text-white/80 leading-relaxed max-w-md">
+            منهجية واضحة في القرآن الكريم والحديث النبوي والعقيدة والتزكية.
+          </p>
         </div>
 
-        {/* Single Responsive Quick Portals Card (replaces duplicate desktop/mobile blocks & top circle clutter) */}
-        <div className="lg:col-span-5 flex flex-col justify-between bento-card rounded-[24px] p-4 sm:p-6 space-y-3 sm:space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm sm:text-base font-black font-headline text-foreground">بوابات المنصة</h2>
-              <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
-                وصول سريع لأقسام العلم والتزكية
-              </p>
-            </div>
-            <Link
-              href="/sciences-tree"
-              className="group inline-flex items-center gap-1.5 text-xs font-black text-primary"
-            >
-              <span>شجرة العلوم</span>
-              <span className="bento-arrow-btn !w-6 !h-6 sm:!w-7 sm:!h-7">
-                <ArrowUpLeft className="w-3.5 h-3.5" />
-              </span>
+        <div className="relative z-10 flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            asChild
+            size="sm"
+            className="h-9 rounded-full px-4 bento-lime-pill hover:opacity-95 font-black text-xs shadow-sm border-0"
+          >
+            <Link href="/pathways" className="inline-flex items-center gap-1.5">
+              <span>ابدأ رحلتك الآن</span>
+              <ArrowUpLeft className="w-3.5 h-3.5" />
             </Link>
-          </div>
-          <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
-            {QUICK_PORTALS.map((portal) => {
-              const Icon = portal.icon;
-              return (
-                <Link
-                  key={portal.href}
-                  href={portal.href}
-                  className="flex flex-col items-center gap-1.5 p-2 sm:p-2.5 rounded-2xl bg-muted/40 hover:bg-muted border border-transparent hover:border-border active:scale-95 transition-all group"
-                >
-                  <div
-                    className={cn(
-                      'w-10 h-10 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform',
-                      portal.color
-                    )}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <span className="text-[11px] font-bold text-foreground/90">{portal.label}</span>
-                </Link>
-              );
-            })}
-          </div>
+          </Button>
+          {onOpenAbout && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={onOpenAbout}
+              className="h-9 rounded-full px-3.5 bg-white/12 hover:bg-white/20 text-white border border-white/15 font-bold text-xs cursor-pointer"
+            >
+              التعريف بـ وقفة
+            </Button>
+          )}
         </div>
       </div>
     </section>
