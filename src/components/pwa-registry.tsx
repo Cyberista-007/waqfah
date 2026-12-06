@@ -11,16 +11,35 @@ export function PWARegistry() {
     if (isNativeCapacitor) return;
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').then(
-          (registration) => {
-            console.log('ServiceWorker registration successful with scope: ', registration.scope);
-          },
-          (err) => {
-            console.log('ServiceWorker registration failed: ', err);
-          }
-        );
-      });
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloading = false;
+
+      const onControllerChange = () => {
+        if (!hadController || reloading) return;
+        reloading = true;
+        window.location.reload();
+      };
+
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+
+      const register = () => {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .then((registration) => {
+            registration.update().catch(() => {});
+          })
+          .catch(() => {});
+      };
+
+      if (document.readyState === 'complete') {
+        register();
+      } else {
+        window.addEventListener('load', register, { once: true });
+      }
+
+      return () => {
+        navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      };
     }
   }, []);
 
