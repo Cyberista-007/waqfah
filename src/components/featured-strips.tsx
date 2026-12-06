@@ -58,8 +58,8 @@ function StripCard({ lecture }: { lecture: Lecture }) {
   };
 
   return (
-    <article className="relative w-full group flex flex-col">
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-muted">
+    <article className="relative w-full group flex flex-row sm:flex-col items-stretch gap-3 sm:gap-0 rounded-2xl bg-card/75 sm:bg-transparent border border-border/75 sm:border-transparent p-2 sm:p-0 hover:bg-muted/60 transition-colors">
+      <div className="relative w-[43%] min-w-[136px] max-w-[172px] sm:w-full sm:max-w-none shrink-0 aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-muted self-center sm:self-auto">
         <Link
           href={`/lectures/${lecture.slug}`}
           className="absolute inset-0 z-10"
@@ -86,11 +86,10 @@ function StripCard({ lecture }: { lecture: Lecture }) {
 
         {lecture.duration > 0 && (
           <div
-            className="absolute bottom-2.5 left-2.5 z-20 text-[11px] font-bold px-2.5 py-0.5 rounded-lg tabular-nums pointer-events-none shadow-sm"
+            className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 z-20 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg tabular-nums pointer-events-none shadow-sm"
             style={{
               backgroundColor: 'rgba(9, 9, 11, 0.84)',
               color: '#ffffff',
-              borderRadius: '8px',
             }}
           >
             {formatDuration(lecture.duration)}
@@ -98,18 +97,18 @@ function StripCard({ lecture }: { lecture: Lecture }) {
         )}
 
         {!videoId && (
-          <div className="absolute top-2 right-2 z-20 flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded-md bg-primary text-primary-foreground pointer-events-none">
+          <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 flex items-center gap-1 text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-md bg-primary text-primary-foreground pointer-events-none">
             <span>🎧 صوت</span>
           </div>
         )}
       </div>
 
-      <div className="mt-3 px-0.5 space-y-1 text-right">
-        <h4 className="font-bold text-sm md:text-[15px] leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors">
+      <div className="min-w-0 flex-1 sm:mt-3 px-0.5 flex flex-col justify-center sm:block space-y-1 text-right">
+        <h4 className="font-bold text-[13px] sm:text-sm md:text-[15px] leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors">
           <Link href={`/lectures/${lecture.slug}`}>{lecture.title}</Link>
         </h4>
         {lecture.programName && (
-          <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
+          <p className="text-[11px] sm:text-xs text-muted-foreground font-medium flex items-center gap-1.5">
             <Headphones className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
             <span className="truncate">{lecture.programName}</span>
           </p>

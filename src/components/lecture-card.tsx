@@ -46,6 +46,7 @@ interface LectureCardProps {
   listenHistory?: ListenHistoryItem[];
   playlists?: Playlist[];
   programImageUrl?: string;
+  layout?: 'responsive' | 'vertical';
 }
 
 const LectureCardComponent = ({ 
@@ -55,6 +56,7 @@ const LectureCardComponent = ({
     listenHistory,
     playlists,
     programImageUrl,
+    layout = 'responsive',
 }: LectureCardProps) => {
   const { playTrack, playIframe } = useAudioPlayer();
   const [isPlaylistDialogOpen, setIsPlaylistDialogOpen] = useState(false);
@@ -284,11 +286,27 @@ const LectureCardComponent = ({
     : null;
   const isNew = publicationDate && publicationDate > subDays(new Date(), 7);
 
+  const isResponsive = layout === 'responsive';
+
   return (
     <>
-      <article className="relative w-full h-full group flex flex-col rounded-2xl bg-transparent p-1.5 hover:bg-muted/70 transition-colors duration-200">
+      <article
+        className={cn(
+          "relative w-full h-full group flex transition-all duration-200 rounded-2xl",
+          isResponsive
+            ? "flex-row sm:flex-col items-stretch gap-3 sm:gap-0 bg-card/75 sm:bg-transparent border border-border/75 sm:border-transparent p-2 sm:p-1.5 hover:bg-muted/70 hover:border-primary/30"
+            : "flex-col bg-transparent p-1.5 hover:bg-muted/70"
+        )}
+      >
         {/* Thumbnail */}
-        <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-muted">
+        <div
+          className={cn(
+            "relative aspect-video rounded-xl overflow-hidden bg-muted shrink-0",
+            isResponsive
+              ? "w-[43%] min-w-[136px] max-w-[172px] sm:w-full sm:max-w-none self-center sm:self-auto"
+              : "w-full"
+          )}
+        >
           <Link
             href={`/lectures/${lecture.slug}`}
             className="absolute inset-0 z-10"
@@ -303,8 +321,8 @@ const LectureCardComponent = ({
             className="transition-transform duration-300 group-hover:scale-[1.03]"
           />
 
-          {/* Hover Play / Audio Dock (Bottom-Right, clear view of thumbnail) */}
-          <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          {/* Hover Play / Audio Dock (Desktop hover) */}
+          <div className="hidden sm:block absolute inset-0 z-20 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
             <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 p-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 shadow-lg translate-y-1 group-hover:translate-y-0 transition-transform duration-200 pointer-events-auto">
               {videoId && (
                 <button
@@ -339,14 +357,14 @@ const LectureCardComponent = ({
 
           {/* Top-right Audio-only indicator */}
           {!videoId && (
-            <div className="absolute top-2.5 right-2.5 z-30 flex items-center gap-1 text-[10px] font-black px-2.5 py-0.5 rounded-full pointer-events-none bg-primary text-primary-foreground shadow-sm">
+            <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-30 flex items-center gap-1 text-[9px] sm:text-[10px] font-black px-2 sm:px-2.5 py-0.5 rounded-full pointer-events-none bg-primary text-primary-foreground shadow-sm">
               <span>🎧 صوت</span>
             </div>
           )}
 
           {/* Optional New badge top-left */}
           {isNew && (
-            <div className="absolute top-2.5 left-2.5 z-30 px-2.5 py-0.5 bento-lime-pill text-[10px] font-black rounded-full pointer-events-none shadow-sm">
+            <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 z-30 px-2 sm:px-2.5 py-0.5 bento-lime-pill text-[9px] sm:text-[10px] font-black rounded-full pointer-events-none shadow-sm">
               جديد
             </div>
           )}
@@ -354,7 +372,7 @@ const LectureCardComponent = ({
           {/* Duration badge */}
           {lecture.duration > 0 && (
             <div
-              className="absolute bottom-2.5 left-2.5 z-30 text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums pointer-events-none shadow-sm"
+              className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 z-30 text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-md sm:rounded-full tabular-nums pointer-events-none shadow-sm"
               style={{
                 backgroundColor: 'rgba(9, 9, 11, 0.84)',
                 color: '#ffffff',
@@ -375,13 +393,20 @@ const LectureCardComponent = ({
           )}
         </div>
 
-        {/* Clean Info Below Thumbnail */}
-        <div className="mt-3 px-1 pb-1 flex items-start justify-between gap-2.5">
-          {/* Channel / Program Logo */}
+        {/* Clean Info Area */}
+        <div
+          className={cn(
+            "min-w-0 flex-1 flex justify-between",
+            isResponsive
+              ? "flex-col sm:flex-row sm:mt-3 sm:px-1 sm:pb-1 gap-1.5 sm:gap-2.5"
+              : "flex-row mt-3 px-1 pb-1 items-start gap-2.5"
+          )}
+        >
+          {/* Channel / Program Logo (Desktop / Vertical) */}
           {lecture.programSlug && (
             <Link
               href={`/programs/${lecture.programSlug}`}
-              className="shrink-0 mt-0.5"
+              className={cn("shrink-0 mt-0.5", isResponsive ? "hidden sm:block" : "block")}
               onClick={(e) => e.stopPropagation()}
               title={lecture.programName}
             >
@@ -395,6 +420,43 @@ const LectureCardComponent = ({
           )}
 
           <div className="min-w-0 flex-1 space-y-1 text-right">
+            <h3
+              className={cn(
+                "font-bold leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors",
+                isResponsive ? "text-[13px] sm:text-sm md:text-[15px]" : "text-sm md:text-[15px]"
+              )}
+            >
+              <Link href={`/lectures/${lecture.slug}`}>
+                {lecture.title}
+              </Link>
+            </h3>
+
+            {lecture.programName && (
+              <p className="text-[11px] sm:text-xs text-muted-foreground font-medium flex items-center gap-1.5">
+                {isResponsive && resolvedProgramImage ? (
+                  <img
+                    src={resolvedProgramImage}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-4 h-4 rounded-full object-cover shrink-0 sm:hidden border border-border"
+                  />
+                ) : null}
+                <Headphones className={cn("w-3.5 h-3.5 text-muted-foreground/70 shrink-0", isResponsive && resolvedProgramImage && "hidden sm:block")} />
+                {lecture.programSlug ? (
+                  <Link
+                    href={`/programs/${lecture.programSlug}`}
+                    className="truncate hover:text-foreground transition-colors"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {lecture.programName}
+                  </Link>
+                ) : (
+                  <span className="truncate">{lecture.programName}</span>
+                )}
+              </p>
+            )}
+
             {(dateText || (lecture.youtubeViewCount ?? 0) > 0) && (
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground font-medium">
                 {dateText && (
@@ -415,29 +477,6 @@ const LectureCardComponent = ({
               </div>
             )}
 
-            <h3 className="font-bold text-sm md:text-[15px] leading-snug line-clamp-2 text-foreground group-hover:text-primary transition-colors">
-              <Link href={`/lectures/${lecture.slug}`}>
-                {lecture.title}
-              </Link>
-            </h3>
-
-            {lecture.programName && (
-              <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                <Headphones className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
-                {lecture.programSlug ? (
-                  <Link
-                    href={`/programs/${lecture.programSlug}`}
-                    className="truncate hover:text-foreground transition-colors"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {lecture.programName}
-                  </Link>
-                ) : (
-                  <span className="truncate">{lecture.programName}</span>
-                )}
-              </p>
-            )}
-
             {pinnedMessage && (
               <p className="text-[11px] text-primary/80 italic line-clamp-1 flex items-center gap-1.5 pt-0.5">
                 <MessageSquare className="w-3 h-3 shrink-0" />
@@ -447,13 +486,18 @@ const LectureCardComponent = ({
           </div>
 
           {/* Subtle Quick Actions */}
-          <div className="flex items-center gap-0.5 shrink-0 opacity-75 group-hover:opacity-100 transition-opacity -mt-0.5">
-            <FavoriteButton lectureId={lecture.id} className="h-8 w-8 rounded-lg" />
+          <div
+            className={cn(
+              "flex items-center gap-0.5 shrink-0 opacity-85 group-hover:opacity-100 transition-opacity",
+              isResponsive ? "justify-end sm:justify-start -mt-1 sm:-mt-0.5" : "-mt-0.5"
+            )}
+          >
+            <FavoriteButton lectureId={lecture.id} className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg" />
             <DropdownMenu dir="rtl">
               <DropdownMenuTrigger asChild>
                 <button
                   aria-label="المزيد من خيارات المحاضرة"
-                  className="h-8 w-8 flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-colors"
+                  className="h-7 w-7 sm:h-8 sm:w-8 flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground rounded-lg transition-colors"
                 >
                   <MoreVertical className="w-4 h-4" />
                 </button>
