@@ -114,6 +114,7 @@ function LecturesListInner({
   const [isSeriesOpen, setIsSeriesOpen] = useState(false);
   const [seriesSearch, setSeriesSearch] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [listColumns, setListColumns] = useState<2 | 3>(2);
   const [hideWatched, setHideWatched] = useState(false);
   const [archiveExpanded, setArchiveExpanded] = useState(false);
 
@@ -145,15 +146,26 @@ function LecturesListInner({
     return () => window.clearTimeout(timer);
   }, [searchInput, urlQuery, pathname, router, searchParams]);
 
-  // Restore saved viewMode preference
+  // Restore saved viewMode & columns preferences
   useEffect(() => {
     try {
       const saved = localStorage.getItem("waqfah_lectures_view");
       if (saved === "grid" || saved === "list") setViewMode(saved);
+      const savedCols = localStorage.getItem("waqfah_lectures_list_cols");
+      if (savedCols === "2" || savedCols === "3") setListColumns(Number(savedCols) as 2 | 3);
     } catch {
       // ignore
     }
   }, []);
+
+  const handleListColumnsChange = (cols: 2 | 3) => {
+    setListColumns(cols);
+    try {
+      localStorage.setItem("waqfah_lectures_list_cols", String(cols));
+    } catch {
+      // ignore
+    }
+  };
 
   const handleViewModeChange = (mode: ViewMode) => {
     setViewMode(mode);
@@ -726,6 +738,28 @@ function LecturesListInner({
                   <List className="w-4 h-4" />
                 </button>
               </div>
+
+              {/* 2 vs 3 Columns Toggle (Editorial List Mode) */}
+              {viewMode === "list" && (
+                <div className="hidden md:flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full shrink-0">
+                  {([2, 3] as const).map((cols) => (
+                    <button
+                      key={cols}
+                      type="button"
+                      onClick={() => handleListColumnsChange(cols)}
+                      title={`${cols} بطاقات في الصف`}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer",
+                        listColumns === cols
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {cols === 2 ? "بطاقتان" : "3 بطاقات"}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -849,12 +883,18 @@ function LecturesListInner({
           </div>
         ) : lecturesForPage.length > 0 ? (
           viewMode === "list" ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+            <div
+              className={cn(
+                "grid grid-cols-1 md:grid-cols-2 gap-y-5",
+                listColumns === 3 ? "lg:grid-cols-3 gap-x-5" : "gap-x-8"
+              )}
+            >
               {lecturesForPage.map((lecture) => (
                 <LectureEditorialCard
                   key={lecture.id}
                   lecture={lecture}
                   programImageUrl={lecture.programId ? programImageMap[lecture.programId] : undefined}
+                  compact={listColumns === 3}
                 />
               ))}
             </div>

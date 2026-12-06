@@ -14,6 +14,7 @@ import type { Lecture } from '@/lib/types';
 interface LectureEditorialCardProps {
   lecture: Lecture;
   programImageUrl?: string;
+  compact?: boolean;
 }
 
 function resolveDateLabel(ts: unknown): string {
@@ -34,13 +35,14 @@ function resolveDateLabel(ts: unknown): string {
 function LectureEditorialCardComponent({
   lecture,
   programImageUrl,
+  compact = false,
 }: LectureEditorialCardProps) {
   const { playTrack, playIframe } = useAudioPlayer();
 
   const videoId = getVideoIdFromUrl(lecture.youtubeUrl);
   const thumbnailUrl = videoId
-    ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
-    : `https://picsum.photos/seed/${lecture.slug}/400/400`;
+    ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`
+    : `https://picsum.photos/seed/${lecture.slug}/480/270`;
 
   const dateLabel = useMemo(
     () => resolveDateLabel(lecture.publishedAt || lecture.createdAt),
@@ -80,8 +82,12 @@ function LectureEditorialCardComponent({
       className="group relative flex items-start gap-4 p-3 rounded-2xl hover:bg-muted/45 transition-colors"
       dir="rtl"
     >
-      {/* Square Cover Artwork (Right in RTL) */}
-      <div className="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-2xl overflow-hidden bg-muted shadow-sm">
+      {/* Rectangular 16:9 Cover Artwork (Right in RTL) */}
+      <div
+        className={`relative aspect-video shrink-0 rounded-xl sm:rounded-2xl overflow-hidden bg-muted shadow-sm ${
+          compact ? 'w-32 sm:w-36 xl:w-40' : 'w-36 sm:w-44 md:w-48'
+        }`}
+      >
         <Link
           href={`/lectures/${lecture.slug}`}
           prefetch={false}
