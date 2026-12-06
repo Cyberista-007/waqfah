@@ -17,7 +17,7 @@ import {
   Headphones,
 } from 'lucide-react';
 
-import { useAudioPlayer } from './audio-player-provider';
+import { useAudioPlayer, useAudioProgress } from './audio-player-provider';
 import { useMood } from './mood-provider';
 import { Button } from './ui/button';
 import {
@@ -53,8 +53,6 @@ export function FloatingAudioPlayer() {
     track,
     isPlaying,
     isYoutubeAudio,
-    audioCurrentTime,
-    audioDuration,
     audioRef,
     closePlayer,
     playTrack,
@@ -65,6 +63,7 @@ export function FloatingAudioPlayer() {
     setAudioVolume,
     setAudioMuted,
   } = useAudioPlayer();
+  const { audioCurrentTime, audioDuration } = useAudioProgress();
 
   const { toast } = useToast();
   const { moodColor } = useMood();

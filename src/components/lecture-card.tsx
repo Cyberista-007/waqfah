@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { Headphones, Play, Share2, Eye, Calendar, MessageSquare, Download, ListPlus, MoreVertical, Clock, Flag, PlaySquare, Loader2, Brain } from "lucide-react"
 import { MediaThumbnail } from "./media-thumbnail"
 import { useState, useMemo, memo } from "react"
@@ -22,11 +23,20 @@ import { FavoriteButton } from "./favorite-button"
 import { cn, formatDuration, formatViews, getVideoIdFromUrl, getInitials } from "@/lib/utils"
 import { getPlaceholderImage } from "@/lib/images"
 import { useUser, useDoc } from "@/firebase"
-import { AddToPlaylistDialog } from "./profile/add-to-playlist-dialog"
 import { useRouter } from "next/navigation"
-import { TooltipProvider } from "./ui/tooltip"
-import { QuizDialog } from "./quiz-dialog"
-import { DownloaderModal } from "./downloader-modal"
+
+const AddToPlaylistDialog = dynamic(
+  () => import("./profile/add-to-playlist-dialog").then((m) => m.AddToPlaylistDialog),
+  { ssr: false }
+);
+const QuizDialog = dynamic(
+  () => import("./quiz-dialog").then((m) => m.QuizDialog),
+  { ssr: false }
+);
+const DownloaderModal = dynamic(
+  () => import("./downloader-modal").then((m) => m.DownloaderModal),
+  { ssr: false }
+);
 
 interface LectureCardProps {
   lecture: Lecture
@@ -58,7 +68,8 @@ const LectureCardComponent = ({
   const router = useRouter();
   const { user } = useUser();
   const { data: programDoc } = useDoc<Program>(
-    lecture.programId && programImageUrl === undefined ? `programs/${lecture.programId}` : null
+    lecture.programId && programImageUrl === undefined ? `programs/${lecture.programId}` : null,
+    { once: true, silent: true }
   );
   const resolvedProgramImage = programImageUrl ?? programDoc?.imageUrl;
 
@@ -217,33 +228,35 @@ const LectureCardComponent = ({
     setIsPlaylistDialogOpen(true);
   }
 
-  const sampleQuiz: Quiz = {
-    id: `quiz-${lecture.id}`,
-    lectureId: lecture.id,
-    title: `اختبار: ${lecture.title}`,
-    rewardPoints: 50,
-    createdAt: lecture.createdAt,
-    questions: [
-      {
-        question: "ما هو الهدف الرئيسي من هذه المحاضرة؟",
-        options: ["نشر الوعي العلمي", "الترفيه فقط", "تقديم معلومات عامة", "لا شيء مما سبق"],
-        correctAnswer: 0,
-        explanation: "تهدف محاضرات منصة وقفة دائماً إلى ترسيخ الوعي العلمي الشرعي الرصين."
-      },
-      {
-        question: "كيف يمكن لطالب العلم الاستفادة القصوى من المحتوى؟",
-        options: ["الاستماع السريع", "التدوين والتدبر", "تجاهل المصادر", "الاكتفاء بالعنوان"],
-        correctAnswer: 1,
-        explanation: "التدوين والتدبر هما مفتاح الحفظ والفهم في طلب العلم."
-      },
-      {
-        question: "هل المحتوى متاح للتحميل؟",
-        options: ["نعم، الصوتي فقط", "نعم، المرئي فقط", "نعم، كلاهما", "لا، متاح للاستماع فقط"],
-        correctAnswer: 2,
-        explanation: "تتيح المنصة تحميل المحتوى الصوتي والمرئي لسهولة الوصول إليه في أي وقت."
+  const sampleQuiz: Quiz | null = isQuizOpen
+    ? {
+        id: `quiz-${lecture.id}`,
+        lectureId: lecture.id,
+        title: `اختبار: ${lecture.title}`,
+        rewardPoints: 50,
+        createdAt: lecture.createdAt,
+        questions: [
+          {
+            question: "ما هو الهدف الرئيسي من هذه المحاضرة؟",
+            options: ["نشر الوعي العلمي", "الترفيه فقط", "تقديم معلومات عامة", "لا شيء مما سبق"],
+            correctAnswer: 0,
+            explanation: "تهدف محاضرات منصة وقفة دائماً إلى ترسيخ الوعي العلمي الشرعي الرصين."
+          },
+          {
+            question: "كيف يمكن لطالب العلم الاستفادة القصوى من المحتوى؟",
+            options: ["الاستماع السريع", "التدوين والتدبر", "تجاهل المصادر", "الاكتفاء بالعنوان"],
+            correctAnswer: 1,
+            explanation: "التدوين والتدبر هما مفتاح الحفظ والفهم في طلب العلم."
+          },
+          {
+            question: "هل المحتوى متاح للتحميل؟",
+            options: ["نعم، الصوتي فقط", "نعم، المرئي فقط", "نعم، كلاهما", "لا، متاح للاستماع فقط"],
+            correctAnswer: 2,
+            explanation: "تتيح المنصة تحميل المحتوى الصوتي والمرئي لسهولة الوصول إليه في أي وقت."
+          }
+        ]
       }
-    ]
-  };
+    : null;
   
   const progress = useMemo(() => {
     if (!lectureHistory || !lectureHistory.duration) return 0;
@@ -272,7 +285,7 @@ const LectureCardComponent = ({
   const isNew = publicationDate && publicationDate > subDays(new Date(), 7);
 
   return (
-    <TooltipProvider delayDuration={100}>
+    <>
       <article className="relative w-full h-full group flex flex-col rounded-2xl bg-transparent p-1.5 hover:bg-muted/70 transition-colors duration-200">
         {/* Thumbnail */}
         <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-muted">
@@ -520,7 +533,7 @@ const LectureCardComponent = ({
         </div>
       </article>
       
-      {user && (
+      {user && isPlaylistDialogOpen && (
         <AddToPlaylistDialog
             isOpen={isPlaylistDialogOpen}
             onOpenChange={setIsPlaylistDialogOpen}
@@ -529,20 +542,24 @@ const LectureCardComponent = ({
         />
       )}
 
-      <QuizDialog 
-        isOpen={isQuizOpen}
-        onOpenChange={setIsQuizOpen}
-        quiz={sampleQuiz}
-      />
+      {isQuizOpen && sampleQuiz && (
+        <QuizDialog 
+          isOpen={isQuizOpen}
+          onOpenChange={setIsQuizOpen}
+          quiz={sampleQuiz}
+        />
+      )}
 
-      <DownloaderModal
-        isOpen={isDownloaderOpen}
-        onOpenChange={setIsDownloaderOpen}
-        formats={downloadFormats}
-        title={lecture.title}
-        videoId={videoId}
-      />
-    </TooltipProvider>
+      {isDownloaderOpen && (
+        <DownloaderModal
+          isOpen={isDownloaderOpen}
+          onOpenChange={setIsDownloaderOpen}
+          formats={downloadFormats}
+          title={lecture.title}
+          videoId={videoId}
+        />
+      )}
+    </>
   )
 }
 

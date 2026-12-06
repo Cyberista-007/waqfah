@@ -147,11 +147,13 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const appearanceSettings = await getAppearanceSettings();
-  const announcement = await getAnnouncement();
+  const [appearanceSettings, announcement] = await Promise.all([
+    getAppearanceSettings(),
+    getAnnouncement(),
+  ]);
   
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"

@@ -692,12 +692,6 @@ export function HomePageClient({
   }, [firestore, initialLectures.length, initialPrograms.length, initialSeries.length]);
 
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
-  const [belowFoldReady, setBelowFoldReady] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setBelowFoldReady(true), 250);
-    return () => clearTimeout(timer);
-  }, []);
   const [spiritualTab, setSpiritualTab] = useState<'verse' | 'prescription'>('verse');
   const [activeMediaTab, setActiveMediaTab] = useState<'lectures' | 'series' | 'programs' | 'shorts' | 'recommended'>('lectures');
   const [activeDirectoryTab, setActiveDirectoryTab] = useState<string>('worship');
@@ -794,10 +788,16 @@ export function HomePageClient({
 
   const { user } = useUser();
   const listenHistoryPath = user ? `users/${user.uid}/listenHistory` : null;
-  const { data: listenHistory } = useCollection<ListenHistoryItem>(listenHistoryPath);
+  const { data: listenHistory } = useCollection<ListenHistoryItem>(
+    listenHistoryPath,
+    useMemo(() => ({ orderBy: ['lastListened', 'desc'], limit: 30, once: true }), [])
+  );
 
   const playlistsPath = user ? `users/${user.uid}/playlists` : null;
-  const { data: playlists } = useCollection<Playlist>(playlistsPath);
+  const { data: playlists } = useCollection<Playlist>(
+    playlistsPath,
+    useMemo(() => ({ limit: 30, once: true }), [])
+  );
 
   const paths = homepageConfig?.paths?.length ? homepageConfig.paths : DEFAULT_PATHS;
   const faqs = homepageConfig?.faqs?.length ? homepageConfig.faqs : DEFAULT_FAQS;
@@ -824,16 +824,14 @@ export function HomePageClient({
         onOpenAbout={() => setIsAboutModalOpen(true)}
       />
 
-      {belowFoldReady && (
-        <div className="container mx-auto px-4 space-y-8 empty:hidden">
-          <Suspense>
-            <PinnedItems />
-          </Suspense>
-          <Suspense>
-            <ContinueWatching />
-          </Suspense>
-        </div>
-      )}
+      <div className="container mx-auto px-4 space-y-8 empty:hidden">
+        <Suspense>
+          <PinnedItems />
+        </Suspense>
+        <Suspense>
+          <ContinueWatching />
+        </Suspense>
+      </div>
 
       {/* Daily Spiritual Sanctuary (Tabbed: Verse of the Day & Spiritual Prescription) */}
       <section id="spiritual" className="container mx-auto px-4" dir="rtl">

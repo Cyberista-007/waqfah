@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { ListVideo, Search, Sparkles, BookOpen, Clapperboard, X } from 'lucide-react';
 import { SeriesCard } from '@/components/series-card';
 import { useCollection } from '@/firebase';
@@ -26,33 +26,18 @@ function SeriesListSkeleton() {
 export default function SeriesListPage() {
   const { t, isRtl } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
+  const [showAllSeries, setShowAllSeries] = useState(false);
 
-  const { data: initialSeries, isLoading: initialLoading } = useCollection<Series>('series', {
-    orderBy: ['createdAt', 'desc'],
-    limit: 18,
-    once: true,
-  });
+  const seriesQueryOptions = useMemo(() => {
+    const needsExpanded = showAllSeries || searchQuery.trim().length > 0;
+    return {
+      orderBy: ['createdAt', 'desc'] as [string, 'desc'],
+      limit: needsExpanded ? 200 : 36,
+      once: true,
+    };
+  }, [showAllSeries, searchQuery]);
 
-  const [loadFullSeries, setLoadFullSeries] = useState(false);
-  useEffect(() => {
-    if (loadFullSeries) return;
-    if (searchQuery.trim()) {
-      setLoadFullSeries(true);
-      return;
-    }
-    if (!initialLoading) {
-      const timer = setTimeout(() => setLoadFullSeries(true), 120);
-      return () => clearTimeout(timer);
-    }
-  }, [initialLoading, loadFullSeries, searchQuery]);
-
-  const { data: fullSeries } = useCollection<Series>(loadFullSeries ? 'series' : null, {
-    orderBy: ['createdAt', 'desc'],
-    once: true,
-  });
-
-  const allSeries = fullSeries ?? initialSeries;
-  const isLoading = initialLoading && !allSeries;
+  const { data: allSeries, isLoading } = useCollection<Series>('series', seriesQueryOptions);
 
   const totalLecturesCount = useMemo(() => {
     if (!allSeries) return 0;
@@ -140,11 +125,24 @@ export default function SeriesListPage() {
         {isLoading ? (
           <SeriesListSkeleton />
         ) : filteredSeries.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredSeries.map((series, index) => (
-              <SeriesCard series={series} key={series.id} index={index} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredSeries.map((series, index) => (
+                <SeriesCard series={series} key={series.id} index={index} />
+              ))}
+            </div>
+            {!showAllSeries && !searchQuery.trim() && (allSeries?.length || 0) >= 36 && (
+              <div className="flex justify-center pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAllSeries(true)}
+                  className="rounded-full px-7 h-11 font-bold"
+                >
+                  {t('تحميل المزيد من السلاسل', 'Load More Series')}
+                </Button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="text-center py-20 bg-card/50 border border-dashed border-border rounded-3xl space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-muted flex items-center justify-center">

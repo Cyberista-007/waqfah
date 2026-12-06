@@ -28,7 +28,7 @@ function toDate(timestamp: any): Date | undefined {
 }
 
 export function PinnedItems() {
-  const { data: settings } = useDoc<PinnedItemSettings>('settings/pinned_items');
+  const { data: settings } = useDoc<PinnedItemSettings>('settings/pinned_items', { once: true });
 
   const isScheduled = useMemo(() => {
     if (!settings || !settings.isActive || !settings.pinnedItems?.length) return false;

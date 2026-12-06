@@ -65,7 +65,7 @@ import { ProgramCard } from '@/components/program-card';
 import { ContinueWatching } from '@/components/continue-listening';
 import { DonationTierBadge } from '@/components/DonationTierBadge';
 import { DeleteConfirmationDialog } from '@/components/admin/delete-dialog';
-import { useAudioPlayer } from '@/components/audio-player-provider';
+import { useSiteTime } from '@/components/audio-player-provider';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from '@/lib/i18n';
 import { cn, getVideoIdFromUrl } from '@/lib/utils';
@@ -139,7 +139,7 @@ function OverviewSection({
   onNavigateTab: (tab: string) => void;
 }) {
   const { t } = useTranslation();
-  const { siteTimeInSeconds } = useAudioPlayer();
+  const siteTimeInSeconds = useSiteTime();
 
   const totalSeconds = siteTimeInSeconds;
   const hours = Math.floor(totalSeconds / 3600);
@@ -500,7 +500,7 @@ function FollowedProgramsSection() {
 
 function ReportsSection({ userProfile, user }: { userProfile: UserProfile; user: User }) {
   const { t } = useTranslation();
-  const { siteTimeInSeconds } = useAudioPlayer();
+  const siteTimeInSeconds = useSiteTime();
   const firestore = useFirestore();
 
   const [extraStats, setExtraStats] = useState({

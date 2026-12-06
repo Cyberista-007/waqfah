@@ -43,8 +43,12 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { HADITH_SECTIONS_FALLBACK } from './hadith-data-hub';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import HadithPageClient from './[bookId]/HadithPageClient';
+
+const HadithPageClient = dynamic(() => import('./[bookId]/HadithPageClient'), {
+  ssr: false,
+});
 import {
   BADGES,
   HADITH_STATS,

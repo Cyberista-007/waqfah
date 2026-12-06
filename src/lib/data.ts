@@ -195,18 +195,15 @@ async function withServerCache<T>(key: string, ttlMs: number, loader: () => Prom
 }
 
 const getAllDocs = async <T>(collectionName: string, select?: string[]): Promise<(T & { id: string })[]> => {
-    const firestore = getFirestore();
     if (isQuotaBlocked()) return [];
-    if (!firestore) {
-        try {
-            return await fetchRestCollection<T>(collectionName, select ? { select } : undefined);
-        } catch (error) {
-            handleFirestoreError(`REST fetch failed for ${collectionName}`, error);
-            return [];
-        }
-    }
+    const cacheKey = `all:${collectionName}:${select?.join(',') || '*'}`;
 
-    try {
+    return withServerCache(cacheKey, 120_000, async () => {
+        const firestore = getFirestore();
+        if (!firestore) {
+            return fetchRestCollection<T>(collectionName, select ? { select } : undefined);
+        }
+
         let ref: FirebaseFirestore.Query<FirebaseFirestore.DocumentData> = firestore.collection(collectionName);
         if (select?.length) {
             ref = ref.select(...select);
@@ -216,10 +213,7 @@ const getAllDocs = async <T>(collectionName: string, select?: string[]): Promise
             return [];
         }
         return snapshot.docs.map(doc => serializeValue({ ...(doc.data() as T), id: doc.id }));
-    } catch (error) {
-        handleFirestoreError(`Could not fetch collection ${collectionName}`, error);
-        return [];
-    }
+    }, []);
 };
 
 const getDocsWithQuery = async <T>(collectionName: string, options: { orderBy: [string, 'asc' | 'desc'], limit: number, select?: string[] }): Promise<(T & { id: string })[]> => {
@@ -282,35 +276,40 @@ export const getTopPrograms = cache(() => getDocsWithQuery<Program>('programs', 
 // Fetch specific lectures by their document IDs (used for homepage strips)
 export const getLecturesByIds = cache(async (ids: string[]): Promise<Lecture[]> => {
     if (!ids || ids.length === 0) return [];
-    const firestore = getFirestore();
-    if (!firestore) {
-        const docs = await Promise.all(
-            ids.map((id) => fetchRestDoc<Lecture>(`lectures/${id}`).catch(() => null))
+    const cacheKey = `byIds:lectures:${ids.join(',')}`;
+
+    return withServerCache(cacheKey, 120_000, async () => {
+        const firestore = getFirestore();
+        if (!firestore) {
+            const docs = await Promise.all(
+                ids.map((id) => fetchRestDoc<Lecture>(`lectures/${id}`).catch(() => null))
+            );
+            return docs.filter(Boolean) as Lecture[];
+        }
+
+        // Firestore 'in' queries support max 10 items per query — run chunks in parallel
+        const CHUNK_SIZE = 10;
+        const chunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+            chunks.push(ids.slice(i, i + CHUNK_SIZE));
+        }
+
+        const snapshots = await Promise.all(
+            chunks.map((chunk) =>
+                firestore.collection('lectures').where('__name__', 'in', chunk).get()
+            )
         );
-        return docs.filter(Boolean) as Lecture[];
-    }
 
-    // Firestore 'in' queries support max 10 items per query
-    const CHUNK_SIZE = 10;
-    const results: Lecture[] = [];
-
-    for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
-        const chunk = ids.slice(i, i + CHUNK_SIZE);
-        try {
-            const snapshot = await firestore.collection('lectures')
-                .where('__name__', 'in', chunk)
-                .get();
-            snapshot.docs.forEach(doc => {
+        const results: Lecture[] = [];
+        for (const snapshot of snapshots) {
+            snapshot.docs.forEach((doc) => {
                 results.push(serializeValue({ ...(doc.data() as Lecture), id: doc.id }));
             });
-        } catch (e) {
-            console.error('getLecturesByIds chunk failed:', e);
         }
-    }
 
-    // Return in the same order as the input IDs
-    const byId = Object.fromEntries(results.map(l => [l.id, l]));
-    return ids.map(id => byId[id]).filter(Boolean) as Lecture[];
+        const byId = Object.fromEntries(results.map((l) => [l.id, l]));
+        return ids.map((id) => byId[id]).filter(Boolean) as Lecture[];
+    }, []);
 });
 
 

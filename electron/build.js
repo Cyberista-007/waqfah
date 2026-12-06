@@ -78,7 +78,7 @@ try {
     }
     
     console.log('[Electron Build] Running Next.js build...');
-    execSync('node --max-old-space-size=8192 node_modules/next/dist/bin/next build', { stdio: 'inherit', env: { ...process.env, EXPORT_STATIC: 'true' } });
+    execSync('node --max-old-space-size=8192 node_modules/next/dist/bin/next build --webpack', { stdio: 'inherit', env: { ...process.env, EXPORT_STATIC: 'true' } });
     console.log('[Electron Build] Next.js build completed successfully.');
 } catch (error) {
     console.error('[Electron Build] Next.js build failed:', error);

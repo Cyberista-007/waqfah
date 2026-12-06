@@ -44,6 +44,7 @@ const nextConfig = {
       }
     ],
     formats: exportStatic ? undefined : ['image/avif', 'image/webp'],
+    qualities: [75, 80],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     unoptimized: exportStatic,
   },
@@ -58,6 +59,8 @@ const nextConfig = {
       'date-fns',
       'recharts',
       'fuse.js',
+      '@tanstack/react-virtual',
+      'cmdk',
       '@radix-ui/react-accordion',
       '@radix-ui/react-alert-dialog',
       '@radix-ui/react-avatar',

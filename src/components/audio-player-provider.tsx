@@ -2,7 +2,7 @@
 "use client"
 
 import type { ReactNode } from "react";
-import { createContext, useContext, useState, useRef, useCallback, useEffect } from "react";
+import { createContext, useContext, useState, useRef, useCallback, useEffect, useMemo } from "react";
 import type { Lecture } from "@/lib/types";
 import { useUser, useFirestore } from "@/firebase";
 import { doc, getDoc, setDoc, Timestamp, runTransaction, increment } from "firebase/firestore";
@@ -25,8 +25,6 @@ type AudioPlayerContextType = {
   track: Track | null;
   isPlaying: boolean;
   isYoutubeAudio: boolean;
-  audioCurrentTime: number;
-  audioDuration: number;
   audioRef: React.RefObject<HTMLAudioElement>;
   clipEndTime: number | null;
   playTrack: (track: Track, startTime?: number, endTime?: number | null) => void;
@@ -47,12 +45,16 @@ type AudioPlayerContextType = {
   setVideoClipEndTime: (endTime: number | null) => void;
   onPlayerStateChange: (event: any) => void;
   markVideoAsComplete: () => Promise<void>;
+};
 
-  // New site time tracker
-  siteTimeInSeconds: number;
+type AudioProgressContextType = {
+  audioCurrentTime: number;
+  audioDuration: number;
 };
 
 const AudioPlayerContext = createContext<AudioPlayerContextType | undefined>(undefined);
+const AudioProgressContext = createContext<AudioProgressContextType>({ audioCurrentTime: 0, audioDuration: 0 });
+const SiteTimeContext = createContext<number>(0);
 
 export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
   // Audio State
@@ -670,11 +672,12 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
   }, [isPlaying, youtubeAudioId, track?.audioSrc]);
 
 
-  // --- New Site Time Logic ---
-  const siteTimeRef = useRef(0);
-  useEffect(() => {
-    siteTimeRef.current = siteTimeInSeconds;
-  }, [siteTimeInSeconds]);
+  // --- New Site Time Logic (isolated from main AudioPlayerContext) ---
+  const siteTimeBaseRef = useRef(0);
+  const siteTimeLoadedAtRef = useRef(Date.now());
+  const getCurrentSiteTimeSeconds = useCallback(() => {
+    return siteTimeBaseRef.current + Math.floor((Date.now() - siteTimeLoadedAtRef.current) / 1000);
+  }, []);
 
   // Initialize time from firestore
   useEffect(() => {
@@ -686,6 +689,8 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
             const initialSeconds = Math.floor((data.minutesListened || 0) * 60);
+            siteTimeBaseRef.current = initialSeconds;
+            siteTimeLoadedAtRef.current = Date.now();
             setSiteTimeInSeconds(initialSeconds);
           }
         } catch (e) {
@@ -696,29 +701,23 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
       };
       fetchInitialTime();
     } else if (!user) {
+      siteTimeBaseRef.current = 0;
+      siteTimeLoadedAtRef.current = Date.now();
       setHasInitializedTime(false);
       setSiteTimeInSeconds(0);
     }
   }, [user, firestore, hasInitializedTime]);
 
-  // Timer to increment the counter
-  useEffect(() => {
-    if (!user || !hasInitializedTime) return;
-
-    const interval = setInterval(() => {
-      setSiteTimeInSeconds(prev => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [user, hasInitializedTime]);
-
-  // Periodically save to firestore (every 30s, never every 1s)
+  // Periodically save & sync SiteTimeContext every 30s (avoiding 1-second global state ticks)
   useEffect(() => {
     if (!user || !firestore || !hasInitializedTime) return;
 
     const saveTimeToDb = () => {
-      if (siteTimeRef.current > 0) {
+      const currentTotal = getCurrentSiteTimeSeconds();
+      if (currentTotal > 0) {
+        setSiteTimeInSeconds(currentTotal);
         const userRef = doc(firestore, 'users', user.uid);
-        setDoc(userRef, { minutesListened: siteTimeRef.current / 60 }, { merge: true }).catch(() => {});
+        setDoc(userRef, { minutesListened: currentTotal / 60 }, { merge: true }).catch(() => {});
         lastSaveTime.current = Date.now();
       }
     };
@@ -737,43 +736,71 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       saveTimeToDb();
     };
-  }, [user, firestore, hasInitializedTime]);
+  }, [user, firestore, hasInitializedTime, getCurrentSiteTimeSeconds]);
 
+  const isYoutubeAudio = Boolean(youtubeAudioId);
+
+  const playerContextValue = useMemo<AudioPlayerContextType>(() => ({
+    track,
+    isPlaying,
+    isYoutubeAudio,
+    audioRef,
+    clipEndTime,
+    playTrack,
+    pauseTrack,
+    closePlayer,
+    togglePlayPause,
+    seekAudio,
+    setAudioRate,
+    setAudioVolume,
+    setAudioMuted,
+    iframeTrack,
+    isPlayerVisible,
+    videoPlayerRef,
+    playIframe,
+    hidePlayer,
+    setVideoClipEndTime,
+    onPlayerStateChange,
+    markVideoAsComplete,
+  }), [
+    track,
+    isPlaying,
+    isYoutubeAudio,
+    clipEndTime,
+    playTrack,
+    pauseTrack,
+    closePlayer,
+    togglePlayPause,
+    seekAudio,
+    setAudioRate,
+    setAudioVolume,
+    setAudioMuted,
+    iframeTrack,
+    isPlayerVisible,
+    playIframe,
+    hidePlayer,
+    onPlayerStateChange,
+    markVideoAsComplete,
+  ]);
+
+  const progressContextValue = useMemo<AudioProgressContextType>(() => ({
+    audioCurrentTime,
+    audioDuration,
+  }), [audioCurrentTime, audioDuration]);
 
   return (
-    <AudioPlayerContext.Provider value={{
-      track,
-      isPlaying,
-      isYoutubeAudio: Boolean(youtubeAudioId),
-      audioCurrentTime,
-      audioDuration,
-      audioRef,
-      clipEndTime,
-      playTrack,
-      pauseTrack,
-      closePlayer,
-      togglePlayPause,
-      seekAudio,
-      setAudioRate,
-      setAudioVolume,
-      setAudioMuted,
-      iframeTrack,
-      isPlayerVisible,
-      videoPlayerRef,
-      playIframe,
-      hidePlayer,
-      setVideoClipEndTime,
-      onPlayerStateChange,
-      markVideoAsComplete,
-      siteTimeInSeconds,
-    }}>
-      {children}
-      <audio ref={audioRef} preload="metadata" className="hidden" />
-      <div
-        ref={ytAudioHostRef}
-        aria-hidden="true"
-        className="fixed -left-[9999px] -top-[9999px] w-px h-px opacity-0 pointer-events-none"
-      />
+    <AudioPlayerContext.Provider value={playerContextValue}>
+      <AudioProgressContext.Provider value={progressContextValue}>
+        <SiteTimeContext.Provider value={siteTimeInSeconds}>
+          {children}
+          <audio ref={audioRef} preload="metadata" className="hidden" />
+          <div
+            ref={ytAudioHostRef}
+            aria-hidden="true"
+            className="fixed -left-[9999px] -top-[9999px] w-px h-px opacity-0 pointer-events-none"
+          />
+        </SiteTimeContext.Provider>
+      </AudioProgressContext.Provider>
     </AudioPlayerContext.Provider>
   );
 };
@@ -784,5 +811,29 @@ export const useAudioPlayer = () => {
     throw new Error("useAudioPlayer must be used within an AudioPlayerProvider");
   }
   return context;
+};
+
+export const useAudioProgress = () => {
+  return useContext(AudioProgressContext);
+};
+
+export const useSiteTime = () => {
+  const baseSeconds = useContext(SiteTimeContext);
+  const [liveSeconds, setLiveSeconds] = useState(baseSeconds);
+  const { user } = useUser();
+
+  useEffect(() => {
+    setLiveSeconds(baseSeconds);
+  }, [baseSeconds]);
+
+  useEffect(() => {
+    if (!user) return;
+    const interval = setInterval(() => {
+      setLiveSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [user]);
+
+  return liveSeconds;
 };
 

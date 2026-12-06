@@ -8,7 +8,7 @@ declare global {
   type SpeechRecognition = any;
   type SpeechRecognitionEvent = any;
 }
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, Loader2, Play, Podcast, Hash, ArrowRight, Sparkles, ChevronDown, Mic, MicOff } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -133,12 +133,7 @@ export function ImmersiveSearch({ isOpen, onClose }: ImmersiveSearchProps) {
         return () => clearTimeout(timer);
     }, [query]);
 
-    useEffect(() => {
-        if (!debouncedQuery) {
-            setResults({ lectures: [], programs: [], series: [], books: [], shubuhat: [], destructive_sins: [] });
-            return;
-        }
-
+    const searchIndexes = useMemo(() => {
         const fuseOptions = {
             keys: [
                 { name: 'title', weight: 0.9 },
@@ -155,29 +150,34 @@ export function ImmersiveSearch({ isOpen, onClose }: ImmersiveSearchProps) {
             useExtendedSearch: true
         };
 
+        return {
+            lectures: new Fuse(allLectures || [], fuseOptions),
+            programs: new Fuse(allPrograms || [], fuseOptions),
+            series: new Fuse(allSeries || [], fuseOptions),
+            books: new Fuse(allBooks || [], fuseOptions),
+            shubuhat: new Fuse(allShubuhat || [], { ...fuseOptions, keys: ['question', 'summary', 'answer'] }),
+            destructiveSins: new Fuse(allDestructiveSins || [], { ...fuseOptions, keys: ['title', 'dialogTitle', 'concept'] }),
+        };
+    }, [allLectures, allPrograms, allSeries, allBooks, allShubuhat, allDestructiveSins]);
+
+    useEffect(() => {
+        if (!debouncedQuery) {
+            setResults({ lectures: [], programs: [], series: [], books: [], shubuhat: [], destructive_sins: [] });
+            return;
+        }
+
         const q = debouncedQuery.toLowerCase();
 
-        const fuseLectures = new Fuse(allLectures || [], fuseOptions);
-        const lectures = fuseLectures.search(q).slice(0, 10).map(r => r.item);
-
-        const fusePrograms = new Fuse(allPrograms || [], fuseOptions);
-        const programs = fusePrograms.search(q).slice(0, 5).map(r => r.item);
-
-        const fuseSeries = new Fuse(allSeries || [], fuseOptions);
-        const series = fuseSeries.search(q).slice(0, 5).map(r => r.item);
-
-        const fuseBooks = new Fuse(allBooks || [], fuseOptions);
-        const books = fuseBooks.search(q).slice(0, 5).map(r => r.item);
-
-        const fuseShubuhat = new Fuse(allShubuhat || [], { ...fuseOptions, keys: ['question', 'summary', 'answer'] });
-        const shubuhat = fuseShubuhat.search(q).slice(0, 5).map(r => r.item);
-
-        const fuseDestructiveSins = new Fuse(allDestructiveSins || [], { ...fuseOptions, keys: ['title', 'dialogTitle', 'concept'] });
-        const destructive_sins = fuseDestructiveSins.search(q).slice(0, 5).map(r => r.item);
-
-        setResults({ lectures, programs, series, books, shubuhat, destructive_sins });
+        setResults({
+            lectures: searchIndexes.lectures.search(q).slice(0, 10).map(r => r.item),
+            programs: searchIndexes.programs.search(q).slice(0, 5).map(r => r.item),
+            series: searchIndexes.series.search(q).slice(0, 5).map(r => r.item),
+            books: searchIndexes.books.search(q).slice(0, 5).map(r => r.item),
+            shubuhat: searchIndexes.shubuhat.search(q).slice(0, 5).map(r => r.item),
+            destructive_sins: searchIndexes.destructiveSins.search(q).slice(0, 5).map(r => r.item),
+        });
         setSelectedIndex(-1);
-    }, [debouncedQuery, allLectures, allPrograms, allSeries]);
+    }, [debouncedQuery, searchIndexes]);
 
     const addToRecent = (term: string) => {
         if (!term.trim() || term.startsWith('#')) return;

@@ -13,7 +13,7 @@ import { useCollection } from "@/firebase";
 import type { Lecture, Program, Series } from "@/lib/types";
 import { getPlaceholderImage } from "@/lib/images";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useMemo, useState, useEffect, Suspense } from "react";
+import { useMemo, useState, Suspense } from "react";
 import dynamic from "next/dynamic";
 import { Search, Sparkles, Clapperboard, Clock, ListVideo, Filter, X, Check, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -21,7 +21,6 @@ import { Button } from "@/components/ui/button";
 import Fuse from "fuse.js";
 import { normalizeArabic, cn, isShortLecture } from "@/lib/utils";
 import { Pagination } from "@/components/pagination";
-import { motion } from "framer-motion";
 
 const LecturePageClient = dynamic(() => import("./[slug]/LecturePageClient"), {
   ssr: false,
@@ -44,48 +43,14 @@ function LecturesListPageClient() {
   const [isSeriesOpen, setIsSeriesOpen] = useState(false);
   const [seriesSearch, setSeriesSearch] = useState("");
 
-  // Stage 1: Fetch the newest 24 lectures immediately for fast initial render
-  const { data: initialLectures, isLoading: initialLoading } = useCollection<Lecture>("lectures", {
-    orderBy: ["createdAt", "desc"],
-    limit: 24,
-    once: true,
-  });
-
-  // Stage 2: Load the full archive silently after initial paint (or immediately when filtering/searching)
-  const [loadFullArchive, setLoadFullArchive] = useState(false);
-  useEffect(() => {
-    if (loadFullArchive) return;
-    if (
-      searchTerm.trim() ||
-      seriesFilter ||
-      programFilter ||
-      formatFilter === "shorts" ||
-      currentPage > 2 ||
-      sortOrder !== "newest"
-    ) {
-      setLoadFullArchive(true);
-      return;
-    }
-    if (!initialLoading) {
-      const timer = setTimeout(() => setLoadFullArchive(true), 120);
-      return () => clearTimeout(timer);
-    }
-  }, [initialLoading, loadFullArchive, searchTerm, seriesFilter, programFilter, formatFilter, currentPage, sortOrder]);
-
-  const { data: fullLectures } = useCollection<Lecture>(loadFullArchive ? "lectures" : null, {
-    orderBy: ["createdAt", "desc"],
-    once: true,
-  });
-
-  const allLectures = fullLectures ?? initialLectures;
-  const lecturesLoading = initialLoading && !allLectures;
-
   const { data: allSeries } = useCollection<Series>("series", {
     orderBy: ["title", "asc"],
+    limit: 200,
     once: true,
   });
   const { data: allPrograms } = useCollection<Program>("programs", {
     orderBy: ["followerCount", "desc"],
+    limit: 100,
     once: true,
   });
 
@@ -96,6 +61,43 @@ function LecturesListPageClient() {
       null
     );
   }, [allPrograms, programFilter]);
+
+  const [archiveExpanded, setArchiveExpanded] = useState(false);
+
+  const lectureQueryOptions = useMemo(() => {
+    if (selectedProgram) {
+      return {
+        where: ["programId", "==", selectedProgram.id] as [string, "==", string],
+        limit: 250,
+        once: true,
+      };
+    }
+    if (seriesFilter && seriesFilter !== "all") {
+      return {
+        where: ["seriesId", "==", seriesFilter] as [string, "==", string],
+        limit: 250,
+        once: true,
+      };
+    }
+    if (archiveExpanded || searchTerm.trim() || formatFilter === "shorts" || sortOrder !== "newest") {
+      return {
+        orderBy: ["createdAt", "desc"] as [string, "desc"],
+        limit: archiveExpanded ? 600 : 250,
+        once: true,
+      };
+    }
+    const pageLimit = Math.max(36, (currentPage + 1) * ITEMS_PER_PAGE);
+    return {
+      orderBy: ["createdAt", "desc"] as [string, "desc"],
+      limit: pageLimit,
+      once: true,
+    };
+  }, [selectedProgram, seriesFilter, archiveExpanded, searchTerm, formatFilter, sortOrder, currentPage]);
+
+  const { data: allLectures, isLoading: lecturesLoading } = useCollection<Lecture>(
+    "lectures",
+    lectureQueryOptions
+  );
 
   const programImageMap = useMemo(() => {
     const map: Record<string, string | undefined> = {};
@@ -179,10 +181,10 @@ function LecturesListPageClient() {
     return Math.max(1, Math.round(totalSec / 3600));
   }, [allLectures]);
 
-  const filteredLectures = useMemo(() => {
+  const baseLectures = useMemo(() => {
     if (!allLectures) return [];
 
-    let lectures = [...allLectures];
+    let lectures = allLectures;
 
     if (selectedProgram) {
       lectures = lectures.filter(
@@ -203,26 +205,34 @@ function LecturesListPageClient() {
       lectures = lectures.filter((l) => isShortLecture(l));
     }
 
-    if (searchTerm.trim()) {
-      const fuseOptions = {
-        includeScore: false,
-        keys: ["title", "description", "programName", "seriesTitle"],
-        threshold: 0.4,
-        ignoreLocation: true,
-        getFn: (obj: any, path: string | string[]) => {
-          const keys = Array.isArray(path) ? path : path.split(".");
-          let value = obj;
-          for (const key of keys) {
-            if (value == null) break;
-            value = value[key];
-          }
-          if (typeof value === "string") return normalizeArabic(value);
-          return value;
-        },
-      };
-      const fuse = new Fuse(lectures, fuseOptions);
-      lectures = fuse.search(normalizeArabic(searchTerm)).map((result) => result.item);
-    }
+    return lectures;
+  }, [allLectures, selectedProgram, seriesFilter, formatFilter]);
+
+  const lectureFuse = useMemo(() => {
+    if (!baseLectures.length) return null;
+    return new Fuse(baseLectures, {
+      includeScore: false,
+      keys: ["title", "description", "programName", "seriesTitle"],
+      threshold: 0.4,
+      ignoreLocation: true,
+      getFn: (obj: any, path: string | string[]) => {
+        const keys = Array.isArray(path) ? path : path.split(".");
+        let value = obj;
+        for (const key of keys) {
+          if (value == null) break;
+          value = value[key];
+        }
+        if (typeof value === "string") return normalizeArabic(value);
+        return value;
+      },
+    });
+  }, [baseLectures]);
+
+  const filteredLectures = useMemo(() => {
+    let lectures =
+      searchTerm.trim() && lectureFuse
+        ? lectureFuse.search(normalizeArabic(searchTerm)).map((result) => result.item)
+        : [...baseLectures];
 
     lectures.sort((a, b) => {
       const parseDate = (ts: any): Date => {
@@ -250,7 +260,7 @@ function LecturesListPageClient() {
     });
 
     return lectures;
-  }, [allLectures, selectedProgram, seriesFilter, formatFilter, sortOrder, searchTerm]);
+  }, [baseLectures, lectureFuse, sortOrder, searchTerm]);
 
   const totalPages = Math.ceil(filteredLectures.length / ITEMS_PER_PAGE);
   const lecturesForPage = filteredLectures.slice(
@@ -468,19 +478,12 @@ function LecturesListPageClient() {
                       key={option.value}
                       onClick={() => handleFilterChange("sort", option.value)}
                       className={cn(
-                        "relative px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap flex-1 sm:flex-none text-center",
+                        "relative px-4 py-2 rounded-full text-xs font-bold transition-colors whitespace-nowrap flex-1 sm:flex-none text-center cursor-pointer",
                         isActive
-                          ? "text-primary-foreground"
+                          ? "bg-primary text-primary-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
                       )}
                     >
-                      {isActive && (
-                        <motion.div
-                          layoutId="activeSortTab"
-                          className="absolute inset-0 bg-primary rounded-full shadow-sm"
-                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        />
-                      )}
                       <span className="relative z-10">{option.label}</span>
                     </button>
                   );
@@ -564,13 +567,24 @@ function LecturesListPageClient() {
         )}
 
         {/* ── 4. PAGINATION ── */}
-        {totalPages > 1 && (
-          <div className="flex justify-center pt-4">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={handlePageChange}
-            />
+        {(totalPages > 1 || (!archiveExpanded && (allLectures?.length || 0) >= lectureQueryOptions.limit)) && (
+          <div className="flex flex-col items-center gap-4 pt-4">
+            {totalPages > 1 && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            )}
+            {!archiveExpanded && (allLectures?.length || 0) >= lectureQueryOptions.limit && (
+              <Button
+                variant="outline"
+                onClick={() => setArchiveExpanded(true)}
+                className="rounded-full px-7 h-10 text-xs sm:text-sm font-bold"
+              >
+                تحميل المزيد من أرشيف المحاضرات
+              </Button>
+            )}
           </div>
         )}
       </div>

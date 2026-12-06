@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { Podcast, Search, Sparkles, Users, X } from 'lucide-react';
 import { ProgramCard } from '@/components/program-card';
@@ -10,7 +11,10 @@ import { Button } from '@/components/ui/button';
 import { normalizeArabic } from '@/lib/utils';
 import { useTranslation } from '@/lib/i18n';
 import type { Program } from '@/lib/types';
-import ProgramPageClient from './[slug]/ProgramPageClient';
+
+const ProgramPageClient = dynamic(() => import('./[slug]/ProgramPageClient'), {
+  ssr: false,
+});
 
 function ProgramsListSkeleton() {
   return (
@@ -41,6 +45,8 @@ function ProgramsDirectory() {
   const { t, isRtl } = useTranslation();
   const { data: programs, isLoading } = useCollection<Program>('programs', {
     orderBy: ['followerCount', 'desc'],
+    limit: 100,
+    once: true,
   });
   const [searchQuery, setSearchQuery] = useState('');
 

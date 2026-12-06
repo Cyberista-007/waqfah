@@ -76,30 +76,41 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({ children }) 
 
             const unsubscribe = onAuthStateChanged(
                 auth,
-                async (firebaseUser) => {
-                    try {
-                        if (firebaseUser) {
+                (firebaseUser) => {
+                    // Unblock UI immediately instead of waiting on a Firestore getDoc roundtrip
+                    setAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
+
+                    if (firebaseUser) {
+                        const checkedKey = `waqfah_profile_checked_${firebaseUser.uid}`;
+                        const alreadyChecked =
+                            typeof sessionStorage !== 'undefined' && sessionStorage.getItem(checkedKey) === '1';
+
+                        if (!alreadyChecked) {
                             const userRef = doc(firestore, "users", firebaseUser.uid);
-                            const userSnap = await getDoc(userRef);
-                            if (!userSnap.exists()) {
-                                const newUserProfile: Omit<UserProfile, 'id' | 'role'> = {
-                                    name: firebaseUser.displayName || "مستخدم جديد",
-                                    email: firebaseUser.email!,
-                                    photoURL: firebaseUser.photoURL || '',
-                                    createdAt: Timestamp.now().toDate().toISOString() as any,
-                                    minutesListened: 0,
-                                    lecturesCompleted: 0,
-                                };
-                                await setDoc(userRef, {
-                                    ...newUserProfile,
-                                    role: 'user',
+                            getDoc(userRef)
+                                .then(async (userSnap) => {
+                                    if (!userSnap.exists()) {
+                                        const newUserProfile: Omit<UserProfile, 'id' | 'role'> = {
+                                            name: firebaseUser.displayName || "مستخدم جديد",
+                                            email: firebaseUser.email!,
+                                            photoURL: firebaseUser.photoURL || '',
+                                            createdAt: Timestamp.now().toDate().toISOString() as any,
+                                            minutesListened: 0,
+                                            lecturesCompleted: 0,
+                                        };
+                                        await setDoc(userRef, {
+                                            ...newUserProfile,
+                                            role: 'user',
+                                        });
+                                    }
+                                    if (typeof sessionStorage !== 'undefined') {
+                                        sessionStorage.setItem(checkedKey, '1');
+                                    }
+                                })
+                                .catch((e: any) => {
+                                    console.error("FirebaseProvider profile check error:", e?.message);
                                 });
-                            }
                         }
-                        setAuthState({ user: firebaseUser, isUserLoading: false, userError: null });
-                    } catch (e: any) {
-                        console.error("FirebaseProvider onAuthStateChanged inner error:", e.message);
-                        setAuthState({ user: firebaseUser, isUserLoading: false, userError: e });
                     }
                 },
                 (error) => {

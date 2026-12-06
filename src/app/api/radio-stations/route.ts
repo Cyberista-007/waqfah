@@ -4,6 +4,9 @@ import admin from 'firebase-admin';
 
 export const dynamic = 'force-dynamic';
 
+let cachedStations: { data: any[]; expiresAt: number } | null = null;
+const STATIONS_CACHE_TTL_MS = 120_000;
+
 function getYoutubeId(url: string): string | null {
   const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|live\/)([^#&?]{11}).*/;
   const match = url.match(regExp);
@@ -12,6 +15,18 @@ function getYoutubeId(url: string): string | null {
 
 export async function GET() {
   try {
+    if (cachedStations && Date.now() < cachedStations.expiresAt) {
+      return NextResponse.json(
+        { stations: cachedStations.data },
+        {
+          status: 200,
+          headers: {
+            'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+          },
+        }
+      );
+    }
+
     const { firestore } = initializeAdminApp();
 
     if (!firestore) {
@@ -78,7 +93,17 @@ export async function GET() {
       })
       .filter(Boolean);
 
-    return NextResponse.json({ stations }, { status: 200 });
+    cachedStations = { data: stations, expiresAt: Date.now() + STATIONS_CACHE_TTL_MS };
+
+    return NextResponse.json(
+      { stations },
+      {
+        status: 200,
+        headers: {
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        },
+      }
+    );
   } catch (error: any) {
     console.error('[radio-stations API]', error);
     return NextResponse.json({ stations: [], error: error.message }, { status: 500 });

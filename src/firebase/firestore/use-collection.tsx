@@ -40,9 +40,23 @@ export interface CollectionOptions {
   once?: boolean;
 }
 
-const MAX_CACHE_ENTRIES = 60;
+const MAX_CACHE_ENTRIES = 80;
 const STALE_TIME_MS = 2 * 60 * 1000; // 2 minutes fresh window for `once` queries
 const collectionCache = new Map<string, { data: any[]; timestamp: number }>();
+const inFlightOnceQueries = new Map<string, Promise<any[]>>();
+
+type CollectionSubscriber = {
+  onData: (results: any[]) => void;
+  onError: (err: FirestoreError) => void;
+};
+
+const activeCollectionListeners = new Map<
+  string,
+  {
+    subscribers: Set<CollectionSubscriber>;
+    unsubscribe: () => void;
+  }
+>();
 
 function writeCollectionCache(key: string, data: any[]) {
   if (collectionCache.size >= MAX_CACHE_ENTRIES && !collectionCache.has(key)) {
@@ -54,8 +68,8 @@ function writeCollectionCache(key: string, data: any[]) {
 
 /**
  * React hook to subscribe to a Firestore collection or query.
- * Includes an in-memory cache so navigating between pages renders cached data immediately
- * with zero layout shift, and supports `once: true` for static catalog queries.
+ * Includes an in-memory cache, in-flight `once` deduplication, and shared `onSnapshot`
+ * listener multiplexing so multiple consumers (e.g., FavoriteButton) share a single listener.
  */
 export function useCollection<T = any>(
   path: string | null,
@@ -116,7 +130,6 @@ export function useCollection<T = any>(
 
     const isCollectionGroup = path === 'playlists';
     let isMounted = true;
-    let localUnsubscribe: (() => void) | null = null;
 
     try {
       const ref = isCollectionGroup ? collectionGroup(firestore, path) : collection(firestore, path);
@@ -126,12 +139,25 @@ export function useCollection<T = any>(
         if (cached && Date.now() - cached.timestamp < STALE_TIME_MS) {
           return;
         }
-        getDocs(q)
-          .then((snapshot: QuerySnapshot<DocumentData>) => {
+
+        let pending = inFlightOnceQueries.get(cacheKey);
+        if (!pending) {
+          pending = getDocs(q)
+            .then((snapshot: QuerySnapshot<DocumentData>) => {
+              const results: ResultItemType[] = snapshot.docs.map((d) => ({ ...(d.data() as T), id: d.id }));
+              writeCollectionCache(cacheKey, results);
+              return results;
+            })
+            .finally(() => {
+              inFlightOnceQueries.delete(cacheKey);
+            });
+          inFlightOnceQueries.set(cacheKey, pending);
+        }
+
+        pending
+          .then((results) => {
             if (!isMounted) return;
-            const results: ResultItemType[] = snapshot.docs.map((d) => ({ ...(d.data() as T), id: d.id }));
-            writeCollectionCache(cacheKey, results);
-            setData(results);
+            setData(results as StateDataType);
             setError(null);
             setIsLoading(false);
           })
@@ -146,35 +172,72 @@ export function useCollection<T = any>(
             setError(contextualError);
             setIsLoading(false);
           });
-      } else {
-        localUnsubscribe = onSnapshot(
+
+        return () => {
+          isMounted = false;
+        };
+      }
+
+      const subscriber: CollectionSubscriber = {
+        onData: (results) => {
+          if (!isMounted) return;
+          setData(results as StateDataType);
+          setError(null);
+          setIsLoading(false);
+        },
+        onError: (err: FirestoreError) => {
+          if (!isMounted) return;
+          const contextualError = err.message.includes('requires an index')
+            ? err
+            : new FirestorePermissionError({ operation: 'list', path });
+
+          if (!options?.silent) {
+            console.warn(`Firestore useCollection warning at [${path}]:`, err.message);
+          }
+          setError(contextualError);
+          if (!cached) setData(null);
+          setIsLoading(false);
+          if (!options?.silent && contextualError instanceof FirestorePermissionError) {
+            errorEmitter.emit('permission-error', contextualError);
+          }
+        },
+      };
+
+      let entry = activeCollectionListeners.get(cacheKey);
+      if (!entry) {
+        const subscribers = new Set<CollectionSubscriber>([subscriber]);
+        const unsubscribe = onSnapshot(
           q,
           (snapshot: QuerySnapshot<DocumentData>) => {
-            if (!isMounted) return;
             const results: ResultItemType[] = snapshot.docs.map((d) => ({ ...(d.data() as T), id: d.id }));
             writeCollectionCache(cacheKey, results);
-            setData(results);
-            setError(null);
-            setIsLoading(false);
+            subscribers.forEach((sub) => sub.onData(results));
           },
           (err: FirestoreError) => {
-            if (!isMounted) return;
-            const contextualError = err.message.includes('requires an index')
-              ? err
-              : new FirestorePermissionError({ operation: 'list', path });
-
-            if (!options?.silent) {
-              console.warn(`Firestore useCollection warning at [${path}]:`, err.message);
-            }
-            setError(contextualError);
-            if (!cached) setData(null);
-            setIsLoading(false);
-            if (!options?.silent && contextualError instanceof FirestorePermissionError) {
-              errorEmitter.emit('permission-error', contextualError);
-            }
+            subscribers.forEach((sub) => sub.onError(err));
           }
         );
+        entry = { subscribers, unsubscribe };
+        activeCollectionListeners.set(cacheKey, entry);
+      } else {
+        entry.subscribers.add(subscriber);
       }
+
+      return () => {
+        isMounted = false;
+        const currentEntry = activeCollectionListeners.get(cacheKey);
+        if (currentEntry) {
+          currentEntry.subscribers.delete(subscriber);
+          if (currentEntry.subscribers.size === 0) {
+            activeCollectionListeners.delete(cacheKey);
+            try {
+              currentEntry.unsubscribe();
+            } catch {
+              // ignore
+            }
+          }
+        }
+      };
     } catch (err: any) {
       console.error(`Firestore initial subscription error at [${path}]:`, err.message);
       setError(err);
@@ -183,13 +246,6 @@ export function useCollection<T = any>(
 
     return () => {
       isMounted = false;
-      if (localUnsubscribe) {
-        try {
-          localUnsubscribe();
-        } catch {
-          // ignore
-        }
-      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firestore, path, cacheKey]);

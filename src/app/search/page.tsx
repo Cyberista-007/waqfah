@@ -70,12 +70,25 @@ function SearchPageComponent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputValue]);
 
-  const { data: allLectures, isLoading: lecturesLoading } = useCollection<Lecture>('lectures', { once: true });
-  const { data: allSeries, isLoading: seriesLoading } = useCollection<Series>('series', { once: true });
-  const { data: allPrograms, isLoading: programsLoading } = useCollection<Program>('programs', { once: true });
-  const { data: allBooks, isLoading: booksLoading } = useCollection<Book>('books', { once: true });
+  const hasQuery = debouncedSearch.trim().length > 0;
+  const { data: allLectures, isLoading: lecturesLoading } = useCollection<Lecture>(
+    hasQuery ? 'lectures' : null,
+    { orderBy: ['createdAt', 'desc'], limit: 200, once: true }
+  );
+  const { data: allSeries, isLoading: seriesLoading } = useCollection<Series>(
+    hasQuery ? 'series' : null,
+    { limit: 100, once: true }
+  );
+  const { data: allPrograms, isLoading: programsLoading } = useCollection<Program>(
+    hasQuery ? 'programs' : null,
+    { limit: 100, once: true }
+  );
+  const { data: allBooks, isLoading: booksLoading } = useCollection<Book>(
+    hasQuery ? 'books' : null,
+    { limit: 100, once: true }
+  );
 
-  const isLoading = lecturesLoading || seriesLoading || programsLoading || booksLoading;
+  const isLoading = hasQuery && (lecturesLoading || seriesLoading || programsLoading || booksLoading);
 
   const handleFilterChange = (type: 'lang' | 'duration' | 'transcript', value: string | boolean) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));

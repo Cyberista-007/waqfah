@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import {
   DocumentReference,
   onSnapshot,
+  getDoc,
   DocumentData,
   FirestoreError,
   DocumentSnapshot,
@@ -21,8 +22,29 @@ export interface UseDocResult<T> {
   error: FirestoreError | Error | null;
 }
 
-const MAX_DOC_CACHE = 80;
+export interface DocOptions {
+  /** Read once via getDoc (with in-memory cache) instead of keeping a live snapshot listener */
+  once?: boolean;
+  silent?: boolean;
+}
+
+const MAX_DOC_CACHE = 120;
+const STALE_TIME_MS = 2 * 60 * 1000;
 const docCache = new Map<string, { data: any; timestamp: number }>();
+const inFlightDocReads = new Map<string, Promise<any>>();
+
+type DocSubscriber = {
+  onData: (data: any) => void;
+  onError: (err: FirestoreError) => void;
+};
+
+const activeDocListeners = new Map<
+  string,
+  {
+    subscribers: Set<DocSubscriber>;
+    unsubscribe: () => void;
+  }
+>();
 
 function writeDocCache(key: string, data: any) {
   if (docCache.size >= MAX_DOC_CACHE && !docCache.has(key)) {
@@ -39,16 +61,32 @@ function getCacheKey(
   return typeof pathOrRef === 'string' ? pathOrRef : pathOrRef.path;
 }
 
+function normalizeDocSnapshot<T>(
+  snapshot: DocumentSnapshot<DocumentData>,
+  path: string
+): WithId<T> | null {
+  if (!snapshot.exists()) return null;
+  const docData = { ...(snapshot.data() as T), id: snapshot.id } as any;
+  if (path.startsWith('users/') && docData.role === 'admin' && !docData.donationTier) {
+    docData.donationTier = 'gold';
+  }
+  return docData as WithId<T>;
+}
+
 /**
- * React hook to subscribe to a single Firestore document with instant memory cache hydration.
+ * React hook to subscribe to or read a single Firestore document,
+ * with instant memory cache hydration and shared listener deduplication.
  */
 export function useDoc<T = any>(
-  pathOrRef: string | DocumentReference<DocumentData> | null | undefined
+  pathOrRef: string | DocumentReference<DocumentData> | null | undefined,
+  options?: DocOptions
 ): UseDocResult<T> {
   type StateDataType = WithId<T> | null;
 
   const firestore = useFirestore();
   const cacheKey = getCacheKey(pathOrRef);
+  const once = options?.once === true;
+  const silent = options?.silent === true;
 
   const [data, setData] = useState<StateDataType>(() => {
     if (!cacheKey) return null;
@@ -90,57 +128,114 @@ export function useDoc<T = any>(
     }
 
     let isMounted = true;
-    let localUnsubscribe: (() => void) | null = null;
 
-    try {
-      localUnsubscribe = onSnapshot(
-        docRef,
-        (snapshot: DocumentSnapshot<DocumentData>) => {
-          if (!isMounted) return;
-          if (snapshot.exists()) {
-            const docData = { ...(snapshot.data() as T), id: snapshot.id } as any;
+    if (once) {
+      if (cached && Date.now() - cached.timestamp < STALE_TIME_MS) {
+        return;
+      }
 
-            if (docRef.path.startsWith('users/') && docData.role === 'admin' && !docData.donationTier) {
-              docData.donationTier = 'gold';
-            }
-
+      let pending = inFlightDocReads.get(cacheKey);
+      if (!pending) {
+        pending = getDoc(docRef)
+          .then((snapshot) => {
+            const docData = normalizeDocSnapshot<T>(snapshot, docRef.path);
             writeDocCache(cacheKey, docData);
-            setData(docData);
-          } else {
-            writeDocCache(cacheKey, null);
-            setData(null);
-          }
+            return docData;
+          })
+          .finally(() => {
+            inFlightDocReads.delete(cacheKey);
+          });
+        inFlightDocReads.set(cacheKey, pending);
+      }
+
+      pending
+        .then((docData) => {
+          if (!isMounted) return;
+          setData(docData as StateDataType);
           setError(null);
           setIsLoading(false);
-        },
-        (err: FirestoreError) => {
+        })
+        .catch((err: FirestoreError) => {
           if (!isMounted) return;
           const contextualError = new FirestorePermissionError({
             operation: 'get',
             path: docRef.path,
           });
-
-          console.error(`Firestore useDoc error at [${docRef.path}]:`, err.message);
+          if (!silent) {
+            console.error(`Firestore useDoc(once) error at [${docRef.path}]:`, err.message);
+          }
           setError(contextualError);
           if (!cached) setData(null);
           setIsLoading(false);
+        });
+
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    const subscriber: DocSubscriber = {
+      onData: (docData) => {
+        if (!isMounted) return;
+        setData(docData as StateDataType);
+        setError(null);
+        setIsLoading(false);
+      },
+      onError: (err: FirestoreError) => {
+        if (!isMounted) return;
+        const contextualError = new FirestorePermissionError({
+          operation: 'get',
+          path: docRef.path,
+        });
+        if (!silent) {
+          console.error(`Firestore useDoc error at [${docRef.path}]:`, err.message);
           errorEmitter.emit('permission-error', contextualError);
         }
+        setError(contextualError);
+        if (!cached) setData(null);
+        setIsLoading(false);
+      },
+    };
+
+    let entry = activeDocListeners.get(cacheKey);
+    if (!entry) {
+      const subscribers = new Set<DocSubscriber>([subscriber]);
+      const unsubscribe = onSnapshot(
+        docRef,
+        (snapshot: DocumentSnapshot<DocumentData>) => {
+          const docData = normalizeDocSnapshot<T>(snapshot, docRef.path);
+          writeDocCache(cacheKey, docData);
+          subscribers.forEach((sub) => sub.onData(docData));
+        },
+        (err: FirestoreError) => {
+          subscribers.forEach((sub) => sub.onError(err));
+        }
       );
-    } catch (err: any) {
-      console.error(`Firestore useDoc initial subscription error at [${pathOrRef}]:`, err.message);
-      setError(err);
-      setIsLoading(false);
+      entry = { subscribers, unsubscribe };
+      activeDocListeners.set(cacheKey, entry);
+    } else {
+      entry.subscribers.add(subscriber);
     }
 
     return () => {
       isMounted = false;
-      if (localUnsubscribe) {
-        const toUnsub = localUnsubscribe;
-        setTimeout(() => toUnsub(), 0);
+      const currentEntry = activeDocListeners.get(cacheKey);
+      if (currentEntry) {
+        currentEntry.subscribers.delete(subscriber);
+        if (currentEntry.subscribers.size === 0) {
+          activeDocListeners.delete(cacheKey);
+          const toUnsub = currentEntry.unsubscribe;
+          setTimeout(() => {
+            try {
+              toUnsub();
+            } catch {
+              // ignore
+            }
+          }, 0);
+        }
       }
     };
-  }, [firestore, pathOrRef, cacheKey]);
+  }, [firestore, pathOrRef, cacheKey, once, silent]);
 
   return { data, isLoading, error };
 }
