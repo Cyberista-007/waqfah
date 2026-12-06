@@ -98,7 +98,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/hadith',
     '/prayer',
     '/adhkar',
-    '/daily-sanctuary',
     '/dua',
     '/lectures',
     '/series',

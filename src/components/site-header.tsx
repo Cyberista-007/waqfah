@@ -149,7 +149,6 @@ const SECONDARY_QUICK_ITEMS: NavItem[] = [
 ]
 
 const MORE_NAV_ITEMS: NavItem[] = [
-  { href: "/daily-sanctuary", label: "زاد القلب اليومي", enLabel: "Daily Sanctuary", icon: Sparkles },
   { href: "/hadith", label: "الحديث النبوي", enLabel: "Hadith", icon: LogoHadith },
   { href: "/quran", label: "آيات قرآنية", enLabel: "Quran Verses", icon: LogoQuran },
   { href: "/adhkar", label: "الأذكار والتسبيحات", enLabel: "Adhkar", icon: LogoAdhkar },

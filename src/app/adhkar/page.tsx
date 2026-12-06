@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sun,
@@ -26,6 +27,7 @@ import {
   Compass,
   Clock,
   X,
+  BookOpenCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useReadingMode } from '@/components/reading-provider';
@@ -48,6 +50,15 @@ const CATEGORY_ICONS: Record<AdhkarCategoryId, React.ElementType> = {
   waking_mosque: Compass,
   general: BookOpen,
 };
+
+const VerseOfTheDay = dynamic(
+  () => import('@/components/verse-of-the-day').then((m) => m.VerseOfTheDay),
+  { ssr: false }
+);
+const SpiritualPrescription = dynamic(
+  () => import('@/components/spiritual-prescription').then((m) => m.SpiritualPrescription),
+  { ssr: false }
+);
 
 function stripArabicTashkeel(text: string): string {
   return text.replace(/[\u064B-\u065F\u0670]/g, '');
@@ -527,6 +538,7 @@ export default function AdhkarPage() {
 
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<AdhkarCategoryId | 'favorites'>('morning');
+  const [spiritualTab, setSpiritualTab] = useState<'verse' | 'prescription'>('verse');
   const [counts, setCounts] = useState<Record<number, number>>({});
   const [favorites, setFavorites] = useState<number[]>([]);
   const [dailyTotal, setDailyTotal] = useState(0);
@@ -834,6 +846,58 @@ export default function AdhkarPage() {
                 onIncrementTotal={incrementDailyTotal}
               />
             </div>
+          </section>
+        )}
+
+        {/* ─── 1.5. DAILY SPIRITUAL SANCTUARY (زاد القلب اليومي) ─── */}
+        {!isReadingMode && (
+          <section id="spiritual" className="bento-card rounded-[28px] p-5 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bento-pastel-mint border text-[11px] font-black w-fit">
+                  <Sparkles className="w-3 h-3" />
+                  <span>الوجبة الإيمانية اليومية</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black font-headline text-foreground">
+                  زاد القلب <span className="text-primary">اليومي</span>
+                </h2>
+              </div>
+
+              <div className="inline-flex items-center p-1 rounded-full bg-muted/70 border border-border self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setSpiritualTab('verse')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
+                    spiritualTab === 'verse'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <BookOpenCheck className="w-3.5 h-3.5" />
+                  <span>الورد اليومي</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSpiritualTab('prescription')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-black transition-all cursor-pointer',
+                    spiritualTab === 'prescription'
+                      ? 'bg-rose-500 text-white shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <Heart className="w-3.5 h-3.5" />
+                  <span>الوصفة الإيمانية</span>
+                </button>
+              </div>
+            </div>
+
+            {spiritualTab === 'verse' ? (
+              <VerseOfTheDay embedded />
+            ) : (
+              <SpiritualPrescription embedded />
+            )}
           </section>
         )}
 
