@@ -6,6 +6,7 @@ import {
   ArrowUpLeft,
   BookOpen,
   BookOpenCheck,
+  Clock,
   Compass,
   Headphones,
   Layers,
@@ -52,6 +53,62 @@ const QUICK_PORTALS = [
   { href: '/podcasts', label: 'البودكاست', icon: Mic2, color: 'bento-pastel-lavender border' },
   { href: '/radio', label: 'الإذاعة', icon: Radio, color: 'bento-pastel-mint border' },
 ];
+
+type PrayerTimingsMap = Record<'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha', string>;
+
+const PRAYER_LABELS: { key: keyof PrayerTimingsMap; label: string }[] = [
+  { key: 'Fajr', label: 'الفجر' },
+  { key: 'Dhuhr', label: 'الظهر' },
+  { key: 'Asr', label: 'العصر' },
+  { key: 'Maghrib', label: 'المغرب' },
+  { key: 'Isha', label: 'العشاء' },
+];
+
+const FALLBACK_TIMINGS: PrayerTimingsMap = {
+  Fajr: '04:55',
+  Dhuhr: '11:52',
+  Asr: '14:48',
+  Maghrib: '17:08',
+  Isha: '18:28',
+};
+
+function computeNextPrayer(timings: PrayerTimingsMap) {
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  for (const p of PRAYER_LABELS) {
+    const raw = (timings[p.key] || '').split(' ')[0];
+    const [hStr, mStr] = raw.split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (Number.isNaN(h) || Number.isNaN(m)) continue;
+    const total = h * 60 + m;
+    if (total > nowMinutes) {
+      const diff = total - nowMinutes;
+      const hrs = Math.floor(diff / 60);
+      const mins = diff % 60;
+      return {
+        label: p.label,
+        time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+        remaining: hrs > 0 ? `${hrs}س ${mins}د` : `${mins}د`,
+      };
+    }
+  }
+
+  // Wrap to Fajr tomorrow
+  const raw = (timings.Fajr || FALLBACK_TIMINGS.Fajr).split(' ')[0];
+  const [hStr, mStr] = raw.split(':');
+  const h = Number(hStr) || 4;
+  const m = Number(mStr) || 55;
+  const diff = 24 * 60 - nowMinutes + (h * 60 + m);
+  const hrs = Math.floor(diff / 60);
+  const mins = diff % 60;
+  return {
+    label: 'الفجر',
+    time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+    remaining: hrs > 0 ? `${hrs}س ${mins}د` : `${mins}د`,
+  };
+}
 
 export function DraggableLogoRow({
   items,
@@ -233,6 +290,58 @@ export function MobileHomeView({
 }: MobileHomeViewProps) {
   const { user } = useUser();
   const { openSearch } = useSearch();
+  const [timings, setTimings] = useState<PrayerTimingsMap>(FALLBACK_TIMINGS);
+  const [nextPrayer, setNextPrayer] = useState<{ label: string; time: string; remaining: string } | null>(null);
+
+  useEffect(() => {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    try {
+      const cached = localStorage.getItem('waqfah_next_prayer_cache_v1');
+      if (cached) {
+        const parsed = JSON.parse(cached) as { date: string; timings: PrayerTimingsMap };
+        if (parsed.date === todayKey && parsed.timings?.Fajr) {
+          setTimings(parsed.timings);
+          return;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+    fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const t = json?.data?.timings;
+        if (t?.Fajr && t?.Dhuhr && t?.Asr && t?.Maghrib && t?.Isha) {
+          const clean: PrayerTimingsMap = {
+            Fajr: t.Fajr,
+            Dhuhr: t.Dhuhr,
+            Asr: t.Asr,
+            Maghrib: t.Maghrib,
+            Isha: t.Isha,
+          };
+          setTimings(clean);
+          try {
+            localStorage.setItem('waqfah_next_prayer_cache_v1', JSON.stringify({ date: todayKey, timings: clean }));
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback timings already active for offline/blocked environments
+      });
+  }, []);
+
+  useEffect(() => {
+    setNextPrayer(computeNextPrayer(timings));
+    const timer = window.setInterval(() => {
+      setNextPrayer(computeNextPrayer(timings));
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [timings]);
 
   const userName = user?.displayName || 'طالب العلم';
 
@@ -277,11 +386,29 @@ export function MobileHomeView({
             </div>
           </Link>
 
-          {hijriDate && (
-            <div className="px-3.5 py-1.5 rounded-full bento-pastel-mint border text-[11px] font-black shrink-0">
-              {hijriDate}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {hijriDate && (
+              <div className="px-3 py-1.5 rounded-full bento-pastel-mint border text-[11px] font-black shrink-0">
+                {hijriDate}
+              </div>
+            )}
+            {nextPrayer && (
+              <Link
+                href="/prayer"
+                prefetch={false}
+                title="عرض جميع مواقيت الصلاة"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bento-pastel-sky border text-[11px] font-black hover:opacity-90 active:scale-95 transition-all shrink-0"
+              >
+                <Clock className="w-3 h-3 shrink-0" />
+                <span>
+                  {nextPrayer.label}: {nextPrayer.time}
+                </span>
+                <span className="hidden sm:inline opacity-75 font-bold">
+                  • بعد {nextPrayer.remaining}
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* Search Bar + Quick Portals Sheet Trigger */}

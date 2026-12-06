@@ -8,46 +8,36 @@ import { collection, getDocs, limit, orderBy, query, doc, getDoc } from 'firebas
 import {
   ArrowLeft,
   ArrowUpLeft,
-  BookCheck,
+  Award,
   BookOpen,
   BookOpenCheck,
   ChevronDown,
   Compass,
-  Flame,
-  GraduationCap,
-  HandHeart,
   Headphones,
   Heart,
   HeartHandshake,
-  HelpCircle,
   Layers,
   Library,
-  ListMusic,
   Mail,
-  Medal,
   MessageCircle,
   Podcast,
   Play,
   Quote,
   Radio,
-  Scale,
   Send,
-  Shield,
   ShieldCheck,
   Shuffle,
   Sparkles,
   Star,
-  TriangleAlert,
-  Trophy,
+  Zap,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { SECTION_LOGO_MAP } from '@/components/section-logos';
-import { getPlaceholderImage } from '@/lib/images';
 import { IMPACTFUL_HADITHS } from '@/data/impactful-hadiths';
 import type {
   HomepageDetailedConfig,
   HomepagePathConfig,
+  HomepageQuoteConfig,
   Inspiration,
   Lecture,
   ListenHistoryItem,
@@ -100,6 +90,9 @@ const iconMap: Record<string, React.ElementType> = {
   Heart,
   HeartHandshake,
   Star,
+  Award,
+  Compass,
+  Zap,
 };
 
 const STRIP_TOPICS = [
@@ -158,51 +151,6 @@ const CORE_SCIENCES = [
     accent: '#10b981',
     pastelClass: 'bento-pastel-mint',
     href: '/search?category=الفقه',
-  },
-];
-
-const DIRECTORY_GROUPS = [
-  {
-    id: 'worship',
-    label: 'العبادات والرقائق',
-    items: [
-      { href: '/adhkar', label: 'الأذكار', icon: Headphones, color: 'text-cyan-500' },
-      { href: '/dua', label: 'الأدعية', icon: HandHeart, color: 'text-rose-500' },
-      { href: '/prayer', label: 'الصلاة والخشوع', icon: Sparkles, color: 'text-teal-500' },
-      { href: '/muhlikat', label: 'المهلكات', icon: TriangleAlert, color: 'text-red-500' },
-      { href: '/chastity', label: 'درع العفة', icon: Shield, color: 'text-slate-400' },
-      { href: '/accountability', label: 'محاسبة النفس', icon: BookCheck, color: 'text-emerald-500' },
-    ],
-  },
-  {
-    id: 'knowledge',
-    label: 'التأصيل والعلوم',
-    items: [
-      { href: '/curriculums', label: 'المناهج العلمية', icon: GraduationCap, color: 'text-orange-500' },
-      { href: '/memorize', label: 'حفظ المتون', icon: BookOpen, color: 'text-indigo-500' },
-      { href: '/sciences-tree', label: 'شجرة العلوم', icon: Compass, color: 'text-teal-500' },
-      { href: '/shubuhat', label: 'رد الشبهات', icon: Shield, color: 'text-indigo-500' },
-      { href: '/essentials', label: 'الأساسيات', icon: BookCheck, color: 'text-cyan-500' },
-      { href: '/mirath', label: 'المواريث', icon: Scale, color: 'text-yellow-500' },
-      { href: '/stories', label: 'القصص والعبر', icon: Sparkles, color: 'text-violet-500' },
-      { href: '/qa', label: 'سؤال وجواب', icon: HelpCircle, color: 'text-blue-500' },
-    ],
-  },
-  {
-    id: 'sections',
-    label: 'أقسام ومبادرات',
-    items: [
-      { href: '/bayan', label: 'بيان', icon: Sparkles, color: 'text-violet-500' },
-      { href: '/athar', label: 'أثر', icon: Compass, color: 'text-amber-500' },
-      { href: '/namaa', label: 'نماء', icon: Scale, color: 'text-emerald-500' },
-      { href: '/adab', label: 'أدب', icon: BookCheck, color: 'text-sky-500' },
-      { href: '/kanaf', label: 'كنف', icon: Heart, color: 'text-rose-500' },
-      { href: '/playlists', label: 'قوائم التشغيل', icon: ListMusic, color: 'text-pink-500' },
-      { href: '/challenges', label: 'التحديات', icon: Flame, color: 'text-orange-500' },
-      { href: '/badges', label: 'الأوسمة', icon: Medal, color: 'text-amber-500' },
-      { href: '/leaderboard', label: 'لوحة الصدارة', icon: Trophy, color: 'text-yellow-500' },
-      { href: '/contact', label: 'اتصل بنا', icon: Mail, color: 'text-cyan-500' },
-    ],
   },
 ];
 
@@ -496,7 +444,7 @@ const FALLBACK_QUOTES: Inspiration[] = [
   },
 ];
 
-function InspirationSlider() {
+function InspirationSlider({ customQuote }: { customQuote?: HomepageQuoteConfig | null }) {
   const [index, setIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -506,7 +454,18 @@ function InspirationSlider() {
   });
 
   const quotes = useMemo(() => {
-    const merged = [...(remoteQuotes ?? []), ...FALLBACK_QUOTES, ...IMPACTFUL_HADITHS];
+    const adminItem: Inspiration[] = customQuote?.quote
+      ? [
+          {
+            id: 'admin-homepage-quote',
+            text: customQuote.quote,
+            author: customQuote.author || 'منصة وقفة',
+            title: 'مختارات الصفحة الرئيسية',
+            type: 'quote',
+          },
+        ]
+      : [];
+    const merged = [...adminItem, ...(remoteQuotes ?? []), ...FALLBACK_QUOTES, ...IMPACTFUL_HADITHS];
     const seen = new Set<string>();
     return merged.filter((item) => {
       const normalized = item.text
@@ -516,7 +475,7 @@ function InspirationSlider() {
       seen.add(normalized);
       return true;
     });
-  }, [remoteQuotes]);
+  }, [remoteQuotes, customQuote]);
 
   useEffect(() => {
     if (isHovered || !quotes.length) return;
@@ -691,7 +650,6 @@ export function HomePageClient({
 
   const [isAboutModalOpen, setIsAboutModalOpen] = useState(false);
   const [activeMediaTab, setActiveMediaTab] = useState<'lectures' | 'series' | 'programs' | 'shorts' | 'recommended'>('lectures');
-  const [activeDirectoryTab, setActiveDirectoryTab] = useState<string>('worship');
   const [hijriDate, setHijriDate] = useState<string>('');
   const [timeGreeting, setTimeGreeting] = useState<string>('طاب يومك بالعلم والإيمان');
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -798,12 +756,11 @@ export function HomePageClient({
 
   const paths = homepageConfig?.paths?.length ? homepageConfig.paths : DEFAULT_PATHS;
   const faqs = homepageConfig?.faqs?.length ? homepageConfig.faqs : DEFAULT_FAQS;
+  const features = homepageConfig?.features ?? [];
+  const hasCustomStrips = Boolean(homepageConfig?.featuredStrips?.length);
   const testimonials = homepageConfig?.testimonials?.length
     ? homepageConfig.testimonials.map((t) => ({ name: t.name, role: t.role, quote: t.quote }))
     : DEFAULT_TESTIMONIALS;
-
-  const currentDirectoryGroup =
-    DIRECTORY_GROUPS.find((g) => g.id === activeDirectoryTab) || DIRECTORY_GROUPS[0];
 
   return (
     <div className="pb-14 space-y-10 md:space-y-14">
@@ -945,11 +902,18 @@ export function HomePageClient({
               <Suspense>
                 <RecommendedLectures />
               </Suspense>
-              {featuredStrips.length > 0 && <FeaturedStrips strips={featuredStrips} />}
+              {!hasCustomStrips && featuredStrips.length > 0 && <FeaturedStrips strips={featuredStrips} />}
             </div>
           )}
         </div>
       </section>
+
+      {/* Auto-surface custom Featured Strips when configured in Admin Homepage Studio */}
+      {hasCustomStrips && featuredStrips.length > 0 && (
+        <section id="featured-strips" className="container mx-auto px-4" dir="rtl">
+          <FeaturedStrips strips={featuredStrips} />
+        </section>
+      )}
 
       {/* ══════════════════════════════════════════════════════════════════
           3. UNIFIED KNOWLEDGE HUB — "أبواب العلم والتزكية"
@@ -1098,73 +1062,6 @@ export function HomePageClient({
             );
           })}
         </div>
-
-        {/* Tabbed Compact Directory */}
-        <div className="mt-5 p-5 sm:p-6 bento-card" dir="rtl">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border/70">
-            <div>
-              <h3 className="text-base sm:text-lg font-black font-headline text-foreground">استكشف بقية الأقسام والأدوات</h3>
-              <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                وصول سريع للأذكار، المتون، المبادرات، وأدوات المتابعة
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {DIRECTORY_GROUPS.map((group) => (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => setActiveDirectoryTab(group.id)}
-                  className={cn(
-                    'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black transition-colors cursor-pointer border',
-                    activeDirectoryTab === group.id
-                      ? 'bg-primary text-primary-foreground border-primary'
-                      : 'bg-muted/60 text-muted-foreground border-border hover:text-foreground'
-                  )}
-                >
-                  <span>{group.label}</span>
-                  <span
-                    className={cn(
-                      'text-[10px] px-1.5 py-0.5 rounded-full',
-                      activeDirectoryTab === group.id ? 'bg-white/20 text-primary-foreground' : 'bg-background text-muted-foreground'
-                    )}
-                  >
-                    {group.items.length}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-4">
-            {currentDirectoryGroup.items.map((item) => {
-              const Icon = item.icon;
-              const logoSrc = SECTION_LOGO_MAP[item.href];
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-muted/40 hover:bg-primary/10 border border-border/70 hover:border-primary/40 transition-colors group"
-                >
-                  {logoSrc ? (
-                    <img
-                      src={logoSrc}
-                      alt={item.label}
-                      loading="lazy"
-                      className="w-8 h-8 rounded-xl object-cover shrink-0 shadow-sm ring-1 ring-black/10 dark:ring-white/10"
-                    />
-                  ) : (
-                    <div className={cn('w-8 h-8 rounded-full bg-background border border-border flex items-center justify-center shrink-0', item.color)}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                  )}
-                  <span className="text-xs font-bold text-foreground/85 group-hover:text-foreground truncate">
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
@@ -1264,8 +1161,43 @@ export function HomePageClient({
       ══════════════════════════════════════════════════════════════════ */}
       <section className="container mx-auto px-4 space-y-12">
         <div className="max-w-4xl mx-auto">
-          <InspirationSlider />
+          <InspirationSlider customQuote={homepageConfig?.quote} />
         </div>
+
+        {/* Platform Features (Why Waqfah) — Controlled from Admin Homepage Studio */}
+        {features.length > 0 && (
+          <div id="features" dir="rtl">
+            <SectionHeading
+              badge="لماذا وقفة؟"
+              title="مميزات"
+              highlight="المنصة"
+              subtitle="تجربة علمية هادئة وموثوقة صُممت لتيسير طلب العلم في كل وقت."
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {features.map((feat, idx) => {
+                const FeatIcon = iconMap[feat.icon] || Star;
+                return (
+                  <div key={idx} className="bento-card p-6 space-y-3 hover:-translate-y-0.5">
+                    <div
+                      className={cn(
+                        'w-11 h-11 rounded-2xl flex items-center justify-center',
+                        feat.color || 'bg-primary/10 text-primary'
+                      )}
+                    >
+                      <FeatIcon className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-base sm:text-lg font-black font-headline text-foreground">
+                      {feat.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium">
+                      {feat.desc}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div>
           <SectionHeading
