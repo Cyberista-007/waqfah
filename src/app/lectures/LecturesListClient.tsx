@@ -37,7 +37,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LectureCard } from "@/components/lecture-card";
-import { LectureListItem } from "@/components/lecture-list-item";
+import { LectureEditorialCard } from "@/components/lecture-editorial-card";
 import { ChannelFilterStrip } from "@/components/channel-filter-strip";
 import { Pagination } from "@/components/pagination";
 import { useCollection, useUser } from "@/firebase";
@@ -700,7 +700,7 @@ function LecturesListInner({
               </div>
 
               {/* Grid / List View Switcher */}
-              <div className="hidden sm:flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full shrink-0">
+              <div className="flex items-center gap-1 p-1 bg-muted/60 border border-border rounded-full shrink-0 self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => handleViewModeChange("grid")}
@@ -849,9 +849,13 @@ function LecturesListInner({
           </div>
         ) : lecturesForPage.length > 0 ? (
           viewMode === "list" ? (
-            <div className="space-y-3">
-              {lecturesForPage.map((lecture, index) => (
-                <LectureListItem key={lecture.id} lecture={lecture} index={index} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+              {lecturesForPage.map((lecture) => (
+                <LectureEditorialCard
+                  key={lecture.id}
+                  lecture={lecture}
+                  programImageUrl={lecture.programId ? programImageMap[lecture.programId] : undefined}
+                />
               ))}
             </div>
           ) : (
