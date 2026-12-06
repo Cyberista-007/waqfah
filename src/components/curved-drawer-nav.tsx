@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { SheetClose } from "@/components/ui/sheet"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 
 export interface DrawerNavItem {
@@ -33,9 +32,9 @@ interface IndicatorState {
 }
 
 /**
- * Navigation list with a GPU-accelerated curved-corner sliding indicator
- * inspired by classic gooey/inverted-border sidebars, mirrored for RTL so
- * sections and icons align cleanly on the right edge.
+ * Navigation list with a curved-corner sliding indicator mirrored for RTL.
+ * Uses native overscroll-contain scrolling and ignores pointer-hover changes
+ * while actively scrolling so wheel/touch scrolling stays completely smooth.
  */
 export function CurvedDrawerNav({
   mainItems,
@@ -47,6 +46,7 @@ export function CurvedDrawerNav({
   isOpen,
   t,
 }: CurvedDrawerNavProps) {
+  const scrollRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Map<string, HTMLAnchorElement>>(new Map())
 
@@ -56,7 +56,8 @@ export function CurvedDrawerNav({
     height: 44,
     visible: false,
   })
-  const hasMeasuredRef = useRef(false)
+  const [hasMeasured, setHasMeasured] = useState(false)
+  const lastScrollAtRef = useRef(0)
 
   const activeHref = useMemo(() => {
     const match = [...mainItems, ...moreItems].find((item) => isRouteActive(item.href))
@@ -88,40 +89,53 @@ export function CurvedDrawerNav({
       return
     }
 
-    const containerRect = container.getBoundingClientRect()
-    const itemRect = el.getBoundingClientRect()
-    const top = itemRect.top - containerRect.top
-    const height = itemRect.height
+    // Offset relative to listRef without getBoundingClientRect scroll-drift
+    let top = 0
+    let node: HTMLElement | null = el
+    while (node && node !== container) {
+      top += node.offsetTop
+      node = node.offsetParent as HTMLElement | null
+    }
+    const height = el.offsetHeight || 44
 
-    setIndicator({
-      top,
-      height,
-      visible: true,
-    })
+    setIndicator((prev) =>
+      prev.visible && prev.top === top && prev.height === height
+        ? prev
+        : { top, height, visible: true }
+    )
   }, [])
 
+  // Position indicator when opening or when targetHref changes (without scrolling)
   useLayoutEffect(() => {
     if (!isOpen) {
-      hasMeasuredRef.current = false
+      setHasMeasured(false)
       setHoveredHref(null)
       return
     }
     measureIndicator(targetHref)
     const frame = window.requestAnimationFrame(() => {
-      hasMeasuredRef.current = true
+      setHasMeasured(true)
     })
     return () => window.cancelAnimationFrame(frame)
   }, [isOpen, targetHref, measureIndicator])
 
+  // Only scroll the active item into view ONCE when opening the drawer
   useEffect(() => {
     if (!isOpen || !activeHref) return
     const frame = window.requestAnimationFrame(() => {
       const el = itemRefs.current.get(activeHref)
       el?.scrollIntoView({ block: "nearest" })
-      measureIndicator(targetHref)
+      measureIndicator(activeHref)
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [isOpen, activeHref, measureIndicator, targetHref])
+  }, [isOpen, activeHref, measureIndicator])
+
+  const handlePointerHover = (href: string, pointerType: string) => {
+    if (pointerType === "touch") return
+    // Suppress hover indicator chases while user is scrolling the list
+    if (performance.now() - lastScrollAtRef.current < 180) return
+    setHoveredHref(href)
+  }
 
   const renderGroup = (
     title: string,
@@ -146,14 +160,15 @@ export function CurvedDrawerNav({
               ref={setItemRef(item.href)}
               href={item.href}
               prefetch={false}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== "touch") {
-                  setHoveredHref(item.href)
+              onPointerEnter={(e) => handlePointerHover(item.href, e.pointerType)}
+              onPointerMove={(e) => {
+                if (hoveredHref !== item.href) {
+                  handlePointerHover(item.href, e.pointerType)
                 }
               }}
               onFocus={() => setHoveredHref(item.href)}
               className={cn(
-                "relative z-10 flex items-center gap-3 h-11 transition-colors duration-200 select-none outline-none",
+                "relative z-10 flex items-center gap-3 h-11 transition-colors duration-150 select-none outline-none",
                 isRtl
                   ? "mr-3 ml-0 pr-4 pl-5 rounded-r-full text-right"
                   : "ml-3 mr-0 pl-4 pr-5 rounded-l-full text-left",
@@ -168,14 +183,14 @@ export function CurvedDrawerNav({
               {variant === "main" ? (
                 <item.icon
                   className={cn(
-                    "h-4 w-4 shrink-0 transition-transform duration-200",
+                    "h-4 w-4 shrink-0 transition-transform duration-150",
                     isHighlighted && "scale-110"
                   )}
                 />
               ) : (
                 <item.icon
                   className={cn(
-                    "w-7 h-7 rounded-lg shrink-0 transition-transform duration-200",
+                    "w-7 h-7 rounded-lg shrink-0 transition-transform duration-150",
                     isHighlighted && "scale-105"
                   )}
                 />
@@ -195,7 +210,14 @@ export function CurvedDrawerNav({
   )
 
   return (
-    <ScrollArea className="flex-1" dir={isRtl ? "rtl" : "ltr"}>
+    <div
+      ref={scrollRef}
+      dir={isRtl ? "rtl" : "ltr"}
+      onScroll={() => {
+        lastScrollAtRef.current = performance.now()
+      }}
+      className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar"
+    >
       <div
         ref={listRef}
         onMouseLeave={() => setHoveredHref(null)}
@@ -210,17 +232,16 @@ export function CurvedDrawerNav({
         <div
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute top-0 z-0 bg-background shadow-sm will-change-transform",
+            "pointer-events-none absolute top-0 z-0 bg-background shadow-sm",
             isRtl ? "right-3 left-0 rounded-r-full" : "left-3 right-0 rounded-l-full",
             indicator.visible ? "opacity-100" : "opacity-0",
-            hasMeasuredRef.current
-              ? "transition-[transform,height,opacity] duration-300"
+            hasMeasured
+              ? "transition-[transform,opacity] duration-200 ease-out"
               : "transition-opacity duration-150"
           )}
           style={{
             transform: `translate3d(0, ${indicator.top}px, 0)`,
             height: `${indicator.height}px`,
-            transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           {/* Top Outer Concave Curve */}
@@ -270,6 +291,6 @@ export function CurvedDrawerNav({
 
         {renderGroup(moreTitle, moreItems, "more")}
       </div>
-    </ScrollArea>
+    </div>
   )
 }

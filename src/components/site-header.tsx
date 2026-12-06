@@ -310,7 +310,7 @@ export function SiteHeader() {
                   dir={isRtl ? "rtl" : "ltr"}
                 >
                   {isMobileMenuOpen && (
-                    <div className="flex flex-col h-full">
+                    <div className="flex flex-col h-full min-h-0">
                       <div className="p-5 border-b border-white/15 bg-black/15 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className={isRtl ? "text-right" : "text-left"}>
