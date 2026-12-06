@@ -137,7 +137,6 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
   { href: "/podcasts", label: "البودكاست", enLabel: "Podcasts", icon: Mic2 },
   { href: "/radio", label: "الإذاعة", enLabel: "Radio", icon: Headphones },
   { href: "/pathways", label: "المسارات", enLabel: "Pathways", icon: GraduationCap },
-  { href: "/live", label: "البث المباشر", enLabel: "Live", icon: Radio, isLive: true },
 ]
 
 const SECONDARY_QUICK_ITEMS: NavItem[] = [
@@ -149,6 +148,7 @@ const SECONDARY_QUICK_ITEMS: NavItem[] = [
 ]
 
 const MORE_NAV_ITEMS: NavItem[] = [
+  { href: "/live", label: "البث المباشر", enLabel: "Live", icon: Radio, isLive: true },
   { href: "/hadith", label: "الحديث النبوي", enLabel: "Hadith", icon: LogoHadith },
   { href: "/quran", label: "آيات قرآنية", enLabel: "Quran Verses", icon: LogoQuran },
   { href: "/adhkar", label: "الأذكار والتسبيحات", enLabel: "Adhkar", icon: LogoAdhkar },
