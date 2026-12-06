@@ -29,6 +29,7 @@ import {
 import { useSearch } from '@/components/search-provider';
 import { useUser } from '@/firebase';
 import { cn } from '@/lib/utils';
+import { SECTION_LOGO_ITEMS } from '@/components/section-logos';
 import type { Lecture, ListenHistoryItem, Playlist, Program, Series } from '@/lib/types';
 
 interface MobileHomeViewProps {
@@ -346,6 +347,19 @@ export function MobileHomeView({
             </SheetContent>
           </Sheet>
         </div>
+      </div>
+
+      {/* 1.5. Sections Marquee Ticker (شريطا شعارات الأقسام القابلان للسحب بالماوس) */}
+      <div className="space-y-1 py-1" dir="ltr" aria-label="شريط أقسام المنصة">
+        <DraggableLogoRow
+          items={SECTION_LOGO_ITEMS.slice(0, Math.ceil(SECTION_LOGO_ITEMS.length / 2))}
+          rowIdx={0}
+        />
+        <DraggableLogoRow
+          items={SECTION_LOGO_ITEMS.slice(Math.ceil(SECTION_LOGO_ITEMS.length / 2))}
+          rowIdx={1}
+          reverse
+        />
       </div>
 
       {/* 2. Signature Bento Hero Spotlight + Unified Quick Portals Card */}
