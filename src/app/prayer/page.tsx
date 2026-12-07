@@ -1474,7 +1474,7 @@ export default function PrayerPage() {
               <span>صلاتي هي حياتي · فريضة الصلاة والخشوع</span>
             </div>
             <h1 className="text-2xl md:text-4xl font-black font-headline tracking-tight text-white">
-              أقربُ ما يَكونُ العبْدُ مِن ربِّهِ <span className="text-[#BFEF45]">وَهوَ ساجِدٌ</span>
+              أقربُ ما يَكونُ العبْدُ مِن ربِّهِ <span className="text-spotlight-accent">وَهوَ ساجِدٌ</span>
             </h1>
             <p className="text-white/80 text-xs md:text-sm leading-relaxed">
               إن الصلاة هي الصلة المباشرة التي تربط المخلوق الضعيف بالخالق القوي الرحيم. لم تُفرض الصلاة في الأرض بل فُرضت فوق سبع سماوات في رحلة المعراج، إعلاناً لمكانتها العظيمة وأهميتها القصوى في حياة المؤمن ونجاحه في الدنيا والآخرة.
@@ -1487,12 +1487,12 @@ export default function PrayerPage() {
             <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md w-full sm:w-60">
               <div className="text-center">
                 <span className="text-[10px] text-white/75 uppercase font-bold block">مؤشر الفريضة اليومي</span>
-                <span className="text-2xl font-black block my-1 text-[#BFEF45] tabular-nums">{donePrayersCount} / 5</span>
+                <span className="text-2xl font-black block my-1 text-spotlight-accent tabular-nums">{donePrayersCount} / 5</span>
                 <span className="text-[10px] text-white/80 block">صلوات مفروضة تم أداؤها اليوم</span>
               </div>
               <div className="w-full bg-white/15 h-1.5 rounded-full overflow-hidden mt-3">
                 <div 
-                  className="h-full bg-[#BFEF45] transition-all duration-500 rounded-full"
+                  className="h-full bg-spotlight-accent transition-all duration-500 rounded-full"
                   style={{ width: `${(donePrayersCount / 5) * 100}%` }}
                 />
               </div>
@@ -1502,7 +1502,7 @@ export default function PrayerPage() {
             <div className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md w-full sm:w-60">
               <div className="text-center">
                 <span className="text-[10px] text-white/75 uppercase font-bold block">مؤشر السنن والنوافل</span>
-                <span className="text-2xl font-black block my-1 text-[#BFEF45] tabular-nums">{doneSunanCount} / 7</span>
+                <span className="text-2xl font-black block my-1 text-spotlight-accent tabular-nums">{doneSunanCount} / 7</span>
                 <span className="text-[10px] text-white/80 block">سنن ونوافل تم تسجيلها اليوم</span>
               </div>
               <div className="w-full bg-white/15 h-1.5 rounded-full overflow-hidden mt-3">
@@ -1603,9 +1603,9 @@ export default function PrayerPage() {
               </div>
 
               {/* Compass Dial (dark dial surface inside Bento frame for high needle contrast) */}
-              <div className="relative flex items-center justify-center p-2 rounded-full bg-[#0D2E22] border border-border shadow-inner">
+              <div className="relative flex items-center justify-center p-2 rounded-full bg-spotlight-from border border-border shadow-inner">
                 <svg viewBox="0 0 150 150" className="w-32 h-32 md:w-36 md:h-36">
-                  <circle cx="75" cy="75" r="68" fill="none" stroke={isAligned ? "#BFEF45" : "rgba(255,255,255,0.12)"} strokeWidth="2.5" className="transition-all duration-300" />
+                  <circle cx="75" cy="75" r="68" fill="none" stroke={isAligned ? "var(--spotlight-accent)" : "rgba(255,255,255,0.12)"} strokeWidth="2.5" className="transition-all duration-300" />
                   
                   {/* Rotating Dial Group */}
                   <g transform={`rotate(${-userAngle}, 75, 75)`} className="transition-transform duration-100">
@@ -1624,25 +1624,25 @@ export default function PrayerPage() {
                     {/* Kaaba Target Marker */}
                     {selectedCity !== 'mecca' && (
                       <g transform={`rotate(${qiblaAngle}, 75, 75)`}>
-                        <line x1="75" y1="15" x2="75" y2="35" stroke="#BFEF45" strokeWidth="2" strokeDasharray="2,2" />
-                        <circle cx="75" cy="28" r="5" fill="#BFEF45" />
-                        <text x="75" y="42" fill="#BFEF45" fontSize="7" fontWeight="bold" textAnchor="middle">🕋 القبلة</text>
+                        <line x1="75" y1="15" x2="75" y2="35" stroke="var(--spotlight-accent)" strokeWidth="2" strokeDasharray="2,2" />
+                        <circle cx="75" cy="28" r="5" fill="var(--spotlight-accent)" />
+                        <text x="75" y="42" fill="var(--spotlight-accent)" fontSize="7" fontWeight="bold" textAnchor="middle">🕋 القبلة</text>
                       </g>
                     )}
                   </g>
 
                   {/* Fixed front pointer */}
-                  <polygon points="75,10 71,20 79,20" fill={isAligned ? "#BFEF45" : "#ef4444"} className="transition-all duration-300" />
+                  <polygon points="75,10 71,20 79,20" fill={isAligned ? "var(--spotlight-accent)" : "#ef4444"} className="transition-all duration-300" />
                   
                   {/* Needle pointing to Mecca */}
                   {selectedCity !== 'mecca' ? (
                     <g transform={`rotate(${qiblaAngle - userAngle}, 75, 75)`} className="transition-transform duration-100">
-                      <polygon points="75,32 71,75 79,75" fill="#BFEF45" />
+                      <polygon points="75,32 71,75 79,75" fill="var(--spotlight-accent)" />
                       <polygon points="75,118 71,75 79,75" fill="rgba(255,255,255,0.25)" />
-                      <circle cx="75" cy="75" r="4.5" fill="#0D2E22" stroke="#BFEF45" strokeWidth="1.5" />
+                      <circle cx="75" cy="75" r="4.5" fill="var(--spotlight-from)" stroke="var(--spotlight-accent)" strokeWidth="1.5" />
                     </g>
                   ) : (
-                    <circle cx="75" cy="75" r="8" fill="#BFEF45" className="animate-ping" />
+                    <circle cx="75" cy="75" r="8" fill="var(--spotlight-accent)" className="animate-ping" />
                   )}
                 </svg>
               </div>
@@ -1975,7 +1975,7 @@ export default function PrayerPage() {
                       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-muted/30 border border-border p-5 rounded-2xl items-center">
                         
                         {/* Visual SVG silhouette */}
-                        <div className="md:col-span-4 flex flex-col items-center justify-center py-4 bg-[#0D2E22] border border-border rounded-2xl text-[#BFEF45]">
+                        <div className="md:col-span-4 flex flex-col items-center justify-center py-4 bg-spotlight-from border border-border rounded-2xl text-spotlight-accent">
                           {PRAYER_STEPS[activeStep].svg}
                           <span className="text-[10px] font-black text-white/75 mt-2">الركن {PRAYER_STEPS[activeStep].step}</span>
                         </div>
@@ -2671,11 +2671,11 @@ export default function PrayerPage() {
                   >
                     <div className="flex flex-col gap-3 text-right">
                       {/* Video Thumbnail Box Mock */}
-                      <div className="relative aspect-video rounded-2xl bg-[#0D2E22] border border-border overflow-hidden flex items-center justify-center transition">
+                      <div className="relative aspect-video rounded-2xl bg-spotlight-from border border-border overflow-hidden flex items-center justify-center transition">
                         <div className="absolute inset-0 bg-gradient-to-tr from-black/70 via-black/30 to-transparent z-10" />
 
                         {/* Play button overlay */}
-                        <div className="z-20 h-12 w-12 rounded-full bg-[#BFEF45] text-[#0D2E22] flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110">
+                        <div className="z-20 h-12 w-12 rounded-full bg-spotlight-accent text-spotlight-accent-fg flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110">
                           <Play className="w-5 h-5 fill-current ml-0.5" />
                         </div>
 
@@ -2969,7 +2969,7 @@ export default function PrayerPage() {
                         </linearGradient>
                         <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
                           <stop offset="0%" stopColor="#f59e0b" />
-                          <stop offset="100%" stopColor="#BFEF45" />
+                          <stop offset="100%" stopColor="var(--spotlight-accent)" />
                         </linearGradient>
                       </defs>
 

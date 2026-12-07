@@ -67,7 +67,7 @@ export default function SeriesListPage() {
               <span>{t('منهجية الطلب والبناء العلمي', 'Structured Learning Series')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
-              {t('السلاسل', 'Scientific')} <span className="text-[#BFEF45]">{t('العلمية', 'Series')}</span>
+              {t('السلاسل', 'Scientific')} <span className="text-spotlight-accent">{t('العلمية', 'Series')}</span>
             </h1>
             <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
@@ -80,12 +80,12 @@ export default function SeriesListPage() {
           {/* Live Stats */}
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold relative z-10 tabular-nums">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-              <ListVideo className="w-4 h-4 text-[#BFEF45]" />
+              <ListVideo className="w-4 h-4 text-spotlight-accent" />
               <span>{allSeries?.length || 0} {t('سلسلة', 'Series')}</span>
             </div>
             {totalLecturesCount > 0 && (
               <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-                <Clapperboard className="w-4 h-4 text-[#BFEF45]" />
+                <Clapperboard className="w-4 h-4 text-spotlight-accent" />
                 <span>{totalLecturesCount} {t('محاضرة', 'Lectures')}</span>
               </div>
             )}

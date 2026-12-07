@@ -52,7 +52,7 @@ export default function TopicsPage() {
               <span>{t('التصنيفات والموضوعات', 'Topics & Pathways')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
-              {t('مسارات', 'Learning')} <span className="text-[#BFEF45]">{t('التعلم', 'Topics')}</span>
+              {t('مسارات', 'Learning')} <span className="text-spotlight-accent">{t('التعلم', 'Topics')}</span>
             </h1>
             <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
@@ -63,7 +63,7 @@ export default function TopicsPage() {
           </div>
 
           <div className="relative z-10 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md text-white text-xs font-bold self-start md:self-auto">
-            <Route className="w-4 h-4 text-[#BFEF45]" />
+            <Route className="w-4 h-4 text-spotlight-accent" />
             <span>{topics?.length || 0} {t('مسار وموضوع', 'Topics')}</span>
           </div>
         </header>

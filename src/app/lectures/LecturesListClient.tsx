@@ -504,7 +504,7 @@ function LecturesListInner({
               <span>مكتبة وقفة الصوتية والمرئية</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
-              مكتبة <span className="text-[#BFEF45]">المحاضرات</span>
+              مكتبة <span className="text-spotlight-accent">المحاضرات</span>
             </h1>
             <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               تصفح جميع الدروس العلمية والمحاضرات الصوتية والمرئية لنخبة من العلماء والدعاة.
@@ -514,15 +514,15 @@ function LecturesListInner({
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 relative z-10">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold tabular-nums">
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-                <Clapperboard className="w-4 h-4 text-[#BFEF45]" />
+                <Clapperboard className="w-4 h-4 text-spotlight-accent" />
                 <span>{filteredLectures.length} محاضرة متاحة</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-                <ListVideo className="w-4 h-4 text-[#BFEF45]" />
+                <ListVideo className="w-4 h-4 text-spotlight-accent" />
                 <span>{allSeries.length} سلسلة</span>
               </div>
               <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-                <Clock className="w-4 h-4 text-[#BFEF45]" />
+                <Clock className="w-4 h-4 text-spotlight-accent" />
                 <span>{totalHours}+ ساعة علم</span>
               </div>
             </div>

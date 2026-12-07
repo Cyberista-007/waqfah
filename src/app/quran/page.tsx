@@ -2044,11 +2044,11 @@ export default function QuranPage() {
 
             {/* Daily Streak Spotlight Card */}
             <div className="bento-spotlight p-6 sm:p-8 flex flex-col justify-center items-center text-center gap-3">
-              <div className="w-16 h-16 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-[#BFEF45] relative z-10">
+              <div className="w-16 h-16 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-spotlight-accent relative z-10">
                 <Flame className="w-8 h-8" />
               </div>
               <h4 className="text-4xl sm:text-5xl font-black text-white tabular-nums relative z-10">{streak}</h4>
-              <p className="text-[#D9F99D] text-xs font-black relative z-10">أيام متتالية</p>
+              <p className="text-spotlight-accent text-xs font-black relative z-10">أيام متتالية</p>
               <span className="px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-white/85 relative z-10">
                 حافظ على وردك اليومي 🔥
               </span>
@@ -2092,7 +2092,7 @@ export default function QuranPage() {
                   <span>آية اليوم الملهمة</span>
                 </span>
                 {dailyVerse && (
-                  <span className="px-3.5 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-bold text-[#D9F99D]">
+                  <span className="px-3.5 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-bold text-spotlight-accent">
                     سورة {dailyVerse.surah} • آية {dailyVerse.ayahNumber}
                   </span>
                 )}
@@ -2111,7 +2111,7 @@ export default function QuranPage() {
                 </div>
               ) : (
                 <div className="py-10 flex justify-center relative z-10">
-                  <Loader2 className="w-8 h-8 text-[#BFEF45] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-spotlight-accent animate-spin" />
                 </div>
               )}
 
@@ -2130,7 +2130,7 @@ export default function QuranPage() {
                       className="h-11 px-4 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors"
                       title="تصميم بطاقة للآية"
                     >
-                      <ImageIcon className="w-4 h-4 text-[#BFEF45]" />
+                      <ImageIcon className="w-4 h-4 text-spotlight-accent" />
                       <span>بطاقة مشاركة</span>
                     </button>
                   </div>
@@ -2140,7 +2140,7 @@ export default function QuranPage() {
                     className="h-10 px-4 rounded-full bg-black/25 hover:bg-black/35 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <span>فتح السورة</span>
-                    <ArrowUpLeft className="w-3.5 h-3.5 text-[#BFEF45]" />
+                    <ArrowUpLeft className="w-3.5 h-3.5 text-spotlight-accent" />
                   </button>
                 </div>
               )}
@@ -2561,10 +2561,10 @@ export default function QuranPage() {
                           const surah = surahs.find(s => s.number === selectedSurah);
                           if (surah) setActiveSurahInfo(surah);
                         }}
-                        className="text-4xl sm:text-6xl font-black text-white tracking-tight cursor-pointer hover:text-[#BFEF45] transition-colors flex items-center justify-center gap-3"
+                        className="text-4xl sm:text-6xl font-black text-white tracking-tight cursor-pointer hover:text-spotlight-accent transition-colors flex items-center justify-center gap-3"
                       >
                         {surahContent[0]?.surah}
-                        <Info className="w-6 h-6 opacity-50 group-hover:opacity-100 transition-opacity text-[#BFEF45]" />
+                        <Info className="w-6 h-6 opacity-50 group-hover:opacity-100 transition-opacity text-spotlight-accent" />
                       </h2>
                       <div className="flex flex-wrap items-center justify-center gap-1.5">
                         {Object.entries(MEMORIZATION_STATUS).map(([key, config]) => (
@@ -3359,7 +3359,7 @@ export default function QuranPage() {
                           </div>
 
                           <div className="w-full md:w-72 p-6 bento-spotlight text-center flex flex-col justify-between gap-4">
-                            <p className="text-[11px] font-black text-[#D9F99D] relative z-10">الورد اليومي المقترح</p>
+                            <p className="text-[11px] font-black text-spotlight-accent relative z-10">الورد اليومي المقترح</p>
                             <h3 className="text-xl font-black text-white relative z-10">
                               صفحة {dailyWord?.page} - {dailyWord?.surah}
                             </h3>
@@ -3513,14 +3513,14 @@ export default function QuranPage() {
                             <span className="text-2xl">{currentRadioStation.icon}</span>
                           )
                         ) : (
-                          <Radio className="w-6 h-6 text-[#BFEF45]" />
+                          <Radio className="w-6 h-6 text-spotlight-accent" />
                         )}
                       </div>
                     </div>
 
                     <div className="flex-1 text-center sm:text-right space-y-2.5 min-w-0">
-                      <div className="px-3.5 py-1 rounded-full bg-white/12 border border-white/15 text-[#D9F99D] text-[11px] font-black inline-flex items-center gap-2">
-                        <span className={cn("w-2 h-2 rounded-full", isPlayingRadio ? "bg-[#BFEF45] animate-ping" : "bg-[#BFEF45]")} />
+                      <div className="px-3.5 py-1 rounded-full bg-white/12 border border-white/15 text-spotlight-accent text-[11px] font-black inline-flex items-center gap-2">
+                        <span className={cn("w-2 h-2 rounded-full", isPlayingRadio ? "bg-spotlight-accent animate-ping" : "bg-spotlight-accent")} />
                         <span>إذاعة القرآن الكريم</span>
                       </div>
 
@@ -3557,7 +3557,7 @@ export default function QuranPage() {
 
                         <div className="flex items-center gap-2.5 bg-black/25 border border-white/15 px-3.5 py-2 rounded-full w-full max-w-[180px]">
                           <button onClick={() => setRadioVolume(radioVolume === 0 ? 0.8 : 0)} className="text-white/80 hover:text-white transition-colors shrink-0 cursor-pointer" aria-label="كتم الصوت">
-                            {radioVolume === 0 ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4 text-[#BFEF45]" />}
+                            {radioVolume === 0 ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4 text-spotlight-accent" />}
                           </button>
                           <input
                             type="range"
@@ -3566,7 +3566,7 @@ export default function QuranPage() {
                             step="0.05"
                             value={radioVolume}
                             onChange={(e) => setRadioVolume(parseFloat(e.target.value))}
-                            className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#BFEF45]"
+                            className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-spotlight-accent"
                           />
                         </div>
                       </div>
@@ -3599,7 +3599,7 @@ export default function QuranPage() {
 
                       {isRadioBuffering && (
                         <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/70 text-white text-xs font-black backdrop-blur-sm">
-                          <Loader2 className="w-4 h-4 animate-spin text-[#BFEF45]" />
+                          <Loader2 className="w-4 h-4 animate-spin text-spotlight-accent" />
                           <span>جاري الاتصال بالبث...</span>
                         </div>
                       )}
@@ -3612,7 +3612,7 @@ export default function QuranPage() {
                           className={cn(
                             "flex flex-col items-center justify-center py-2 px-1 rounded-2xl border text-[10px] font-black transition-all active:scale-95 cursor-pointer",
                             radioQuality === 'high'
-                              ? "bg-white/15 text-[#D9F99D] border-white/25"
+                              ? "bg-white/15 text-spotlight-accent border-white/25"
                               : "bg-black/20 text-white/75 border-white/10 hover:bg-white/10"
                           )}
                         >
@@ -3676,7 +3676,7 @@ export default function QuranPage() {
                       step="1"
                       value={currentTime}
                       onChange={(e) => seekTo(parseInt(e.target.value, 10))}
-                      className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#BFEF45]"
+                      className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-spotlight-accent"
                     />
                   </div>
                 )}

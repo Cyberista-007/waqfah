@@ -384,7 +384,7 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
               {lecture.title}
             </h2>
             {lecture.programName && (
-              <p className="text-xs text-[#BFEF45] font-semibold">{lecture.programName}</p>
+              <p className="text-xs text-spotlight-accent font-semibold">{lecture.programName}</p>
             )}
           </div>
         </div>
@@ -410,7 +410,7 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
                   inlineAudioRef.current.currentTime = val;
                 }
               }}
-              className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#BFEF45]"
+              className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-spotlight-accent"
             />
             <div className="flex justify-between text-[11px] text-white/70 font-mono">
               <span>{formatDuration(currentTime)}</span>
@@ -475,7 +475,7 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
                 step="0.05"
                 value={audioVolume}
                 onChange={(e) => setAudioVolume(parseFloat(e.target.value))}
-                className="w-16 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-[#BFEF45]"
+                className="w-16 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-spotlight-accent"
               />
             </div>
           </div>

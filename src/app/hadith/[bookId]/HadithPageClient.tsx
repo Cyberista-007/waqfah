@@ -652,7 +652,7 @@ export default function HadithPageClient({ params }: { params: any }) {
               <Sparkles className="w-3.5 h-3.5" /> موسوعة السنة النبوية
             </motion.div>
             <motion.h1 initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-4xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-white leading-tight">
-              {config.name.split(' ')[0]} <span className="text-[#BFEF45]">{config.name.split(' ').slice(1).join(' ')}</span>
+              {config.name.split(' ')[0]} <span className="text-spotlight-accent">{config.name.split(' ').slice(1).join(' ')}</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="text-base md:text-lg text-white/80 font-medium">"{config.subtitle}"</motion.p>
             
@@ -674,7 +674,7 @@ export default function HadithPageClient({ params }: { params: any }) {
                       cx="24" 
                       cy="24" 
                       r="20" 
-                      stroke="#BFEF45"
+                      stroke="var(--spotlight-accent)"
                       className="transition-all duration-500" 
                       strokeWidth="4" 
                       fill="transparent" 

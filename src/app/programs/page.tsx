@@ -77,7 +77,7 @@ function ProgramsDirectory() {
               <span>{t('القنوات والدعاة', 'Channels & Scholars')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
-              {t('البرامج', 'Knowledge')} <span className="text-[#BFEF45]">{t('والقنوات', 'Channels')}</span>
+              {t('البرامج', 'Knowledge')} <span className="text-spotlight-accent">{t('والقنوات', 'Channels')}</span>
             </h1>
             <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
@@ -90,12 +90,12 @@ function ProgramsDirectory() {
           {/* Live Stats */}
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold relative z-10 tabular-nums">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-              <Podcast className="w-4 h-4 text-[#BFEF45]" />
+              <Podcast className="w-4 h-4 text-spotlight-accent" />
               <span>{programs?.length || 0} {t('قناة وبرنامج', 'Channels')}</span>
             </div>
             {totalFollowers > 0 && (
               <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-                <Users className="w-4 h-4 text-[#BFEF45]" />
+                <Users className="w-4 h-4 text-spotlight-accent" />
                 <span>{totalFollowers} {t('متابع', 'Followers')}</span>
               </div>
             )}

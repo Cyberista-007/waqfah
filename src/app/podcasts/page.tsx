@@ -305,8 +305,33 @@ export default function PodcastsPage() {
     // Peak bars for gravity fall
     const peakBars = new Array(35).fill(0);
 
+    // Resolve active theme accent RGB for Canvas 2D drawing (handles both rgb() and CSS Color 4 color(srgb ...))
+    canvas.style.color = 'var(--spotlight-accent)';
+    let frameCount = 0;
+    let accentRgb = '191, 239, 69';
+    const refreshAccentRgb = () => {
+      const computed = getComputedStyle(canvas).color;
+      const rgbMatch = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (rgbMatch) {
+        accentRgb = `${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}`;
+        return;
+      }
+      const srgbMatch = computed.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+      if (srgbMatch) {
+        const r = Math.round(Math.min(1, Math.max(0, parseFloat(srgbMatch[1]))) * 255);
+        const g = Math.round(Math.min(1, Math.max(0, parseFloat(srgbMatch[2]))) * 255);
+        const b = Math.round(Math.min(1, Math.max(0, parseFloat(srgbMatch[3]))) * 255);
+        accentRgb = `${r}, ${g}, ${b}`;
+      }
+    };
+    refreshAccentRgb();
+
     const render = () => {
       if (!canvas) return;
+      frameCount++;
+      if (frameCount % 30 === 0) {
+        refreshAccentRgb();
+      }
       if (width <= 0 || height <= 0) {
         width = canvas.width = canvas.offsetWidth || canvas.parentElement?.clientWidth || 360;
         height = canvas.height = canvas.offsetHeight || canvas.parentElement?.clientHeight || 64;
@@ -357,13 +382,13 @@ export default function PodcastsPage() {
         ctx.closePath();
 
         const grad = ctx.createLinearGradient(0, height, 0, 0);
-        grad.addColorStop(0, isPlaying ? 'rgba(28, 107, 79, 0.15)' : 'rgba(255, 255, 255, 0.03)');
-        grad.addColorStop(0.5, isPlaying ? 'rgba(191, 239, 69, 0.45)' : 'rgba(191, 239, 69, 0.12)');
-        grad.addColorStop(1, isPlaying ? 'rgba(217, 249, 157, 0.95)' : 'rgba(217, 249, 157, 0.3)');
+        grad.addColorStop(0, isPlaying ? `rgba(${accentRgb}, 0.14)` : 'rgba(255, 255, 255, 0.03)');
+        grad.addColorStop(0.5, isPlaying ? `rgba(${accentRgb}, 0.45)` : `rgba(${accentRgb}, 0.12)`);
+        grad.addColorStop(1, isPlaying ? `rgba(${accentRgb}, 0.95)` : `rgba(${accentRgb}, 0.3)`);
         ctx.fillStyle = grad;
         ctx.fill();
 
-        ctx.strokeStyle = isPlaying ? '#BFEF45' : 'rgba(191, 239, 69, 0.4)';
+        ctx.strokeStyle = isPlaying ? `rgb(${accentRgb})` : `rgba(${accentRgb}, 0.4)`;
         ctx.lineWidth = 2;
         ctx.stroke();
       } else if (visualizerStyle === 'particles') {
@@ -386,7 +411,7 @@ export default function PodcastsPage() {
 
           ctx.beginPath();
           ctx.arc(x, y + barHeight / 2, Math.max(2, barHeight / 3.5), 0, Math.PI * 2);
-          ctx.fillStyle = isPlaying ? 'rgba(191, 239, 69, 0.9)' : 'rgba(191, 239, 69, 0.35)';
+          ctx.fillStyle = isPlaying ? `rgba(${accentRgb}, 0.9)` : `rgba(${accentRgb}, 0.35)`;
           ctx.fill();
         }
       } else {
@@ -430,9 +455,9 @@ export default function PodcastsPage() {
 
           // Bar Body Gradient
           const grad = ctx.createLinearGradient(0, height, 0, y);
-          grad.addColorStop(0, isPlaying ? '#1C6B4F' : 'rgba(28, 107, 79, 0.35)');
-          grad.addColorStop(0.6, isPlaying ? '#34d399' : 'rgba(52, 211, 153, 0.45)');
-          grad.addColorStop(1, isPlaying ? '#BFEF45' : 'rgba(191, 239, 69, 0.55)');
+          grad.addColorStop(0, isPlaying ? `rgba(${accentRgb}, 0.25)` : `rgba(${accentRgb}, 0.12)`);
+          grad.addColorStop(0.6, isPlaying ? `rgba(${accentRgb}, 0.65)` : `rgba(${accentRgb}, 0.3)`);
+          grad.addColorStop(1, isPlaying ? `rgb(${accentRgb})` : `rgba(${accentRgb}, 0.55)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.roundRect(x, y, barWidth, barHeight, [3, 3, 0, 0]);
@@ -681,7 +706,7 @@ export default function PodcastsPage() {
               <span>بودكاست وقفة الصوتي</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline tracking-tight text-white">
-              أثير <span className="text-[#BFEF45]">الفكر والمعرفة</span>
+              أثير <span className="text-spotlight-accent">الفكر والمعرفة</span>
             </h1>
             <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               مكتبة صوتية تضم السلاسل والمحاضرات الفكرية والإيمانية والتاريخية مع دعم خلاصات RSS.
@@ -690,15 +715,15 @@ export default function PodcastsPage() {
 
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold shrink-0 relative z-10 tabular-nums">
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-              <Headphones className="w-4 h-4 text-[#BFEF45]" />
+              <Headphones className="w-4 h-4 text-spotlight-accent" />
               <span>{allLectures?.length || 0} حلقة</span>
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-              <Layers className="w-4 h-4 text-[#BFEF45]" />
+              <Layers className="w-4 h-4 text-spotlight-accent" />
               <span>{allSeries?.length || 0} سلسلة</span>
             </div>
             <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white backdrop-blur-md">
-              <Rss className="w-4 h-4 text-[#BFEF45]" />
+              <Rss className="w-4 h-4 text-spotlight-accent" />
               <span>RSS</span>
             </div>
           </div>
@@ -824,7 +849,7 @@ export default function PodcastsPage() {
                   />
                   {isBuffering && !isPlaying && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                      <Loader2 className="w-6 h-6 text-[#BFEF45] animate-spin" />
+                      <Loader2 className="w-6 h-6 text-spotlight-accent animate-spin" />
                     </div>
                   )}
                 </div>
@@ -853,7 +878,7 @@ export default function PodcastsPage() {
 
               {/* Center: Interactive Visualizer Canvas & Mode Selector */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center space-y-2">
-                <div className="w-full h-16 rounded-2xl bg-[#0D2E22] border border-border p-2 overflow-hidden flex items-center justify-center">
+                <div className="w-full h-16 rounded-2xl bg-spotlight-from border border-border p-2 overflow-hidden flex items-center justify-center">
                   <canvas ref={canvasRef} className="w-full h-full" />
                 </div>
                 <div className="flex items-center gap-1.5">

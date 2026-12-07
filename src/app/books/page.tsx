@@ -321,7 +321,7 @@ export default function BooksPage() {
             <div className="bento-card rounded-[26px] p-4 space-y-5">
               {/* Welcome Card (Bento Spotlight) */}
               <div className="bento-spotlight rounded-2xl p-4 text-center space-y-3 text-white">
-                <div className="mx-auto w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#BFEF45]/50 bg-white/10 flex items-center justify-center shadow-sm relative z-10">
+                <div className="mx-auto w-14 h-14 rounded-2xl overflow-hidden border-2 border-[color:color-mix(in_srgb,var(--spotlight-accent)_50%,transparent)] bg-white/10 flex items-center justify-center shadow-sm relative z-10">
                   {user?.photoURL ? (
                     <img
                       src={user.photoURL}
@@ -329,7 +329,7 @@ export default function BooksPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <UserIcon className="w-6 h-6 text-[#BFEF45]" />
+                    <UserIcon className="w-6 h-6 text-spotlight-accent" />
                   )}
                 </div>
                 <div className="space-y-0.5 relative z-10">
@@ -340,13 +340,13 @@ export default function BooksPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-1 relative z-10">
                   <div className="rounded-xl bg-white/10 border border-white/15 py-1.5 px-2 backdrop-blur-md">
-                    <span className="block text-xs font-black text-[#BFEF45] tabular-nums">{readingCount}</span>
+                    <span className="block text-xs font-black text-spotlight-accent tabular-nums">{readingCount}</span>
                     <span className="text-[10px] font-semibold text-white/80">
                       قيد القراءة
                     </span>
                   </div>
                   <div className="rounded-xl bg-white/10 border border-white/15 py-1.5 px-2 backdrop-blur-md">
-                    <span className="block text-xs font-black text-[#BFEF45] tabular-nums">{favoriteCount}</span>
+                    <span className="block text-xs font-black text-spotlight-accent tabular-nums">{favoriteCount}</span>
                     <span className="text-[10px] font-semibold text-white/80">
                       محفوظة
                     </span>

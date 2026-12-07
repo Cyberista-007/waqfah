@@ -93,12 +93,12 @@ export default function StoriesPage() {
                 </div>
                 {readStoryIds.length > 0 && (
                   <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-white text-xs font-black">
-                    <CheckCircle className="w-3.5 h-3.5 text-[#BFEF45]" /> أتممت قراءة {readStoryIds.length} من {STORIES.length} قصص
+                    <CheckCircle className="w-3.5 h-3.5 text-spotlight-accent" /> أتممت قراءة {readStoryIds.length} من {STORIES.length} قصص
                   </div>
                 )}
               </div>
               <h1 className="text-4xl md:text-6xl font-black font-headline tracking-tight text-white relative z-10">
-                قصصٌ <span className="text-[#BFEF45]">وعِبَر</span>
+                قصصٌ <span className="text-spotlight-accent">وعِبَر</span>
               </h1>
               <p className="text-base md:text-lg text-white/80 font-medium w-full max-w-xl mx-auto leading-relaxed relative z-10">
                 أبحر في حكايات السلف ونور النبوة لتجد الحكمة التي تنير روحك وتثبت قلبك.
@@ -529,7 +529,7 @@ function StoryDetailModal({ story, isRead, reflectionText, onToggleRead, onSaveR
                 </button>
                 <button 
                   onClick={() => setReadingTheme('deep')}
-                  className={cn("p-2 rounded-full transition-all", readingTheme === 'deep' ? "bg-[#BFEF45] text-[#0D2E22] shadow-sm" : "hover:bg-muted text-muted-foreground")}
+                  className={cn("p-2 rounded-full transition-all", readingTheme === 'deep' ? "bg-spotlight-accent text-spotlight-accent-fg shadow-sm" : "hover:bg-muted text-muted-foreground")}
                   title="الوضع الليلي الزمردي"
                 >
                    <Moon className="w-4 h-4" />
@@ -606,7 +606,7 @@ function StoryDetailModal({ story, isRead, reflectionText, onToggleRead, onSaveR
                    className={cn(
                      "leading-[2.2] tracking-wide transition-all duration-300 selection:bg-primary/25 font-medium cursor-pointer p-4 rounded-2xl border border-transparent",
                      highlightedIndex === index 
-                       ? (isModalDark ? "bg-white/10 border-[#BFEF45]/40 text-white" : "bg-primary/10 border-primary/25 text-foreground shadow-sm scale-[1.01]")
+                       ? (isModalDark ? "bg-white/10 border-[color:color-mix(in_srgb,var(--spotlight-accent)_40%,transparent)] text-white" : "bg-primary/10 border-primary/25 text-foreground shadow-sm scale-[1.01]")
                        : (isModalDark ? "text-white/90 hover:bg-white/5" : isModalAntique ? "text-[#2C2217] hover:bg-amber-900/5" : "text-foreground/90 hover:bg-muted/40")
                    )} 
                    style={{ fontSize: `${fontSize + 3}px` }}
@@ -623,10 +623,10 @@ function StoryDetailModal({ story, isRead, reflectionText, onToggleRead, onSaveR
                 </div>
                 <div className="relative z-10 flex flex-col md:flex-row items-center gap-6">
                    <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center border border-white/15 shrink-0">
-                      <Sparkles className="w-8 h-8 text-[#BFEF45]" />
+                      <Sparkles className="w-8 h-8 text-spotlight-accent" />
                    </div>
                    <div className="space-y-1.5 text-center md:text-right">
-                      <h4 className="text-[#BFEF45] text-xs font-black uppercase tracking-[0.2em]">جوهر العبرة والحكمة</h4>
+                      <h4 className="text-spotlight-accent text-xs font-black uppercase tracking-[0.2em]">جوهر العبرة والحكمة</h4>
                       <p className="text-lg md:text-2xl text-white font-black leading-relaxed">
                          "{story.lesson}"
                       </p>

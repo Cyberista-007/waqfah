@@ -95,7 +95,7 @@ const SeriesCardComponent = ({ series, pinnedMessage }: SeriesCardProps) => {
               {series.isCompleted ? (
                 <CheckCircle2 className="h-3 w-3" />
               ) : (
-                <Clock className="h-3 w-3 text-[#BFEF45]" />
+                <Clock className="h-3 w-3 text-spotlight-accent" />
               )}
               <span>{series.isCompleted ? 'مكتملة' : 'قيد النشر'}</span>
             </span>
@@ -104,7 +104,7 @@ const SeriesCardComponent = ({ series, pinnedMessage }: SeriesCardProps) => {
           {/* Bottom Episode Count Badge */}
           <div className="absolute bottom-2.5 left-2.5 z-10">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/80 border border-white/15 px-3 py-1 text-xs font-black text-white shadow-sm tabular-nums">
-              <Layers className="h-3.5 w-3.5 text-[#BFEF45]" />
+              <Layers className="h-3.5 w-3.5 text-spotlight-accent" />
               <span>{lectureCount.toLocaleString('ar-EG')} محاضرة</span>
             </span>
           </div>

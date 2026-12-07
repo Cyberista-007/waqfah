@@ -45,7 +45,7 @@
   }
 
   .bento-spotlight {
-    box-shadow: 0 6px 18px -6px rgba(17, 60, 46, 0.35) !important;
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.28) !important;
   }
 
   .bento-spotlight::after {
@@ -1346,8 +1346,9 @@ button:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-/* ── Dark-theme fallback for Bento pastel & spotlight tokens across all 19 dark themes ── */
+/* ── Dark-theme fallback for Bento pastel & spotlight tokens across all dark themes ── */
 html.dark {
+  color-scheme: dark;
   --spotlight-from: #0D2D22;
   --spotlight-via: #124030;
   --spotlight-to: #174E3B;
@@ -1371,6 +1372,29 @@ html.dark {
   --bento-sky-bg: rgba(59, 130, 246, 0.12);
   --bento-sky-fg: #93C5FD;
   --bento-sky-border: rgba(59, 130, 246, 0.25);
+}
+
+/* ── Dynamic Spotlight harmonization for all custom Light & Dark themes (26 themes) ── */
+html:not(.theme-default-light):not(.theme-default-dark):not(.theme-editorial-cream) {
+  --spotlight-from: color-mix(in srgb, hsl(var(--primary)) 44%, #080a0f);
+  --spotlight-via: color-mix(in srgb, hsl(var(--primary)) 58%, #0d1017);
+  --spotlight-to: color-mix(in srgb, hsl(var(--primary)) 74%, #121721);
+  --spotlight-fg: #FFFFFF;
+  --spotlight-muted: rgba(255, 255, 255, 0.84);
+  --spotlight-accent: color-mix(in srgb, hsl(var(--accent)) 62%, #ffffff);
+  --spotlight-accent-fg: color-mix(in srgb, hsl(var(--primary)) 24%, #06080b);
+}
+
+html:not(.dark):not(.theme-default-light):not(.theme-editorial-cream) {
+  --bento-mint-bg: color-mix(in srgb, hsl(var(--primary)) 10%, #ffffff);
+  --bento-mint-fg: color-mix(in srgb, hsl(var(--primary)) 90%, #0a0a0a);
+  --bento-mint-border: color-mix(in srgb, hsl(var(--primary)) 26%, #ffffff);
+}
+
+html.dark:not(.theme-default-dark) {
+  --bento-mint-bg: color-mix(in srgb, hsl(var(--primary)) 14%, transparent);
+  --bento-mint-fg: color-mix(in srgb, hsl(var(--primary)) 72%, #ffffff);
+  --bento-mint-border: color-mix(in srgb, hsl(var(--primary)) 30%, transparent);
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

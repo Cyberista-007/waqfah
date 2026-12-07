@@ -303,9 +303,9 @@ export function SiteHeader() {
                   side={isRtl ? "right" : "left"}
                   className="w-[310px] sm:w-[360px] p-0 border-white/10 text-white shadow-2xl flex flex-col h-full [&>button]:text-white/80 [&>button:hover]:text-white [&>button:hover]:bg-white/10"
                   style={{
-                    backgroundColor: "#0e3829",
+                    backgroundColor: "var(--spotlight-from, #0e3829)",
                     backgroundImage:
-                      "linear-gradient(180deg, color-mix(in srgb, hsl(var(--primary)) 42%, #071912) 0%, color-mix(in srgb, hsl(var(--primary)) 56%, #05120d) 100%)",
+                      "linear-gradient(180deg, var(--spotlight-from, color-mix(in srgb, hsl(var(--primary)) 42%, #071912)) 0%, var(--spotlight-to, color-mix(in srgb, hsl(var(--primary)) 56%, #05120d)) 100%)",
                   }}
                   dir={isRtl ? "rtl" : "ltr"}
                 >

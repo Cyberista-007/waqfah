@@ -488,12 +488,12 @@ export function MobileHomeView({
       {/* 2. Compact Bento Hero Banner */}
       <div className="bento-spotlight px-5 py-4 sm:px-7 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5 relative z-10 flex-1">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-black text-[#D9F99D]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#BFEF45]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-black text-spotlight-accent">
+            <span className="w-1.5 h-1.5 rounded-full bg-spotlight-accent" />
             <span>وقف علمي رقمي • بلا إعلانات</span>
           </span>
           <h1 className="text-lg sm:text-xl font-black font-headline leading-snug text-white">
-            ابدأ مسارك العلمي <span className="text-[#BFEF45]">مجاناً</span>
+            ابدأ مسارك العلمي <span className="text-spotlight-accent">مجاناً</span>
           </h1>
           <p className="text-xs font-medium text-white/80 leading-relaxed max-w-md">
             منهجية واضحة في القرآن الكريم والحديث النبوي والعقيدة والتزكية.

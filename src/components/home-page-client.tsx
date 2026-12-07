@@ -934,7 +934,7 @@ export function HomePageClient({
             <div className="bento-spotlight flex flex-col justify-between h-full min-h-[290px] p-6 sm:p-8">
               <div className="space-y-4 relative z-10">
                 <div className="flex items-center justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-[#BFEF45]">
+                  <div className="w-12 h-12 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-spotlight-accent">
                     <BookOpenCheck className="w-6 h-6" />
                   </div>
                   <span className="px-3.5 py-1 rounded-full bento-lime-pill text-[11px] font-black shadow-sm">
@@ -964,7 +964,7 @@ export function HomePageClient({
                   className="rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-bold px-4 h-10 text-xs sm:text-sm"
                 >
                   <Link href="/quran?view=radio" className="flex items-center gap-2">
-                    <Radio className="w-4 h-4 text-[#BFEF45]" />
+                    <Radio className="w-4 h-4 text-spotlight-accent" />
                     <span>إذاعة القرآن</span>
                   </Link>
                 </Button>
@@ -1267,12 +1267,12 @@ export function HomePageClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5" dir="rtl">
           <div className="lg:col-span-7 bento-spotlight p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-3 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[#D9F99D] text-xs font-black w-fit">
-                <HeartHandshake className="w-4 h-4 text-[#BFEF45]" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-spotlight-accent text-xs font-black w-fit">
+                <HeartHandshake className="w-4 h-4 text-spotlight-accent" />
                 <span>{t('ساهم في الأجر', 'Share the Reward')}</span>
               </div>
               <h2 className="text-xl sm:text-3xl font-black font-headline tracking-tight text-white">
-                {t('كن جزءاً من رحلة', 'Be part of spreading')} <span className="text-[#BFEF45]">{t('نشر العلم', 'knowledge')}</span>
+                {t('كن جزءاً من رحلة', 'Be part of spreading')} <span className="text-spotlight-accent">{t('نشر العلم', 'knowledge')}</span>
               </h2>
               <p className="text-xs sm:text-sm text-white/80 font-medium leading-relaxed max-w-xl">
                 {t('ساهم في استكمال هذا المشروع الوقفي وتوسيع انتشاره ليصل العلم لكل طالب وراغب. وقفتك اليوم هي صدقة جارية وأجر مستمر.', 'Support this non-profit Islamic endowment so beneficial knowledge reaches every seeker worldwide.')}
@@ -1296,7 +1296,7 @@ export function HomePageClient({
                 className="h-11 px-6 rounded-full text-xs sm:text-sm font-bold bg-white/12 hover:bg-white/20 border border-white/20 text-white"
               >
                 <Link href="/contact" prefetch={false} className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#BFEF45]" />
+                  <ShieldCheck className="w-4 h-4 text-spotlight-accent" />
                   <span>{t('تطوع معنا', 'Volunteer')}</span>
                 </Link>
               </Button>

@@ -275,7 +275,7 @@ export default function ShubuhatPage() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-headline tracking-tight text-white relative z-10">
-            حصن <span className="text-[#BFEF45]">اليقين</span>
+            حصن <span className="text-spotlight-accent">اليقين</span>
           </h1>
 
           <p className="text-sm md:text-base text-white/80 font-medium leading-relaxed max-w-2xl mx-auto relative z-10">
@@ -289,7 +289,7 @@ export default function ShubuhatPage() {
               { label: 'تصنيف علمي', value: 10, icon: Library },
             ].map((stat, idx) => (
               <div key={idx} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-bold backdrop-blur-md">
-                <stat.icon className="w-4 h-4 text-[#BFEF45]" />
+                <stat.icon className="w-4 h-4 text-spotlight-accent" />
                 <span>{stat.value} {stat.label}</span>
               </div>
             ))}
@@ -302,13 +302,13 @@ export default function ShubuhatPage() {
             className="relative max-w-2xl mx-auto group mt-4 z-10"
           >
             <div className="relative flex items-center">
-              <Search className="absolute right-5 w-5 h-5 text-white/60 group-focus-within:text-[#BFEF45] transition-colors" />
+              <Search className="absolute right-5 w-5 h-5 text-white/60 group-focus-within:text-spotlight-accent transition-colors" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ابحث عن شبهة، كلمة مفتاحية، أو موضوع..."
-                className="w-full h-14 pl-6 pr-14 bg-white/10 border border-white/20 rounded-full text-base font-medium text-white placeholder:text-white/55 focus:outline-none focus:border-[#BFEF45] focus:bg-white/15 transition-all backdrop-blur-xl shadow-lg"
+                className="w-full h-14 pl-6 pr-14 bg-white/10 border border-white/20 rounded-full text-base font-medium text-white placeholder:text-white/55 focus:outline-none focus:border-spotlight-accent focus:bg-white/15 transition-all backdrop-blur-xl shadow-lg"
               />
             </div>
 
@@ -326,7 +326,7 @@ export default function ShubuhatPage() {
                 <button
                   key={tag}
                   onClick={() => setSearchQuery(tag)}
-                  className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-white/85 hover:bg-[#BFEF45] hover:text-[#0D2E22] hover:border-transparent transition-all font-bold"
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-white/85 hover:bg-spotlight-accent hover:text-spotlight-accent-fg hover:border-transparent transition-all font-bold"
                 >
                   {tag}
                 </button>
@@ -364,12 +364,12 @@ export default function ShubuhatPage() {
                     : "bg-card border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
-                <cat.icon className={cn("w-4 h-4", isActive ? "text-[#0D2E22]" : cat.color)} />
+                <cat.icon className={cn("w-4 h-4", isActive ? "text-spotlight-accent-fg" : cat.color)} />
                 <span>{cat.name}</span>
                 <span className={cn(
                   "text-[11px] px-2 py-0.5 rounded-full font-black",
                   isActive 
-                    ? "bg-[#0D2E22]/15 text-[#0D2E22]" 
+                    ? "bg-[color:color-mix(in_srgb,var(--spotlight-accent-fg)_15%,transparent)] text-spotlight-accent-fg" 
                     : "bg-muted text-muted-foreground"
                 )}>
                   {count}

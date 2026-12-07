@@ -10,9 +10,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
-import { Check, Monitor, Moon, Palette, Sparkles, Sun } from "lucide-react"
+import { Check, Monitor, Moon, Palette, Search, Sparkles, Sun, X } from "lucide-react"
+import { Input } from "@/components/ui/input"
 import {
   DEFAULT_DARK_THEME,
   DEFAULT_LIGHT_THEME,
@@ -21,6 +21,7 @@ import {
   isLightTheme,
   resolveActiveTheme,
   themes,
+  type ThemeCategory,
   type ThemeDefinition,
 } from "@/lib/themes"
 
@@ -33,6 +34,7 @@ export {
 }
 
 type ModeFilter = "all" | "light" | "dark"
+type CategoryFilter = "all" | ThemeCategory
 
 interface ThemeSwitcherDialogProps {
   isOpen: boolean
@@ -41,15 +43,16 @@ interface ThemeSwitcherDialogProps {
 
 function ThemeMiniPreview({
   colors,
+  isLight,
   isActive,
 }: {
   colors: [string, string, string]
+  isLight: boolean
   isActive: boolean
 }) {
   const [bg, primary, accent] = colors
-  const lightSurface = bg.toLowerCase().startsWith("#f")
-  const cardSurface = lightSurface ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.07)"
-  const lineSurface = lightSurface ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.16)"
+  const cardSurface = isLight ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.07)"
+  const lineSurface = isLight ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.16)"
 
   return (
     <div
@@ -123,6 +126,8 @@ export function ThemeSwitcherDialog({
 }: ThemeSwitcherDialogProps) {
   const { theme: rawTheme, resolvedTheme, setTheme } = useTheme()
   const [filter, setFilter] = useState<ModeFilter>("all")
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all")
+  const [search, setSearch] = useState("")
 
   const activeTheme = resolveActiveTheme(rawTheme, resolvedTheme)
   const isSystemMode = rawTheme === "system"
@@ -130,9 +135,14 @@ export function ThemeSwitcherDialog({
   const currentMeta = THEME_BY_VALUE.get(activeTheme)
 
   const filteredThemes = useMemo(() => {
-    if (filter === "all") return themes
-    return themes.filter((t) => t.mode === filter)
-  }, [filter])
+    const q = search.trim().toLowerCase()
+    return themes.filter((t) => {
+      if (filter !== "all" && t.mode !== filter) return false
+      if (categoryFilter !== "all" && t.category !== categoryFilter) return false
+      if (q && !t.name.toLowerCase().includes(q) && !t.desc.toLowerCase().includes(q)) return false
+      return true
+    })
+  }, [filter, categoryFilter, search])
 
   const counts = useMemo(
     () => ({
@@ -213,55 +223,108 @@ export function ThemeSwitcherDialog({
             </button>
           </div>
 
-          {/* Filter Chips */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1.5">
-              {(
-                [
-                  { id: "all", label: `الكل (${counts.all})` },
-                  { id: "light", label: `فاتح (${counts.light})` },
-                  { id: "dark", label: `داكن (${counts.dark})` },
-                ] as { id: ModeFilter; label: string }[]
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setFilter(tab.id)}
-                  className={cn(
-                    "px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer border",
-                    filter === tab.id
-                      ? "bg-primary/15 text-primary border-primary/40"
-                      : "bg-card text-muted-foreground border-border hover:text-foreground"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          {/* Filter Chips & Search */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {(
+                  [
+                    { id: "all", label: `الكل (${counts.all})` },
+                    { id: "light", label: `فاتح (${counts.light})` },
+                    { id: "dark", label: `داكن (${counts.dark})` },
+                  ] as { id: ModeFilter; label: string }[]
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setFilter(tab.id)}
+                    className={cn(
+                      "px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer border",
+                      filter === tab.id
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-card text-muted-foreground border-border hover:text-foreground"
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+
+                <span className="text-border mx-0.5">|</span>
+
+                {(
+                  [
+                    { id: "all", label: "كل الفئات" },
+                    { id: "islamic", label: "إسلامي" },
+                    { id: "modern", label: "عصري" },
+                    { id: "classic", label: "كلاسيكي" },
+                  ] as { id: CategoryFilter; label: string }[]
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.id)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer border",
+                      categoryFilter === cat.id
+                        ? "bg-primary/15 text-primary border-primary/40"
+                        : "bg-card text-muted-foreground border-border hover:text-foreground"
+                    )}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <span className="text-[11px] text-muted-foreground">
-              اضغط على أي لوحة للتطبيق الفوري
-            </span>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ابحث باسم الثيم أو الوصف..."
+                className="h-9 pr-9 pl-8 rounded-xl text-xs bg-background"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label="مسح"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         {/* 2-Column Mini Preview Grid */}
-        <ScrollArea className="max-h-[50vh] px-6 py-3" dir="rtl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
-            {filteredThemes.map((item: ThemeDefinition) => {
-              const isActive = activeTheme === item.value
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  onClick={() => setTheme(item.value)}
-                  className={cn(
-                    "group text-right rounded-2xl border p-3 transition-all flex flex-col gap-2.5 cursor-pointer",
-                    isActive
-                      ? "border-primary bg-primary/10 ring-1 ring-primary/40 shadow-sm"
-                      : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
-                  )}
-                >
-                  <ThemeMiniPreview colors={item.colors} isActive={isActive} />
+        <div className="max-h-[48vh] overflow-y-auto overscroll-contain px-6 py-3" dir="rtl">
+          {filteredThemes.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground py-10">
+              لا توجد ثيمات مطابقة لهذا البحث.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
+              {filteredThemes.map((item: ThemeDefinition) => {
+                const isActive = activeTheme === item.value
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => setTheme(item.value)}
+                    className={cn(
+                      "group text-right rounded-2xl border p-3 transition-all flex flex-col gap-2.5 cursor-pointer",
+                      isActive
+                        ? "border-primary bg-primary/10 ring-1 ring-primary/40 shadow-sm"
+                        : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
+                    )}
+                  >
+                    <ThemeMiniPreview
+                      colors={item.colors}
+                      isLight={item.mode === "light"}
+                      isActive={isActive}
+                    />
 
                   <div className="flex items-start justify-between gap-2 px-0.5">
                     <div className="min-w-0 flex-1">
@@ -282,10 +345,11 @@ export function ThemeSwitcherDialog({
                     </span>
                   </div>
                 </button>
-              )
-            })}
-          </div>
-        </ScrollArea>
+                )
+              })}
+            </div>
+          )}
+        </div>
 
         <div className="px-6 py-3.5 border-t border-border/70 bg-card/40 flex items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground truncate">

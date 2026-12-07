@@ -403,7 +403,7 @@ export default function RadioPage() {
             </div>
 
             <div className="flex flex-col items-center text-center space-y-7 max-w-2xl my-auto">
-              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white/10 border-2 border-[#BFEF45]/40 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl overflow-hidden">
+              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white/10 border-2 border-[color:color-mix(in_srgb,var(--spotlight-accent)_40%,transparent)] flex items-center justify-center text-5xl sm:text-6xl shadow-2xl overflow-hidden">
                 {renderStationIcon(currentStation?.icon)}
               </div>
 
@@ -411,7 +411,7 @@ export default function RadioPage() {
                 <h2 className="text-3xl sm:text-5xl font-black font-headline text-white tracking-tight">
                   {currentStation?.name || 'إذاعة القرآن الكريم'}
                 </h2>
-                <p className="text-base sm:text-lg text-[#BFEF45] font-bold">
+                <p className="text-base sm:text-lg text-spotlight-accent font-bold">
                   {currentStation?.subtitle || 'بث مباشر متواصل 24/7'}
                 </p>
                 <p className="text-sm sm:text-base text-white/70 pt-2 font-quran">
@@ -436,7 +436,7 @@ export default function RadioPage() {
 
                 <Button
                   onClick={handleToggleRadio}
-                  className="rounded-full w-20 h-20 bg-[#BFEF45] hover:bg-[#d3f770] text-[#0D2E22] shadow-xl scale-105 transition-transform cursor-pointer"
+                  className="rounded-full w-20 h-20 bg-spotlight-accent hover:brightness-105 text-spotlight-accent-fg shadow-xl scale-105 transition-transform cursor-pointer"
                   aria-label={isPlayingRadio ? 'إيقاف' : 'تشغيل'}
                 >
                   {isRadioBuffering ? (
@@ -470,7 +470,7 @@ export default function RadioPage() {
                   className={cn(
                     "rounded-full text-xs gap-1.5 transition-all cursor-pointer",
                     activeAmbient === sound.id
-                      ? "bg-[#BFEF45] border-[#BFEF45] text-[#0D2E22] font-black"
+                      ? "bg-spotlight-accent border-spotlight-accent text-spotlight-accent-fg font-black"
                       : "bg-white/10 border-white/15 text-white/80 hover:bg-white/20"
                   )}
                 >
@@ -494,7 +494,7 @@ export default function RadioPage() {
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-black font-headline tracking-tight text-white">
-                أثير <span className="text-[#BFEF45]">السكينة والقرآن</span>
+                أثير <span className="text-spotlight-accent">السكينة والقرآن</span>
               </h1>
 
               <p className="text-sm sm:text-base text-white/80 font-medium leading-relaxed">
@@ -506,7 +506,7 @@ export default function RadioPage() {
             <div className="flex flex-col items-center lg:items-end gap-3 shrink-0 w-full lg:w-auto">
               <div className="flex flex-wrap items-center justify-center lg:justify-end gap-2">
                 <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-bold backdrop-blur-md tabular-nums">
-                  <Activity className="w-4 h-4 text-[#BFEF45]" />
+                  <Activity className="w-4 h-4 text-spotlight-accent" />
                   <span>اليوم: {listeningMinutes} دقيقة</span>
                 </div>
 
@@ -516,7 +516,7 @@ export default function RadioPage() {
                   onClick={handlePlayRandom}
                   className="rounded-full border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs gap-1.5 h-9 cursor-pointer px-3.5"
                 >
-                  <Shuffle className="w-3.5 h-3.5 text-[#BFEF45]" />
+                  <Shuffle className="w-3.5 h-3.5 text-spotlight-accent" />
                   <span>عشوائي</span>
                 </Button>
 
@@ -526,7 +526,7 @@ export default function RadioPage() {
                   onClick={() => setIsZenMode(true)}
                   className="rounded-full border-white/20 bg-white/10 text-white hover:bg-white/20 text-xs gap-1.5 h-9 cursor-pointer px-3.5"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-[#BFEF45]" />
+                  <Maximize2 className="w-3.5 h-3.5 text-spotlight-accent" />
                   <span>شاشة السكينة</span>
                 </Button>
 
@@ -536,7 +536,7 @@ export default function RadioPage() {
                   onClick={() => { setIsTimerDialogOpen(!isTimerDialogOpen); setIsAlarmDialogOpen(false); }}
                   className={cn(
                     "rounded-full border-white/20 text-xs gap-1.5 h-9 transition-all cursor-pointer px-3.5",
-                    sleepTimerRemaining ? "bg-[#BFEF45] border-[#BFEF45] text-[#0D2E22] font-black" : "bg-white/10 text-white hover:bg-white/20"
+                    sleepTimerRemaining ? "bg-spotlight-accent border-spotlight-accent text-spotlight-accent-fg font-black" : "bg-white/10 text-white hover:bg-white/20"
                   )}
                 >
                   <Moon className="w-3.5 h-3.5" />
@@ -553,7 +553,7 @@ export default function RadioPage() {
                   onClick={() => { setIsAlarmDialogOpen(!isAlarmDialogOpen); setIsTimerDialogOpen(false); }}
                   className={cn(
                     "rounded-full border-white/20 text-xs gap-1.5 h-9 transition-all cursor-pointer px-3.5",
-                    isAlarmEnabled ? "bg-[#BFEF45] border-[#BFEF45] text-[#0D2E22] font-black" : "bg-white/10 text-white hover:bg-white/20"
+                    isAlarmEnabled ? "bg-spotlight-accent border-spotlight-accent text-spotlight-accent-fg font-black" : "bg-white/10 text-white hover:bg-white/20"
                   )}
                 >
                   {isAlarmEnabled ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
@@ -707,7 +707,7 @@ export default function RadioPage() {
 
             {/* Visualizer Canvas */}
             <div className="lg:col-span-4 flex flex-col items-center gap-2">
-              <div className="w-full h-14 rounded-2xl bg-[#0D2E22] border border-border p-1.5 overflow-hidden flex items-center justify-center">
+              <div className="w-full h-14 rounded-2xl bg-spotlight-from border border-border p-1.5 overflow-hidden flex items-center justify-center">
                 <canvas ref={!isZenMode ? canvasRef : null} className="w-full h-full" />
               </div>
               <div className="flex items-center gap-1.5">

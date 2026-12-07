@@ -637,7 +637,7 @@ export default function MemorizePage() {
           <span>التحفيظ المنهجي للمتون</span>
         </div>
         <h1 className="text-3xl md:text-5xl font-black font-headline text-white relative z-10">
-          حافظ وقارئ <span className="text-[#BFEF45]">المتون التفاعلي</span>
+          حافظ وقارئ <span className="text-spotlight-accent">المتون التفاعلي</span>
         </h1>
         <p className="text-white/80 max-w-2xl mx-auto text-sm md:text-base leading-relaxed relative z-10">
           أداة حفظ مرنة وصوتية لتعلم المنظومات والمتون الشرعية، تدعم إخفاء الشطور لاختبار الحفظ، التكرار، والوقوف على غريب الألفاظ.

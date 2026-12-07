@@ -89,7 +89,7 @@ export default function PathwaysPage() {
               <span>{t('مسارات التعلم الممنهجة', 'Structured Learning Pathways')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-headline text-white tracking-tight">
-              {t('رحلة العلم', 'Knowledge')} <span className="text-[#BFEF45]">{t('والإيمان', 'Pathways')}</span>
+              {t('رحلة العلم', 'Knowledge')} <span className="text-spotlight-accent">{t('والإيمان', 'Pathways')}</span>
             </h1>
             <p className="text-sm md:text-base text-white/80 max-w-2xl leading-relaxed">
               {t(
@@ -100,7 +100,7 @@ export default function PathwaysPage() {
           </div>
 
           <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-white text-xs font-bold backdrop-blur-md self-start md:self-auto relative z-10 tabular-nums">
-            <BookOpen className="w-4 h-4 text-[#BFEF45]" />
+            <BookOpen className="w-4 h-4 text-spotlight-accent" />
             <span>{PATHWAYS.length} {t('مسارات رئيسية', 'Core Tracks')}</span>
           </div>
         </header>

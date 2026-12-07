@@ -483,7 +483,7 @@ export default function EssentialsPage() {
           
           <div className="space-y-4 relative z-10">
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black font-headline tracking-tight text-white leading-tight">
-              ما لا يسع <span className="text-[#BFEF45]">المسلم</span> جهله
+              ما لا يسع <span className="text-spotlight-accent">المسلم</span> جهله
             </h1>
           </div>
 
@@ -497,7 +497,7 @@ export default function EssentialsPage() {
               <div className="flex flex-col items-start text-right">
                 <span className="text-[11px] font-black uppercase tracking-widest text-white/65">الرتبة العلمية الحالية</span>
                 <span className="text-lg sm:text-2xl font-black text-white flex items-center gap-2">
-                  <Award className={cn("w-6 h-6", progressPercent === 100 ? "text-yellow-300 animate-spin-slow" : "text-[#BFEF45]")} />
+                  <Award className={cn("w-6 h-6", progressPercent === 100 ? "text-yellow-300 animate-spin-slow" : "text-spotlight-accent")} />
                   {progressPercent === 100 
                     ? "عالم بالأساسيات ومجاز 🎓" 
                     : progressPercent >= 75 
@@ -508,14 +508,14 @@ export default function EssentialsPage() {
                 </span>
               </div>
               <div className="flex flex-col items-end">
-                <span className="text-4xl sm:text-5xl font-black text-[#BFEF45] tracking-tighter">{progressPercent}%</span>
+                <span className="text-4xl sm:text-5xl font-black text-spotlight-accent tracking-tighter">{progressPercent}%</span>
               </div>
             </div>
             <div className="h-4 w-full bg-white/15 rounded-full overflow-hidden border border-white/15 p-0.5">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${progressPercent}%` }}
-                className="h-full bg-[#BFEF45] rounded-full relative"
+                className="h-full bg-spotlight-accent rounded-full relative"
               />
             </div>
           </div>
@@ -863,7 +863,7 @@ export default function EssentialsPage() {
             </div>
             <div className="space-y-3">
               <h2 className="text-4xl md:text-6xl font-black font-headline text-white leading-none">تم إنجاز المنهج بالكامل!</h2>
-              <p className="text-lg text-[#BFEF45] font-black uppercase tracking-widest">أهلاً ومرحباً بك في ركاب طلبة العلم</p>
+              <p className="text-lg text-spotlight-accent font-black uppercase tracking-widest">أهلاً ومرحباً بك في ركاب طلبة العلم</p>
             </div>
             <p className="text-lg md:text-xl text-white/85 max-w-3xl mx-auto font-bold leading-relaxed">
               "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ"
@@ -931,14 +931,14 @@ export default function EssentialsPage() {
               </div>
 
               {/* 📜 The Certificate Design Block (Intentional Deep Emerald Diploma Theme) */}
-              <div id="certificate-print-area" className="border-8 border-double border-amber-400/50 p-8 md:p-12 bg-gradient-to-b from-[#0D2E22] to-[#081C15] text-white rounded-[24px] text-center space-y-7 relative overflow-hidden shadow-2xl print:bg-white print:text-black print:border-yellow-600 print:rounded-none print:shadow-none">
+              <div id="certificate-print-area" className="border-8 border-double border-amber-400/50 p-8 md:p-12 bg-gradient-to-b from-spotlight-from to-spotlight-to text-white rounded-[24px] text-center space-y-7 relative overflow-hidden shadow-2xl print:bg-white print:text-black print:border-yellow-600 print:rounded-none print:shadow-none">
                 {/* Islamic Calligraphic Background Seal */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none text-[26vw] font-headline select-none text-amber-300 print:text-black/5">
                   العلم
                 </div>
 
                 <div className="flex items-center justify-between border-b border-amber-400/20 pb-5 print:border-yellow-600/30">
-                  <span className="text-xs font-black text-[#BFEF45] uppercase tracking-widest font-mono print:text-yellow-700">ID: {completed.length}/{totalItems}-ESS</span>
+                  <span className="text-xs font-black text-spotlight-accent uppercase tracking-widest font-mono print:text-yellow-700">ID: {completed.length}/{totalItems}-ESS</span>
                   <div className="text-right">
                     <h4 className="text-xl font-black text-white font-headline tracking-wide print:text-black">منصة وقفة</h4>
                     <p className="text-[11px] text-white/60 font-bold print:text-black/50">تنمية وتأهيل المسلم المعاصر</p>
@@ -961,7 +961,7 @@ export default function EssentialsPage() {
                   </h3>
                   <p className="text-base md:text-lg text-white/80 leading-relaxed font-semibold print:text-black/70">
                     قد أتم بنجاح دراسة واجتياز اختبارات منهج <br/>
-                    <strong className="text-[#BFEF45] font-black text-xl print:text-yellow-700">"ما لا يسع المسلم جهله"</strong> <br/>
+                    <strong className="text-spotlight-accent font-black text-xl print:text-yellow-700">"ما لا يسع المسلم جهله"</strong> <br/>
                     والذي يشتمل على الأصول المقررة في: العقيدة الإسلامية الصحيحة، فقه الطهارة الكبرى والصغرى، فقه أركان الصلاة ومبطلاتها، والآداب والأخلاق الشرعية والمعاملات الحسنة.
                   </p>
                 </div>

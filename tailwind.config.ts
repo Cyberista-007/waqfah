@@ -72,6 +72,13 @@ export default {
           '4': 'hsl(var(--chart-4))',
           '5': 'hsl(var(--chart-5))',
         },
+        spotlight: {
+          from: 'var(--spotlight-from)',
+          via: 'var(--spotlight-via)',
+          to: 'var(--spotlight-to)',
+          accent: 'var(--spotlight-accent)',
+          'accent-fg': 'var(--spotlight-accent-fg)',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',
