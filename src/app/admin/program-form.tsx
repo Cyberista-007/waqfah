@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { useFirestore, useStorage } from "@/firebase";
+import { useAuth, useFirestore, useStorage } from "@/firebase";
 import { collection, doc, Timestamp, runTransaction, increment, updateDoc } from "firebase/firestore";
 import type { Program } from "@/lib/types";
 import { Loader2 } from "lucide-react";
@@ -43,6 +43,7 @@ const AUTOSAVE_KEY = 'autosave_program_form';
 export function ProgramForm({ program, onFormClose, initialYoutubeUrl }: ProgramFormProps) {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const auth = useAuth();
   const storage = useStorage();
   const router = useRouter();
 
@@ -178,17 +179,18 @@ export function ProgramForm({ program, onFormClose, initialYoutubeUrl }: Program
             finalImageUrl = imagePreview;
         }
 
-        const programData = {
+        const programData: Record<string, any> = {
             name,
             slug,
             bio,
             youtubeUrl,
-            channelId,
+            ...(channelId ? { channelId } : {}),
             rssFeedUrl,
             imageUrl: finalImageUrl,
             imageId: program?.imageId || `program-${slug}`,
         };
 
+        let savedProgramId = program?.id || '';
         if (isEditMode && program) {
           const programRef = doc(firestore, 'programs', program.id);
           updateDocumentNonBlocking(programRef, programData);
@@ -203,6 +205,7 @@ export function ProgramForm({ program, onFormClose, initialYoutubeUrl }: Program
               followerCount: 0,
           };
           const newProgramRef = doc(collection(firestore, 'programs'));
+          savedProgramId = newProgramRef.id;
           const statsRef = doc(firestore, 'stats', 'global');
           await runTransaction(firestore, async (transaction) => {
               transaction.set(newProgramRef, addData);
@@ -212,6 +215,20 @@ export function ProgramForm({ program, onFormClose, initialYoutubeUrl }: Program
               title: "تم الإنشاء بنجاح",
               description: `تمت إضافة البرنامج "${name}" الجديد.`,
           });
+        }
+
+        if (savedProgramId && (youtubeUrl || channelId)) {
+          void (async () => {
+            const idToken = await auth?.currentUser?.getIdToken().catch(() => null);
+            await fetch('/api/cron/youtube-sync', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+              },
+              body: JSON.stringify({ programId: savedProgramId, renewWebSub: true }),
+            }).catch(() => {});
+          })();
         }
         handleClose();
     } catch (error) {

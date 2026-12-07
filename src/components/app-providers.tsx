@@ -102,6 +102,11 @@ const ForegroundPushListener = dynamic(
   { ssr: false }
 );
 
+const ClientAutoSync = dynamic(
+  () => import('./client-auto-sync').then(mod => mod.ClientAutoSync),
+  { ssr: false }
+);
+
 
 export function AppProviders({
   children,
@@ -142,6 +147,7 @@ export function AppProviders({
           >
             <FirebaseClientProvider>
                 <ForegroundPushListener />
+                <ClientAutoSync />
                 <MaintenanceHandler maintenanceMode={maintenanceMode}>
                     <RadioProvider>
                     <AudioPlayerProvider>

@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth, useCollection, useFirestore } from '@/firebase';
 import { sendAdminNewEpisodeNotifications } from '@/lib/push-notifications';
 import type { EpisodeAlertInput } from '@/lib/notifications-server';
+import { commitPendingSyncToFirestore, type SyncApiResponse } from '@/lib/youtube-sync-client';
 import type { Lecture, Series, Program } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -267,6 +268,14 @@ function ImportPageComponent() {
                 throw new Error('لا يمكن تحديد البرنامج، يرجى التأكد من جلب معلومات القناة أولاً.');
             }
 
+            if (channelInfo?.id && !programToUse.channelId) {
+                await setDoc(
+                    doc(firestore, 'programs', programToUse.id),
+                    { channelId: channelInfo.id },
+                    { merge: true }
+                );
+            }
+
             const programSlugSafe = programToUse.slug || makeCleanSlug(programToUse.name || '', programToUse.id);
             const programNameSafe = programToUse.name || '';
 
@@ -509,9 +518,13 @@ function ImportPageComponent() {
             }
 
             // Auto-register channel in YouTube WebSub for instant future uploads
+            const idToken = await auth?.currentUser?.getIdToken().catch(() => null);
             fetch('/api/cron/youtube-sync', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+                },
                 body: JSON.stringify({ programId: programToUse.id, renewWebSub: true }),
             }).catch(() => {});
 
@@ -684,27 +697,38 @@ function ImportPageComponent() {
                             onClick={async () => {
                                 setIsSyncingNow(true);
                                 try {
+                                    const idToken = await auth?.currentUser?.getIdToken().catch(() => null);
                                     const res = await fetch('/api/cron/youtube-sync', {
                                         method: 'POST',
-                                        headers: { 'Content-Type': 'application/json' },
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+                                        },
                                         body: JSON.stringify({ renewWebSub: true }),
                                     });
-                                    const result = await res.json();
+                                    const result: SyncApiResponse = await res.json();
                                     if (res.ok && result.success) {
                                         const diag = result.diagnostics;
+                                        let finalImportedCount = result.totalImported || 0;
+                                        if (result.needsClientWrite && firestore) {
+                                            const { committedLectures } = await commitPendingSyncToFirestore(firestore, result);
+                                            finalImportedCount += committedLectures;
+                                        }
                                         const websubNote =
-                                            result.websubRenewedCount > 0
+                                            (result.websubRenewedCount || 0) > 0
                                                 ? ` وتفعيل الإشعار الفوري لـ ${result.websubRenewedCount} قناة.`
                                                 : '';
+                                        const partialNote = result.timedOutEarly
+                                            ? ` (تم فحص ${result.syncedProgramsCount || 0} من أصل ${result.totalProgramsCount || 0} برنامج؛ أعد الضغط لاستكمال الباقي).`
+                                            : '';
                                         toast({
                                             title: 'اكتملت المزامنة بنجاح!',
-                                            description: `تم فحص ${result.syncedProgramsCount || 0} برنامج واستيراد ${result.totalImported || 0} محاضرة جديدة.${websubNote}`,
+                                            description: `تم فحص ${result.syncedProgramsCount || 0} برنامج واستيراد ${finalImportedCount} محاضرة جديدة.${websubNote}${partialNote}`,
                                         });
                                         if (diag && !diag.hasAdminSdk) {
                                             toast({
-                                                variant: 'destructive',
-                                                title: 'تنبيه: FIREBASE_SERVICE_ACCOUNT غير مضاف في Vercel',
-                                                description: 'لتعمل الإضافة الفورية من يوتيوب في الخلفية أضف FIREBASE_SERVICE_ACCOUNT في إعدادات Vercel.',
+                                                title: 'ملاحظة لمزامنة الخادم التلقائية',
+                                                description: 'تم الحفظ الآن عبر جلستك؛ ولكي يعمل Cron وWebhook بدون فتح المتصفح أضف FIREBASE_SERVICE_ACCOUNT في Vercel.',
                                             });
                                         }
                                     } else {

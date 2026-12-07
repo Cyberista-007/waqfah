@@ -33,6 +33,31 @@ export interface SyncVideoCandidate {
   publishedAt: string;
 }
 
+export interface PendingLectureDraft {
+  title: string;
+  slug: string;
+  description: string;
+  programId: string;
+  programName: string;
+  programSlug: string;
+  audioSrc: string;
+  youtubeUrl: string;
+  duration: number;
+  imageId: string;
+  rating: number;
+  ratingCount: number;
+  viewCount: number;
+  youtubeViewCount: number;
+  transcript: any[];
+  language: string;
+  publishedAtIso: string;
+}
+
+export interface PendingProgramUpdate {
+  programId: string;
+  updates: Record<string, any>;
+}
+
 const WEBSUB_HUB_URL = 'https://pubsubhubbub.appspot.com/subscribe';
 const WEBSUB_RENEW_INTERVAL_MS = 4 * 24 * 60 * 60 * 1000; // Renew every 4 days
 
@@ -161,6 +186,30 @@ export function makeLectureSlug(title: string, fallbackId: string): string {
   return cleaned || `video-${fallbackId}`;
 }
 
+/**
+ * Zero-quota HTML fallback: resolves UC... channelId directly from a @handle or custom channel page.
+ */
+async function resolveChannelIdFromHtml(youtubeUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(youtubeUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; WaqfahBot/1.0)',
+        'Accept-Language': 'en-US,en;q=0.9,ar;q=0.8',
+      },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const canonicalMatch = html.match(/https:\/\/www\.youtube\.com\/channel\/(UC[a-zA-Z0-9_-]{10,})/);
+    if (canonicalMatch?.[1]) return canonicalMatch[1];
+    const jsonIdMatch = html.match(/"(?:externalId|channelId)":"(UC[a-zA-Z0-9_-]{10,})"/);
+    return jsonIdMatch?.[1] || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveChannelAndPlaylist(
   program: any,
   youtube: youtube_v3.Youtube | null,
@@ -182,36 +231,47 @@ export async function resolveChannelAndPlaylist(
         if (pathname.startsWith('/channel/')) {
           channelId = pathname.split('/channel/')[1]?.split('/')[0] || null;
           if (channelId) await saveChannelId(channelId);
-        } else if (youtube) {
-          const pathParts = pathname.split('/').filter((p) => p && p !== 'c' && p !== 'user');
-          if (pathParts.length > 0) {
-            const rawSegment = decodeURIComponent(pathParts[pathParts.length - 1]);
-            const handle = rawSegment.startsWith('@') ? rawSegment.slice(1) : rawSegment;
+        } else {
+          if (youtube) {
+            const pathParts = pathname.split('/').filter((p) => p && p !== 'c' && p !== 'user');
+            if (pathParts.length > 0) {
+              const rawSegment = decodeURIComponent(pathParts[pathParts.length - 1]);
+              const handle = rawSegment.startsWith('@') ? rawSegment.slice(1) : rawSegment;
 
-            if (rawSegment.startsWith('@')) {
-              const handleRes = await youtube.channels.list({
-                part: ['id'],
-                forHandle: handle,
-              });
-              const chId = handleRes.data.items?.[0]?.id || null;
-              if (chId) {
-                channelId = chId;
-                await saveChannelId(chId);
+              if (rawSegment.startsWith('@')) {
+                const handleRes = await youtube.channels.list({
+                  part: ['id'],
+                  forHandle: handle,
+                });
+                const chId = handleRes.data.items?.[0]?.id || null;
+                if (chId) {
+                  channelId = chId;
+                  await saveChannelId(chId);
+                }
+              }
+
+              if (!channelId) {
+                const searchRes = await youtube.search.list({
+                  part: ['id'],
+                  q: handle,
+                  type: ['channel'],
+                  maxResults: 1,
+                });
+                const foundId = searchRes.data.items?.[0]?.id?.channelId || null;
+                if (foundId) {
+                  channelId = foundId;
+                  await saveChannelId(foundId);
+                }
               }
             }
+          }
 
-            if (!channelId) {
-              const searchRes = await youtube.search.list({
-                part: ['id'],
-                q: handle,
-                type: ['channel'],
-                maxResults: 1,
-              });
-              const foundId = searchRes.data.items?.[0]?.id?.channelId || null;
-              if (foundId) {
-                channelId = foundId;
-                await saveChannelId(foundId);
-              }
+          // Zero-quota HTML fallback if API key is missing or search didn't resolve handle
+          if (!channelId && !explicitPlaylistId) {
+            const htmlId = await resolveChannelIdFromHtml(program.youtubeUrl);
+            if (htmlId) {
+              channelId = htmlId;
+              await saveChannelId(htmlId);
             }
           }
         }
@@ -243,71 +303,76 @@ async function findExistingVideoIdsAndSlugs(
     candidateSlugs.push(makeLectureSlug(item.title, item.videoId));
   }
 
-  // Firestore `in` queries accept up to 10 (or 30) values; 10 works across all SDK versions
+  // Firestore `in` queries accept up to 10 (or 30) values; run chunks concurrently
   const chunkSize = 10;
+  const urlChunks: string[][] = [];
   for (let i = 0; i < candidateUrls.length; i += chunkSize) {
-    const chunk = candidateUrls.slice(i, i + chunkSize);
-    if (db.adminDb) {
-      const snap = await db.adminDb
-        .collection('lectures')
-        .where('youtubeUrl', 'in', chunk)
-        .select('youtubeUrl')
-        .get();
-      snap.docs.forEach((d) => {
-        const vid = getVideoIdFromUrl(d.data().youtubeUrl);
-        if (vid) existingVideoIds.add(vid);
-      });
-    } else if (db.clientDb) {
-      const q = query(collection(db.clientDb, 'lectures'), where('youtubeUrl', 'in', chunk));
-      const snap = await getDocs(q);
-      snap.docs.forEach((d) => {
-        const vid = getVideoIdFromUrl(d.data().youtubeUrl);
-        if (vid) existingVideoIds.add(vid);
-      });
-    }
+    urlChunks.push(candidateUrls.slice(i, i + chunkSize));
+  }
+  const slugChunks: string[][] = [];
+  for (let i = 0; i < candidateSlugs.length; i += chunkSize) {
+    slugChunks.push(candidateSlugs.slice(i, i + chunkSize));
   }
 
-  for (let i = 0; i < candidateSlugs.length; i += chunkSize) {
-    const chunk = candidateSlugs.slice(i, i + chunkSize);
-    if (db.adminDb) {
-      const snap = await db.adminDb
-        .collection('lectures')
-        .where('slug', 'in', chunk)
-        .select('slug')
-        .get();
-      snap.docs.forEach((d) => {
-        if (d.data().slug) existingSlugs.add(d.data().slug);
-      });
-    } else if (db.clientDb) {
-      const q = query(collection(db.clientDb, 'lectures'), where('slug', 'in', chunk));
-      const snap = await getDocs(q);
-      snap.docs.forEach((d) => {
-        if (d.data().slug) existingSlugs.add(d.data().slug);
-      });
-    }
-  }
+  await Promise.all([
+    ...urlChunks.map(async (chunk) => {
+      if (db.adminDb) {
+        const snap = await db.adminDb
+          .collection('lectures')
+          .where('youtubeUrl', 'in', chunk)
+          .select('youtubeUrl')
+          .get();
+        snap.docs.forEach((d) => {
+          const vid = getVideoIdFromUrl(d.data().youtubeUrl);
+          if (vid) existingVideoIds.add(vid);
+        });
+      } else if (db.clientDb) {
+        const q = query(collection(db.clientDb, 'lectures'), where('youtubeUrl', 'in', chunk));
+        const snap = await getDocs(q);
+        snap.docs.forEach((d) => {
+          const vid = getVideoIdFromUrl(d.data().youtubeUrl);
+          if (vid) existingVideoIds.add(vid);
+        });
+      }
+    }),
+    ...slugChunks.map(async (chunk) => {
+      if (db.adminDb) {
+        const snap = await db.adminDb
+          .collection('lectures')
+          .where('slug', 'in', chunk)
+          .select('slug')
+          .get();
+        snap.docs.forEach((d) => {
+          if (d.data().slug) existingSlugs.add(d.data().slug);
+        });
+      } else if (db.clientDb) {
+        const q = query(collection(db.clientDb, 'lectures'), where('slug', 'in', chunk));
+        const snap = await getDocs(q);
+        snap.docs.forEach((d) => {
+          if (d.data().slug) existingSlugs.add(d.data().slug);
+        });
+      }
+    }),
+  ]);
 
   return { existingVideoIds, existingSlugs };
 }
 
 /**
- * Deduplicates and imports only truly new videos for a program,
- * enriching metadata with YouTube Data API in 1 batch call if an API key is configured.
+ * Deduplicates and enriches new video candidates without writing yet.
  */
-export async function importNewChannelVideos(
+export async function prepareChannelImportCandidates(
   db: SyncDb,
   program: any,
   candidates: SyncVideoCandidate[],
   youtube: youtube_v3.Youtube | null
-): Promise<{ importedTitles: string[]; importedEpisodes: EpisodeAlertInput[] }> {
-  if (candidates.length === 0) return { importedTitles: [], importedEpisodes: [] };
+): Promise<PendingLectureDraft[]> {
+  if (candidates.length === 0) return [];
 
   const { existingVideoIds, existingSlugs } = await findExistingVideoIdsAndSlugs(db, candidates);
 
   const newItems = candidates.filter((item) => !existingVideoIds.has(item.videoId));
-  if (newItems.length === 0) {
-    return { importedTitles: [], importedEpisodes: [] };
-  }
+  if (newItems.length === 0) return [];
 
   const detailsMap = new Map<string, { duration: number; viewCount: number }>();
   if (youtube) {
@@ -332,21 +397,20 @@ export async function importNewChannelVideos(
     }
   }
 
-  const importedTitles: string[] = [];
-  const importedEpisodes: EpisodeAlertInput[] = [];
-
+  const drafts: PendingLectureDraft[] = [];
   for (const item of newItems) {
     const youtubeUrl = `https://www.youtube.com/watch?v=${item.videoId}`;
     let slug = makeLectureSlug(item.title, item.videoId);
     if (existingSlugs.has(slug)) {
       slug = `${slug}-${item.videoId.slice(0, 6)}`;
     }
+    existingSlugs.add(slug);
 
     const meta = detailsMap.get(item.videoId) || { duration: 0, viewCount: 0 };
     const pubDate = item.publishedAt ? new Date(item.publishedAt) : new Date();
     const safePubDate = isNaN(pubDate.getTime()) ? new Date() : pubDate;
 
-    const lectureData: any = {
+    drafts.push({
       title: item.title,
       slug,
       description: item.description || '',
@@ -363,44 +427,104 @@ export async function importNewChannelVideos(
       youtubeViewCount: meta.viewCount,
       transcript: [],
       language: 'ar',
-    };
-
-    let createdLectureId: string | undefined;
-    if (db.adminDb) {
-      lectureData.createdAt = AdminTimestamp.now();
-      lectureData.publishedAt = AdminTimestamp.fromDate(safePubDate);
-      const docRef = await db.adminDb.collection('lectures').add(lectureData);
-      createdLectureId = docRef.id;
-    } else if (db.clientDb) {
-      lectureData.createdAt = serverTimestamp();
-      lectureData.publishedAt = safePubDate;
-      const docRef = await addDoc(collection(db.clientDb, 'lectures'), lectureData);
-      createdLectureId = docRef.id;
-    }
-
-    existingVideoIds.add(item.videoId);
-    existingSlugs.add(slug);
-    importedTitles.push(item.title);
-    importedEpisodes.push({
-      id: createdLectureId,
-      title: item.title,
-      slug,
-      programId: program.id,
-      programName: program.name || '',
+      publishedAtIso: safePubDate.toISOString(),
     });
   }
 
-  return { importedTitles, importedEpisodes };
+  return drafts;
+}
+
+/**
+ * Deduplicates and imports only truly new videos for a program,
+ * using batched Admin SDK writes or returning drafts for authenticated client commits when previewOnly is set.
+ */
+export async function importNewChannelVideos(
+  db: SyncDb,
+  program: any,
+  candidates: SyncVideoCandidate[],
+  youtube: youtube_v3.Youtube | null,
+  options?: { previewOnly?: boolean }
+): Promise<{
+  importedTitles: string[];
+  importedEpisodes: EpisodeAlertInput[];
+  pendingLectures: PendingLectureDraft[];
+}> {
+  const drafts = await prepareChannelImportCandidates(db, program, candidates, youtube);
+  if (drafts.length === 0) {
+    return { importedTitles: [], importedEpisodes: [], pendingLectures: [] };
+  }
+
+  if (!db.adminDb && options?.previewOnly) {
+    return {
+      importedTitles: [],
+      importedEpisodes: [],
+      pendingLectures: drafts,
+    };
+  }
+
+  const importedTitles: string[] = [];
+  const importedEpisodes: EpisodeAlertInput[] = [];
+
+  if (db.adminDb) {
+    for (let i = 0; i < drafts.length; i += 400) {
+      const slice = drafts.slice(i, i + 400);
+      const batch = db.adminDb.batch();
+      for (const draft of slice) {
+        const docRef = db.adminDb.collection('lectures').doc();
+        const { publishedAtIso, ...rest } = draft;
+        batch.set(docRef, {
+          ...rest,
+          createdAt: AdminTimestamp.now(),
+          publishedAt: AdminTimestamp.fromDate(new Date(publishedAtIso)),
+        });
+        importedTitles.push(draft.title);
+        importedEpisodes.push({
+          id: docRef.id,
+          title: draft.title,
+          slug: draft.slug,
+          programId: draft.programId,
+          programName: draft.programName,
+        });
+      }
+      await batch.commit();
+    }
+  } else if (db.clientDb) {
+    for (const draft of drafts) {
+      const { publishedAtIso, ...rest } = draft;
+      const docRef = await addDoc(collection(db.clientDb, 'lectures'), {
+        ...rest,
+        createdAt: serverTimestamp(),
+        publishedAt: new Date(publishedAtIso),
+      });
+      importedTitles.push(draft.title);
+      importedEpisodes.push({
+        id: docRef.id,
+        title: draft.title,
+        slug: draft.slug,
+        programId: draft.programId,
+        programName: draft.programName,
+      });
+    }
+  }
+
+  return { importedTitles, importedEpisodes, pendingLectures: [] };
 }
 
 export async function updateProgramSyncMarkers(
   db: SyncDb,
   programId: string,
-  updates: { lastSyncedVideoId?: string; websubSubscribedAt?: number }
+  updates: {
+    channelId?: string;
+    lastSyncedVideoId?: string;
+    websubSubscribedAt?: number;
+    lastCheckedAt?: number;
+  }
 ) {
   const payload: Record<string, any> = {};
+  if (updates.channelId) payload.channelId = updates.channelId;
   if (updates.lastSyncedVideoId) payload.lastSyncedVideoId = updates.lastSyncedVideoId;
   if (updates.websubSubscribedAt) payload.websubSubscribedAt = updates.websubSubscribedAt;
+  if (updates.lastCheckedAt) payload.lastCheckedAt = updates.lastCheckedAt;
   if (Object.keys(payload).length === 0) return;
 
   if (db.adminDb) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { collection, getDocs } from 'firebase/firestore';
+import { initializeAdminApp } from '@/lib/firebase-admin';
 import {
   createYoutubeClient,
   fetchChannelRssVideos,
@@ -11,6 +12,8 @@ import {
   resolveChannelAndPlaylist,
   subscribeChannelToWebSub,
   updateProgramSyncMarkers,
+  type PendingLectureDraft,
+  type PendingProgramUpdate,
   type SyncVideoCandidate,
 } from '@/lib/youtube-sync';
 import { notifyNewEpisodes, type EpisodeAlertInput } from '@/lib/notifications-server';
@@ -18,10 +21,47 @@ import { notifyNewEpisodes, type EpisodeAlertInput } from '@/lib/notifications-s
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
+const BATCH_CONCURRENCY = 6;
+const TIME_BUDGET_MS = 48_000;
+
+async function isAuthorizedRequest(req: NextRequest, allowPreviewWhenNoAdmin: boolean): Promise<boolean> {
+  const cronSecret = process.env.CRON_SECRET;
+  const authHeader = req.headers.get('authorization');
+  const querySecret = req.nextUrl.searchParams.get('secret');
+
+  if (!cronSecret) return true;
+  if (authHeader === `Bearer ${cronSecret}` || querySecret === cronSecret) return true;
+
+  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const { auth, firestore } = initializeAdminApp();
+
+  if (bearerToken && auth) {
+    try {
+      const decoded = await auth.verifyIdToken(bearerToken);
+      if (decoded.role === 'admin') return true;
+      if (firestore) {
+        const userDoc = await firestore.collection('users').doc(decoded.uid).get();
+        if (userDoc.exists && userDoc.data()?.role === 'admin') return true;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  // If Admin SDK is unconfigured on this environment and caller requests read-only RSS preview, allow safely
+  if (allowPreviewWhenNoAdmin && !firestore) {
+    return true;
+  }
+
+  return false;
+}
+
 async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceResubscribe = false) {
+  const startedAt = Date.now();
   const db = getSyncDb();
   const youtube = createYoutubeClient();
   const origin = getPublicOrigin(req);
+  const canWriteOnServer = Boolean(db.adminDb);
 
   try {
     let programs: any[] = [];
@@ -45,159 +85,213 @@ async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceR
           totalImported: 0,
           syncedProgramsCount: 0,
           websubRenewedCount: 0,
+          needsClientWrite: false,
+          pendingLectures: [],
+          pendingProgramUpdates: [],
           results: [],
         },
         { status: 200 }
       );
     }
 
+    // Prioritize unchecked / oldest-checked programs so partial runs rotate through every channel cleanly
+    programs.sort((a, b) => (Number(a.lastCheckedAt) || 0) - (Number(b.lastCheckedAt) || 0));
+
     const syncResults: any[] = [];
     let totalImported = 0;
     let websubRenewedCount = 0;
+    let checkedProgramsCount = 0;
+    let timedOutEarly = false;
     const allImportedEpisodes: EpisodeAlertInput[] = [];
+    const pendingLectures: PendingLectureDraft[] = [];
+    const pendingProgramUpdates: PendingProgramUpdate[] = [];
 
-    for (const program of programs) {
-      try {
-        const { channelId, explicitPlaylistId } = await resolveChannelAndPlaylist(
-          program,
-          youtube,
-          async (newChannelId) => {
-            if (db.adminDb) {
-              await db.adminDb.collection('programs').doc(program.id).update({ channelId: newChannelId });
-            } else if (db.clientDb) {
-              const { doc, updateDoc } = await import('firebase/firestore');
-              await updateDoc(doc(db.clientDb, 'programs', program.id), { channelId: newChannelId });
-            }
-          }
-        );
+    const syncOneProgram = async (program: any) => {
+      const pendingUpdates: Record<string, any> = { lastCheckedAt: Date.now() };
+      let resolvedChannelId: string | null = program.channelId || null;
 
-        // Renew / initialize instant YouTube WebSub webhook if running on a public HTTPS origin
-        let subscribedNow = false;
-        if (channelId && origin && (forceResubscribe || needsWebSubRenewal(program.websubSubscribedAt))) {
-          subscribedNow = await subscribeChannelToWebSub(channelId, origin);
-          if (subscribedNow) {
-            websubRenewedCount++;
-          }
+      const { channelId, explicitPlaylistId } = await resolveChannelAndPlaylist(
+        program,
+        youtube,
+        async (newChannelId) => {
+          resolvedChannelId = newChannelId;
+          pendingUpdates.channelId = newChannelId;
+        }
+      );
+
+      if (channelId && !program.channelId) {
+        resolvedChannelId = channelId;
+        pendingUpdates.channelId = channelId;
+      }
+
+      const shouldRenewWebSub = Boolean(
+        resolvedChannelId && origin && (forceResubscribe || needsWebSubRenewal(program.websubSubscribedAt))
+      );
+
+      let candidates: SyncVideoCandidate[] = [];
+      let usedRss = false;
+      let subscribedNow = false;
+
+      if (resolvedChannelId && !explicitPlaylistId) {
+        const [rssResult, websubResult] = await Promise.allSettled([
+          fetchChannelRssVideos(resolvedChannelId),
+          shouldRenewWebSub ? subscribeChannelToWebSub(resolvedChannelId, origin!) : Promise.resolve(false),
+        ]);
+
+        if (websubResult.status === 'fulfilled' && websubResult.value) {
+          subscribedNow = true;
+          websubRenewedCount++;
+          pendingUpdates.websubSubscribedAt = Date.now();
         }
 
-        let candidates: SyncVideoCandidate[] = [];
-        let usedRss = false;
-
-        // Fast zero-quota path: check channel RSS feed first unless an explicit playlist URL is configured
-        if (channelId && !explicitPlaylistId) {
-          try {
-            candidates = await fetchChannelRssVideos(channelId);
-            usedRss = true;
-          } catch (rssErr) {
-            console.warn(`RSS check failed for ${program.name}, falling back to API if configured:`, rssErr);
-          }
+        if (rssResult.status === 'fulfilled') {
+          candidates = rssResult.value;
+          usedRss = true;
+        } else {
+          console.warn(`RSS check failed for ${program.name}:`, rssResult.reason);
         }
-
-        // Fast early-exit: top RSS video matches lastSyncedVideoId -> zero Firestore lecture queries!
-        const newestCandidateId = candidates[0]?.videoId;
-        if (usedRss && newestCandidateId && program.lastSyncedVideoId === newestCandidateId) {
-          if (subscribedNow) {
-            await updateProgramSyncMarkers(db, program.id, { websubSubscribedAt: Date.now() });
-          }
-          continue;
+      } else if (shouldRenewWebSub && resolvedChannelId && origin) {
+        subscribedNow = await subscribeChannelToWebSub(resolvedChannelId, origin);
+        if (subscribedNow) {
+          websubRenewedCount++;
+          pendingUpdates.websubSubscribedAt = Date.now();
         }
+      }
 
-        // Fallback to YouTube Data API playlistItems if RSS wasn't used (e.g., explicit ?list= playlist)
-        if (!usedRss) {
-          if (!youtube) {
-            syncResults.push({
-              programName: program.name,
-              importedCount: 0,
-              skipped: true,
-              reason: 'تعذر قراءة RSS بدون YOUTUBE_API_KEY',
-            });
-            continue;
-          }
+      // Fast early-exit: top RSS video matches lastSyncedVideoId -> zero Firestore lecture queries!
+      const newestCandidateId = candidates[0]?.videoId;
+      if (usedRss && newestCandidateId && program.lastSyncedVideoId === newestCandidateId) {
+        if (canWriteOnServer) {
+          await updateProgramSyncMarkers(db, program.id, pendingUpdates);
+        } else {
+          pendingProgramUpdates.push({ programId: program.id, updates: pendingUpdates });
+        }
+        return;
+      }
 
-          let playlistId = explicitPlaylistId;
-          if (!playlistId && channelId) {
-            const chRes = await youtube.channels.list({
-              part: ['contentDetails'],
-              id: [channelId],
-            });
-            playlistId =
-              chRes.data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads ||
-              (channelId.startsWith('UC') ? 'UU' + channelId.substring(2) : null);
-          }
-
-          if (!playlistId) {
-            syncResults.push({
-              programName: program.name,
-              importedCount: 0,
-              skipped: true,
-              reason: 'تعذر تحديد معرف القناة أو قائمة التشغيل',
-            });
-            continue;
-          }
-
-          const playlistItemsRes = await youtube.playlistItems.list({
-            part: ['contentDetails', 'snippet'],
-            playlistId,
-            maxResults: 15,
+      if (!usedRss) {
+        if (!youtube) {
+          syncResults.push({
+            programName: program.name,
+            importedCount: 0,
+            skipped: true,
+            reason: 'تعذر قراءة RSS بدون YOUTUBE_API_KEY',
           });
-
-          candidates = (playlistItemsRes.data.items || [])
-            .map((item) => ({
-              videoId: item.contentDetails?.videoId || '',
-              channelId: channelId || undefined,
-              title: item.snippet?.title || '',
-              description: item.snippet?.description || '',
-              publishedAt: item.snippet?.publishedAt || new Date().toISOString(),
-            }))
-            .filter(
-              (c) =>
-                Boolean(c.videoId) &&
-                Boolean(c.title) &&
-                c.title !== 'Private video' &&
-                c.title !== 'Deleted video'
-            );
-
-          if (candidates[0]?.videoId && program.lastSyncedVideoId === candidates[0].videoId) {
-            if (subscribedNow) {
-              await updateProgramSyncMarkers(db, program.id, { websubSubscribedAt: Date.now() });
-            }
-            continue;
-          }
+          return;
         }
 
-        const { importedTitles, importedEpisodes } = await importNewChannelVideos(db, program, candidates, youtube);
+        let playlistId = explicitPlaylistId;
+        if (!playlistId && resolvedChannelId) {
+          const chRes = await youtube.channels.list({
+            part: ['contentDetails'],
+            id: [resolvedChannelId],
+          });
+          playlistId =
+            chRes.data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads ||
+            (resolvedChannelId.startsWith('UC') ? 'UU' + resolvedChannelId.substring(2) : null);
+        }
+
+        if (!playlistId) {
+          syncResults.push({
+            programName: program.name,
+            importedCount: 0,
+            skipped: true,
+            reason: 'تعذر تحديد معرف القناة أو قائمة التشغيل',
+          });
+          return;
+        }
+
+        const playlistItemsRes = await youtube.playlistItems.list({
+          part: ['contentDetails', 'snippet'],
+          playlistId,
+          maxResults: 15,
+        });
+
+        candidates = (playlistItemsRes.data.items || [])
+          .map((item) => ({
+            videoId: item.contentDetails?.videoId || '',
+            channelId: resolvedChannelId || undefined,
+            title: item.snippet?.title || '',
+            description: item.snippet?.description || '',
+            publishedAt: item.snippet?.publishedAt || new Date().toISOString(),
+          }))
+          .filter(
+            (c) =>
+              Boolean(c.videoId) &&
+              Boolean(c.title) &&
+              c.title !== 'Private video' &&
+              c.title !== 'Deleted video'
+          );
+
+        if (candidates[0]?.videoId && program.lastSyncedVideoId === candidates[0].videoId) {
+          if (canWriteOnServer) {
+            await updateProgramSyncMarkers(db, program.id, pendingUpdates);
+          } else {
+            pendingProgramUpdates.push({ programId: program.id, updates: pendingUpdates });
+          }
+          return;
+        }
+      }
+
+      const {
+        importedTitles,
+        importedEpisodes,
+        pendingLectures: programPending,
+      } = await importNewChannelVideos(db, program, candidates, youtube, {
+        previewOnly: !canWriteOnServer,
+      });
+
+      if (candidates[0]?.videoId && candidates[0].videoId !== program.lastSyncedVideoId) {
+        pendingUpdates.lastSyncedVideoId = candidates[0].videoId;
+      }
+
+      if (canWriteOnServer) {
         totalImported += importedTitles.length;
         if (importedEpisodes.length > 0) {
           allImportedEpisodes.push(...importedEpisodes);
         }
+        await updateProgramSyncMarkers(db, program.id, pendingUpdates);
+      } else {
+        if (programPending.length > 0) {
+          pendingLectures.push(...programPending);
+        }
+        pendingProgramUpdates.push({ programId: program.id, updates: pendingUpdates });
+      }
 
-        const markers: { lastSyncedVideoId?: string; websubSubscribedAt?: number } = {};
-        if (candidates[0]?.videoId && candidates[0].videoId !== program.lastSyncedVideoId) {
-          markers.lastSyncedVideoId = candidates[0].videoId;
-        }
-        if (subscribedNow) {
-          markers.websubSubscribedAt = Date.now();
-        }
-        await updateProgramSyncMarkers(db, program.id, markers);
-
-        if (importedTitles.length > 0) {
-          syncResults.push({
-            programName: program.name,
-            importedCount: importedTitles.length,
-            importedLectures: importedTitles,
-          });
-        }
-      } catch (progErr: any) {
-        console.error(`Failed syncing program ${program.name}:`, progErr);
+      const countForReport = canWriteOnServer ? importedTitles.length : programPending.length;
+      if (countForReport > 0) {
         syncResults.push({
           programName: program.name,
-          importedCount: 0,
-          error: progErr?.message || 'فشل جلب الحلقات',
+          importedCount: countForReport,
+          importedLectures: canWriteOnServer ? importedTitles : programPending.map((p) => p.title),
         });
       }
+    };
+
+    for (let i = 0; i < programs.length; i += BATCH_CONCURRENCY) {
+      if (Date.now() - startedAt > TIME_BUDGET_MS) {
+        timedOutEarly = true;
+        break;
+      }
+
+      const slice = programs.slice(i, i + BATCH_CONCURRENCY);
+      const settled = await Promise.allSettled(slice.map((prog) => syncOneProgram(prog)));
+      checkedProgramsCount += slice.length;
+
+      settled.forEach((res, idx) => {
+        if (res.status === 'rejected') {
+          const failedProg = slice[idx];
+          console.error(`Failed syncing program ${failedProg.name}:`, res.reason);
+          syncResults.push({
+            programName: failedProg.name,
+            importedCount: 0,
+            error: res.reason?.message || 'فشل جلب الحلقات',
+          });
+        }
+      });
     }
 
-    if (totalImported > 0) {
+    if (canWriteOnServer && totalImported > 0) {
       await incrementGlobalLectureStat(db, totalImported);
       await notifyNewEpisodes(allImportedEpisodes).catch((err) => {
         console.warn('[YouTube Cron Sync] notification dispatch failed:', err);
@@ -208,13 +302,19 @@ async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceR
       {
         success: true,
         totalImported,
-        syncedProgramsCount: programs.length,
+        syncedProgramsCount: checkedProgramsCount,
+        totalProgramsCount: programs.length,
+        timedOutEarly,
         websubRenewedCount,
+        needsClientWrite: !canWriteOnServer && (pendingLectures.length > 0 || pendingProgramUpdates.length > 0),
+        pendingLectures,
+        pendingProgramUpdates,
         diagnostics: {
-          hasAdminSdk: Boolean(db.adminDb),
+          hasAdminSdk: canWriteOnServer,
           hasYoutubeApiKey: Boolean(youtube),
           hasCronSecret: Boolean(process.env.CRON_SECRET),
           webhookUrl: origin ? `${origin}/api/youtube/webhook` : null,
+          elapsedMs: Date.now() - startedAt,
         },
         results: syncResults,
       },
@@ -233,19 +333,22 @@ async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceR
 }
 
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get('authorization');
-  const querySecret = req.nextUrl.searchParams.get('secret');
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}` && querySecret !== cronSecret) {
+  const ok = await isAuthorizedRequest(req, true);
+  if (!ok) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
 
   const renew = req.nextUrl.searchParams.get('renew') === '1';
-  return runYoutubeSync(req, undefined, renew);
+  const programId = req.nextUrl.searchParams.get('programId') || undefined;
+  return runYoutubeSync(req, programId, renew);
 }
 
 export async function POST(req: NextRequest) {
+  const ok = await isAuthorizedRequest(req, true);
+  if (!ok) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await req.json().catch(() => ({}));
     const programId = typeof body?.programId === 'string' ? body.programId : undefined;
