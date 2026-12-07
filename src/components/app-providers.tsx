@@ -97,6 +97,11 @@ const AuroraBackground = dynamic(
   { ssr: false }
 );
 
+const ForegroundPushListener = dynamic(
+  () => import('./foreground-push-listener').then(mod => mod.ForegroundPushListener),
+  { ssr: false }
+);
+
 
 export function AppProviders({
   children,
@@ -136,6 +141,7 @@ export function AppProviders({
             heroBanners={heroBanners}
           >
             <FirebaseClientProvider>
+                <ForegroundPushListener />
                 <MaintenanceHandler maintenanceMode={maintenanceMode}>
                     <RadioProvider>
                     <AudioPlayerProvider>

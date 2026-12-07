@@ -7,12 +7,14 @@ import { deleteUser, signOut, type User } from 'firebase/auth';
 import { collection, doc, getDocs, writeBatch } from 'firebase/firestore';
 import {
   Bell,
+  BellRing,
   Book,
   Bot,
   CaseSensitive,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clapperboard,
   Crown,
   Database,
   Droplets,
@@ -51,10 +53,20 @@ import {
   useAuth,
   useCollection,
   useDoc,
+  useFirebaseApp,
   useFirestore,
   useMemoFirebase,
   useUser,
 } from '@/firebase';
+import {
+  disableWebPushNotifications,
+  enableWebPushNotifications,
+  getNotificationPermissionState,
+  isPushSubscriptionActive,
+  isWebPushSupported,
+  sendSelfTestNotification,
+  syncPushTopicSubscriptions,
+} from '@/lib/push-notifications';
 import { cn, formatBytes, getInitials } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { useAppearance } from '@/components/appearance-provider';
@@ -155,8 +167,13 @@ function NotificationsView({
     updateDocumentNonBlocking(userRef, {
       [`notificationSettings.${setting}`]: value,
     });
+    if (setting === 'allNewEpisodes') {
+      void syncPushTopicSubscriptions({ includeAllEpisodes: value });
+    }
   };
 
+  const newEpisodes = userProfile?.notificationSettings?.newEpisodes ?? true;
+  const allNewEpisodes = userProfile?.notificationSettings?.allNewEpisodes ?? true;
   const newPrograms = userProfile?.notificationSettings?.newPrograms ?? true;
   const newPlaylists = userProfile?.notificationSettings?.newPlaylists ?? false;
   const newBooks = userProfile?.notificationSettings?.newBooks ?? true;
@@ -168,10 +185,27 @@ function NotificationsView({
         <p className="text-xs font-bold text-muted-foreground px-2 pb-2">يصلني إشعار عند:</p>
         <SettingsRow
           icon={Bell}
-          label="صدور حلقات جديدة"
-          description="تخصيص الإشعارات لكل برنامج تتابعه"
+          label="إشعارات البرامج التي أتابعها"
+          description="تخصيص التنبيهات لكل برنامج تتابعه"
           onClick={onSelectNewEpisodes}
         />
+        <Separator />
+        <div className="flex items-center justify-between p-4 rounded-2xl">
+          <Label htmlFor="switch-all-new-episodes" className="text-sm sm:text-base font-bold cursor-pointer flex items-center gap-3.5">
+            <span className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <Clapperboard className="w-5 h-5" />
+            </span>
+            <div>
+              <span className="block">صدور أي حلقة جديدة</span>
+              <span className="block text-xs font-normal text-muted-foreground">تنبيه عند نشر حلقات جديدة عبر جميع البرامج</span>
+            </div>
+          </Label>
+          <Switch
+            id="switch-all-new-episodes"
+            checked={allNewEpisodes && newEpisodes}
+            onCheckedChange={(value) => handleSettingChange('allNewEpisodes', value)}
+          />
+        </div>
         <Separator />
         <div className="flex items-center justify-between p-4 rounded-2xl">
           <Label htmlFor="switch-new-programs" className="text-sm sm:text-base font-bold cursor-pointer flex items-center gap-3.5">
@@ -221,6 +255,7 @@ function NotificationsView({
 
 function NewEpisodesView({ onBack }: { onBack: () => void }) {
   const { user } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const followingPath = user ? `users/${user.uid}/following` : null;
@@ -239,6 +274,11 @@ function NewEpisodesView({ onBack }: { onBack: () => void }) {
     if (!user || !firestore) return;
     const docRef = doc(firestore, 'users', user.uid, 'following', programId);
     updateDocumentNonBlocking(docRef, { notificationsEnabled: newState });
+    void syncPushTopicSubscriptions({
+      auth,
+      programIds: newState ? [programId] : [],
+      unsubscribeProgramIds: newState ? [] : [programId],
+    });
   };
 
   return (
@@ -418,6 +458,7 @@ function StorageManagementView({ onBack, user }: { onBack: () => void; user: Use
 export default function SettingsPage() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firebaseApp = useFirebaseApp();
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
@@ -451,11 +492,30 @@ export default function SettingsPage() {
   const [isClearingHistory, setIsClearingHistory] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [wifiOnly, setWifiOnly] = useState(true);
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushActive, setPushActive] = useState(false);
+  const [pushPermission, setPushPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
+  const [isTogglingPush, setIsTogglingPush] = useState(false);
+  const [isSendingTestPush, setIsSendingTestPush] = useState(false);
 
   useEffect(() => {
     const savedWifi = localStorage.getItem('waqfah_wifi_only');
     if (savedWifi !== null) setWifiOnly(savedWifi === 'true');
+
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam === 'appearance' || tabParam === 'ai' || tabParam === 'notifications' || tabParam === 'account') {
+      setActiveTab(tabParam);
+    }
+
+    setPushSupported(isWebPushSupported());
+    setPushActive(isPushSubscriptionActive());
+    setPushPermission(getNotificationPermissionState());
   }, []);
+
+  const { data: userFollowing } = useCollection<Following>(
+    user ? `users/${user.uid}/following` : null
+  );
 
   const userDocRef = useMemoFirebase(
     () => (user && firestore ? doc(firestore, 'users', user.uid) : null),
@@ -901,6 +961,116 @@ export default function SettingsPage() {
               <div className="px-2 pb-2">
                 <h2 className="text-xl font-black font-headline text-foreground">{t('الإشعارات والتخزين', 'Notifications & Storage')}</h2>
                 <p className="text-xs text-muted-foreground mt-0.5">{t('التحكم بالتنبيهات وسعة التخزين المؤقتة.', 'Manage alerts and offline cache storage.')}</p>
+              </div>
+
+              {/* Web Push Notifications Card (Available for both signed-in users & guests) */}
+              <div className="p-4 rounded-2xl border border-primary/20 bg-primary/5 space-y-3 mb-2">
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="web-push-switch" className="text-sm sm:text-base font-bold cursor-pointer flex items-center gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                      <BellRing className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <span className="block">{t('إشعارات المتصفح الفورية (Push)', 'Instant Browser Push Alerts')}</span>
+                      <span className="block text-xs font-normal text-muted-foreground mt-0.5">
+                        {!pushSupported
+                          ? t('غير مدعوم في هذا المتصفح أو التطبيق حالياً', 'Not supported in this browser or mode')
+                          : pushPermission === 'denied'
+                          ? t('تم حظر الإذن من المتصفح — اسمح بالإشعارات من شريط العنوان', 'Blocked in browser — allow notifications from the address bar')
+                          : pushActive
+                          ? t('مفعّلة — ستصلك إشعارات الحلقات الجديدة تلقائياً', 'Active — you will receive alerts when new episodes release')
+                          : t('استقبل تنبيهات على جهازك فور نزول أي حلقة جديدة', 'Get notified right when new episodes are published')}
+                      </span>
+                    </div>
+                  </Label>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {isTogglingPush && <Loader2 className="w-4 h-4 animate-spin text-primary" />}
+                    <Switch
+                      id="web-push-switch"
+                      disabled={!pushSupported || isTogglingPush}
+                      checked={pushActive}
+                      onCheckedChange={async (checked) => {
+                        setIsTogglingPush(true);
+                        if (checked) {
+                          const enabledProgramIds = (userFollowing || [])
+                            .filter((f) => f.notificationsEnabled !== false)
+                            .map((f) => f.programId);
+                          const includeAll = userProfile?.notificationSettings?.allNewEpisodes ?? true;
+                          const result = await enableWebPushNotifications({
+                            app: firebaseApp,
+                            auth,
+                            programIds: enabledProgramIds,
+                            includeAllEpisodes: includeAll,
+                          });
+                          setPushPermission(getNotificationPermissionState());
+                          setPushActive(isPushSubscriptionActive());
+                          if (result.ok) {
+                            toast({
+                              title: t('تم تفعيل الإشعارات الفورية', 'Push notifications enabled'),
+                              description: t('ستصلك التنبيهات فور صدور الحلقات الجديدة.', 'You will be alerted whenever new episodes release.'),
+                            });
+                          } else {
+                            toast({
+                              variant: 'destructive',
+                              title: t('تعذر التفعيل', 'Could not enable'),
+                              description: result.message || t('تحقق من إذن المتصفح أو إعدادات الخادم.', 'Check browser permission or server setup.'),
+                            });
+                          }
+                        } else {
+                          const programIds = (userFollowing || []).map((f) => f.programId);
+                          await disableWebPushNotifications({ app: firebaseApp, auth, programIds });
+                          setPushActive(false);
+                          toast({
+                            title: t('تم إيقاف إشعارات المتصفح', 'Push notifications disabled'),
+                          });
+                        }
+                        setIsTogglingPush(false);
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {user && pushSupported && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-primary/15">
+                    <span className="text-[11px] text-muted-foreground">
+                      {t('تعمل التنبيهات في الخلفية عبر Firebase Cloud Messaging.', 'Background delivery powered by Firebase Cloud Messaging.')}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isSendingTestPush}
+                      className="rounded-full h-8 text-xs font-bold"
+                      onClick={async () => {
+                        setIsSendingTestPush(true);
+                        const res = await sendSelfTestNotification(auth);
+                        setIsSendingTestPush(false);
+                        if (res.ok) {
+                          toast({
+                            title: t('تم إرسال الإشعار التجريبي', 'Test notification sent'),
+                            description: t('راجع جرس الإشعارات أو إشعار المتصفح.', 'Check the notification bell or browser popup.'),
+                          });
+                        } else {
+                          toast({
+                            variant: 'destructive',
+                            title: t('تعذر إرسال التجربة', 'Test dispatch failed'),
+                            description:
+                              res.reason === 'FIREBASE_SERVICE_ACCOUNT_MISSING'
+                                ? t('مطلوب تفعيل FIREBASE_SERVICE_ACCOUNT على السيرفر.', 'Requires FIREBASE_SERVICE_ACCOUNT on the server.')
+                                : t('تأكد من اتصالك وأعد المحاولة.', 'Check your connection and retry.'),
+                          });
+                        }
+                      }}
+                    >
+                      {isSendingTestPush ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin me-1.5" />
+                      ) : (
+                        <BellRing className="w-3.5 h-3.5 me-1.5" />
+                      )}
+                      {t('إرسال إشعار تجريبي', 'Send Test Alert')}
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {user ? (

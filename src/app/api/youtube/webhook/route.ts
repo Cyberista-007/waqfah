@@ -9,6 +9,7 @@ import {
   parseYouTubeAtomEntries,
   updateProgramSyncMarkers,
 } from '@/lib/youtube-sync';
+import { notifyNewEpisodes, type EpisodeAlertInput } from '@/lib/notifications-server';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
     }
 
     let totalImported = 0;
+    const allImportedEpisodes: EpisodeAlertInput[] = [];
 
     for (const [channelId, candidates] of entriesByChannel.entries()) {
       let programs: any[] = [];
@@ -106,8 +108,11 @@ export async function POST(req: NextRequest) {
       if (programs.length === 0) continue;
 
       for (const program of programs) {
-        const { importedTitles } = await importNewChannelVideos(db, program, candidates, youtube);
+        const { importedTitles, importedEpisodes } = await importNewChannelVideos(db, program, candidates, youtube);
         totalImported += importedTitles.length;
+        if (importedEpisodes.length > 0) {
+          allImportedEpisodes.push(...importedEpisodes);
+        }
 
         const newestId = candidates[0]?.videoId;
         if (newestId && program.lastSyncedVideoId !== newestId) {
@@ -118,6 +123,9 @@ export async function POST(req: NextRequest) {
 
     if (totalImported > 0) {
       await incrementGlobalLectureStat(db, totalImported);
+      await notifyNewEpisodes(allImportedEpisodes).catch((err) => {
+        console.warn('[YouTube Webhook] notification dispatch failed:', err);
+      });
     }
 
     return NextResponse.json({ received: true, totalImported }, { status: 200 });

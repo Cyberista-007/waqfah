@@ -23,7 +23,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState, useEffect } from "react";
-import { useFirestore, useCollection } from "@/firebase";
+import { useAuth, useFirestore, useCollection } from "@/firebase";
+import { sendAdminNewEpisodeNotifications } from "@/lib/push-notifications";
+import type { EpisodeAlertInput } from "@/lib/notifications-server";
 import { collection, Timestamp, doc, runTransaction, increment } from "firebase/firestore";
 import type { Series, Lecture, Program } from "@/lib/types";
 import { Loader2, Wand2 } from "lucide-react";
@@ -39,6 +41,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
   const { toast } = useToast();
   const router = useRouter();
   const firestore = useFirestore();
+  const auth = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFetching, setIsFetching] = useState(false);
   
@@ -210,6 +213,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
     
     let programToUseId = selectedProgramId;
     let programData = programsList?.find(p => p.id === programToUseId);
+    let createdEpisodeAlert: EpisodeAlertInput | null = null;
 
     try {
         await runTransaction(firestore, async (transaction) => {
@@ -299,8 +303,19 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                     const seriesRef = doc(firestore, 'series', seriesData.id);
                     transaction.update(seriesRef, { lectureCount: increment(1) });
                 }
+                createdEpisodeAlert = {
+                  id: newLectureRef.id,
+                  title: newLectureData.title,
+                  slug: newLectureData.slug,
+                  programId: newLectureData.programId || undefined,
+                  programName: newLectureData.programName || undefined,
+                };
             }
         });
+
+        if (createdEpisodeAlert) {
+          void sendAdminNewEpisodeNotifications(auth, [createdEpisodeAlert]);
+        }
 
         toast({
             title: isEditMode ? "تم التحديث بنجاح" : "تم الإنشاء بنجاح",

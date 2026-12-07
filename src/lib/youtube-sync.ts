@@ -18,6 +18,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { getVideoIdFromUrl } from '@/lib/utils';
+import type { EpisodeAlertInput } from '@/lib/notifications-server';
 
 export type SyncDb = {
   adminDb: FirebaseFirestore.Firestore | null;
@@ -298,14 +299,14 @@ export async function importNewChannelVideos(
   program: any,
   candidates: SyncVideoCandidate[],
   youtube: youtube_v3.Youtube | null
-): Promise<{ importedTitles: string[] }> {
-  if (candidates.length === 0) return { importedTitles: [] };
+): Promise<{ importedTitles: string[]; importedEpisodes: EpisodeAlertInput[] }> {
+  if (candidates.length === 0) return { importedTitles: [], importedEpisodes: [] };
 
   const { existingVideoIds, existingSlugs } = await findExistingVideoIdsAndSlugs(db, candidates);
 
   const newItems = candidates.filter((item) => !existingVideoIds.has(item.videoId));
   if (newItems.length === 0) {
-    return { importedTitles: [] };
+    return { importedTitles: [], importedEpisodes: [] };
   }
 
   const detailsMap = new Map<string, { duration: number; viewCount: number }>();
@@ -332,6 +333,7 @@ export async function importNewChannelVideos(
   }
 
   const importedTitles: string[] = [];
+  const importedEpisodes: EpisodeAlertInput[] = [];
 
   for (const item of newItems) {
     const youtubeUrl = `https://www.youtube.com/watch?v=${item.videoId}`;
@@ -363,22 +365,32 @@ export async function importNewChannelVideos(
       language: 'ar',
     };
 
+    let createdLectureId: string | undefined;
     if (db.adminDb) {
       lectureData.createdAt = AdminTimestamp.now();
       lectureData.publishedAt = AdminTimestamp.fromDate(safePubDate);
-      await db.adminDb.collection('lectures').add(lectureData);
+      const docRef = await db.adminDb.collection('lectures').add(lectureData);
+      createdLectureId = docRef.id;
     } else if (db.clientDb) {
       lectureData.createdAt = serverTimestamp();
       lectureData.publishedAt = safePubDate;
-      await addDoc(collection(db.clientDb, 'lectures'), lectureData);
+      const docRef = await addDoc(collection(db.clientDb, 'lectures'), lectureData);
+      createdLectureId = docRef.id;
     }
 
     existingVideoIds.add(item.videoId);
     existingSlugs.add(slug);
     importedTitles.push(item.title);
+    importedEpisodes.push({
+      id: createdLectureId,
+      title: item.title,
+      slug,
+      programId: program.id,
+      programName: program.name || '',
+    });
   }
 
-  return { importedTitles };
+  return { importedTitles, importedEpisodes };
 }
 
 export async function updateProgramSyncMarkers(

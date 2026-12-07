@@ -14,6 +14,7 @@ import {
 
 import { useToast } from "@/hooks/use-toast";
 import {
+  useAuth,
   useDoc,
   useFirestore,
   useUser,
@@ -21,6 +22,7 @@ import {
   FirestorePermissionError,
   useMemoFirebase,
 } from "@/firebase";
+import { syncPushTopicSubscriptions } from "@/lib/push-notifications";
 import { cn } from "@/lib/utils";
 import { FluidButton } from "./ui/fluid-button";
 
@@ -40,6 +42,7 @@ export function FollowButton({ programId, className }: FollowButtonProps) {
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const auth = useAuth();
   const router = useRouter();
   const [lastSuccessText, setLastSuccessText] = useState("تمت المتابعة");
 
@@ -157,6 +160,11 @@ export function FollowButton({ programId, className }: FollowButtonProps) {
       }
 
       setLastSuccessText(didUnfollow ? "تم إلغاء المتابعة" : "تمت المتابعة");
+      void syncPushTopicSubscriptions({
+        auth,
+        programIds: didUnfollow ? [] : [targetId],
+        unsubscribeProgramIds: didUnfollow ? [targetId] : [],
+      });
       toast({
         title: didUnfollow ? "تم إلغاء المتابعة" : "تمت المتابعة بنجاح",
       });

@@ -7,6 +7,9 @@ type Serializable<T> = {
 };
 
 export type NotificationSettings = {
+    newEpisodes?: boolean;
+    allNewEpisodes?: boolean;
+    webPushMode?: 'all' | 'followed';
     newPrograms?: boolean;
     newPlaylists?: boolean;
     newBooks?: boolean;

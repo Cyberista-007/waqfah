@@ -1,3 +1,4 @@
+{
   "indexes": [
     {
       "collectionGroup": "playlists",
@@ -10,6 +11,18 @@
         {
           "fieldPath": "createdAt",
           "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "following",
+      "fieldPath": "programId",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
         }
       ]
     }

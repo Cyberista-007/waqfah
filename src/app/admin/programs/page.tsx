@@ -21,7 +21,9 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import type { Program, Series } from "@/lib/types";
-import { useCollection, useFirestore } from "@/firebase";
+import { useAuth, useCollection, useFirestore } from "@/firebase";
+import { sendAdminNewEpisodeNotifications } from "@/lib/push-notifications";
+import type { EpisodeAlertInput } from "@/lib/notifications-server";
 import { doc, collection, query, where, getDocs, increment, writeBatch, setDoc, Timestamp, type DocumentReference } from "firebase/firestore";
 import { Loader2, Trash2, Edit, PlusCircle, Podcast, Upload, RefreshCw, Sparkles, Database } from "lucide-react";
 import { DeleteConfirmationDialog } from "@/components/admin/delete-dialog";
@@ -44,6 +46,7 @@ import Link from "next/link";
 function AdminProgramsContent() {
     const { toast } = useToast();
     const firestore = useFirestore();
+    const auth = useAuth();
     const searchParams = useSearchParams();
     const router = useRouter();
     const youtubeUrl = searchParams.get('youtubeUrl');
@@ -134,6 +137,7 @@ function AdminProgramsContent() {
           if (newVideos.length === 0) continue;
 
           const programSlugSafe = prog.slug || toSlug(prog.name) || prog.id;
+          const progEpisodeAlerts: EpisodeAlertInput[] = [];
           for (let c = 0; c < newVideos.length; c += 400) {
             const batch = writeBatch(firestore);
             const slice = newVideos.slice(c, c + 400);
@@ -163,8 +167,19 @@ function AdminProgramsContent() {
                 publishedAt: Timestamp.fromDate(isNaN(pubDate.getTime()) ? new Date() : pubDate),
                 language: 'ar',
               });
+              progEpisodeAlerts.push({
+                id: lectureRef.id,
+                title: video.title,
+                slug,
+                programId: prog.id,
+                programName: prog.name,
+              });
             });
             await batch.commit();
+          }
+
+          if (progEpisodeAlerts.length > 0) {
+            void sendAdminNewEpisodeNotifications(auth, progEpisodeAlerts);
           }
 
           await setDoc(

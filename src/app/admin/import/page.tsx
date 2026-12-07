@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useMemo, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useCollection, useFirestore } from '@/firebase';
+import { useAuth, useCollection, useFirestore } from '@/firebase';
+import { sendAdminNewEpisodeNotifications } from '@/lib/push-notifications';
+import type { EpisodeAlertInput } from '@/lib/notifications-server';
 import type { Lecture, Series, Program } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -58,6 +60,7 @@ function ImportPageComponent() {
     const searchParams = useSearchParams();
     const { toast } = useToast();
     const firestore = useFirestore();
+    const auth = useAuth();
 
     const [url, setUrl] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -277,6 +280,7 @@ function ImportPageComponent() {
             let linkedLecturesCount = 0;
             let newSeriesCount = 0;
             let skippedDuplicatesInRun = 0;
+            const importedEpisodeAlerts: EpisodeAlertInput[] = [];
 
             // Helper to make unique lecture slug
             const buildUniqueLectureSlug = (title: string, videoId: string) => {
@@ -372,6 +376,13 @@ function ImportPageComponent() {
                         });
                         newLecturesCount++;
                         seriesTotalForThisImport++;
+                        importedEpisodeAlerts.push({
+                            id: lectureRef.id,
+                            title: video.title,
+                            slug: lectureSlug,
+                            programId: programToUse.id,
+                            programName: programNameSafe,
+                        });
                     } else if (existingLec) {
                         // Video already exists in Firestore: never duplicate; link to this series if unlinked
                         if (existingLec.seriesId !== seriesRef.id) {
@@ -458,6 +469,13 @@ function ImportPageComponent() {
                     },
                 });
                 newLecturesCount++;
+                importedEpisodeAlerts.push({
+                    id: lectureRef.id,
+                    title: video.title,
+                    slug,
+                    programId: programToUse!.id,
+                    programName: programNameSafe,
+                });
             });
 
             if (writes.length === 0) {
@@ -496,6 +514,10 @@ function ImportPageComponent() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ programId: programToUse.id, renewWebSub: true }),
             }).catch(() => {});
+
+            if (importedEpisodeAlerts.length > 0) {
+                void sendAdminNewEpisodeNotifications(auth, importedEpisodeAlerts);
+            }
 
             toast({
                 title: 'اكتمل الاستيراد بنجاح!',

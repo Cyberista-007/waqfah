@@ -13,6 +13,7 @@ import {
   updateProgramSyncMarkers,
   type SyncVideoCandidate,
 } from '@/lib/youtube-sync';
+import { notifyNewEpisodes, type EpisodeAlertInput } from '@/lib/notifications-server';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -53,6 +54,7 @@ async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceR
     const syncResults: any[] = [];
     let totalImported = 0;
     let websubRenewedCount = 0;
+    const allImportedEpisodes: EpisodeAlertInput[] = [];
 
     for (const program of programs) {
       try {
@@ -163,8 +165,11 @@ async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceR
           }
         }
 
-        const { importedTitles } = await importNewChannelVideos(db, program, candidates, youtube);
+        const { importedTitles, importedEpisodes } = await importNewChannelVideos(db, program, candidates, youtube);
         totalImported += importedTitles.length;
+        if (importedEpisodes.length > 0) {
+          allImportedEpisodes.push(...importedEpisodes);
+        }
 
         const markers: { lastSyncedVideoId?: string; websubSubscribedAt?: number } = {};
         if (candidates[0]?.videoId && candidates[0].videoId !== program.lastSyncedVideoId) {
@@ -194,6 +199,9 @@ async function runYoutubeSync(req: NextRequest, targetProgramId?: string, forceR
 
     if (totalImported > 0) {
       await incrementGlobalLectureStat(db, totalImported);
+      await notifyNewEpisodes(allImportedEpisodes).catch((err) => {
+        console.warn('[YouTube Cron Sync] notification dispatch failed:', err);
+      });
     }
 
     return NextResponse.json(
