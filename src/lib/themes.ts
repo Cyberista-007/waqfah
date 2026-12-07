@@ -200,6 +200,14 @@ export const themes: ThemeDefinition[] = [
     desc: "نهاري واضح بتباين عالٍ ولمسات زرقاء سماوية صافية",
   },
   {
+    name: "كريمي ووردي ✨",
+    value: "theme-editorial-cream",
+    mode: "light",
+    category: "modern",
+    colors: ["#F5F0E6", "#1B1A18", "#F4B8DC"],
+    desc: "كريمي دافئ ببطاقات عاجية ولمسات حبر أسود ووردي ناعم وزيتوني",
+  },
+  {
     name: "الروضة الشريفة 🕌",
     value: "theme-rawdah",
     mode: "dark",

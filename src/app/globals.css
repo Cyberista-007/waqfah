@@ -425,6 +425,65 @@ a,
     --ring: 221 83% 53%;
   }
 
+  /* ── LIGHT THEME: EDITORIAL CREAM (كريمي ووردي — Intelly Inspired) ── */
+  .theme-editorial-cream {
+    color-scheme: light;
+    --background: 38 40% 94%;
+    --foreground: 30 8% 10%;
+    --card: 40 50% 98%;
+    --card-foreground: 30 8% 10%;
+    --popover: 40 50% 98%;
+    --popover-foreground: 30 8% 10%;
+    --primary: 30 8% 10%;
+    --primary-rgb: 27, 26, 24;
+    --primary-foreground: 40 50% 98%;
+    --secondary: 38 30% 89%;
+    --secondary-foreground: 30 12% 16%;
+    --muted: 38 28% 90%;
+    --muted-foreground: 34 10% 42%;
+    --accent: 321 72% 83%;
+    --accent-foreground: 30 8% 10%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 38 24% 85%;
+    --input: 38 22% 84%;
+    --ring: 30 8% 10%;
+    --chart-1: 321 72% 80%;
+    --chart-2: 85 26% 61%;
+    --chart-3: 47 73% 70%;
+    --chart-4: 211 52% 81%;
+    --chart-5: 30 8% 14%;
+    --gradient-start: 30 8% 12%;
+    --gradient-mid: 321 65% 78%;
+    --gradient-end: 85 28% 58%;
+    --gradient-extra: 47 73% 70%;
+
+    /* Intelly Bento & Obsidian Spotlight Tokens */
+    --spotlight-from: #141312;
+    --spotlight-via: #1C1B19;
+    --spotlight-to: #252320;
+    --spotlight-fg: #FCFBF8;
+    --spotlight-muted: rgba(252, 251, 248, 0.78);
+    --spotlight-accent: #F4B8DC;
+    --spotlight-accent-fg: #141312;
+
+    --bento-mint-bg: #E6EFE0;
+    --bento-mint-fg: #3B5329;
+    --bento-mint-border: #C8DAB8;
+    --bento-lavender-bg: #FCEAF5;
+    --bento-lavender-fg: #7D295E;
+    --bento-lavender-border: #F5CBE6;
+    --bento-amber-bg: #FCF3D4;
+    --bento-amber-fg: #6E5311;
+    --bento-amber-border: #EFE0A5;
+    --bento-peach-bg: #FBE9E7;
+    --bento-peach-fg: #99352F;
+    --bento-peach-border: #F4C8C3;
+    --bento-sky-bg: #E7F0FA;
+    --bento-sky-fg: #264D73;
+    --bento-sky-border: #C7DBF0;
+  }
+
   /* ── THEME 2: MIDNIGHT INDIGO ── */
   .theme-midnight-indigo {
     --background: 248 28% 5%;
