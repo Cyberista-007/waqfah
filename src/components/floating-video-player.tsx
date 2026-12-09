@@ -25,6 +25,7 @@ import {
   Moon,
   Trash2,
   Keyboard,
+  MoreHorizontal,
 } from 'lucide-react';
 import { useAudioPlayer } from './audio-player-provider';
 import { cn } from '@/lib/utils';
@@ -34,7 +35,7 @@ import { resolveApiUrl } from '@/lib/route-param';
 
 const SPEED_OPTIONS = [1, 1.25, 1.5, 2] as const;
 const WIDTH_PRESETS = [340, 440, 560] as const;
-const CHROME_OVERHEAD_PX = 86; // Top header bar + bottom action bar height
+const CHROME_OVERHEAD_PX = 8; // Pure 16:9 YouTube-style frameless miniplayer
 
 function formatTime(seconds: number): string {
   if (!seconds || isNaN(seconds)) return '0:00';
@@ -100,8 +101,13 @@ export default function FloatingVideoPlayer() {
   const playbackRateRef = useRef(1);
   const wasPlayerVisibleRef = useRef(false);
 
-  // Drag & Resize state
+  // Drag, Hover & Resize state
   const [activeHandle, setActiveHandle] = useState<string | null>(null);
+  const [isMiniHovered, setIsMiniHovered] = useState(false);
+  const [isMiniMenuOpen, setIsMiniMenuOpen] = useState(false);
+  const [touchControlsVisible, setTouchControlsVisible] = useState(false);
+  const touchHideTimerRef = useRef<number | null>(null);
+  const hasDraggedRef = useRef(false);
   const dragOriginRef = useRef({ clientX: 0, clientY: 0, w: 440, posX: 24, posY: 80 });
 
   useEffect(() => {
@@ -222,7 +228,9 @@ export default function FloatingVideoPlayer() {
       videoId: iframeTrack.src,
       playerVars: {
         autoplay: 1,
-        controls: 1,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
         rel: 0,
         modestbranding: 1,
         iv_load_policy: 3,
@@ -362,6 +370,8 @@ export default function FloatingVideoPlayer() {
     setSleepAtEndOfVideo(false);
     setShowQueuePanel(false);
     setShowSleepMenu(false);
+    setIsMiniMenuOpen(false);
+    setTouchControlsVisible(false);
   }, [isPlayerVisible, setSleepAtEndOfVideo]);
 
   useEffect(() => {
@@ -830,15 +840,34 @@ export default function FloatingVideoPlayer() {
     }
   }, [isPlayerVisible]);
 
+  const triggerTouchControls = useCallback(() => {
+    setTouchControlsVisible(true);
+    if (touchHideTimerRef.current) {
+      window.clearTimeout(touchHideTimerRef.current);
+    }
+    touchHideTimerRef.current = window.setTimeout(() => {
+      setTouchControlsVisible(false);
+    }, 3200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (touchHideTimerRef.current) {
+        window.clearTimeout(touchHideTimerRef.current);
+      }
+    };
+  }, []);
+
   // Drag and horizontal resize handlers (width drives 16:9 height automatically)
   const handlePointerStart = (
     e: React.MouseEvent | React.TouchEvent,
     handle: 'move' | 'resize-right' | 'resize-left'
   ) => {
-    e.preventDefault();
+    if ('button' in e && e.button !== 0) return;
     e.stopPropagation();
 
     const point = 'touches' in e ? e.touches[0] : e;
+    hasDraggedRef.current = false;
     setActiveHandle(handle);
     dragOriginRef.current = {
       clientX: point.clientX,
@@ -856,6 +885,10 @@ export default function FloatingVideoPlayer() {
       const point = 'touches' in e ? e.touches[0] : e;
       const dx = point.clientX - dragOriginRef.current.clientX;
       const dy = point.clientY - dragOriginRef.current.clientY;
+
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        hasDraggedRef.current = true;
+      }
 
       if (activeHandle === 'move') {
         const nextPos = clampPosition(
@@ -888,7 +921,9 @@ export default function FloatingVideoPlayer() {
       }
     };
 
-    const handleEnd = () => setActiveHandle(null);
+    const handleEnd = () => {
+      setActiveHandle(null);
+    };
 
     window.addEventListener('mousemove', handleMove);
     window.addEventListener('mouseup', handleEnd);
@@ -906,6 +941,16 @@ export default function FloatingVideoPlayer() {
   }, [activeHandle, width, isCollapsedMini, clampPosition]);
 
   if (!isPlayerVisible || !iframeTrack) return null;
+
+  const progressPct = Math.min(100, Math.max(0, (currentTime / (duration || 1)) * 100));
+  const showMiniOverlay =
+    !isPlaying ||
+    isMiniHovered ||
+    touchControlsVisible ||
+    isMiniMenuOpen ||
+    showQueuePanel ||
+    showSleepMenu ||
+    Boolean(activeHandle);
 
   return (
     <AnimatePresence>
@@ -929,10 +974,10 @@ export default function FloatingVideoPlayer() {
           isExpanded
             ? 'fixed inset-0 z-[100] flex flex-col bg-background/95 backdrop-blur-2xl p-4 sm:p-6 md:p-8 overflow-y-auto'
             : cn(
-                'z-[100] rounded-[22px] border border-border/80 bg-card/95 text-card-foreground backdrop-blur-2xl overflow-hidden flex flex-col select-none',
+                'z-[100] rounded-2xl border border-white/15 bg-black text-white overflow-hidden flex flex-col select-none',
                 activeHandle === 'move'
-                  ? 'shadow-[0_32px_90px_-10px_rgba(0,0,0,0.65)] ring-2 ring-primary/40'
-                  : 'shadow-[0_24px_65px_-12px_rgba(0,0,0,0.45)]'
+                  ? 'shadow-[0_32px_90px_-10px_rgba(0,0,0,0.85)] ring-2 ring-primary/60'
+                  : 'shadow-[0_24px_65px_-12px_rgba(0,0,0,0.75)]'
               )
         )}
       >
@@ -983,112 +1028,7 @@ export default function FloatingVideoPlayer() {
           </div>
         )}
 
-        {/* ─── Floating Top Title & Drag Bar (OUTSIDE the video frame — ZERO overlap) ─── */}
-        {!isExpanded && (
-          <div
-            dir="rtl"
-            onMouseDown={(e) => handlePointerStart(e, 'move')}
-            onTouchStart={(e) => handlePointerStart(e, 'move')}
-            className={cn(
-              'flex items-center justify-between gap-2 px-3 py-2 border-b border-border/60 bg-muted/40 touch-none',
-              activeHandle === 'move' ? 'cursor-grabbing' : 'cursor-grab'
-            )}
-          >
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <GripHorizontal className="w-4 h-4 text-muted-foreground/70 shrink-0" />
-              <span
-                className={cn(
-                  'w-2 h-2 rounded-full shrink-0',
-                  isPlaying ? 'bg-emerald-500 animate-pulse' : 'bg-muted-foreground/40'
-                )}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-black text-foreground truncate leading-tight">
-                  {iframeTrack.title}
-                </p>
-                {iframeTrack.programName && (
-                  <p className="text-[10px] font-bold text-primary/90 truncate leading-tight">
-                    {iframeTrack.programName}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div
-              className="flex items-center gap-1 shrink-0"
-              onMouseDown={(e) => e.stopPropagation()}
-              onTouchStart={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  const nextMini = !isCollapsedMini;
-                  setIsCollapsedMini(nextMini);
-                  setPosition((prev) => clampPosition(prev.x, prev.y, width, nextMini));
-                }}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/80 transition-colors"
-                title={isCollapsedMini ? 'إظهار الفيديو' : 'طي إلى شريط صوتي'}
-                aria-label={isCollapsedMini ? 'إظهار الفيديو' : 'طي إلى شريط صوتي'}
-              >
-                {isCollapsedMini ? (
-                  <ChevronUp className="w-3.5 h-3.5" />
-                ) : (
-                  <Minimize2 className="w-3.5 h-3.5" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={cycleWidthPreset}
-                className="h-7 w-7 rounded-full hidden sm:inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/80 transition-colors"
-                title="تغيير حجم النافذة"
-                aria-label="تغيير حجم النافذة"
-              >
-                <Scaling className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleNativePiP}
-                className={cn(
-                  'h-7 w-7 rounded-full inline-flex items-center justify-center transition-colors',
-                  isNativePiP
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-background/80'
-                )}
-                title="نافذة عائمة خارج المتصفح"
-                aria-label="نافذة عائمة خارج المتصفح"
-              >
-                <PictureInPicture className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCollapsedMini(false);
-                  setIsExpanded(true);
-                }}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-background/80 transition-colors"
-                title="وضع المسرح الكامل"
-                aria-label="وضع المسرح الكامل"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={hidePlayer}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/15 transition-colors"
-                title="إغلاق"
-                aria-label="إغلاق"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ─── Video Viewport (100% Pure 16:9 YouTube Player — Zero Button Clutter!) ─── */}
+        {/* ─── Video Viewport (Theater Mode OR Frameless YouTube-Style Miniplayer) ─── */}
         <div
           className={cn(
             isExpanded
@@ -1098,23 +1038,340 @@ export default function FloatingVideoPlayer() {
           dir="rtl"
         >
           <div
+            onMouseEnter={() => !isExpanded && setIsMiniHovered(true)}
+            onMouseLeave={() => !isExpanded && setIsMiniHovered(false)}
             className={cn(
               isExpanded
-                ? 'w-full max-w-4xl aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-border/50 relative shrink-0'
+                ? 'w-full max-w-4xl aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl border border-border/50 relative shrink-0 group/theater'
                 : isCollapsedMini
                 ? 'h-0 overflow-hidden opacity-0 pointer-events-none'
-                : 'w-full aspect-video bg-black relative overflow-hidden'
+                : 'w-full aspect-video bg-black relative overflow-hidden group/mini'
             )}
           >
             <div
               id="player-video-wrapper"
               className={cn(
-                'w-full h-full relative z-0 [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:block',
-                activeHandle ? 'pointer-events-none' : 'pointer-events-auto'
+                'w-full h-full relative z-0 [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:block pointer-events-none'
               )}
             >
               <div ref={playerContainerRef} id="youtube-player-container" className="w-full h-full" />
             </div>
+
+            {/* Theater mode click-to-toggle overlay (since YT controls=0 keeps frame spotless) */}
+            {isExpanded && !isNativePiP && (
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
+                className="absolute inset-0 z-10 flex items-center justify-center bg-transparent focus:outline-none"
+              >
+                <span
+                  className={cn(
+                    'h-16 w-16 rounded-full bg-black/55 backdrop-blur-sm text-white flex items-center justify-center transition-all duration-200 shadow-2xl',
+                    isPlaying
+                      ? 'opacity-0 group-hover/theater:opacity-100 scale-95 group-hover/theater:scale-100'
+                      : 'opacity-100 scale-100'
+                  )}
+                >
+                  {isPlaying ? (
+                    <Pause className="w-7 h-7 fill-current" />
+                  ) : (
+                    <Play className="w-7 h-7 fill-current translate-x-[1px]" />
+                  )}
+                </span>
+              </button>
+            )}
+
+            {/* Floating Miniplayer Overlay — YouTube Miniplayer Aesthetic */}
+            {!isExpanded && !isCollapsedMini && !isNativePiP && (
+              <div
+                dir="ltr"
+                onMouseDown={(e) => handlePointerStart(e, 'move')}
+                onTouchStart={(e) => handlePointerStart(e, 'move')}
+                onClick={() => {
+                  if (hasDraggedRef.current) return;
+                  if (!showMiniOverlay) {
+                    triggerTouchControls();
+                    return;
+                  }
+                  togglePlay();
+                  triggerTouchControls();
+                }}
+                className={cn(
+                  'absolute inset-0 z-10 flex flex-col justify-between transition-opacity duration-200 touch-none',
+                  activeHandle === 'move' ? 'cursor-grabbing' : 'cursor-pointer'
+                )}
+              >
+                {/* Vignette Scrim */}
+                <div
+                  className={cn(
+                    'pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/15 to-black/80 transition-opacity duration-200',
+                    showMiniOverlay ? 'opacity-100' : 'opacity-0'
+                  )}
+                />
+
+                {/* Top Corner Controls: Close (left), Title/More pill (center), Expand (right) */}
+                <div
+                  className={cn(
+                    'relative z-20 flex items-center justify-between gap-2 px-2.5 pt-2 transition-opacity duration-200',
+                    showMiniOverlay ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  )}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Top-Left: Close X */}
+                  <button
+                    type="button"
+                    onClick={hidePlayer}
+                    className="h-8 w-8 rounded-full inline-flex items-center justify-center text-white/95 hover:text-white hover:bg-white/15 transition-colors"
+                    title="إغلاق المشغل"
+                    aria-label="إغلاق المشغل"
+                  >
+                    <X className="w-5 h-5 drop-shadow" />
+                  </button>
+
+                  {/* Top-Center: Subtle draggable title pill + utilities trigger */}
+                  <div
+                    onMouseDown={(e) => handlePointerStart(e, 'move')}
+                    onTouchStart={(e) => handlePointerStart(e, 'move')}
+                    className={cn(
+                      'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 max-w-[62%] min-w-0',
+                      activeHandle === 'move' ? 'cursor-grabbing' : 'cursor-grab'
+                    )}
+                    dir="rtl"
+                  >
+                    <GripHorizontal className="w-3.5 h-3.5 text-white/60 shrink-0" />
+                    <span className="text-[11px] font-bold text-white/95 truncate">
+                      {iframeTrack.title}
+                    </span>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onTouchStart={(e) => e.stopPropagation()}
+                      onClick={() => {
+                        setIsMiniMenuOpen((v) => !v);
+                        setShowQueuePanel(false);
+                        setShowSleepMenu(false);
+                      }}
+                      className={cn(
+                        'h-5 w-5 rounded-full inline-flex items-center justify-center shrink-0 transition-colors',
+                        isMiniMenuOpen || showQueuePanel || showSleepMenu
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-white/80 hover:text-white hover:bg-white/15'
+                      )}
+                      title="المزيد من الأدوات"
+                      aria-label="المزيد من الأدوات"
+                    >
+                      <MoreHorizontal className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Top-Right: Expand to Theater Mode (matches YouTube miniplayer top-right icon) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCollapsedMini(false);
+                      setIsExpanded(true);
+                    }}
+                    className="h-8 w-8 rounded-full inline-flex items-center justify-center text-white/95 hover:text-white hover:bg-white/15 transition-colors"
+                    title="توسيع لوضع المسرح"
+                    aria-label="توسيع لوضع المسرح"
+                  >
+                    <Maximize2 className="w-4 h-4 drop-shadow" />
+                  </button>
+                </div>
+
+                {/* Center Transport: -10s · Play/Pause · +10s · Next */}
+                <div
+                  className={cn(
+                    'relative z-20 flex items-center justify-center gap-3 transition-opacity duration-200',
+                    showMiniOverlay ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  )}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => skip(-10)}
+                    className={cn(
+                      'h-8 w-8 rounded-full inline-flex items-center justify-center text-white/85 hover:text-white hover:bg-white/15 transition-all',
+                      isMiniHovered || touchControlsVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
+                    )}
+                    title="تأخير 10 ثوانٍ (J)"
+                    aria-label="تأخير 10 ثوانٍ"
+                  >
+                    <RotateCcw className="w-4 h-4 drop-shadow" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    className="h-12 w-12 rounded-full inline-flex items-center justify-center text-white hover:bg-white/15 transition-transform active:scale-95"
+                    title={isPlaying ? 'إيقاف مؤقت (Space)' : 'تشغيل (Space)'}
+                    aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
+                  >
+                    {isPlaying ? (
+                      <Pause className="w-8 h-8 fill-current drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]" />
+                    ) : (
+                      <Play className="w-8 h-8 fill-current translate-x-[1.5px] drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => skip(10)}
+                    className={cn(
+                      'h-8 w-8 rounded-full inline-flex items-center justify-center text-white/85 hover:text-white hover:bg-white/15 transition-all',
+                      isMiniHovered || touchControlsVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
+                    )}
+                    title="تقديم 10 ثوانٍ (L)"
+                    aria-label="تقديم 10 ثوانٍ"
+                  >
+                    <RotateCw className="w-4 h-4 drop-shadow" />
+                  </button>
+
+                  {videoQueue.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={playNextVideo}
+                      className={cn(
+                        'h-8 w-8 rounded-full inline-flex items-center justify-center text-white/90 hover:text-white hover:bg-white/15 transition-all',
+                        isMiniHovered || touchControlsVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
+                      )}
+                      title="الدرس التالي (N)"
+                      aria-label="الدرس التالي"
+                    >
+                      <SkipForward className="w-4 h-4 fill-current drop-shadow" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Bottom Row: Compact Quick Pills (left) + Timestamp (right) + Flush Progress Edge */}
+                <div
+                  className="relative z-20 flex flex-col"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div
+                    className={cn(
+                      'flex items-center justify-between gap-2 px-2.5 pb-1.5 transition-opacity duration-200',
+                      showMiniOverlay ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    )}
+                  >
+                    {/* Left compact utility triggers */}
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={toggleMute}
+                        className="h-6 w-6 rounded-full inline-flex items-center justify-center text-white/85 hover:text-white hover:bg-white/15 transition-colors"
+                        title={isMuted ? 'إلغاء الكتم (M)' : 'كتم الصوت (M)'}
+                        aria-label={isMuted ? 'إلغاء الكتم' : 'كتم الصوت'}
+                      >
+                        {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={cyclePlaybackSpeed}
+                        className="px-1.5 py-0.5 rounded bg-black/50 hover:bg-white/20 text-[10px] font-mono font-bold text-white/95 transition-colors"
+                        title="تغيير سرعة التشغيل"
+                      >
+                        {playbackRate}x
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowQueuePanel((v) => !v);
+                          setShowSleepMenu(false);
+                          setIsMiniMenuOpen(false);
+                        }}
+                        className={cn(
+                          'h-6 px-1.5 rounded-full inline-flex items-center gap-1 text-[10px] font-bold transition-colors',
+                          showQueuePanel || videoQueue.length > 0
+                            ? 'bg-primary/85 text-primary-foreground'
+                            : 'text-white/85 hover:text-white hover:bg-white/15'
+                        )}
+                        title="قائمة الانتظار"
+                        aria-label="قائمة الانتظار"
+                      >
+                        <ListVideo className="w-3 h-3" />
+                        {videoQueue.length > 0 && <span className="font-mono">{videoQueue.length}</span>}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSleepMenu((v) => !v);
+                          setShowQueuePanel(false);
+                          setIsMiniMenuOpen(false);
+                        }}
+                        className={cn(
+                          'h-6 px-1.5 rounded-full inline-flex items-center gap-1 text-[10px] font-bold transition-colors',
+                          sleepRemainingSec > 0 || sleepAtEndOfVideo || showSleepMenu
+                            ? 'bg-primary/85 text-primary-foreground'
+                            : 'text-white/85 hover:text-white hover:bg-white/15'
+                        )}
+                        title="مؤقت النوم"
+                        aria-label="مؤقت النوم"
+                      >
+                        <Moon className="w-3 h-3" />
+                        {sleepRemainingSec > 0 && (
+                          <span className="font-mono">{formatTime(sleepRemainingSec)}</span>
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Right Timestamp matching YouTube miniplayer style */}
+                    <span className="text-[11px] font-mono font-semibold text-white/95 tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                      {formatTime(currentTime)}
+                      {duration > 0 ? ` / ${formatTime(duration)}` : ''}
+                    </span>
+                  </div>
+
+                  {/* Ultra-thin Flush Bottom Progress Scrub Bar (YouTube miniplayer signature) */}
+                  <div className="relative w-full h-[3px] group-hover/mini:h-[6px] bg-white/25 transition-all duration-150 cursor-pointer">
+                    <div
+                      className="absolute inset-y-0 left-0 bg-primary transition-all duration-150"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                    <div
+                      className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-primary shadow-md opacity-0 group-hover/mini:opacity-100 transition-opacity"
+                      style={{ left: `${progressPct}%` }}
+                    />
+                    <input
+                      type="range"
+                      min="0"
+                      max={duration || 100}
+                      step="0.5"
+                      value={currentTime}
+                      onChange={handleSeek}
+                      aria-label="تقديم أو تأخير المقطع"
+                      className="absolute -top-2 inset-x-0 bottom-0 w-full opacity-0 cursor-pointer z-20"
+                    />
+                  </div>
+                </div>
+
+                {/* Bottom Left / Right corner drag-resize grips */}
+                <div
+                  onMouseDown={(e) => handlePointerStart(e, 'resize-left')}
+                  onTouchStart={(e) => handlePointerStart(e, 'resize-left')}
+                  onClick={(e) => e.stopPropagation()}
+                  className="hidden sm:block absolute bottom-0 left-0 w-4 h-4 cursor-ew-resize touch-none z-30"
+                  title="سحب لتغيير العرض"
+                />
+                <div
+                  onMouseDown={(e) => handlePointerStart(e, 'resize-right')}
+                  onTouchStart={(e) => handlePointerStart(e, 'resize-right')}
+                  onClick={(e) => e.stopPropagation()}
+                  className="hidden sm:block absolute bottom-0 right-0 w-4 h-4 cursor-ew-resize touch-none z-30"
+                  title="سحب لتغيير العرض"
+                />
+              </div>
+            )}
 
             {isNativePiP && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/95 z-20 text-center p-4">
@@ -1289,7 +1546,7 @@ export default function FloatingVideoPlayer() {
                 <div className="relative w-full h-2 bg-muted rounded-full overflow-hidden cursor-pointer">
                   <div
                     className="absolute inset-y-0 left-0 bg-primary transition-all duration-200"
-                    style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
+                    style={{ width: `${progressPct}%` }}
                   />
                   <input
                     type="range"
@@ -1393,7 +1650,7 @@ export default function FloatingVideoPlayer() {
                   </div>
                   {videoQueue.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      لا توجد دروس في قائمة الانتظار. يمكنك إضافة دروس من أي بطاقة درس عبر زر «إضافة لقائمة الانتظار».
+                      لا توجد دروس في قائمة الانتظار. يمكنك إضافة دروس من أي بطاقة درس عبر زر «إضافة لقائمة انتظار الفيديو».
                     </p>
                   ) : (
                     <div className="max-h-40 overflow-y-auto space-y-1.5 pr-0.5">
@@ -1439,26 +1696,120 @@ export default function FloatingVideoPlayer() {
           )}
         </div>
 
-        {/* ─── Slim Progress Strip Outside Video (Docked Between Video & Footer) ─── */}
-        {!isExpanded && (
+        {/* ─── Floating Audio-Only Slim Bar (only when user collapses video) ─── */}
+        {!isExpanded && isCollapsedMini && (
           <div
-            dir="ltr"
-            className="relative w-full h-1 hover:h-2 bg-muted transition-all duration-150 cursor-pointer group/scrub"
+            dir="rtl"
+            onMouseDown={(e) => handlePointerStart(e, 'move')}
+            onTouchStart={(e) => handlePointerStart(e, 'move')}
+            className="flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-950 text-white touch-none cursor-grab active:cursor-grabbing"
           >
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                type="button"
+                onMouseDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                onClick={togglePlay}
+                className="h-7 w-7 rounded-full bg-primary text-primary-foreground inline-flex items-center justify-center shrink-0"
+                title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+              </button>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold truncate">{iframeTrack.title}</p>
+                <p className="text-[10px] font-mono text-white/60">
+                  {formatTime(currentTime)}
+                  {duration > 0 ? ` / ${formatTime(duration)}` : ''}
+                </p>
+              </div>
+            </div>
             <div
-              className="absolute inset-y-0 left-0 bg-primary transition-all duration-200"
-              style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
-            />
-            <input
-              type="range"
-              min="0"
-              max={duration || 100}
-              step="0.5"
-              value={currentTime}
-              onChange={handleSeek}
-              aria-label="تقديم أو تأخير المقطع"
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-            />
+              className="flex items-center gap-1 shrink-0"
+              onMouseDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCollapsedMini(false);
+                  setPosition((prev) => clampPosition(prev.x, prev.y, width, false));
+                }}
+                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10"
+                title="إظهار الفيديو"
+              >
+                <ChevronUp className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={hidePlayer}
+                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-white/80 hover:text-red-400 hover:bg-white/10"
+                title="إغلاق"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ─── Optional Compact Utilities Drawer (Only open on click) ─── */}
+        {!isExpanded && isMiniMenuOpen && (
+          <div
+            dir="rtl"
+            className="px-3 py-2.5 border-t border-white/10 bg-zinc-950/95 text-white flex flex-wrap items-center justify-between gap-1.5"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                const nextMini = !isCollapsedMini;
+                setIsCollapsedMini(nextMini);
+                setIsMiniMenuOpen(false);
+                setPosition((prev) => clampPosition(prev.x, prev.y, width, nextMini));
+              }}
+              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-bold inline-flex items-center gap-1"
+            >
+              <Minimize2 className="w-3 h-3" />
+              <span>{isCollapsedMini ? 'إظهار الفيديو' : 'صوت فقط'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={cycleWidthPreset}
+              className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-bold items-center gap-1"
+            >
+              <Scaling className="w-3 h-3" />
+              <span>الحجم</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleNativePiP}
+              className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-bold inline-flex items-center gap-1"
+            >
+              <PictureInPicture className="w-3 h-3" />
+              <span>خارج المتصفح</span>
+            </button>
+
+            {iframeTrack.slug && (
+              <Link
+                href={`/lectures/${iframeTrack.slug}`}
+                className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-bold inline-flex items-center gap-1"
+              >
+                <ExternalLink className="w-3 h-3" />
+                <span>الدرس</span>
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                markVideoAsComplete();
+                hidePlayer();
+              }}
+              className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-bold inline-flex items-center gap-1"
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              <span>مكتمل</span>
+            </button>
           </div>
         )}
 
@@ -1466,10 +1817,10 @@ export default function FloatingVideoPlayer() {
         {!isExpanded && showSleepMenu && (
           <div
             dir="rtl"
-            className="px-3 py-2.5 border-t border-border/60 bg-card/95 space-y-2"
+            className="px-3 py-2.5 border-t border-white/10 bg-zinc-950/95 text-white space-y-2"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black text-foreground inline-flex items-center gap-1.5">
+              <span className="text-[11px] font-black inline-flex items-center gap-1.5">
                 <Moon className="w-3.5 h-3.5 text-primary" />
                 <span>مؤقت النوم</span>
               </span>
@@ -1477,7 +1828,7 @@ export default function FloatingVideoPlayer() {
                 <button
                   type="button"
                   onClick={cancelSleepTimer}
-                  className="text-[10px] font-bold text-destructive hover:underline"
+                  className="text-[10px] font-bold text-red-400 hover:underline"
                 >
                   إلغاء المؤقت
                 </button>
@@ -1489,7 +1840,7 @@ export default function FloatingVideoPlayer() {
                   key={mins}
                   type="button"
                   onClick={() => startSleepTimer(mins)}
-                  className="px-2.5 py-1 rounded-full bg-muted hover:bg-primary/15 hover:text-primary text-[11px] font-bold text-foreground border border-border/50 transition-colors"
+                  className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-primary/25 text-[11px] font-bold transition-colors"
                 >
                   {mins} د
                 </button>
@@ -1498,10 +1849,10 @@ export default function FloatingVideoPlayer() {
                 type="button"
                 onClick={enableSleepAtEnd}
                 className={cn(
-                  'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors',
+                  'px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors',
                   sleepAtEndOfVideo
-                    ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-muted hover:bg-primary/15 hover:text-primary text-foreground border-border/50'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-white/10 hover:bg-primary/25'
                 )}
               >
                 نهاية الدرس
@@ -1513,10 +1864,10 @@ export default function FloatingVideoPlayer() {
         {!isExpanded && showQueuePanel && (
           <div
             dir="rtl"
-            className="px-3 py-2.5 border-t border-border/60 bg-card/95 space-y-2"
+            className="px-3 py-2.5 border-t border-white/10 bg-zinc-950/95 text-white space-y-2"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-black text-foreground inline-flex items-center gap-1.5">
+              <span className="text-[11px] font-black inline-flex items-center gap-1.5">
                 <ListVideo className="w-3.5 h-3.5 text-primary" />
                 <span>قائمة الانتظار ({videoQueue.length})</span>
               </span>
@@ -1525,10 +1876,10 @@ export default function FloatingVideoPlayer() {
                   type="button"
                   onClick={() => setAutoplayNextVideo(!autoplayNextVideo)}
                   className={cn(
-                    'px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors',
+                    'px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors',
                     autoplayNextVideo
-                      ? 'bg-primary/15 text-primary border-primary/30'
-                      : 'bg-muted text-muted-foreground border-border/50'
+                      ? 'bg-primary/25 text-primary-foreground'
+                      : 'bg-white/10 text-white/70'
                   )}
                 >
                   تلقائي: {autoplayNextVideo ? 'نعم' : 'لا'}
@@ -1537,7 +1888,7 @@ export default function FloatingVideoPlayer() {
                   <button
                     type="button"
                     onClick={clearVideoQueue}
-                    className="text-[10px] font-bold text-muted-foreground hover:text-destructive"
+                    className="text-[10px] font-bold text-white/60 hover:text-red-400"
                     title="مسح القائمة"
                   >
                     مسح
@@ -1547,7 +1898,7 @@ export default function FloatingVideoPlayer() {
             </div>
 
             {videoQueue.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-[11px] text-white/65 leading-relaxed">
                 القائمة فارغة. أضف دروساً من بطاقات المحاضرات لتشغيلها تباعاً.
               </p>
             ) : (
@@ -1555,24 +1906,24 @@ export default function FloatingVideoPlayer() {
                 {videoQueue.map((item, idx) => (
                   <div
                     key={`${item.src}-${idx}`}
-                    className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-muted/55 hover:bg-muted transition-colors"
+                    className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 transition-colors"
                   >
                     <button
                       type="button"
                       onClick={() => playIframe(item)}
                       className="min-w-0 flex-1 text-right flex items-center gap-1.5"
                     >
-                      <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                      <span className="text-[10px] font-mono text-white/55 shrink-0">
                         {idx + 1}.
                       </span>
-                      <span className="text-[11px] font-bold text-foreground truncate">
+                      <span className="text-[11px] font-bold truncate">
                         {item.title}
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => removeFromVideoQueue(item.src)}
-                      className="h-5 w-5 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-destructive shrink-0"
+                      className="h-5 w-5 rounded-full inline-flex items-center justify-center text-white/60 hover:text-red-400 shrink-0"
                       title="إزالة"
                     >
                       <X className="w-3 h-3" />
@@ -1582,171 +1933,9 @@ export default function FloatingVideoPlayer() {
               </div>
             )}
 
-            <p className="text-[10px] text-muted-foreground pt-1 border-t border-border/40 truncate">
+            <p className="text-[10px] text-white/50 pt-1 border-t border-white/10 truncate">
               اختصارات: Space تشغيل • ←/→ ±10ث • M كتم • N التالي
             </p>
-          </div>
-        )}
-
-        {/* ─── Floating Slim Control Footer (OUTSIDE the video frame) ─── */}
-        {!isExpanded && (
-          <div
-            dir="rtl"
-            className="flex items-center justify-between gap-2 px-3 py-2 border-t border-border/60 bg-card/95 relative"
-          >
-            {/* Left / Right corner drag-resize grips */}
-            <div
-              onMouseDown={(e) => handlePointerStart(e, 'resize-left')}
-              onTouchStart={(e) => handlePointerStart(e, 'resize-left')}
-              className="hidden sm:block absolute bottom-0 left-0 w-3.5 h-3.5 cursor-ew-resize touch-none z-20"
-              title="سحب لتغيير العرض"
-            />
-            <div
-              onMouseDown={(e) => handlePointerStart(e, 'resize-right')}
-              onTouchStart={(e) => handlePointerStart(e, 'resize-right')}
-              className="hidden sm:block absolute bottom-0 right-0 w-3.5 h-3.5 cursor-ew-resize touch-none z-20"
-              title="سحب لتغيير العرض"
-            />
-
-            {/* Transport Pill */}
-            <div className="flex items-center gap-1 rounded-full bg-muted/65 border border-border/50 p-0.5">
-              <button
-                type="button"
-                onClick={() => skip(-10)}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background transition-colors"
-                title="تأخير 10 ثوانٍ"
-                aria-label="تأخير 10 ثوانٍ"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={togglePlay}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center bg-primary text-primary-foreground shadow-sm hover:opacity-90 transition-opacity"
-                title={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
-                aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
-              >
-                {isPlaying ? (
-                  <Pause className="w-3.5 h-3.5 fill-current" />
-                ) : (
-                  <Play className="w-3.5 h-3.5 fill-current translate-x-[0.5px]" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => skip(10)}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background transition-colors"
-                title="تقديم 10 ثوانٍ"
-                aria-label="تقديم 10 ثوانٍ"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-              </button>
-
-              {videoQueue.length > 0 && (
-                <button
-                  type="button"
-                  onClick={playNextVideo}
-                  className="h-7 w-7 rounded-full inline-flex items-center justify-center text-primary hover:bg-primary/15 transition-colors"
-                  title="الدرس التالي (N)"
-                  aria-label="الدرس التالي"
-                >
-                  <SkipForward className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Timestamp + Speed */}
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[11px] font-mono text-muted-foreground tabular-nums truncate">
-                {formatTime(currentTime)}
-                {duration > 0 ? ` / ${formatTime(duration)}` : ''}
-              </span>
-              <button
-                type="button"
-                onClick={cyclePlaybackSpeed}
-                className="px-2 py-0.5 rounded-full bg-muted/80 hover:bg-muted text-[10px] font-mono font-black text-foreground border border-border/50 transition-colors"
-                title="تبديل سرعة التشغيل"
-              >
-                {playbackRate}x
-              </button>
-            </div>
-
-            {/* Quick Lesson Utilities */}
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowSleepMenu((v) => !v);
-                  setShowQueuePanel(false);
-                }}
-                className={cn(
-                  'h-7 px-1.5 rounded-full inline-flex items-center gap-1 transition-colors',
-                  sleepRemainingSec > 0 || sleepAtEndOfVideo
-                    ? 'bg-primary/15 text-primary border border-primary/30'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
-                )}
-                title="مؤقت النوم"
-                aria-label="مؤقت النوم"
-              >
-                <Moon className="w-3.5 h-3.5" />
-                {sleepRemainingSec > 0 && (
-                  <span className="text-[10px] font-mono font-bold">
-                    {formatTime(sleepRemainingSec)}
-                  </span>
-                )}
-                {sleepAtEndOfVideo && (
-                  <span className="text-[10px] font-bold">نهاية</span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowQueuePanel((v) => !v);
-                  setShowSleepMenu(false);
-                }}
-                className={cn(
-                  'h-7 px-1.5 rounded-full inline-flex items-center gap-1 transition-colors',
-                  showQueuePanel || videoQueue.length > 0
-                    ? 'bg-primary/15 text-primary border border-primary/30'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
-                )}
-                title="قائمة الانتظار"
-                aria-label="قائمة الانتظار"
-              >
-                <ListVideo className="w-3.5 h-3.5" />
-                {videoQueue.length > 0 && (
-                  <span className="text-[10px] font-mono font-black">
-                    {videoQueue.length}
-                  </span>
-                )}
-              </button>
-
-              {iframeTrack.slug && (
-                <Link
-                  href={`/lectures/${iframeTrack.slug}`}
-                  className="h-7 px-2 rounded-full bg-muted/70 hover:bg-primary/15 hover:text-primary border border-border/50 inline-flex items-center gap-1 text-[11px] font-bold text-foreground transition-colors"
-                  title="فتح صفحة الدرس"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  <span className="hidden sm:inline">الدرس</span>
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  markVideoAsComplete();
-                  hidePlayer();
-                }}
-                className="h-7 w-7 rounded-full inline-flex items-center justify-center text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/15 transition-colors"
-                title="تحديد كمكتمل"
-                aria-label="تحديد كمكتمل"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         )}
       </motion.div>
