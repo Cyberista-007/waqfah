@@ -20,6 +20,11 @@ import {
   Volume2,
   VolumeX,
   Scaling,
+  ListVideo,
+  SkipForward,
+  Moon,
+  Trash2,
+  Keyboard,
 } from 'lucide-react';
 import { useAudioPlayer } from './audio-player-provider';
 import { cn } from '@/lib/utils';
@@ -51,6 +56,15 @@ export default function FloatingVideoPlayer() {
     hidePlayer,
     onPlayerStateChange,
     markVideoAsComplete,
+    videoQueue,
+    autoplayNextVideo,
+    setAutoplayNextVideo,
+    sleepAtEndOfVideo,
+    setSleepAtEndOfVideo,
+    removeFromVideoQueue,
+    clearVideoQueue,
+    playNextVideo,
+    playIframe,
   } = useAudioPlayer();
   const { toast } = useToast();
 
@@ -68,6 +82,12 @@ export default function FloatingVideoPlayer() {
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
 
+  // Queue & Sleep Timer state
+  const [showQueuePanel, setShowQueuePanel] = useState(false);
+  const [showSleepMenu, setShowSleepMenu] = useState(false);
+  const [sleepRemainingSec, setSleepRemainingSec] = useState(0);
+  const sleepIntervalRef = useRef<number | null>(null);
+
   // PiP state
   const [isNativePiP, setIsNativePiP] = useState(false);
   const pipWindowRef = useRef<any>(null);
@@ -77,6 +97,8 @@ export default function FloatingVideoPlayer() {
   const canvasDrawIntervalRef = useRef<number | null>(null);
   const isPlayingRef = useRef(false);
   const iframeTrackRef = useRef<any>(null);
+  const playbackRateRef = useRef(1);
+  const wasPlayerVisibleRef = useRef(false);
 
   // Drag & Resize state
   const [activeHandle, setActiveHandle] = useState<string | null>(null);
@@ -91,10 +113,22 @@ export default function FloatingVideoPlayer() {
   }, [iframeTrack]);
 
   useEffect(() => {
+    playbackRateRef.current = playbackRate;
+  }, [playbackRate]);
+
+  useEffect(() => {
     if (isPlayerVisible && iframeTrack?.src) {
-      setIsExpanded(true);
-      setIsCollapsedMini(false);
-      setPlaybackRate(1);
+      if (!wasPlayerVisibleRef.current) {
+        setIsExpanded(true);
+        setIsCollapsedMini(false);
+        setPlaybackRate(1);
+        playbackRateRef.current = 1;
+      } else {
+        setCurrentTime(0);
+      }
+      wasPlayerVisibleRef.current = true;
+    } else if (!isPlayerVisible) {
+      wasPlayerVisibleRef.current = false;
     }
   }, [isPlayerVisible, iframeTrack?.src]);
 
@@ -143,6 +177,13 @@ export default function FloatingVideoPlayer() {
       if (videoPlayerRef) videoPlayerRef.current = event.target;
       setDuration(event.target.getDuration?.() || 0);
       setIsMuted(Boolean(event.target.isMuted?.()));
+      try {
+        if (playbackRateRef.current !== 1) {
+          event.target.setPlaybackRate?.(playbackRateRef.current);
+        }
+      } catch {
+        // Ignore if playbackRate is not yet ready
+      }
       event.target.playVideo?.();
       setIsPlaying(true);
     },
@@ -230,25 +271,25 @@ export default function FloatingVideoPlayer() {
     };
   }, [isPlayerVisible, iframeTrack, createPlayer, videoPlayerRef]);
 
-  const togglePlay = () => {
+  const togglePlay = useCallback(() => {
     const player = videoPlayerRef.current;
     if (!player) return;
-    if (isPlaying) {
+    if (isPlayingRef.current) {
       player.pauseVideo?.();
       setIsPlaying(false);
     } else {
       player.playVideo?.();
       setIsPlaying(true);
     }
-  };
+  }, [videoPlayerRef]);
 
-  const skip = (seconds: number) => {
+  const skip = useCallback((seconds: number) => {
     const player = videoPlayerRef.current;
     if (!player || typeof player.getCurrentTime !== 'function') return;
     const next = Math.max(0, player.getCurrentTime() + seconds);
     player.seekTo?.(next, true);
     setCurrentTime(next);
-  };
+  }, [videoPlayerRef]);
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const player = videoPlayerRef.current;
@@ -258,7 +299,7 @@ export default function FloatingVideoPlayer() {
     setCurrentTime(val);
   };
 
-  const toggleMute = () => {
+  const toggleMute = useCallback(() => {
     const player = videoPlayerRef.current;
     if (!player) return;
     if (isMuted) {
@@ -268,7 +309,200 @@ export default function FloatingVideoPlayer() {
       player.mute?.();
       setIsMuted(true);
     }
-  };
+  }, [isMuted, videoPlayerRef]);
+
+  const cancelSleepTimer = useCallback(() => {
+    if (sleepIntervalRef.current) {
+      window.clearInterval(sleepIntervalRef.current);
+      sleepIntervalRef.current = null;
+    }
+    setSleepRemainingSec(0);
+    setSleepAtEndOfVideo(false);
+    setShowSleepMenu(false);
+  }, [setSleepAtEndOfVideo]);
+
+  const startSleepTimer = useCallback((minutes: number) => {
+    if (sleepIntervalRef.current) {
+      window.clearInterval(sleepIntervalRef.current);
+      sleepIntervalRef.current = null;
+    }
+    setSleepAtEndOfVideo(false);
+    setSleepRemainingSec(minutes * 60);
+    setShowSleepMenu(false);
+    toast({
+      title: `تم ضبط مؤقت النوم (${minutes} دقيقة)`,
+      description: 'سيتوقف التشغيل تلقائياً عند انتهاء المؤقت.',
+    });
+  }, [setSleepAtEndOfVideo, toast]);
+
+  const enableSleepAtEnd = useCallback(() => {
+    if (sleepIntervalRef.current) {
+      window.clearInterval(sleepIntervalRef.current);
+      sleepIntervalRef.current = null;
+    }
+    setSleepRemainingSec(0);
+    setSleepAtEndOfVideo(true);
+    setShowSleepMenu(false);
+    toast({
+      title: 'مؤقت النوم: نهاية الدرس الحالي',
+      description: 'سيتوقف التشغيل عند انتهاء هذا الدرس دون الانتقال للتالي.',
+    });
+  }, [setSleepAtEndOfVideo, toast]);
+
+  // Sleep timer countdown effect
+  const isSleepCountdownActive = sleepRemainingSec > 0;
+
+  useEffect(() => {
+    if (isPlayerVisible) return;
+    if (sleepIntervalRef.current) {
+      window.clearInterval(sleepIntervalRef.current);
+      sleepIntervalRef.current = null;
+    }
+    setSleepRemainingSec(0);
+    setSleepAtEndOfVideo(false);
+    setShowQueuePanel(false);
+    setShowSleepMenu(false);
+  }, [isPlayerVisible, setSleepAtEndOfVideo]);
+
+  useEffect(() => {
+    if (!isPlayerVisible || !isSleepCountdownActive) return;
+
+    sleepIntervalRef.current = window.setInterval(() => {
+      setSleepRemainingSec((prev) => {
+        if (prev <= 1) {
+          if (sleepIntervalRef.current) {
+            window.clearInterval(sleepIntervalRef.current);
+            sleepIntervalRef.current = null;
+          }
+          try {
+            videoPlayerRef.current?.pauseVideo?.();
+          } catch {}
+          setIsPlaying(false);
+          toast({
+            title: 'انتهى مؤقت النوم',
+            description: 'تم إيقاف التشغيل مؤقتاً.',
+          });
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      if (sleepIntervalRef.current) {
+        window.clearInterval(sleepIntervalRef.current);
+        sleepIntervalRef.current = null;
+      }
+    };
+  }, [isPlayerVisible, isSleepCountdownActive, videoPlayerRef, toast]);
+
+  // Keyboard shortcuts when floating video player is active
+  useEffect(() => {
+    if (!isPlayerVisible || iframeTrack?.type !== 'youtube') return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = e.key;
+      if (key === ' ' || key === 'k' || key === 'K') {
+        e.preventDefault();
+        togglePlay();
+      } else if (key === 'ArrowLeft' || key === 'j' || key === 'J') {
+        e.preventDefault();
+        skip(-10);
+      } else if (key === 'ArrowRight' || key === 'l' || key === 'L') {
+        e.preventDefault();
+        skip(10);
+      } else if (key === 'm' || key === 'M') {
+        e.preventDefault();
+        toggleMute();
+      } else if ((key === 'n' || key === 'N') && videoQueue.length > 0) {
+        e.preventDefault();
+        playNextVideo();
+      } else if (key === 'Escape') {
+        if (showSleepMenu) {
+          setShowSleepMenu(false);
+        } else if (showQueuePanel) {
+          setShowQueuePanel(false);
+        } else if (isExpanded) {
+          setIsExpanded(false);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isPlayerVisible,
+    iframeTrack?.type,
+    togglePlay,
+    skip,
+    toggleMute,
+    playNextVideo,
+    videoQueue.length,
+    showSleepMenu,
+    showQueuePanel,
+    isExpanded,
+  ]);
+
+  // OS / Hardware MediaSession controls for the floating video player
+  useEffect(() => {
+    if (
+      !isPlayerVisible ||
+      !iframeTrack ||
+      iframeTrack.type !== 'youtube' ||
+      typeof navigator === 'undefined' ||
+      !('mediaSession' in navigator)
+    ) {
+      return;
+    }
+
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: iframeTrack.title,
+        artist: iframeTrack.programName || 'منصة وقفة',
+        artwork: [
+          {
+            src: `https://i.ytimg.com/vi/${iframeTrack.src}/hqdefault.jpg`,
+            sizes: '480x360',
+            type: 'image/jpeg',
+          },
+        ],
+      });
+      navigator.mediaSession.setActionHandler('play', () => {
+        videoPlayerRef.current?.playVideo?.();
+        setIsPlaying(true);
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        videoPlayerRef.current?.pauseVideo?.();
+        setIsPlaying(false);
+      });
+      navigator.mediaSession.setActionHandler('seekbackward', () => skip(-10));
+      navigator.mediaSession.setActionHandler('seekforward', () => skip(10));
+      navigator.mediaSession.setActionHandler(
+        'nexttrack',
+        videoQueue.length > 0 ? () => playNextVideo() : null
+      );
+    } catch {
+      // Some browsers restrict specific MediaSession action handlers
+    }
+
+    return () => {
+      try {
+        navigator.mediaSession.setActionHandler('nexttrack', null);
+      } catch {}
+    };
+  }, [isPlayerVisible, iframeTrack, videoQueue.length, playNextVideo, skip, videoPlayerRef]);
 
   const cyclePlaybackSpeed = () => {
     const currentIdx = SPEED_OPTIONS.indexOf(playbackRate as any);
@@ -940,6 +1174,19 @@ export default function FloatingVideoPlayer() {
                     <span>+10ث</span>
                     <RotateCw className="w-4 h-4" />
                   </Button>
+                  {videoQueue.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={playNextVideo}
+                      className="rounded-xl gap-1.5 font-bold text-primary border-primary/30 hover:bg-primary/10"
+                      title="تشغيل الدرس التالي (N)"
+                    >
+                      <SkipForward className="w-4 h-4" />
+                      <span>التالي</span>
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="outline"
@@ -949,6 +1196,45 @@ export default function FloatingVideoPlayer() {
                     title="سرعة التشغيل"
                   >
                     {playbackRate}x
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={sleepRemainingSec > 0 || sleepAtEndOfVideo ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => {
+                      setShowSleepMenu((v) => !v);
+                      setShowQueuePanel(false);
+                    }}
+                    className="rounded-xl gap-1.5 font-bold px-3"
+                    title="مؤقت النوم"
+                  >
+                    <Moon className="w-4 h-4" />
+                    <span className="text-xs font-mono">
+                      {sleepRemainingSec > 0
+                        ? formatTime(sleepRemainingSec)
+                        : sleepAtEndOfVideo
+                        ? 'نهاية الدرس'
+                        : 'النوم'}
+                    </span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={showQueuePanel ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => {
+                      setShowQueuePanel((v) => !v);
+                      setShowSleepMenu(false);
+                    }}
+                    className="rounded-xl gap-1.5 font-bold px-3"
+                    title="قائمة الانتظار"
+                  >
+                    <ListVideo className="w-4 h-4" />
+                    <span>قائمة الانتظار</span>
+                    {videoQueue.length > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-primary/15 text-primary text-[11px] font-mono">
+                        {videoQueue.length}
+                      </span>
+                    )}
                   </Button>
                   <Button
                     type="button"
@@ -1020,6 +1306,135 @@ export default function FloatingVideoPlayer() {
                   <span>{formatTime(duration)}</span>
                 </div>
               </div>
+
+              {/* Expanded Sleep Timer / Queue Panels */}
+              {showSleepMenu && (
+                <div
+                  dir="rtl"
+                  className="p-3 rounded-2xl border border-border/70 bg-card/95 shadow-lg flex flex-wrap items-center justify-between gap-2 text-right"
+                >
+                  <div className="flex items-center gap-2 text-xs font-black text-foreground">
+                    <Moon className="w-4 h-4 text-primary" />
+                    <span>مؤقت النوم:</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {[15, 30, 45, 60].map((mins) => (
+                      <Button
+                        key={mins}
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => startSleepTimer(mins)}
+                        className="h-7 rounded-full text-xs font-bold px-2.5"
+                      >
+                        {mins} د
+                      </Button>
+                    ))}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={sleepAtEndOfVideo ? 'default' : 'outline'}
+                      onClick={enableSleepAtEnd}
+                      className="h-7 rounded-full text-xs font-bold px-2.5"
+                    >
+                      نهاية الدرس
+                    </Button>
+                    {(sleepRemainingSec > 0 || sleepAtEndOfVideo) && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={cancelSleepTimer}
+                        className="h-7 rounded-full text-xs font-bold text-destructive hover:text-destructive px-2.5"
+                      >
+                        إلغاء
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {showQueuePanel && (
+                <div
+                  dir="rtl"
+                  className="p-3.5 rounded-2xl border border-border/70 bg-card/95 shadow-lg space-y-2.5 text-right"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ListVideo className="w-4 h-4 text-primary" />
+                      <span className="text-xs font-black text-foreground">
+                        قائمة الانتظار ({videoQueue.length})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAutoplayNextVideo(!autoplayNextVideo)}
+                        className={cn(
+                          'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors',
+                          autoplayNextVideo
+                            ? 'bg-primary/15 text-primary border-primary/30'
+                            : 'bg-muted text-muted-foreground border-border'
+                        )}
+                      >
+                        التشغيل التلقائي: {autoplayNextVideo ? 'مفعّل' : 'متوقف'}
+                      </button>
+                      {videoQueue.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={clearVideoQueue}
+                          className="text-[11px] font-bold text-muted-foreground hover:text-destructive inline-flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>مسح الكل</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {videoQueue.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">
+                      لا توجد دروس في قائمة الانتظار. يمكنك إضافة دروس من أي بطاقة درس عبر زر «إضافة لقائمة الانتظار».
+                    </p>
+                  ) : (
+                    <div className="max-h-40 overflow-y-auto space-y-1.5 pr-0.5">
+                      {videoQueue.map((item, idx) => (
+                        <div
+                          key={`${item.src}-${idx}`}
+                          className="flex items-center justify-between gap-2 p-2 rounded-xl bg-muted/50 hover:bg-muted transition-colors"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => playIframe(item)}
+                            className="min-w-0 flex-1 text-right flex items-center gap-2"
+                          >
+                            <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                              {idx + 1}.
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-foreground truncate">{item.title}</p>
+                              {item.programName && (
+                                <p className="text-[10px] text-primary/80 truncate">{item.programName}</p>
+                              )}
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeFromVideoQueue(item.src)}
+                            className="h-6 w-6 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-background shrink-0"
+                            title="إزالة من القائمة"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="pt-1 border-t border-border/50 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                    <Keyboard className="w-3 h-3 shrink-0" />
+                    <span>اختصارات: Space تشغيل/إيقاف • ←/→ ±10ث • M كتم • N التالي</span>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1044,6 +1459,132 @@ export default function FloatingVideoPlayer() {
               aria-label="تقديم أو تأخير المقطع"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
+          </div>
+        )}
+
+        {/* ─── Floating Docked Sleep Timer / Up Next Drawer (OUTSIDE video frame) ─── */}
+        {!isExpanded && showSleepMenu && (
+          <div
+            dir="rtl"
+            className="px-3 py-2.5 border-t border-border/60 bg-card/95 space-y-2"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-black text-foreground inline-flex items-center gap-1.5">
+                <Moon className="w-3.5 h-3.5 text-primary" />
+                <span>مؤقت النوم</span>
+              </span>
+              {(sleepRemainingSec > 0 || sleepAtEndOfVideo) && (
+                <button
+                  type="button"
+                  onClick={cancelSleepTimer}
+                  className="text-[10px] font-bold text-destructive hover:underline"
+                >
+                  إلغاء المؤقت
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[15, 30, 45, 60].map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  onClick={() => startSleepTimer(mins)}
+                  className="px-2.5 py-1 rounded-full bg-muted hover:bg-primary/15 hover:text-primary text-[11px] font-bold text-foreground border border-border/50 transition-colors"
+                >
+                  {mins} د
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={enableSleepAtEnd}
+                className={cn(
+                  'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors',
+                  sleepAtEndOfVideo
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-muted hover:bg-primary/15 hover:text-primary text-foreground border-border/50'
+                )}
+              >
+                نهاية الدرس
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!isExpanded && showQueuePanel && (
+          <div
+            dir="rtl"
+            className="px-3 py-2.5 border-t border-border/60 bg-card/95 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-black text-foreground inline-flex items-center gap-1.5">
+                <ListVideo className="w-3.5 h-3.5 text-primary" />
+                <span>قائمة الانتظار ({videoQueue.length})</span>
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAutoplayNextVideo(!autoplayNextVideo)}
+                  className={cn(
+                    'px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors',
+                    autoplayNextVideo
+                      ? 'bg-primary/15 text-primary border-primary/30'
+                      : 'bg-muted text-muted-foreground border-border/50'
+                  )}
+                >
+                  تلقائي: {autoplayNextVideo ? 'نعم' : 'لا'}
+                </button>
+                {videoQueue.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={clearVideoQueue}
+                    className="text-[10px] font-bold text-muted-foreground hover:text-destructive"
+                    title="مسح القائمة"
+                  >
+                    مسح
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {videoQueue.length === 0 ? (
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                القائمة فارغة. أضف دروساً من بطاقات المحاضرات لتشغيلها تباعاً.
+              </p>
+            ) : (
+              <div className="max-h-36 overflow-y-auto space-y-1 pr-0.5">
+                {videoQueue.map((item, idx) => (
+                  <div
+                    key={`${item.src}-${idx}`}
+                    className="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg bg-muted/55 hover:bg-muted transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => playIframe(item)}
+                      className="min-w-0 flex-1 text-right flex items-center gap-1.5"
+                    >
+                      <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                        {idx + 1}.
+                      </span>
+                      <span className="text-[11px] font-bold text-foreground truncate">
+                        {item.title}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeFromVideoQueue(item.src)}
+                      className="h-5 w-5 rounded-full inline-flex items-center justify-center text-muted-foreground hover:text-destructive shrink-0"
+                      title="إزالة"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <p className="text-[10px] text-muted-foreground pt-1 border-t border-border/40 truncate">
+              اختصارات: Space تشغيل • ←/→ ±10ث • M كتم • N التالي
+            </p>
           </div>
         )}
 
@@ -1102,6 +1643,18 @@ export default function FloatingVideoPlayer() {
               >
                 <RotateCw className="w-3.5 h-3.5" />
               </button>
+
+              {videoQueue.length > 0 && (
+                <button
+                  type="button"
+                  onClick={playNextVideo}
+                  className="h-7 w-7 rounded-full inline-flex items-center justify-center text-primary hover:bg-primary/15 transition-colors"
+                  title="الدرس التالي (N)"
+                  aria-label="الدرس التالي"
+                >
+                  <SkipForward className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             {/* Timestamp + Speed */}
@@ -1122,10 +1675,59 @@ export default function FloatingVideoPlayer() {
 
             {/* Quick Lesson Utilities */}
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSleepMenu((v) => !v);
+                  setShowQueuePanel(false);
+                }}
+                className={cn(
+                  'h-7 px-1.5 rounded-full inline-flex items-center gap-1 transition-colors',
+                  sleepRemainingSec > 0 || sleepAtEndOfVideo
+                    ? 'bg-primary/15 text-primary border border-primary/30'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
+                )}
+                title="مؤقت النوم"
+                aria-label="مؤقت النوم"
+              >
+                <Moon className="w-3.5 h-3.5" />
+                {sleepRemainingSec > 0 && (
+                  <span className="text-[10px] font-mono font-bold">
+                    {formatTime(sleepRemainingSec)}
+                  </span>
+                )}
+                {sleepAtEndOfVideo && (
+                  <span className="text-[10px] font-bold">نهاية</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowQueuePanel((v) => !v);
+                  setShowSleepMenu(false);
+                }}
+                className={cn(
+                  'h-7 px-1.5 rounded-full inline-flex items-center gap-1 transition-colors',
+                  showQueuePanel || videoQueue.length > 0
+                    ? 'bg-primary/15 text-primary border border-primary/30'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
+                )}
+                title="قائمة الانتظار"
+                aria-label="قائمة الانتظار"
+              >
+                <ListVideo className="w-3.5 h-3.5" />
+                {videoQueue.length > 0 && (
+                  <span className="text-[10px] font-mono font-black">
+                    {videoQueue.length}
+                  </span>
+                )}
+              </button>
+
               {iframeTrack.slug && (
                 <Link
                   href={`/lectures/${iframeTrack.slug}`}
-                  className="h-7 px-2.5 rounded-full bg-muted/70 hover:bg-primary/15 hover:text-primary border border-border/50 inline-flex items-center gap-1 text-[11px] font-bold text-foreground transition-colors"
+                  className="h-7 px-2 rounded-full bg-muted/70 hover:bg-primary/15 hover:text-primary border border-border/50 inline-flex items-center gap-1 text-[11px] font-bold text-foreground transition-colors"
                   title="فتح صفحة الدرس"
                 >
                   <ExternalLink className="w-3 h-3" />

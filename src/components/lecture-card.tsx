@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import dynamic from "next/dynamic"
-import { Headphones, Play, Share2, Eye, Calendar, MessageSquare, Download, ListPlus, MoreVertical, Clock, Flag, PlaySquare, Loader2, Brain } from "lucide-react"
+import { Headphones, Play, Share2, Eye, Calendar, MessageSquare, Download, ListPlus, MoreVertical, Clock, Flag, PlaySquare, Loader2, Brain, ListVideo } from "lucide-react"
 import { MediaThumbnail } from "./media-thumbnail"
 import { useState, useMemo, memo } from "react"
 import { format, subDays } from "date-fns";
@@ -58,7 +58,7 @@ const LectureCardComponent = ({
     programImageUrl,
     layout = 'responsive',
 }: LectureCardProps) => {
-  const { playTrack, playIframe } = useAudioPlayer();
+  const { playTrack, playIframe, addToVideoQueue } = useAudioPlayer();
   const [isPlaylistDialogOpen, setIsPlaylistDialogOpen] = useState(false);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
 
@@ -512,6 +512,27 @@ const LectureCardComponent = ({
                   <DropdownMenuItem onClick={handleWatch} className="gap-3 cursor-pointer py-2 text-primary">
                     <Play className="w-4 h-4 fill-current" />
                     <span className="font-bold">مشاهدة المحاضرة (فيديو)</span>
+                  </DropdownMenuItem>
+                )}
+
+                {videoId && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addToVideoQueue({
+                        type: 'youtube',
+                        src: videoId,
+                        title: lecture.title,
+                        lectureId: lecture.id,
+                        seriesId: lecture.seriesId,
+                        programName: lecture.programName,
+                        slug: lecture.slug,
+                      });
+                    }}
+                    className="gap-3 cursor-pointer py-2"
+                  >
+                    <ListVideo className="w-4 h-4 text-primary" />
+                    <span>إضافة لقائمة انتظار الفيديو</span>
                   </DropdownMenuItem>
                 )}
 

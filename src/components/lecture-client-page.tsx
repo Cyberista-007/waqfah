@@ -316,15 +316,36 @@ export function LectureClientPage({
 
   const handleWatchFloatingVideo = () => {
     if (!videoId) return;
-    playIframe({
-      type: 'youtube',
-      src: videoId,
-      title: lecture.title,
-      lectureId: lecture.id,
-      seriesId: lecture.seriesId,
-      programName: lecture.programName,
-      slug: lecture.slug,
-    });
+    const startIdx = currentIndex >= 0 ? currentIndex + 1 : 0;
+    const queueRest = relatedLectures
+      .slice(startIdx)
+      .map((item) => {
+        const vid = getVideoIdFromUrl(item.youtubeUrl);
+        if (!vid) return null;
+        return {
+          type: 'youtube' as const,
+          src: vid,
+          title: item.title,
+          lectureId: item.id,
+          seriesId: item.seriesId,
+          programName: item.programName,
+          slug: item.slug,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    playIframe(
+      {
+        type: 'youtube',
+        src: videoId,
+        title: lecture.title,
+        lectureId: lecture.id,
+        seriesId: lecture.seriesId,
+        programName: lecture.programName,
+        slug: lecture.slug,
+      },
+      queueRest.length > 0 ? queueRest : undefined
+    );
   };
 
   const getCurrentShareUrl = useCallback(() => {

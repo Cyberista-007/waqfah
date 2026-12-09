@@ -40,11 +40,22 @@ type AudioPlayerContextType = {
   iframeTrack: IframeTrack | null;
   isPlayerVisible: boolean;
   videoPlayerRef: React.MutableRefObject<any>;
-  playIframe: (track: IframeTrack) => void;
+  playIframe: (track: IframeTrack, queueRest?: IframeTrack[]) => void;
   hidePlayer: () => void;
   setVideoClipEndTime: (endTime: number | null) => void;
   onPlayerStateChange: (event: any) => void;
   markVideoAsComplete: () => Promise<void>;
+
+  // Video queue & sleep-at-end state
+  videoQueue: IframeTrack[];
+  autoplayNextVideo: boolean;
+  setAutoplayNextVideo: (enabled: boolean) => void;
+  sleepAtEndOfVideo: boolean;
+  setSleepAtEndOfVideo: (enabled: boolean) => void;
+  addToVideoQueue: (track: IframeTrack) => void;
+  removeFromVideoQueue: (src: string) => void;
+  clearVideoQueue: () => void;
+  playNextVideo: () => boolean;
 };
 
 type AudioProgressContextType = {
@@ -77,6 +88,35 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
   const videoPlayerRef = useRef<any>(null);
   const [videoClipEndTime, setVideoClipEndTime] = useState<number | null>(null);
   const videoUpdateIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [videoQueue, setVideoQueue] = useState<IframeTrack[]>([]);
+  const [autoplayNextVideo, setAutoplayNextVideoState] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('waqfah_video_autoplay_next');
+    return saved === null ? true : saved === 'true';
+  });
+  const [sleepAtEndOfVideo, setSleepAtEndOfVideo] = useState(false);
+  const videoQueueRef = useRef<IframeTrack[]>([]);
+  const autoplayNextVideoRef = useRef(autoplayNextVideo);
+  const sleepAtEndOfVideoRef = useRef(sleepAtEndOfVideo);
+
+  useEffect(() => {
+    videoQueueRef.current = videoQueue;
+  }, [videoQueue]);
+
+  useEffect(() => {
+    autoplayNextVideoRef.current = autoplayNextVideo;
+  }, [autoplayNextVideo]);
+
+  useEffect(() => {
+    sleepAtEndOfVideoRef.current = sleepAtEndOfVideo;
+  }, [sleepAtEndOfVideo]);
+
+  const setAutoplayNextVideo = useCallback((enabled: boolean) => {
+    setAutoplayNextVideoState(enabled);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('waqfah_video_autoplay_next', String(enabled));
+    }
+  }, []);
 
   // Site Time State
   const { user } = useUser();
@@ -323,7 +363,7 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
     }, 50);
   }, [isPlayerVisible, pauseVideo, track?.id, youtubeAudioId]);
 
-  const playIframe = useCallback((iframe: IframeTrack) => {
+  const playIframe = useCallback((iframe: IframeTrack, queueRest?: IframeTrack[]) => {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('waqfah:media-started', { detail: { source: 'video' } }));
     }
@@ -331,7 +371,51 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
     setClipEndTime(null);
     setIframeTrack({ ...iframe });
     setIsPlayerVisible(true);
+    if (Array.isArray(queueRest)) {
+      setVideoQueue(queueRest.filter((item) => item.src !== iframe.src));
+    } else {
+      setVideoQueue((prev) => prev.filter((item) => item.src !== iframe.src));
+    }
   }, [pauseTrack]);
+
+  const addToVideoQueue = useCallback((item: IframeTrack) => {
+    if (iframeTrack?.src === item.src) {
+      toast({
+        title: "الدرس قيد التشغيل حالياً",
+        description: item.title,
+      });
+      return;
+    }
+    if (videoQueueRef.current.some((q) => q.src === item.src)) {
+      toast({
+        title: "موجود بالفعل في قائمة الانتظار",
+        description: item.title,
+      });
+      return;
+    }
+    setVideoQueue((prev) => (prev.some((q) => q.src === item.src) ? prev : [...prev, item]));
+    toast({
+      title: "تمت الإضافة لقائمة الانتظار",
+      description: item.title,
+    });
+  }, [iframeTrack?.src, toast]);
+
+  const removeFromVideoQueue = useCallback((src: string) => {
+    setVideoQueue((prev) => prev.filter((item) => item.src !== src));
+  }, []);
+
+  const clearVideoQueue = useCallback(() => {
+    setVideoQueue([]);
+  }, []);
+
+  const playNextVideo = useCallback(() => {
+    const queue = videoQueueRef.current;
+    if (!queue || queue.length === 0) return false;
+    const [nextItem, ...rest] = queue;
+    setVideoQueue(rest);
+    playIframe(nextItem);
+    return true;
+  }, [playIframe]);
 
   // Pause lecture/video playback automatically if Radio/Podcast starts
   useEffect(() => {
@@ -621,9 +705,22 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
           console.error("Transaction failed on video end:", error);
         });
       }
+      if (sleepAtEndOfVideoRef.current) {
+        setSleepAtEndOfVideo(false);
+        toast({
+          title: "انتهى مؤقت النوم",
+          description: "تم إيقاف التشغيل بعد نهاية الدرس الحالي.",
+        });
+        hidePlayer();
+        return;
+      }
+      if (autoplayNextVideoRef.current && videoQueueRef.current.length > 0) {
+        playNextVideo();
+        return;
+      }
       hidePlayer();
     }
-  }, [pauseTrack, updateVideoListenHistory, user, firestore, iframeTrack, hidePlayer]);
+  }, [pauseTrack, updateVideoListenHistory, user, firestore, iframeTrack, hidePlayer, playNextVideo, toast]);
 
   useEffect(() => {
     const audioElement = audioRef.current;
@@ -762,6 +859,15 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
     setVideoClipEndTime,
     onPlayerStateChange,
     markVideoAsComplete,
+    videoQueue,
+    autoplayNextVideo,
+    setAutoplayNextVideo,
+    sleepAtEndOfVideo,
+    setSleepAtEndOfVideo,
+    addToVideoQueue,
+    removeFromVideoQueue,
+    clearVideoQueue,
+    playNextVideo,
   }), [
     track,
     isPlaying,
@@ -781,6 +887,14 @@ export const AudioPlayerProvider = ({ children }: { children: ReactNode }) => {
     hidePlayer,
     onPlayerStateChange,
     markVideoAsComplete,
+    videoQueue,
+    autoplayNextVideo,
+    setAutoplayNextVideo,
+    sleepAtEndOfVideo,
+    addToVideoQueue,
+    removeFromVideoQueue,
+    clearVideoQueue,
+    playNextVideo,
   ]);
 
   const progressContextValue = useMemo<AudioProgressContextType>(() => ({
