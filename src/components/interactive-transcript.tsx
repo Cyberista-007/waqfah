@@ -24,7 +24,9 @@ import {
   Loader2,
   ArrowDown,
   Captions,
+  Upload,
 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
 import {
   stripTashkeel,
   findNormalizedMatchRanges,
@@ -35,6 +37,7 @@ import {
   formatTranscriptAsSRT,
   formatTranscriptAsVTT,
   formatTranscriptAsMarkdown,
+  parseSubtitleOrTranscriptText,
   type TranscriptParagraphWord,
 } from '@/lib/transcript-utils';
 
@@ -96,6 +99,9 @@ export function InteractiveTranscript({
   const [fetchedTranscript, setFetchedTranscript] = useState<TranscriptItem[]>([]);
   const [isFetchingTranscript, setIsFetchingTranscript] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [showImportBox, setShowImportBox] = useState(false);
+  const [pastedTranscript, setPastedTranscript] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const hasAttemptedAutoFetchRef = useRef(false);
 
   // Selection popover state
@@ -602,38 +608,127 @@ export function InteractiveTranscript({
     );
   }
 
+  const applyImportedTranscript = useCallback(
+    (rawText: string) => {
+      const parsed = parseSubtitleOrTranscriptText(rawText, lectureDuration || 0);
+      if (parsed.length === 0) {
+        toast({
+          variant: 'destructive',
+          title: 'تعذر قراءة التفريغ',
+          description: 'تأكد من أن الملف أو النص بصيغة SRT أو VTT أو نص عربي واضح.',
+        });
+        return;
+      }
+      setFetchedTranscript(parsed);
+      setFetchError(null);
+      setShowImportBox(false);
+      setPastedTranscript('');
+      onTranscriptLoaded?.(parsed);
+      toast({
+        title: `تم تحميل التفريغ بنجاح (${parsed.length} مقطع)`,
+        description: 'التتبع كلمة بكلمة والبحث والاقتباس متاحة الآن.',
+      });
+    },
+    [lectureDuration, onTranscriptLoaded, toast]
+  );
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      applyImportedTranscript(text);
+    } catch {
+      toast({ variant: 'destructive', title: 'فشل قراءة الملف' });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   if (sortedItems.length === 0) {
     return (
       <div
-        className="p-8 sm:p-10 text-center border-2 border-dashed border-border rounded-3xl bg-muted/20 space-y-4"
+        className="p-6 sm:p-10 text-center border-2 border-dashed border-border rounded-3xl bg-muted/20 space-y-5"
         dir="rtl"
       >
         <Captions className="w-10 h-10 text-muted-foreground/40 mx-auto" />
-        <div className="space-y-1">
+        <div className="space-y-1.5 max-w-lg mx-auto">
           <p className="text-foreground font-bold text-base">
             {fetchError || 'لا يوجد تفريغ نصي لهذه المحاضرة حالياً.'}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {youtubeUrl
-              ? 'يمكنك محاولة جلب التفريغ النصي تلقائياً من الترجمة المتاحة على يوتيوب.'
-              : 'لم يتم إرفاق نص مفرغ لهذه الحلقة.'}
+              ? 'يمكنك إعادة المحاولة من يوتيوب، أو استيراد ملف تفريغ (SRT / VTT / TXT) لتفعيل التتبع كلمة بكلمة فوراً.'
+              : 'يمكنك استيراد ملف تفريغ (SRT / VTT / TXT) أو لصق النص لتفعيل التتبع كلمة بكلمة.'}
           </p>
         </div>
-        {youtubeUrl && (
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".srt,.vtt,.txt,.json,text/plain"
+          onChange={handleImportFile}
+          className="hidden"
+        />
+
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          {youtubeUrl && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleFetchTranscript}
+              disabled={isFetchingTranscript}
+              className="rounded-xl font-bold gap-2 cursor-pointer"
+            >
+              {isFetchingTranscript ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4 text-primary" />
+              )}
+              <span>محاولة جلب التفريغ من يوتيوب</span>
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"
-            onClick={handleFetchTranscript}
-            disabled={isFetchingTranscript}
+            onClick={() => fileInputRef.current?.click()}
             className="rounded-xl font-bold gap-2 cursor-pointer"
           >
-            {isFetchingTranscript ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Sparkles className="w-4 h-4 text-primary" />
-            )}
-            <span>محاولة جلب التفريغ من يوتيوب</span>
+            <Upload className="w-4 h-4 text-primary" />
+            <span>استيراد ملف (SRT / VTT / TXT)</span>
           </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setShowImportBox((v) => !v)}
+            className="rounded-xl font-bold gap-2 cursor-pointer"
+          >
+            <FileText className="w-4 h-4" />
+            <span>{showImportBox ? 'إخفاء اللصق اليدوي' : 'لصق نص التفريغ'}</span>
+          </Button>
+        </div>
+
+        {showImportBox && (
+          <div className="max-w-2xl mx-auto text-right space-y-3 pt-2">
+            <Textarea
+              value={pastedTranscript}
+              onChange={(e) => setPastedTranscript(e.target.value)}
+              rows={5}
+              placeholder={'ألصق نص التفريغ هنا (يدعم صيغة SRT أو VTT أو الطوابع الزمنية مثل [0:05] النص... أو النص العادي)'}
+              className="rounded-2xl bg-card border-border text-sm leading-relaxed"
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => applyImportedTranscript(pastedTranscript)}
+                disabled={!pastedTranscript.trim()}
+                className="rounded-xl font-bold cursor-pointer"
+              >
+                تشغيل التفريغ والتتبع كلمة بكلمة
+              </Button>
+            </div>
+          </div>
         )}
       </div>
     );

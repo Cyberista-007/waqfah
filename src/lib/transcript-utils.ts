@@ -512,3 +512,129 @@ export function formatTranscriptAsMarkdown(
 
   return out.join('\n');
 }
+
+function parseSrtOrVttTimestamp(raw: string): number | null {
+  const m = raw.trim().match(/(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?/);
+  if (!m) return null;
+  const h = m[1] ? parseInt(m[1], 10) : 0;
+  const min = parseInt(m[2], 10);
+  const sec = parseInt(m[3], 10);
+  const ms = m[4] ? parseInt(m[4].padEnd(3, '0').slice(0, 3), 10) : 0;
+  return h * 3600 + min * 60 + sec + ms / 1000;
+}
+
+/**
+ * Parses SRT, WebVTT, JSON transcript arrays, timestamped text lines (`[0:05] ...` / `0:05 ...`),
+ * or plain text into `TranscriptItem[]`.
+ */
+export function parseSubtitleOrTranscriptText(
+  rawInput: string,
+  fallbackDurationSec = 0
+): TranscriptItem[] {
+  const input = (rawInput || '').replace(/^\uFEFF/, '').trim();
+  if (!input) return [];
+
+  // 1. JSON array or { transcript: [...] }
+  if (input.startsWith('{') || input.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(input);
+      const list = Array.isArray(parsed) ? parsed : parsed?.transcript;
+      if (Array.isArray(list)) {
+        const mapped = list
+          .filter((item) => item && typeof item.text === 'string' && item.text.trim())
+          .map((item) => ({
+            timestamp: Math.max(0, Number(item.timestamp ?? item.start ?? 0) || 0),
+            ...(typeof item.duration === 'number' && item.duration > 0 ? { duration: item.duration } : {}),
+            text: String(item.text).replace(/\s+/g, ' ').trim(),
+            ...(Array.isArray(item.words) ? { words: item.words } : {}),
+          }));
+        if (mapped.length > 0) return mapped;
+      }
+    } catch {}
+  }
+
+  // 2. SRT / VTT cue blocks containing `-->`
+  if (input.includes('-->')) {
+    const blocks = input.replace(/^WEBVTT[^\r\n]*\r?\n+/i, '').split(/\r?\n\s*\r?\n/);
+    const cues: TranscriptItem[] = [];
+    for (const block of blocks) {
+      const lines = block
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) continue;
+
+      const arrowIdx = lines.findIndex((l) => l.includes('-->'));
+      if (arrowIdx === -1) continue;
+
+      const [startPart, endPart] = lines[arrowIdx].split('-->');
+      const start = parseSrtOrVttTimestamp(startPart);
+      const end = parseSrtOrVttTimestamp((endPart || '').split(/\s+/)[0] || '');
+      if (start === null) continue;
+
+      const textLines = lines
+        .slice(arrowIdx + 1)
+        .join(' ')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!textLines) continue;
+
+      cues.push({
+        timestamp: start,
+        ...(end !== null && end > start ? { duration: end - start } : {}),
+        text: textLines,
+      });
+    }
+    if (cues.length > 0) return cues;
+  }
+
+  // 3. Timestamped lines: `[0:05] text`, `0:05 text`, `00:05:12 - text`
+  const lines = input
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const linePattern = /^(?:\[|\()?((?:\d{1,2}:)?\d{1,2}:\d{2})(?:\]|\))?[\s\-–—:|]+(.+)$/;
+  const timestamped: TranscriptItem[] = [];
+
+  for (const line of lines) {
+    const m = line.match(linePattern);
+    if (!m) continue;
+    const sec = parseSrtOrVttTimestamp(m[1]);
+    const text = m[2].replace(/\s+/g, ' ').trim();
+    if (sec !== null && text) {
+      timestamped.push({ timestamp: sec, text });
+    }
+  }
+  if (timestamped.length > 0) {
+    return timestamped.sort((a, b) => a.timestamp - b.timestamp);
+  }
+
+  // 4. Plain text fallback — split into ~12-18 word segments distributed across duration
+  const sentences = input
+    .split(/(?<=[.!?؟۔\n])\s+/)
+    .map((s) => s.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  const chunks = sentences.length > 1 ? sentences : input.split(/\s+/).reduce<string[]>((acc, word, idx) => {
+    const bucket = Math.floor(idx / 14);
+    acc[bucket] = acc[bucket] ? `${acc[bucket]} ${word}` : word;
+    return acc;
+  }, []);
+
+  if (chunks.length === 0) return [];
+  const totalWords = chunks.reduce((sum, c) => sum + c.split(/\s+/).length, 0) || 1;
+  const totalSpan = fallbackDurationSec > 10 ? fallbackDurationSec : totalWords * 0.45;
+  let cursor = 0;
+
+  return chunks.map((chunk) => {
+    const wCount = chunk.split(/\s+/).length;
+    const dur = Math.max(2, (wCount / totalWords) * totalSpan);
+    const item: TranscriptItem = {
+      timestamp: Number(cursor.toFixed(2)),
+      duration: Number(dur.toFixed(2)),
+      text: chunk,
+    };
+    cursor += dur;
+    return item;
+  });
+}

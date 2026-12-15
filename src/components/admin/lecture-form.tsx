@@ -28,7 +28,9 @@ import { sendAdminNewEpisodeNotifications } from "@/lib/push-notifications";
 import type { EpisodeAlertInput } from "@/lib/notifications-server";
 import { collection, Timestamp, doc, runTransaction, increment } from "firebase/firestore";
 import type { Series, Lecture, Program } from "@/lib/types";
-import { Loader2, Wand2 } from "lucide-react";
+import { Loader2, Wand2, Captions, Upload, Trash2 } from "lucide-react";
+import { parseSubtitleOrTranscriptText } from "@/lib/transcript-utils";
+import { resolveApiUrl } from "@/lib/route-param";
 
 interface LectureFormProps {
     seriesList: Series[];
@@ -77,6 +79,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
   const [publishedAt, setPublishedAt] = useState<string | null>(getInitialPublishedAt());
   const [newProgramInfo, setNewProgramInfo] = useState<{ channelId: string; channelTitle: string } | null>(null);
   const [transcript, setTranscript] = useState<any[]>(lecture?.transcript || []);
+  const [isFetchingTranscriptOnly, setIsFetchingTranscriptOnly] = useState(false);
 
   useEffect(() => {
     if (!isEditMode) {
@@ -252,6 +255,17 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                 throw new Error("يجب توفير رابط يوتيوب أو رابط صوتي.");
             }
 
+            const rawTranscriptList = transcript || [];
+            const transcriptSize = JSON.stringify(rawTranscriptList).length;
+            const safeTranscript =
+              transcriptSize > 350_000
+                ? rawTranscriptList.map((item: any) => ({
+                    timestamp: item.timestamp,
+                    text: item.text,
+                    ...(typeof item.duration === 'number' ? { duration: item.duration } : {}),
+                  }))
+                : rawTranscriptList;
+
             const lectureData: Omit<Lecture, 'id' | 'createdAt' | 'rating' | 'ratingCount' | 'viewCount'> = {
                 title,
                 slug,
@@ -272,7 +286,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                 youtubeViewCount: youtubeViewCount || 0,
                 language,
                 publishedAt: publishedAt ? Timestamp.fromDate(new Date(publishedAt)) : undefined,
-                transcript: transcript,
+                transcript: safeTranscript,
             };
 
             if (isEditMode && lecture) {
@@ -292,7 +306,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                     }
                 }
             } else {
-                const newLectureData = { ...lectureData, rating: 0, ratingCount: 0, viewCount: 0, transcript: transcript || [], createdAt: Timestamp.now() };
+                const newLectureData = { ...lectureData, rating: 0, ratingCount: 0, viewCount: 0, transcript: safeTranscript, createdAt: Timestamp.now() };
                 const newLectureRef = doc(collection(firestore, 'lectures'));
                 const statsRef = doc(firestore, 'stats', 'global');
                 
@@ -459,6 +473,85 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
             <div>
               <Label htmlFor="telegramUrl">رابط تيليجرام (اختياري)</Label>
               <Input id="telegramUrl" name="telegramUrl" type="text" value={telegramUrl} onChange={(e) => setTelegramUrl(e.target.value)} />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border/60 p-4 space-y-3 bg-muted/20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Captions className="h-4 w-4 text-primary" />
+                <Label className="text-sm font-bold">التفريغ النصي للمحاضرة</Label>
+                <span className="text-xs text-muted-foreground">
+                  ({transcript.length > 0 ? `${transcript.length} مقطع محفوظ` : 'غير مضاف بعد'})
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {youtubeUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isFetchingTranscriptOnly}
+                    onClick={async () => {
+                      setIsFetchingTranscriptOnly(true);
+                      try {
+                        const res = await fetch(resolveApiUrl('/api/lectures/transcript'), {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ youtubeUrl, duration: parseInt(duration || '0', 10) || undefined }),
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !Array.isArray(data.transcript) || data.transcript.length === 0) {
+                          throw new Error(data.message || 'لم يتم العثور على تفريغ على يوتيوب.');
+                        }
+                        setTranscript(data.transcript);
+                        toast({ title: `تم جلب التفريغ (${data.transcript.length} مقطع)` });
+                      } catch (err: any) {
+                        toast({ variant: 'destructive', title: 'تعذر الجلب', description: err.message });
+                      } finally {
+                        setIsFetchingTranscriptOnly(false);
+                      }
+                    }}
+                  >
+                    {isFetchingTranscriptOnly ? <Loader2 className="h-3.5 w-3.5 animate-spin ml-1" /> : <Wand2 className="h-3.5 w-3.5 ml-1" />}
+                    جلب من يوتيوب
+                  </Button>
+                )}
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-input bg-background text-xs font-medium cursor-pointer hover:bg-accent">
+                  <Upload className="h-3.5 w-3.5" />
+                  <span>رفع SRT / VTT / TXT</span>
+                  <input
+                    type="file"
+                    accept=".srt,.vtt,.txt,.json,text/plain"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const txt = await file.text();
+                      const parsed = parseSubtitleOrTranscriptText(txt, parseInt(duration || '0', 10) || 0);
+                      if (parsed.length > 0) {
+                        setTranscript(parsed);
+                        toast({ title: `تم استيراد ${parsed.length} مقطع من الملف` });
+                      } else {
+                        toast({ variant: 'destructive', title: 'لم يتم التعرف على محتوى التفريغ في الملف' });
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {transcript.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/10"
+                    onClick={() => setTranscript([])}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 ml-1" />
+                    مسح
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
 
