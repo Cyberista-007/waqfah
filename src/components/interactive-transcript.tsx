@@ -161,7 +161,7 @@ export function InteractiveTranscript({
     setIsFetchingTranscript(true);
     setFetchError(null);
     try {
-      const res = await fetch(resolveApiUrl('/api/lectures/transcript'), {
+      const res = await fetch(resolveApiUrl('/api/lectures/transcript/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ youtubeUrl, duration: lectureDuration }),

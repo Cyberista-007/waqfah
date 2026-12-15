@@ -495,7 +495,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                     onClick={async () => {
                       setIsFetchingTranscriptOnly(true);
                       try {
-                        const res = await fetch(resolveApiUrl('/api/lectures/transcript'), {
+                        const res = await fetch(resolveApiUrl('/api/lectures/transcript/'), {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({ youtubeUrl, duration: parseInt(duration || '0', 10) || undefined }),
