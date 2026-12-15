@@ -596,18 +596,6 @@ export function InteractiveTranscript({
       .replace(/[\\/:*?"<>|]/g, '')
       .slice(0, 60) || 'transcript';
 
-  if (isFetchingTranscript && sortedItems.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 gap-3 text-center" dir="rtl">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        <p className="text-sm font-bold text-foreground">جاري استخراج التفريغ النصي للمقطع...</p>
-        <p className="text-xs text-muted-foreground">
-          يتم جلب النص وتقسيمه كلمة بكلمة مع الطوابع الزمنية
-        </p>
-      </div>
-    );
-  }
-
   const applyImportedTranscript = useCallback(
     (rawText: string) => {
       const parsed = parseSubtitleOrTranscriptText(rawText, lectureDuration || 0);
@@ -644,6 +632,18 @@ export function InteractiveTranscript({
       e.target.value = '';
     }
   };
+
+  if (isFetchingTranscript && sortedItems.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 gap-3 text-center" dir="rtl">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <p className="text-sm font-bold text-foreground">جاري استخراج التفريغ النصي للمقطع...</p>
+        <p className="text-xs text-muted-foreground">
+          يتم جلب النص وتقسيمه كلمة بكلمة مع الطوابع الزمنية
+        </p>
+      </div>
+    );
+  }
 
   if (sortedItems.length === 0) {
     return (
