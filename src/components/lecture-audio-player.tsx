@@ -17,6 +17,9 @@ interface LectureAudioPlayerProps {
   playableAudioSrc: string;
   imageUrl: string;
   initialTime: number;
+  playbackRate?: number;
+  onPlaybackRateChange?: (rate: number) => void;
+  onPlayingChange?: (playing: boolean) => void;
   onTimeUpdate: (time: number) => void;
   onDurationChange: (duration: number) => void;
   onEnded: () => void;
@@ -30,6 +33,9 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
       playableAudioSrc,
       imageUrl,
       initialTime,
+      playbackRate: externalPlaybackRate,
+      onPlaybackRateChange,
+      onPlayingChange,
       onTimeUpdate,
       onDurationChange,
       onEnded,
@@ -39,8 +45,14 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(initialTime);
     const [duration, setDuration] = useState(lecture.duration || 0);
-    const [playbackRate, setPlaybackRate] = useState(1);
+    const [internalPlaybackRate, setInternalPlaybackRate] = useState(externalPlaybackRate ?? 1);
     const [audioVolume, setAudioVolume] = useState(0.85);
+
+    const playbackRate = externalPlaybackRate ?? internalPlaybackRate;
+    const updatePlaybackRate = (rate: number) => {
+      setInternalPlaybackRate(rate);
+      onPlaybackRateChange?.(rate);
+    };
 
     const inlineAudioRef = useRef<HTMLAudioElement | null>(null);
     const ytPlayerRef = useRef<any>(null);
@@ -49,7 +61,32 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
     const rafRef = useRef<number>(0);
 
     const onEndedRef = useRef(onEnded);
-    onEndedRef.current = onEnded;
+    const playbackRateRef = useRef(playbackRate);
+    const initialTimeRef = useRef(initialTime);
+    const hasAppliedInitialTimeRef = useRef(false);
+
+    useEffect(() => {
+      onEndedRef.current = onEnded;
+      playbackRateRef.current = playbackRate;
+      initialTimeRef.current = initialTime;
+    }, [onEnded, playbackRate, initialTime]);
+
+    useEffect(() => {
+      onPlayingChange?.(isPlaying);
+    }, [isPlaying, onPlayingChange]);
+
+    // High-frequency time sync for native <audio> word-by-word karaoke
+    useEffect(() => {
+      if (videoId || !isPlaying) return;
+      const interval = setInterval(() => {
+        if (inlineAudioRef.current && !inlineAudioRef.current.paused) {
+          const t = inlineAudioRef.current.currentTime;
+          setCurrentTime(t);
+          onTimeUpdate(t);
+        }
+      }, 100);
+      return () => clearInterval(interval);
+    }, [videoId, isPlaying, onTimeUpdate]);
 
     useImperativeHandle(ref, () => ({
       seekTo: (seconds: number) => {
@@ -78,10 +115,19 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
       },
     }));
 
-    // Sync initialTime into native audio element
+    // Sync initialTime into native audio or YT element
     useEffect(() => {
-      if (initialTime > 0 && inlineAudioRef.current) {
+      if (initialTime <= 0 || hasAppliedInitialTimeRef.current) return;
+      if (inlineAudioRef.current) {
+        hasAppliedInitialTimeRef.current = true;
         inlineAudioRef.current.currentTime = initialTime;
+        setCurrentTime(initialTime);
+      } else if (ytPlayerRef.current?.seekTo) {
+        hasAppliedInitialTimeRef.current = true;
+        try {
+          ytPlayerRef.current.seekTo(initialTime, true);
+          setCurrentTime(initialTime);
+        } catch {}
       }
     }, [initialTime]);
 
@@ -148,6 +194,14 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
                 onDurationChange(dur);
               }
               e.target.setVolume?.(audioVolume * 100);
+              if (playbackRateRef.current && playbackRateRef.current !== 1) {
+                try {
+                  e.target.setPlaybackRate?.(playbackRateRef.current);
+                } catch {}
+              }
+              if (initialTimeRef.current > 0) {
+                hasAppliedInitialTimeRef.current = true;
+              }
               e.target.playVideo?.();
               setIsPlaying(true);
 
@@ -161,7 +215,7 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
                   setDuration(d);
                   onDurationChange(d);
                 }
-              }, 500);
+              }, 100);
             },
             onStateChange: (e: any) => {
               if (e.data === 1) setIsPlaying(true);
@@ -449,11 +503,11 @@ export const LectureAudioPlayer = forwardRef<LectureAudioPlayerHandle, LectureAu
 
           <div className="flex items-center justify-between w-full border-t border-white/10 pt-3">
             <div className="flex items-center gap-1.5">
-              {[1, 1.25, 1.5, 2].map((val) => (
+              {[0.75, 1, 1.25, 1.5, 1.75, 2].map((val) => (
                 <button
                   key={val}
                   type="button"
-                  onClick={() => setPlaybackRate(val)}
+                  onClick={() => updatePlaybackRate(val)}
                   className={cn(
                     'px-2 py-0.5 rounded-md text-[10px] font-bold transition-all border cursor-pointer',
                     playbackRate === val

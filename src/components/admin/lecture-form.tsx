@@ -292,7 +292,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                     }
                 }
             } else {
-                const newLectureData = { ...lectureData, rating: 0, ratingCount: 0, viewCount: 0, transcript: [], createdAt: Timestamp.now() };
+                const newLectureData = { ...lectureData, rating: 0, ratingCount: 0, viewCount: 0, transcript: transcript || [], createdAt: Timestamp.now() };
                 const newLectureRef = doc(collection(firestore, 'lectures'));
                 const statsRef = doc(firestore, 'stats', 'global');
                 

@@ -12,7 +12,6 @@ import {
   Play,
   Notebook,
   Share2,
-  Copy,
   X,
   Loader2,
   MessageCircle,
@@ -39,13 +38,21 @@ import {
   Clock,
   Trash2,
   PlayCircle,
+  Quote,
+  Calendar,
+  Gauge,
+  Search,
+  ArrowUpDown,
+  Link2,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LectureHeader } from '@/components/lecture-header';
 import { LectureChapters } from '@/components/lecture-chapters';
 import { LectureAudioPlayer, type LectureAudioPlayerHandle } from '@/components/lecture-audio-player';
+import { QuoteShareDialog } from '@/components/quote-share-dialog';
 import { DownloaderModal } from './downloader-modal';
 import { Html5Player } from './html5-player';
 import { useAudioPlayer } from '@/components/audio-player-provider';
@@ -53,9 +60,16 @@ import { useUser, useCollection } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { downloadAudioForOffline, deleteAudioFromOffline, checkIsAudioOffline } from '@/lib/offline-audio';
 import { getVideoIdFromUrl, formatDuration, formatViews, cn } from '@/lib/utils';
+import {
+  formatCompactTimestamp,
+  formatLectureDate,
+  getEffectiveChapters,
+  groupTranscriptIntoParagraphs,
+  normalizeArabicForSearch,
+} from '@/lib/transcript-utils';
 import { getPlaceholderImage } from '@/lib/images';
 import { resolveApiUrl } from '@/lib/route-param';
-import type { Lecture, ListenHistoryItem, Playlist } from '@/lib/types';
+import type { Lecture, ListenHistoryItem, Playlist, TranscriptItem } from '@/lib/types';
 
 const InteractiveTranscript = dynamic(
   () => import('@/components/interactive-transcript').then((mod) => mod.InteractiveTranscript),
@@ -125,12 +139,67 @@ export function LectureClientPage({
   const [isFetchingFormats, setIsFetchingFormats] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(hasSidebarItems);
-  const [playerCurrentTime, setPlayerCurrentTime] = useState(0);
+
+  const urlStartTime = useMemo(() => {
+    const raw = Number(searchParams.get('t') || '0');
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  }, [searchParams]);
+
+  const [playerCurrentTime, setPlayerCurrentTime] = useState(urlStartTime);
+  const [isPlayerPlaying, setIsPlayerPlaying] = useState(false);
   const [isShuffle, setIsShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState<'none' | 'one' | 'all'>('none');
-  const [initialTime, setInitialTime] = useState(0);
+  const [initialTime, setInitialTime] = useState(urlStartTime);
   const [videoDuration, setVideoDuration] = useState(lecture?.duration || 0);
   const [playMode, setPlayMode] = useState<'video' | 'audio'>('video');
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [isSpeedMenuOpen, setIsSpeedMenuOpen] = useState(false);
+  const [copiedMinuteLink, setCopiedMinuteLink] = useState(false);
+  const [activeTab, setActiveTab] = useState('transcript');
+  const [episodeQuery, setEpisodeQuery] = useState('');
+  const [episodeSortReversed, setEpisodeSortReversed] = useState(false);
+  const [loadedTranscript, setLoadedTranscript] = useState<TranscriptItem[] | null>(null);
+  const [quoteDialog, setQuoteDialog] = useState<{
+    open: boolean;
+    text?: string;
+    timestamp?: number;
+  }>({ open: false });
+
+  const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+
+  const effectiveTranscript = useMemo(
+    () =>
+      lecture?.transcript && lecture.transcript.length > 0
+        ? lecture.transcript
+        : loadedTranscript || [],
+    [lecture?.transcript, loadedTranscript]
+  );
+
+  const effectiveChapters = useMemo(
+    () => (lecture ? getEffectiveChapters(lecture) : []),
+    [lecture]
+  );
+
+  const transcriptParagraphs = useMemo(
+    () => groupTranscriptIntoParagraphs(effectiveTranscript, effectiveChapters),
+    [effectiveTranscript, effectiveChapters]
+  );
+
+  const publishedDateLabel = useMemo(
+    () => formatLectureDate(lecture?.publishedAt || lecture?.createdAt),
+    [lecture?.publishedAt, lecture?.createdAt]
+  );
+
+  const filteredEpisodes = useMemo(() => {
+    const base = episodeSortReversed ? [...relatedLectures].reverse() : relatedLectures;
+    const q = normalizeArabicForSearch(episodeQuery.trim());
+    if (!q) return base;
+    return base.filter(
+      (item) =>
+        normalizeArabicForSearch(item.title).includes(q) ||
+        normalizeArabicForSearch(item.programName || '').includes(q)
+    );
+  }, [relatedLectures, episodeQuery, episodeSortReversed]);
 
   const videoId = useMemo(() => getVideoIdFromUrl(lecture?.youtubeUrl), [lecture?.youtubeUrl]);
   const isVideoAvailable = Boolean(videoId);
@@ -151,27 +220,37 @@ export function LectureClientPage({
     return getPlaceholderImage(item.imageId)?.imageUrl || `https://picsum.photos/seed/${item.slug}/600/400`;
   }, []);
 
-  // Sync saved play mode & URL ?t= safely on client (avoids SSR hydration mismatch)
+  // Sync saved play mode, playback rate & URL ?t= safely on client (avoids SSR hydration mismatch)
   useEffect(() => {
     try {
       const savedMode = localStorage.getItem('waqfah_lecture_play_mode');
       if (savedMode === 'video' || savedMode === 'audio') {
         setPlayMode(savedMode);
       }
+      const savedRate = parseFloat(localStorage.getItem('waqfah_lecture_playback_rate') || '1');
+      if ([0.75, 1, 1.25, 1.5, 1.75, 2].includes(savedRate)) {
+        setPlaybackRate(savedRate);
+      }
       if (window.innerWidth < 1024) {
         setIsSidebarOpen(false);
       }
-      const queryParams = new URLSearchParams(window.location.search);
-      const t = parseInt(queryParams.get('t') || '0', 10);
-      if (!Number.isNaN(t) && t > 0) {
-        setInitialTime(t);
-        setPlayerCurrentTime(t);
+      if (urlStartTime > 0) {
+        setInitialTime(urlStartTime);
+        setPlayerCurrentTime(urlStartTime);
       }
       const basePath = window.location.href.split('?')[0];
-      setShareUrl(t > 0 ? `${basePath}?t=${t}` : basePath);
+      setShareUrl(urlStartTime > 0 ? `${basePath}?t=${urlStartTime}` : basePath);
     } catch {
       // ignore storage/URL errors
     }
+  }, [urlStartTime]);
+
+  const handlePlaybackRateChange = useCallback((rate: number) => {
+    setPlaybackRate(rate);
+    setIsSpeedMenuOpen(false);
+    try {
+      localStorage.setItem('waqfah_lecture_playback_rate', String(rate));
+    } catch {}
   }, []);
 
   // Keep sidebar closed automatically if there are no related lectures
@@ -348,28 +427,59 @@ export function LectureClientPage({
     );
   };
 
-  const getCurrentShareUrl = useCallback(() => {
-    if (typeof window === 'undefined') return '';
-    const path = window.location.href.split('?')[0];
-    const time =
-      currentPlayMode === 'video' && videoPlayerRef.current?.getCurrentTime
-        ? Math.floor(videoPlayerRef.current.getCurrentTime())
-        : Math.floor(playerCurrentTime);
-    return time > 0 ? `${path}?t=${time}` : path;
+  const getActivePlaybackSeconds = useCallback(() => {
+    if (currentPlayMode === 'video' && videoPlayerRef.current?.getCurrentTime) {
+      try {
+        return Math.max(0, Math.floor(videoPlayerRef.current.getCurrentTime()));
+      } catch {}
+    }
+    return Math.max(0, Math.floor(playerCurrentTime));
   }, [currentPlayMode, playerCurrentTime, videoPlayerRef]);
+
+  const getCurrentShareUrl = useCallback(
+    (overrideSeconds?: number) => {
+      if (typeof window === 'undefined') return '';
+      const path = window.location.href.split('?')[0];
+      const time =
+        overrideSeconds !== undefined ? Math.max(0, Math.floor(overrideSeconds)) : getActivePlaybackSeconds();
+      return time > 0 ? `${path}?t=${time}` : path;
+    },
+    [getActivePlaybackSeconds]
+  );
 
   const shareText = `استمع إلى محاضرة "${lecture.title}"`;
 
-  const handleCopyLink = useCallback(async () => {
-    const url = getCurrentShareUrl();
-    if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast({ title: 'تم نسخ الرابط!' });
-    } catch {
-      toast({ variant: 'destructive', title: 'فشل نسخ الرابط' });
-    }
-  }, [getCurrentShareUrl, toast]);
+  const handleCopyMinuteLink = useCallback(
+    async (overrideSeconds?: number) => {
+      const time =
+        overrideSeconds !== undefined ? Math.max(0, Math.floor(overrideSeconds)) : getActivePlaybackSeconds();
+      const url = getCurrentShareUrl(time);
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopiedMinuteLink(true);
+        toast({
+          title: time > 0 ? `تم نسخ رابط الدقيقة ${formatCompactTimestamp(time)}` : 'تم نسخ رابط الحلقة!',
+          description: time > 0 ? 'سيبدأ التشغيل من هذه اللحظة عند فتح الرابط.' : undefined,
+        });
+        setTimeout(() => setCopiedMinuteLink(false), 2000);
+      } catch {
+        toast({ variant: 'destructive', title: 'فشل نسخ الرابط' });
+      }
+    },
+    [getActivePlaybackSeconds, getCurrentShareUrl, toast]
+  );
+
+  const handleOpenQuoteDialog = useCallback(
+    (quoteText?: string, timestamp?: number) => {
+      setQuoteDialog({
+        open: true,
+        text: quoteText,
+        timestamp: timestamp !== undefined ? timestamp : getActivePlaybackSeconds(),
+      });
+    },
+    [getActivePlaybackSeconds]
+  );
 
   const handleShare = useCallback(async () => {
     const url = getCurrentShareUrl();
@@ -578,9 +688,13 @@ export function LectureClientPage({
                   thumbnailUrl={getLectureImageUrl(lecture)}
                   className="w-full h-full rounded-none"
                   startTime={initialTime}
+                  playbackRate={playbackRate}
+                  onPlaybackRateChange={handlePlaybackRateChange}
+                  onPlayingChange={setIsPlayerPlaying}
                   onTimeUpdate={setPlayerCurrentTime}
+                  onDurationChange={setVideoDuration}
                   onEnded={handleVideoEnded}
-                  transcript={lecture.transcript}
+                  transcript={effectiveTranscript}
                 />
               ) : (
                 <LectureAudioPlayer
@@ -590,6 +704,9 @@ export function LectureClientPage({
                   playableAudioSrc={playableAudioSrc}
                   imageUrl={getLectureImageUrl(lecture)}
                   initialTime={initialTime}
+                  playbackRate={playbackRate}
+                  onPlaybackRateChange={handlePlaybackRateChange}
+                  onPlayingChange={setIsPlayerPlaying}
                   onTimeUpdate={setPlayerCurrentTime}
                   onDurationChange={setVideoDuration}
                   onEnded={handleVideoEnded}
@@ -632,6 +749,52 @@ export function LectureClientPage({
                         <span>{formatDuration(videoDuration || lecture.duration || 0)}</span>
                       </span>
                     )}
+                    {publishedDateLabel && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/60 font-mono tabular-nums">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span>{publishedDateLabel}</span>
+                      </span>
+                    )}
+                    {/* Playback Speed Control Pill (1x) */}
+                    <Popover open={isSpeedMenuOpen} onOpenChange={setIsSpeedMenuOpen}>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono font-bold transition-colors cursor-pointer border',
+                            playbackRate !== 1
+                              ? 'bg-primary text-primary-foreground border-primary'
+                              : 'bg-muted/60 text-foreground border-border/60 hover:bg-muted'
+                          )}
+                          title="تغيير سرعة التشغيل"
+                        >
+                          <Gauge className="w-3.5 h-3.5" />
+                          <span>{playbackRate}x</span>
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent align="start" className="w-48 p-2 rounded-2xl" dir="rtl">
+                        <p className="text-[11px] font-bold text-muted-foreground px-2 py-1">
+                          سرعة التشغيل
+                        </p>
+                        <div className="grid grid-cols-3 gap-1 mt-1">
+                          {SPEED_OPTIONS.map((rate) => (
+                            <button
+                              key={rate}
+                              type="button"
+                              onClick={() => handlePlaybackRateChange(rate)}
+                              className={cn(
+                                'px-2 py-1.5 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer',
+                                playbackRate === rate
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'bg-muted/50 hover:bg-muted text-foreground'
+                              )}
+                            >
+                              {rate}x
+                            </button>
+                          ))}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
                     {resumePosition > 0 && playerCurrentTime < 5 && (
                       <button
                         type="button"
@@ -752,15 +915,39 @@ export function LectureClientPage({
                     </Button>
                   )}
 
-                  <div className="flex items-center gap-1.5 mr-auto">
+                  <div className="flex flex-wrap items-center gap-1.5 mr-auto">
                     <Button
-                      onClick={handleCopyLink}
+                      onClick={() => handleCopyMinuteLink()}
                       variant="outline"
-                      size="icon"
-                      className="h-10 w-10 rounded-xl cursor-pointer"
-                      title="نسخ الرابط"
+                      size="sm"
+                      className={cn(
+                        'h-10 px-3.5 rounded-xl font-bold gap-2 cursor-pointer transition-colors',
+                        copiedMinuteLink && 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                      )}
+                      title="نسخ رابط يفتح عند هذه الدقيقة"
                     >
-                      <Copy className="w-4 h-4" />
+                      {copiedMinuteLink ? (
+                        <Check className="w-4 h-4" />
+                      ) : (
+                        <Link2 className="w-4 h-4 text-primary" />
+                      )}
+                      <span>
+                        {copiedMinuteLink
+                          ? 'تم النسخ!'
+                          : playerCurrentTime > 0
+                            ? `نسخ رابط الدقيقة ${formatCompactTimestamp(playerCurrentTime)}`
+                            : 'نسخ رابط هذه الدقيقة'}
+                      </span>
+                    </Button>
+                    <Button
+                      onClick={() => handleOpenQuoteDialog()}
+                      variant="outline"
+                      size="sm"
+                      className="h-10 px-3.5 rounded-xl font-bold gap-2 cursor-pointer"
+                      title="إنشاء ومشاركة اقتباس مكتوب أو بطاقة من المحاضرة"
+                    >
+                      <Quote className="w-4 h-4 text-primary" />
+                      <span>مشاركة اقتباس مكتوب</span>
                     </Button>
                     <Button
                       onClick={handleShare}
@@ -962,7 +1149,7 @@ export function LectureClientPage({
               <div
                 className={cn(
                   'bento-card rounded-2xl md:rounded-3xl p-6 md:p-8',
-                  lecture.chapters && lecture.chapters.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
+                  effectiveChapters.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
                 )}
               >
                 <div className="flex items-center gap-2 text-xs font-bold text-primary mb-4">
@@ -972,65 +1159,252 @@ export function LectureClientPage({
                 <LectureHeader lecture={lecture} seriesLink={seriesLink} />
               </div>
 
-              {lecture.chapters && lecture.chapters.length > 0 && (
+              {effectiveChapters.length > 0 && (
                 <div className="lg:col-span-5">
                   <LectureChapters
-                    chapters={lecture.chapters}
+                    chapters={effectiveChapters}
                     currentTime={playerCurrentTime}
+                    totalDuration={videoDuration || lecture.duration || 0}
                     onSeek={handleSeekToTime}
                   />
                 </div>
               )}
             </div>
 
-            <Tabs defaultValue="transcript" dir="rtl" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} dir="rtl" className="w-full">
               <div className="flex justify-center mb-6">
-                <TabsList className="grid w-full max-w-2xl grid-cols-4 bg-muted/60 border border-border rounded-2xl h-12 p-1">
-                  <TabsTrigger value="transcript" className="rounded-xl text-xs sm:text-sm font-bold gap-1.5 cursor-pointer">
-                    <FileText className="w-4 h-4" />
-                    <span>التفريغ</span>
+                <TabsList className="flex flex-wrap sm:grid w-full max-w-4xl sm:grid-cols-6 bg-muted/60 border border-border rounded-2xl h-auto sm:h-12 p-1 gap-1">
+                  <TabsTrigger value="transcript" className="flex-1 min-w-[115px] rounded-xl text-xs sm:text-sm font-bold gap-1.5 py-2 sm:py-0 cursor-pointer">
+                    <FileText className="w-4 h-4 shrink-0" />
+                    <span>محتوى المقطع</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="chapters" className="flex-1 min-w-[85px] rounded-xl text-xs sm:text-sm font-bold gap-1.5 py-2 sm:py-0 cursor-pointer">
+                    <ListVideo className="w-4 h-4 shrink-0" />
+                    <span>الفهرس</span>
+                    {effectiveChapters.length > 0 && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary tabular-nums">
+                        {effectiveChapters.length}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="episodes" className="flex-1 min-w-[85px] rounded-xl text-xs sm:text-sm font-bold gap-1.5 py-2 sm:py-0 cursor-pointer">
+                    <PlayCircle className="w-4 h-4 shrink-0" />
+                    <span>الحلقات</span>
+                    {relatedLectures.length > 0 && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary tabular-nums">
+                        {relatedLectures.length}
+                      </span>
+                    )}
                   </TabsTrigger>
                   <TabsTrigger
                     value="ai"
                     onClick={fetchAiSummary}
-                    className="rounded-xl text-xs sm:text-sm font-bold gap-1.5 cursor-pointer"
+                    className="flex-1 min-w-[80px] rounded-xl text-xs sm:text-sm font-bold gap-1.5 py-2 sm:py-0 cursor-pointer"
                   >
-                    <Brain className="w-4 h-4" />
+                    <Brain className="w-4 h-4 shrink-0" />
                     <span>الذكاء</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="notes"
-                    className="rounded-xl text-xs sm:text-sm font-bold gap-1.5 cursor-pointer"
+                    className="flex-1 min-w-[85px] rounded-xl text-xs sm:text-sm font-bold gap-1.5 py-2 sm:py-0 cursor-pointer"
                   >
-                    <Notebook className="w-4 h-4 hidden sm:inline" />
+                    <Notebook className="w-4 h-4 hidden sm:inline shrink-0" />
                     <span>ملاحظاتي</span>
                   </TabsTrigger>
-                  <TabsTrigger value="comments" className="rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
+                  <TabsTrigger value="comments" className="flex-1 min-w-[85px] rounded-xl text-xs sm:text-sm font-bold py-2 sm:py-0 cursor-pointer">
                     التعليقات
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <TabsContent value="transcript" className="mt-0 outline-none">
-                <div className="bento-card rounded-2xl md:rounded-3xl p-6 md:p-8 space-y-6">
+                <div className="bento-card rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-bold text-foreground">
+                          البحث في محتوى المقطع والتفريغ التفاعلي
+                        </h2>
+                        <p className="text-xs text-muted-foreground">
+                          اضغط على أي توقيت أو فقرة للانتقال إليها، أو ظلّل أي جملة لمشاركتها كاقتباس.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <InteractiveTranscript
+                    transcript={effectiveTranscript}
+                    chapters={effectiveChapters}
+                    lectureTitle={lecture.title}
+                    programName={lecture.programName}
+                    seriesTitle={lecture.seriesTitle}
+                    youtubeUrl={lecture.youtubeUrl}
+                    pdfUrl={lecture.pdfUrl}
+                    lectureDuration={videoDuration || lecture.duration}
+                    onSeek={handleSeekToTime}
+                    activeTime={playerCurrentTime}
+                    isPlaying={isPlayerPlaying}
+                    playbackRate={playbackRate}
+                    onShareQuote={handleOpenQuoteDialog}
+                    onCopyTimestampLink={handleCopyMinuteLink}
+                    onTranscriptLoaded={setLoadedTranscript}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="chapters" className="mt-0 outline-none">
+                <div className="bento-card rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 space-y-5">
                   <div className="flex items-center gap-3 border-b border-border pb-4">
                     <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
-                      <FileText className="w-5 h-5" />
+                      <ListVideo className="w-5 h-5" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-foreground">التفريغ النصي التفاعلي</h2>
+                      <h2 className="text-lg sm:text-xl font-bold text-foreground">فهرس المحاضرة</h2>
                       <p className="text-xs text-muted-foreground">
-                        اضغط على أي جملة للانتقال إليها مباشرة في المحاضرة.
+                        محاور الحلقة مقسمة زمنياً للوصول السريع إلى أي موضوع.
                       </p>
                     </div>
                   </div>
-                  <div className="h-[50vh] overflow-y-auto overscroll-contain pr-2 custom-scrollbar">
-                    <InteractiveTranscript
-                      transcript={lecture.transcript || []}
-                      onSeek={handleSeekToTime}
-                      activeTime={playerCurrentTime}
-                    />
+                  <LectureChapters
+                    variant="tab"
+                    chapters={effectiveChapters}
+                    currentTime={playerCurrentTime}
+                    totalDuration={videoDuration || lecture.duration || 0}
+                    onSeek={handleSeekToTime}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="episodes" className="mt-0 outline-none">
+                <div className="bento-card rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2.5 bg-primary/10 rounded-xl text-primary">
+                        <PlayCircle className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-bold text-foreground">
+                          {sidebarTitle || playlist?.name || 'حلقات السلسلة'}
+                        </h2>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {relatedLectures.length > 0
+                            ? `${relatedLectures.length} حلقة متاحة للتنقل المباشر`
+                            : 'لا توجد حلقات أخرى مرتبطة حالياً'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {relatedLectures.length > 1 && (
+                      <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <div className="flex items-center gap-2 bg-muted/40 border border-border rounded-xl px-3 py-1.5 flex-1 sm:w-60">
+                          <Search className="w-4 h-4 text-muted-foreground shrink-0" />
+                          <input
+                            type="text"
+                            value={episodeQuery}
+                            onChange={(e) => setEpisodeQuery(e.target.value)}
+                            placeholder="ابحث في الحلقات..."
+                            className="flex-1 bg-transparent border-none outline-none text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/70"
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setEpisodeSortReversed((r) => !r)}
+                          className="rounded-xl gap-1.5 text-xs font-bold shrink-0 cursor-pointer"
+                          title="عكس ترتيب الحلقات"
+                        >
+                          <ArrowUpDown className="w-3.5 h-3.5" />
+                          <span className="hidden sm:inline">
+                            {episodeSortReversed ? 'الأحدث أولاً' : 'التسلسل الأصلي'}
+                          </span>
+                        </Button>
+                      </div>
+                    )}
                   </div>
+
+                  {filteredEpisodes.length === 0 ? (
+                    <div className="p-8 text-center border-2 border-dashed border-border rounded-2xl text-muted-foreground text-sm font-semibold">
+                      {relatedLectures.length === 0
+                        ? 'هذه المحاضرة غير مرتبطة بسلسلة أو قائمة تشغيل حالياً.'
+                        : 'لم يتم العثور على حلقات مطابقة لبحثك.'}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[55vh] overflow-y-auto overscroll-contain pl-1 custom-scrollbar">
+                      {filteredEpisodes.map((item) => {
+                        const isCurrent = item.id === lecture.id;
+                        const origIdx = relatedLectures.findIndex((r) => r.id === item.id);
+                        const history = allHistory?.find((h) => h.id === item.id || h.lectureId === item.id);
+                        const progress =
+                          history && history.duration
+                            ? Math.min(100, (history.position / history.duration) * 100)
+                            : 0;
+                        const epDate = formatLectureDate(item.publishedAt || item.createdAt);
+
+                        return (
+                          <Link
+                            key={item.id}
+                            href={buildLectureHref(item.slug)}
+                            className={cn(
+                              'flex items-center gap-3 p-3 rounded-2xl border transition-all group',
+                              isCurrent
+                                ? 'bg-primary/10 border-primary/40 shadow-sm'
+                                : 'bg-card/70 border-border/60 hover:border-primary/30 hover:bg-muted/40'
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                'w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-black tabular-nums',
+                                isCurrent
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'bg-muted text-muted-foreground'
+                              )}
+                            >
+                              {isCurrent ? (
+                                <Play className="w-3.5 h-3.5 fill-current" />
+                              ) : (
+                                <span>{String(origIdx + 1).padStart(2, '0')}</span>
+                              )}
+                            </div>
+
+                            <div className="relative w-24 aspect-video rounded-xl overflow-hidden shrink-0 bg-black">
+                              <Image
+                                src={getLectureImageUrl(item)}
+                                alt={item.title}
+                                fill
+                                className="object-cover"
+                              />
+                              {progress > 0 && (
+                                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/20">
+                                  <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+                                </div>
+                              )}
+                              <div className="absolute bottom-1 left-1 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-[5px] tabular-nums">
+                                {formatDuration(item.duration ?? 0)}
+                              </div>
+                            </div>
+
+                            <div className="flex-1 min-w-0 space-y-1">
+                              <h3
+                                className={cn(
+                                  'text-xs sm:text-sm font-bold line-clamp-2 leading-snug',
+                                  isCurrent ? 'text-primary' : 'text-foreground group-hover:text-primary'
+                                )}
+                              >
+                                {item.title}
+                              </h3>
+                              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                                {item.programName && <span className="truncate">{item.programName}</span>}
+                                {epDate && <span className="font-mono tabular-nums opacity-80">• {epDate}</span>}
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </TabsContent>
 
@@ -1233,6 +1607,16 @@ export function LectureClientPage({
         formats={downloadFormats}
         title={lecture.title}
         videoId={videoId}
+      />
+
+      <QuoteShareDialog
+        isOpen={quoteDialog.open}
+        onOpenChange={(open) => setQuoteDialog((prev) => ({ ...prev, open }))}
+        lecture={lecture}
+        initialQuote={quoteDialog.text}
+        initialTimestamp={quoteDialog.timestamp}
+        paragraphs={transcriptParagraphs}
+        currentTime={playerCurrentTime}
       />
     </>
   );

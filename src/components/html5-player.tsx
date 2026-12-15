@@ -23,12 +23,29 @@ interface Html5PlayerProps {
   thumbnailUrl?: string;
   className?: string;
   startTime?: number;
+  playbackRate?: number;
+  onPlaybackRateChange?: (rate: number) => void;
+  onPlayingChange?: (playing: boolean) => void;
   onTimeUpdate?: (time: number) => void;
+  onDurationChange?: (duration: number) => void;
   onEnded?: () => void;
   transcript?: any[];
 }
 
-export function Html5Player({ videoId, title, thumbnailUrl, className, startTime = 0, onTimeUpdate, onEnded, transcript }: Html5PlayerProps) {
+export function Html5Player({
+  videoId,
+  title,
+  thumbnailUrl,
+  className,
+  startTime = 0,
+  playbackRate = 1,
+  onPlaybackRateChange,
+  onPlayingChange,
+  onTimeUpdate,
+  onDurationChange,
+  onEnded,
+  transcript,
+}: Html5PlayerProps) {
   const { playIframe, videoPlayerRef } = useAudioPlayer();
 
   const [mounted, setMounted] = useState(false);
@@ -46,6 +63,24 @@ export function Html5Player({ videoId, title, thumbnailUrl, className, startTime
 
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const ytPlayerRef = useRef<any>(null);
+  const startTimeRef = useRef(startTime);
+  const playbackRateRef = useRef(playbackRate);
+  const hasAppliedStartRef = useRef(false);
+  const onTimeUpdateRef = useRef(onTimeUpdate);
+  const onDurationChangeRef = useRef(onDurationChange);
+  const onEndedRef = useRef(onEnded);
+  const onPlaybackRateChangeRef = useRef(onPlaybackRateChange);
+  const onPlayingChangeRef = useRef(onPlayingChange);
+
+  useEffect(() => {
+    startTimeRef.current = startTime;
+    playbackRateRef.current = playbackRate;
+    onTimeUpdateRef.current = onTimeUpdate;
+    onDurationChangeRef.current = onDurationChange;
+    onEndedRef.current = onEnded;
+    onPlaybackRateChangeRef.current = onPlaybackRateChange;
+    onPlayingChangeRef.current = onPlayingChange;
+  }, [startTime, playbackRate, onTimeUpdate, onDurationChange, onEnded, onPlaybackRateChange, onPlayingChange]);
 
   useEffect(() => {
     setMounted(true);
@@ -91,9 +126,15 @@ export function Html5Player({ videoId, title, thumbnailUrl, className, startTime
   useEffect(() => {
     if (!mounted || !cleanVideoId) return;
 
-    let timeUpdateInterval: NodeJS.Timeout;
+    let cancelled = false;
+    let timeUpdateInterval: NodeJS.Timeout | undefined;
+    let apiWaitInterval: NodeJS.Timeout | undefined;
+    hasAppliedStartRef.current = false;
 
     const initYouTubePlayer = () => {
+      if (cancelled || !playerContainerRef.current || !(window as any).YT?.Player) return;
+      const initialStart = startTimeRef.current > 0 ? Math.floor(startTimeRef.current) : undefined;
+
       ytPlayerRef.current = new (window as any).YT.Player(playerContainerRef.current, {
         videoId: cleanVideoId,
         playerVars: {
@@ -101,59 +142,121 @@ export function Html5Player({ videoId, title, thumbnailUrl, className, startTime
           controls: 1,
           rel: 0,
           showinfo: 0,
-          modestbranding: 0,
+          modestbranding: 1,
           cc_load_policy: 1,
-          hl: 'ar'
+          hl: 'ar',
+          ...(initialStart ? { start: initialStart } : {}),
         },
         events: {
           onReady: (event: any) => {
-            setDuration(event.target.getDuration());
+            if (cancelled) return;
+            const dur = event.target.getDuration?.() || 0;
+            setDuration(dur);
+            if (dur > 0) onDurationChangeRef.current?.(dur);
             if (videoPlayerRef) {
               videoPlayerRef.current = event.target;
             }
-            
-            // Start polling time for Karaoke sync
+            if (startTimeRef.current > 0 && !hasAppliedStartRef.current) {
+              hasAppliedStartRef.current = true;
+              try {
+                const cur = event.target.getCurrentTime?.() || 0;
+                if (Math.abs(cur - startTimeRef.current) > 2) {
+                  event.target.seekTo?.(startTimeRef.current, true);
+                }
+              } catch {}
+            }
+            if (playbackRateRef.current && playbackRateRef.current !== 1) {
+              try {
+                event.target.setPlaybackRate?.(playbackRateRef.current);
+              } catch {}
+            }
+
+            // High-frequency polling for smooth word-by-word transcript sync
             timeUpdateInterval = setInterval(() => {
               if (event.target?.getCurrentTime) {
                 const time = event.target.getCurrentTime();
                 setCurrentTime(time);
-                if (onTimeUpdate) onTimeUpdate(time);
+                onTimeUpdateRef.current?.(time);
               }
-            }, 1000);
+            }, 100);
           },
           onStateChange: (event: any) => {
-            // 0 = ended, 1 = playing, 2 = paused
-            if (event.data === 1) setIsPlaying(true);
-            else if (event.data === 2) setIsPlaying(false);
-            else if (event.data === 0 && onEnded) onEnded();
-          }
-        }
+            // 0 = ended, 1 = playing, 2 = paused, 3 = buffering
+            if (event.data === 1) {
+              setIsPlaying(true);
+              onPlayingChangeRef.current?.(true);
+            } else if (event.data === 2 || event.data === 3) {
+              setIsPlaying(false);
+              onPlayingChangeRef.current?.(false);
+            } else if (event.data === 0) {
+              setIsPlaying(false);
+              onPlayingChangeRef.current?.(false);
+              onEndedRef.current?.();
+            }
+          },
+          onPlaybackRateChange: (event: any) => {
+            if (typeof event?.data === 'number') {
+              onPlaybackRateChangeRef.current?.(event.data);
+            }
+          },
+        },
       });
     };
 
-    if (!(window as any).YT) {
-      const tag = document.createElement('script');
-      tag.src = "https://www.youtube.com/iframe_api";
-      const firstScriptTag = document.getElementsByTagName('script')[0];
-      firstScriptTag?.parentNode?.insertBefore(tag, firstScriptTag);
-
-      (window as any).onYouTubeIframeAPIReady = () => {
-        initYouTubePlayer();
-      };
-    } else {
+    if ((window as any).YT?.Player) {
       initYouTubePlayer();
+    } else {
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+      apiWaitInterval = setInterval(() => {
+        if ((window as any).YT?.Player) {
+          if (apiWaitInterval) clearInterval(apiWaitInterval);
+          initYouTubePlayer();
+        }
+      }, 150);
     }
 
     return () => {
+      cancelled = true;
+      onPlayingChangeRef.current?.(false);
       if (timeUpdateInterval) clearInterval(timeUpdateInterval);
+      if (apiWaitInterval) clearInterval(apiWaitInterval);
       if (ytPlayerRef.current?.destroy) {
-        ytPlayerRef.current.destroy();
+        try {
+          ytPlayerRef.current.destroy();
+        } catch {}
       }
       if (videoPlayerRef && videoPlayerRef.current === ytPlayerRef.current) {
         videoPlayerRef.current = null;
       }
     };
-  }, [mounted, cleanVideoId]);
+  }, [mounted, cleanVideoId, videoPlayerRef]);
+
+  // Sync late-arriving startTime (?t=...) if player mounted before initialTime settled
+  useEffect(() => {
+    if (startTime > 0 && !hasAppliedStartRef.current && ytPlayerRef.current?.seekTo) {
+      hasAppliedStartRef.current = true;
+      try {
+        ytPlayerRef.current.seekTo(startTime, true);
+      } catch {}
+    }
+  }, [startTime]);
+
+  // Sync external playbackRate changes to YouTube player
+  useEffect(() => {
+    if (ytPlayerRef.current?.setPlaybackRate) {
+      try {
+        const current = ytPlayerRef.current.getPlaybackRate?.();
+        if (current !== playbackRate) {
+          ytPlayerRef.current.setPlaybackRate(playbackRate);
+        }
+      } catch {}
+    }
+  }, [playbackRate]);
 
 
 

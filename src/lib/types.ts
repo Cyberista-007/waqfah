@@ -180,9 +180,17 @@ export type Lecture = Serializable<{
   suggestionCount?: number;
 }>;
 
+export type TranscriptWord = {
+  text: string;
+  start: number;
+  end: number;
+};
+
 export type TranscriptItem = {
   timestamp: number;
+  duration?: number;
   text: string;
+  words?: TranscriptWord[];
 };
 
 export type Series = Serializable<{
