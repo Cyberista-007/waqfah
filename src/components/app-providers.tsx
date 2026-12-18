@@ -1,10 +1,10 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { ThemeProvider } from '@/components/theme-provider';
-import { AudioPlayerProvider } from '@/components/audio-player-provider';
+import { AudioPlayerProvider, useAudioPlayer } from '@/components/audio-player-provider';
 import { RadioProvider } from '@/components/radio-provider';
 import { AppearanceProvider } from '@/components/appearance-provider';
 import dynamic from 'next/dynamic';
@@ -107,6 +107,66 @@ const ClientAutoSync = dynamic(
   { ssr: false }
 );
 
+const THEME_VALUES = themes.map((t) => t.value);
+
+/**
+ * Defers background push & auto-sync listeners until after initial paint & hydration
+ * so every page loads faster while keeping all background features active.
+ */
+function DeferredGlobalListeners() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let handle: number | ReturnType<typeof setTimeout>;
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      handle = (
+        window as Window & {
+          requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        }
+      ).requestIdleCallback(() => setReady(true), { timeout: 2500 });
+      return () =>
+        (
+          window as Window & { cancelIdleCallback: (id: number) => void }
+        ).cancelIdleCallback(handle as number);
+    }
+    handle = setTimeout(() => setReady(true), 2000);
+    return () => clearTimeout(handle);
+  }, []);
+
+  if (!ready) return null;
+  return (
+    <>
+      <ForegroundPushListener />
+      <ClientAutoSync />
+    </>
+  );
+}
+
+/**
+ * Only downloads and mounts FloatingAudioPlayer / FloatingVideoPlayer chunks
+ * once the user actually starts audio or floating video playback.
+ */
+function LazyFloatingPlayers() {
+  const { track, isPlayerVisible, iframeTrack } = useAudioPlayer();
+  const [audioActivated, setAudioActivated] = useState(false);
+  const [videoActivated, setVideoActivated] = useState(false);
+
+  useEffect(() => {
+    if (track) setAudioActivated(true);
+  }, [track]);
+
+  useEffect(() => {
+    if (isPlayerVisible && iframeTrack) setVideoActivated(true);
+  }, [isPlayerVisible, iframeTrack]);
+
+  return (
+    <>
+      {(audioActivated || Boolean(track)) && <FloatingAudioPlayer />}
+      {(videoActivated || (isPlayerVisible && Boolean(iframeTrack))) && <FloatingVideoPlayer />}
+    </>
+  );
+}
+
 
 export function AppProviders({
   children,
@@ -131,7 +191,7 @@ export function AppProviders({
           defaultTheme={defaultTheme || DEFAULT_LIGHT_THEME}
           enableSystem={true}
           disableTransitionOnChange
-          themes={themes.map(t => t.value)}
+          themes={THEME_VALUES}
           value={NEXT_THEMES_VALUE_MAP}
         >
           <ThemeModeClassSync />
@@ -146,8 +206,7 @@ export function AppProviders({
             heroBanners={heroBanners}
           >
             <FirebaseClientProvider>
-                <ForegroundPushListener />
-                <ClientAutoSync />
+                <DeferredGlobalListeners />
                 <MaintenanceHandler maintenanceMode={maintenanceMode}>
                     <RadioProvider>
                     <AudioPlayerProvider>
@@ -156,8 +215,7 @@ export function AppProviders({
                                 <TooltipProvider delayDuration={300}>
                                     {/* ══ Content ══ */}
                                     {children}
-                                    <FloatingAudioPlayer />
-                                    <FloatingVideoPlayer />
+                                    <LazyFloatingPlayers />
                                 </TooltipProvider>
                             </MoodProvider>
                         </SearchProvider>

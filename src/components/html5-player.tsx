@@ -1,21 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
-import dynamic from "next/dynamic";
-import { motion, AnimatePresence } from "framer-motion";
-import { useAudioPlayer } from './audio-player-provider';
-import { Download, Loader2, PictureInPicture, Play, Pause, RotateCcw, RotateCw, Volume2, Captions, Maximize2, X, CheckCircle2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useState, useRef, useEffect } from "react";
+import { Loader2 } from "lucide-react";
+import { useAudioPlayer } from "./audio-player-provider";
 import { cn } from "@/lib/utils";
-import { DownloaderModal } from "./downloader-modal";
-
-// Import CSS only on client side
-// Import Plyr dynamically for client-side only
-const Plyr = dynamic<any>(() => import("plyr-react").then((mod: any) => mod.default || mod.Plyr || mod), {
-  ssr: false
-});
-
-import "plyr/dist/plyr.css";
 
 interface Html5PlayerProps {
   videoId?: string | null;
@@ -32,9 +20,17 @@ interface Html5PlayerProps {
   transcript?: any[];
 }
 
+function getCleanVideoId(idOrUrl: string) {
+  if (!idOrUrl) return null;
+  if (idOrUrl.includes("youtube.com") || idOrUrl.includes("youtu.be")) {
+    const match = idOrUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})(?:$|&|#|\/)/);
+    return match ? match[1] : idOrUrl;
+  }
+  return idOrUrl.trim();
+}
+
 export function Html5Player({
   videoId,
-  title,
   thumbnailUrl,
   className,
   startTime = 0,
@@ -44,28 +40,18 @@ export function Html5Player({
   onTimeUpdate,
   onDurationChange,
   onEnded,
-  transcript,
 }: Html5PlayerProps) {
-  const { playIframe, videoPlayerRef } = useAudioPlayer();
+  const { videoPlayerRef } = useAudioPlayer();
 
   const [mounted, setMounted] = useState(false);
-  const [isDownloaderOpen, setIsDownloaderOpen] = useState(false);
-  const [formats, setFormats] = useState<any[]>([]);
-  const [isFetchingFormats, setIsFetchingFormats] = useState(false);
-
-  // Playback State
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolumeState] = useState(100);
-  const [showVolumeSlider, setShowVolumeSlider] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const ytPlayerRef = useRef<any>(null);
   const startTimeRef = useRef(startTime);
   const playbackRateRef = useRef(playbackRate);
   const hasAppliedStartRef = useRef(false);
+  const lastReportedTimeRef = useRef(-1);
   const onTimeUpdateRef = useRef(onTimeUpdate);
   const onDurationChangeRef = useRef(onDurationChange);
   const onEndedRef = useRef(onEnded);
@@ -80,56 +66,55 @@ export function Html5Player({
     onEndedRef.current = onEnded;
     onPlaybackRateChangeRef.current = onPlaybackRateChange;
     onPlayingChangeRef.current = onPlayingChange;
-  }, [startTime, playbackRate, onTimeUpdate, onDurationChange, onEnded, onPlaybackRateChange, onPlayingChange]);
+  }, [
+    startTime,
+    playbackRate,
+    onTimeUpdate,
+    onDurationChange,
+    onEnded,
+    onPlaybackRateChange,
+    onPlayingChange,
+  ]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Robustly extract video ID if it's a full URL
-  const getCleanVideoId = (idOrUrl: string) => {
-    if (!idOrUrl) return null;
-    if (idOrUrl.includes('youtube.com') || idOrUrl.includes('youtu.be')) {
-      const match = idOrUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})(?:$|&|#|\/)/);
-      return match ? match[1] : idOrUrl;
-    }
-    return idOrUrl.trim();
-  };
-
   const cleanVideoId = videoId ? getCleanVideoId(videoId) : null;
 
-  const fetchFormats = async () => {
-    if (!cleanVideoId) return;
-    setIsFetchingFormats(true);
-    try {
-      const response = await fetch(`/api/youtube-import`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: `https://www.youtube.com/watch?v=${cleanVideoId}`,
-          getFormats: true
-        })
-      });
-      const data = await response.json();
-      if (data.formats) {
-        setFormats(data.formats);
-        setIsDownloaderOpen(true);
-      }
-    } catch (error) {
-      console.error("Error fetching formats:", error);
-    } finally {
-      setIsFetchingFormats(false);
-    }
-  };
-
-  // Native YouTube API Integration
+  // Native YouTube IFrame API Integration (event-driven, zero dead polling)
   useEffect(() => {
     if (!mounted || !cleanVideoId) return;
 
     let cancelled = false;
-    let timeUpdateInterval: NodeJS.Timeout | undefined;
-    let apiWaitInterval: NodeJS.Timeout | undefined;
+    let timeUpdateInterval: ReturnType<typeof setInterval> | undefined;
+    let prevOnReady: (() => void) | undefined;
     hasAppliedStartRef.current = false;
+    lastReportedTimeRef.current = -1;
+    setIsReady(false);
+
+    const stopTimePolling = () => {
+      if (timeUpdateInterval) {
+        clearInterval(timeUpdateInterval);
+        timeUpdateInterval = undefined;
+      }
+    };
+
+    const startTimePolling = (target: any) => {
+      if (timeUpdateInterval || !target?.getCurrentTime) return;
+      // Poll at 250ms ONLY while actively playing; InteractiveTranscript interpolates 60fps in between.
+      timeUpdateInterval = setInterval(() => {
+        try {
+          const time = target.getCurrentTime();
+          if (typeof time === "number" && Math.abs(time - lastReportedTimeRef.current) >= 0.15) {
+            lastReportedTimeRef.current = time;
+            onTimeUpdateRef.current?.(time);
+          }
+        } catch {
+          // Player may have been destroyed
+        }
+      }, 250);
+    };
 
     const initYouTubePlayer = () => {
       if (cancelled || !playerContainerRef.current || !(window as any).YT?.Player) return;
@@ -141,17 +126,17 @@ export function Html5Player({
           autoplay: 0,
           controls: 1,
           rel: 0,
-          showinfo: 0,
           modestbranding: 1,
           cc_load_policy: 1,
-          hl: 'ar',
+          hl: "ar",
+          playsinline: 1,
           ...(initialStart ? { start: initialStart } : {}),
         },
         events: {
           onReady: (event: any) => {
             if (cancelled) return;
+            setIsReady(true);
             const dur = event.target.getDuration?.() || 0;
-            setDuration(dur);
             if (dur > 0) onDurationChangeRef.current?.(dur);
             if (videoPlayerRef) {
               videoPlayerRef.current = event.target;
@@ -170,32 +155,30 @@ export function Html5Player({
                 event.target.setPlaybackRate?.(playbackRateRef.current);
               } catch {}
             }
-
-            // High-frequency polling for smooth word-by-word transcript sync
-            timeUpdateInterval = setInterval(() => {
-              if (event.target?.getCurrentTime) {
-                const time = event.target.getCurrentTime();
-                setCurrentTime(time);
-                onTimeUpdateRef.current?.(time);
-              }
-            }, 100);
           },
           onStateChange: (event: any) => {
             // 0 = ended, 1 = playing, 2 = paused, 3 = buffering
             if (event.data === 1) {
-              setIsPlaying(true);
               onPlayingChangeRef.current?.(true);
+              startTimePolling(event.target);
             } else if (event.data === 2 || event.data === 3) {
-              setIsPlaying(false);
+              stopTimePolling();
               onPlayingChangeRef.current?.(false);
+              try {
+                const time = event.target.getCurrentTime?.();
+                if (typeof time === "number" && Math.abs(time - lastReportedTimeRef.current) >= 0.05) {
+                  lastReportedTimeRef.current = time;
+                  onTimeUpdateRef.current?.(time);
+                }
+              } catch {}
             } else if (event.data === 0) {
-              setIsPlaying(false);
+              stopTimePolling();
               onPlayingChangeRef.current?.(false);
               onEndedRef.current?.();
             }
           },
           onPlaybackRateChange: (event: any) => {
-            if (typeof event?.data === 'number') {
+            if (typeof event?.data === "number") {
               onPlaybackRateChangeRef.current?.(event.data);
             }
           },
@@ -206,25 +189,23 @@ export function Html5Player({
     if ((window as any).YT?.Player) {
       initYouTubePlayer();
     } else {
+      prevOnReady = (window as any).onYouTubeIframeAPIReady;
+      (window as any).onYouTubeIframeAPIReady = () => {
+        if (typeof prevOnReady === "function") prevOnReady();
+        initYouTubePlayer();
+      };
       if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
         tag.async = true;
         document.head.appendChild(tag);
       }
-      apiWaitInterval = setInterval(() => {
-        if ((window as any).YT?.Player) {
-          if (apiWaitInterval) clearInterval(apiWaitInterval);
-          initYouTubePlayer();
-        }
-      }, 150);
     }
 
     return () => {
       cancelled = true;
+      stopTimePolling();
       onPlayingChangeRef.current?.(false);
-      if (timeUpdateInterval) clearInterval(timeUpdateInterval);
-      if (apiWaitInterval) clearInterval(apiWaitInterval);
       if (ytPlayerRef.current?.destroy) {
         try {
           ytPlayerRef.current.destroy();
@@ -258,100 +239,36 @@ export function Html5Player({
     }
   }, [playbackRate]);
 
-
-
-  const { toast } = useToast();
-
-  const handlePiP = (e: React.MouseEvent) => {
-    e.stopPropagation();
-
-    if (!cleanVideoId) return;
-
-    // Pause the main video
-    if (ytPlayerRef.current?.pauseVideo) {
-      ytPlayerRef.current.pauseVideo();
-    }
-
-    toast({
-      title: "تم تفعيل المشغل العائم",
-      description: "يمكنك الآن متابعة المشاهدة أثناء تصفح الموقع.",
-    });
-
-    // Trigger the in-page cinematic floating player
-    playIframe({
-      type: 'youtube',
-      src: cleanVideoId,
-      title: title || "محاضرة وقفة",
-      lectureId: typeof window !== 'undefined' ? window.location.pathname.split('/').pop() : undefined
-    });
-  };
-
-  const auraImageUrl = thumbnailUrl || (cleanVideoId ? `https://img.youtube.com/vi/${cleanVideoId}/maxresdefault.jpg` : null);
+  // Use hqdefault.jpg for reliable instant poster (avoids maxresdefault 404 roundtrips)
+  const posterUrl =
+    (cleanVideoId ? `https://i.ytimg.com/vi/${cleanVideoId}/hqdefault.jpg` : null) ||
+    thumbnailUrl ||
+    null;
 
   return (
-    <div
-      className={cn("relative w-full aspect-video group", className)}
-      dir="ltr"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {/* 🔮 High-End Cinematic AmbiLight Aura (Refined) */}
-      {auraImageUrl && mounted && (
-        <div className="absolute inset-[-15%] z-0 pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity duration-700 hidden md:block">
-          {/* Layer 1: Intense Core Glow */}
-          <motion.img
-            src={auraImageUrl}
-            alt=""
-            animate={{ 
-              scale: [1, 1.1, 1],
-              opacity: isPlaying ? [0.6, 0.9, 0.6] : 0.5
-            }}
-            transition={{ 
-              duration: 4, 
-              repeat: Infinity, 
-              ease: "easeInOut" 
-            }}
-            className="absolute inset-0 w-full h-full object-cover blur-[60px] saturate-[2.5] brightness-125"
-          />
-          
-          {/* Layer 2: Wide Ambient Bloom */}
-          <motion.img
-            src={auraImageUrl}
-            alt=""
-            animate={{ 
-              scale: [1.3, 1.2, 1.3],
-              rotate: [0, 2, 0]
-            }}
-            transition={{ 
-              duration: 10, 
-              repeat: Infinity, 
-              ease: "linear" 
-            }}
-            className="absolute inset-0 w-full h-full object-cover blur-[100px] saturate-[2] opacity-40 mix-blend-plus-lighter"
-          />
-        </div>
-      )}
-
-      <div className="relative w-full h-full rounded-[2rem] overflow-hidden bg-black ring-1 ring-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] z-10 transition-transform duration-700 hover:scale-[1.005]">
-        <div className="w-full h-full border-none">
-          {mounted ? (
-            <div ref={playerContainerRef} className="w-full h-full border-none outline-none" />
-          ) : (
-            <div className="w-full h-full bg-zinc-900 animate-pulse flex items-center justify-center rounded-3xl">
-              <Loader2 className="w-10 h-10 text-primary animate-spin" />
+    <div className={cn("relative w-full aspect-video bg-black", className)} dir="ltr">
+      <div className="relative w-full h-full overflow-hidden bg-black">
+        {/* Instant lightweight poster while YouTube iframe initializes */}
+        {!isReady && (
+          <div className="absolute inset-0 z-0 flex items-center justify-center bg-black">
+            {posterUrl && (
+              <img
+                src={posterUrl}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover opacity-55"
+              />
+            )}
+            <div className="relative z-10 flex items-center justify-center w-14 h-14 rounded-full bg-black/60 backdrop-blur-sm border border-white/15">
+              <Loader2 className="w-6 h-6 text-primary animate-spin" />
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-        <DownloaderModal
-          isOpen={isDownloaderOpen}
-          onOpenChange={setIsDownloaderOpen}
-          formats={formats}
-          title={title || "فيديو"}
-          videoId={cleanVideoId}
-        />
-
+        <div className="relative z-10 w-full h-full border-none">
+          {mounted && <div ref={playerContainerRef} className="w-full h-full border-none outline-none" />}
         </div>
+      </div>
     </div>
   );
 }

@@ -51,9 +51,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { LectureHeader } from '@/components/lecture-header';
 import { LectureChapters } from '@/components/lecture-chapters';
-import { LectureAudioPlayer, type LectureAudioPlayerHandle } from '@/components/lecture-audio-player';
-import { QuoteShareDialog } from '@/components/quote-share-dialog';
-import { DownloaderModal } from './downloader-modal';
+import type { LectureAudioPlayerHandle } from '@/components/lecture-audio-player';
 import { Html5Player } from './html5-player';
 import { useAudioPlayer } from '@/components/audio-player-provider';
 import { useUser, useCollection } from '@/firebase';
@@ -107,9 +105,32 @@ const CommentsSection = dynamic(
   }
 );
 
+const LectureAudioPlayer = dynamic(
+  () => import('@/components/lecture-audio-player').then((mod) => mod.LectureAudioPlayer),
+  {
+    loading: () => (
+      <div className="flex items-center justify-center w-full h-full min-h-[260px] text-white/70">
+        <Loader2 className="animate-spin h-8 w-8 text-primary" />
+      </div>
+    ),
+    ssr: false,
+  }
+);
+
+const DownloaderModal = dynamic(
+  () => import('./downloader-modal').then((mod) => mod.DownloaderModal),
+  { ssr: false }
+);
+
+const QuoteShareDialog = dynamic(
+  () => import('@/components/quote-share-dialog').then((mod) => mod.QuoteShareDialog),
+  { ssr: false }
+);
+
 interface LectureClientPageProps {
   lecture: Lecture;
   relatedLectures: Lecture[];
+  isRelatedLoading?: boolean;
   playlist?: Playlist;
   sidebarTitle?: string;
 }
@@ -117,6 +138,7 @@ interface LectureClientPageProps {
 export function LectureClientPage({
   lecture,
   relatedLectures,
+  isRelatedLoading = false,
   playlist,
   sidebarTitle,
 }: LectureClientPageProps) {
@@ -139,6 +161,8 @@ export function LectureClientPage({
   const [isFetchingFormats, setIsFetchingFormats] = useState(false);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(hasSidebarItems);
+  const userToggledSidebarRef = useRef(false);
+  const lastPlayerTimeRef = useRef(0);
 
   const urlStartTime = useMemo(() => {
     const raw = Number(searchParams.get('t') || '0');
@@ -216,9 +240,20 @@ export function LectureClientPage({
 
   const getLectureImageUrl = useCallback((item: Lecture) => {
     const vId = getVideoIdFromUrl(item.youtubeUrl);
-    if (vId) return `https://img.youtube.com/vi/${vId}/maxresdefault.jpg`;
-    return getPlaceholderImage(item.imageId)?.imageUrl || `https://picsum.photos/seed/${item.slug}/600/400`;
+    if (vId) return `https://i.ytimg.com/vi/${vId}/mqdefault.jpg`;
+    return getPlaceholderImage(item.imageId)?.imageUrl || `https://picsum.photos/seed/${item.slug}/320/180`;
   }, []);
+
+  const handlePlayerTimeUpdate = useCallback(
+    (time: number) => {
+      const minDelta = activeTab === 'transcript' ? 0.25 : 1;
+      if (Math.abs(time - lastPlayerTimeRef.current) >= minDelta) {
+        lastPlayerTimeRef.current = time;
+        setPlayerCurrentTime(time);
+      }
+    },
+    [activeTab]
+  );
 
   // Sync saved play mode, playback rate & URL ?t= safely on client (avoids SSR hydration mismatch)
   useEffect(() => {
@@ -253,10 +288,15 @@ export function LectureClientPage({
     } catch {}
   }, []);
 
-  // Keep sidebar closed automatically if there are no related lectures
+  // Keep sidebar closed automatically if there are no related lectures,
+  // and open it smoothly on desktop once async episodes finish arriving.
   useEffect(() => {
-    if (!hasSidebarItems) setIsSidebarOpen(false);
-  }, [hasSidebarItems]);
+    if (!hasSidebarItems && !isRelatedLoading) {
+      setIsSidebarOpen(false);
+    } else if (hasSidebarItems && !userToggledSidebarRef.current && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setIsSidebarOpen(true);
+    }
+  }, [hasSidebarItems, isRelatedLoading]);
 
   // Escape key exits Theater Mode
   useEffect(() => {
@@ -282,10 +322,17 @@ export function LectureClientPage({
     useMemo(() => ({ orderBy: ['lastListened', 'desc'] as [string, 'desc'], limit: 100, once: true }), [])
   );
 
-  const currentHistory = useMemo(
-    () => allHistory?.find((h) => h.id === lecture?.id || h.lectureId === lecture?.id),
-    [allHistory, lecture?.id]
-  );
+  const historyByLectureId = useMemo(() => {
+    const map = new Map<string, ListenHistoryItem>();
+    if (!allHistory) return map;
+    for (const h of allHistory) {
+      if (h.id) map.set(h.id, h);
+      if (h.lectureId) map.set(h.lectureId, h);
+    }
+    return map;
+  }, [allHistory]);
+
+  const currentHistory = lecture?.id ? historyByLectureId.get(lecture.id) : undefined;
 
   const resumePosition = useMemo(() => {
     if (!currentHistory || !currentHistory.position) return 0;
@@ -691,7 +738,7 @@ export function LectureClientPage({
                   playbackRate={playbackRate}
                   onPlaybackRateChange={handlePlaybackRateChange}
                   onPlayingChange={setIsPlayerPlaying}
-                  onTimeUpdate={setPlayerCurrentTime}
+                  onTimeUpdate={handlePlayerTimeUpdate}
                   onDurationChange={setVideoDuration}
                   onEnded={handleVideoEnded}
                   transcript={effectiveTranscript}
@@ -707,7 +754,7 @@ export function LectureClientPage({
                   playbackRate={playbackRate}
                   onPlaybackRateChange={handlePlaybackRateChange}
                   onPlayingChange={setIsPlayerPlaying}
-                  onTimeUpdate={setPlayerCurrentTime}
+                  onTimeUpdate={handlePlayerTimeUpdate}
                   onDurationChange={setVideoDuration}
                   onEnded={handleVideoEnded}
                 />
@@ -903,7 +950,10 @@ export function LectureClientPage({
 
                   {hasSidebarItems && (
                     <Button
-                      onClick={() => setIsSidebarOpen((o) => !o)}
+                      onClick={() => {
+                        userToggledSidebarRef.current = true;
+                        setIsSidebarOpen((o) => !o);
+                      }}
                       variant={isSidebarOpen ? 'secondary' : 'outline'}
                       size="sm"
                       className="h-10 px-4 rounded-xl font-bold gap-2 cursor-pointer"
@@ -982,8 +1032,8 @@ export function LectureClientPage({
             )}
           </div>
 
-          {/* Playlist / Up-Next Sidebar (only rendered when open & has items) */}
-          {isSidebarOpen && hasSidebarItems && !isTheaterMode && (
+          {/* Playlist / Up-Next Sidebar (renders skeleton while loading asynchronously) */}
+          {((isSidebarOpen && hasSidebarItems) || (isRelatedLoading && !hasSidebarItems)) && !isTheaterMode && (
             <aside className="lg:col-span-4 xl:col-span-3 order-2 flex flex-col min-h-0 bento-card rounded-2xl md:rounded-3xl overflow-hidden max-h-[520px] lg:max-h-[680px]">
               <div className="p-4 border-b border-border bg-muted/40 flex items-center justify-between gap-2 shrink-0">
                 <div className="min-w-0">
@@ -1033,7 +1083,10 @@ export function LectureClientPage({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => setIsSidebarOpen(false)}
+                    onClick={() => {
+                      userToggledSidebarRef.current = true;
+                      setIsSidebarOpen(false);
+                    }}
                     className="rounded-lg h-8 w-8 text-muted-foreground cursor-pointer"
                     aria-label="إغلاق القائمة"
                   >
@@ -1043,9 +1096,23 @@ export function LectureClientPage({
               </div>
 
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-border/40">
-                {relatedLectures.map((item, idx) => {
+                {isRelatedLoading && relatedLectures.length === 0 ? (
+                  <div className="p-3 space-y-3">
+                    {Array.from({ length: 6 }).map((_, idx) => (
+                      <div key={idx} className="flex items-center gap-3 animate-pulse">
+                        <div className="w-5 h-3 rounded bg-muted shrink-0" />
+                        <div className="w-24 aspect-video rounded-lg bg-muted shrink-0" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-3 rounded bg-muted w-4/5" />
+                          <div className="h-2.5 rounded bg-muted w-1/2" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  relatedLectures.map((item, idx) => {
                   const isCurrent = item.id === lecture.id;
-                  const history = allHistory?.find((h) => h.id === item.id || h.lectureId === item.id);
+                  const history = historyByLectureId.get(item.id);
                   const progress =
                     history && history.duration ? Math.min(100, (history.position / history.duration) * 100) : 0;
 
@@ -1072,6 +1139,8 @@ export function LectureClientPage({
                           src={getLectureImageUrl(item)}
                           alt={item.title}
                           fill
+                          sizes="96px"
+                          loading="lazy"
                           className="object-cover"
                         />
                         {progress > 0 && (
@@ -1099,7 +1168,8 @@ export function LectureClientPage({
                       </div>
                     </Link>
                   );
-                })}
+                })
+                )}
               </div>
             </aside>
           )}
@@ -1601,23 +1671,27 @@ export function LectureClientPage({
         )}
       </div>
 
-      <DownloaderModal
-        isOpen={isDownloaderOpen}
-        onOpenChange={setIsDownloaderOpen}
-        formats={downloadFormats}
-        title={lecture.title}
-        videoId={videoId}
-      />
+      {isDownloaderOpen && (
+        <DownloaderModal
+          isOpen={isDownloaderOpen}
+          onOpenChange={setIsDownloaderOpen}
+          formats={downloadFormats}
+          title={lecture.title}
+          videoId={videoId}
+        />
+      )}
 
-      <QuoteShareDialog
-        isOpen={quoteDialog.open}
-        onOpenChange={(open) => setQuoteDialog((prev) => ({ ...prev, open }))}
-        lecture={lecture}
-        initialQuote={quoteDialog.text}
-        initialTimestamp={quoteDialog.timestamp}
-        paragraphs={transcriptParagraphs}
-        currentTime={playerCurrentTime}
-      />
+      {quoteDialog.open && (
+        <QuoteShareDialog
+          isOpen={quoteDialog.open}
+          onOpenChange={(open) => setQuoteDialog((prev) => ({ ...prev, open }))}
+          lecture={lecture}
+          initialQuote={quoteDialog.text}
+          initialTimestamp={quoteDialog.timestamp}
+          paragraphs={transcriptParagraphs}
+          currentTime={playerCurrentTime}
+        />
+      )}
     </>
   );
 }

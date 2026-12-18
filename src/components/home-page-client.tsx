@@ -480,6 +480,7 @@ function InspirationSlider({ customQuote }: { customQuote?: HomepageQuoteConfig 
   useEffect(() => {
     if (isHovered || !quotes.length) return;
     const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       setIndex((prev) => (prev + 1) % quotes.length);
     }, 10000);
     return () => clearInterval(timer);
@@ -910,7 +911,7 @@ export function HomePageClient({
 
       {/* Auto-surface custom Featured Strips when configured in Admin Homepage Studio */}
       {hasCustomStrips && featuredStrips.length > 0 && (
-        <section id="featured-strips" className="container mx-auto px-4" dir="rtl">
+        <section id="featured-strips" className="container mx-auto px-4 cv-auto" dir="rtl">
           <FeaturedStrips strips={featuredStrips} />
         </section>
       )}
@@ -918,7 +919,7 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           3. UNIFIED KNOWLEDGE HUB — "أبواب العلم والتزكية"
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="categories" className="container mx-auto px-4">
+      <section id="categories" className="container mx-auto px-4 cv-auto">
         <SectionHeading
           badge={t('خريطة المعرفة الشرعية', 'Islamic Knowledge Map')}
           title={t('أبواب العلم', 'Doors of')}
@@ -1067,7 +1068,7 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           4. STRUCTURED LEARNING PATHWAYS
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="pathways" className="container mx-auto px-4">
+      <section id="pathways" className="container mx-auto px-4 cv-auto">
         <SectionHeading
           badge={t('مسارات علمية متدرجة', 'Structured Learning Paths')}
           title={t('خارطة طريقٍ', 'Structured')}
@@ -1159,7 +1160,7 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           7. INSPIRATION, TESTIMONIALS & FAQ
       ══════════════════════════════════════════════════════════════════ */}
-      <section className="container mx-auto px-4 space-y-12">
+      <section className="container mx-auto px-4 space-y-12 cv-auto">
         <div className="max-w-4xl mx-auto">
           <InspirationSlider customQuote={homepageConfig?.quote} />
         </div>
@@ -1263,7 +1264,7 @@ export function HomePageClient({
       {/* ══════════════════════════════════════════════════════════════════
           8. UNIFIED CLOSING: WAQF CONTRIBUTION & NEWSLETTER
       ══════════════════════════════════════════════════════════════════ */}
-      <section className="container mx-auto px-4">
+      <section className="container mx-auto px-4 cv-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5" dir="rtl">
           <div className="lg:col-span-7 bento-spotlight p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-3 relative z-10">
@@ -1365,7 +1366,9 @@ export function HomePageClient({
         </div>
       </section>
 
-      <AboutPlatformModal open={isAboutModalOpen} onOpenChange={setIsAboutModalOpen} />
+      {isAboutModalOpen && (
+        <AboutPlatformModal open={isAboutModalOpen} onOpenChange={setIsAboutModalOpen} />
+      )}
     </div>
   );
 }

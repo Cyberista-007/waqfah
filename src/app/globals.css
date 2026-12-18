@@ -2034,3 +2034,9 @@ body:has(#seerah-page) [data-site-background] {
 .waqfah-marquee-viewport:hover .waqfah-marquee-track-reverse {
   animation-play-state: paused;
 }
+
+/* Skips off-screen layout & paint work without removing any content or visual effect */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}

@@ -73,13 +73,19 @@ export default function LecturePageClient() {
           const lectureIds = data.lectureIds || [];
 
           if (lectureIds.length > 0) {
-            const fetchedLectures: Lecture[] = [];
+            const chunks: string[][] = [];
             for (let i = 0; i < lectureIds.length; i += 10) {
-              const chunk = lectureIds.slice(i, i + 10);
-              const q = query(collection(firestore, 'lectures'), where(documentId(), 'in', chunk));
-              const snapshot = await getDocs(q);
-              snapshot.forEach((d) => fetchedLectures.push({ id: d.id, ...d.data() } as Lecture));
+              chunks.push(lectureIds.slice(i, i + 10));
             }
+            const snapshots = await Promise.all(
+              chunks.map((chunk) =>
+                getDocs(query(collection(firestore, 'lectures'), where(documentId(), 'in', chunk)))
+              )
+            );
+            const fetchedLectures: Lecture[] = [];
+            snapshots.forEach((snapshot) => {
+              snapshot.forEach((d) => fetchedLectures.push({ id: d.id, ...d.data() } as Lecture));
+            });
             const byId = new Map(fetchedLectures.map((l) => [l.id, l]));
             const sorted = lectureIds.map((id) => byId.get(id)).filter(Boolean) as Lecture[];
             setPlaylistLectures(sorted);
@@ -137,8 +143,9 @@ export default function LecturePageClient() {
     return [];
   }, [playlistLectures, seriesLectures, programLectures]);
 
-  const isLoading =
-    lectureLoading ||
+  // Only block initial page render on the primary lecture document.
+  // Related series/program/playlist lectures stream into the sidebar asynchronously.
+  const isRelatedLoading =
     isPlaylistLoading ||
     (shouldFetchSeries && seriesLoading) ||
     (shouldFetchProgramFallback && programLoading);
@@ -159,7 +166,7 @@ export default function LecturePageClient() {
     return () => setMoodColor('hsl(var(--primary))');
   }, [lecture, setMoodColor]);
 
-  if (isLoading) {
+  if (lectureLoading) {
     return <CinematicAppLoader />;
   }
 
@@ -172,6 +179,7 @@ export default function LecturePageClient() {
     <LectureClientPage
       lecture={lecture}
       relatedLectures={orderedRelated}
+      isRelatedLoading={isRelatedLoading}
       playlist={playlistData || undefined}
       sidebarTitle={
         playlistData
