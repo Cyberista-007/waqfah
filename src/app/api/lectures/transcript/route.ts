@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { YoutubeTranscript } from 'youtube-transcript';
 import { getVideoIdFromUrl } from '@/lib/utils';
+import { initializeAdminApp } from '@/lib/firebase-admin';
 import type { TranscriptItem, TranscriptWord } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -17,10 +18,100 @@ const ANDROID_UA = 'com.google.android.youtube/20.10.38 (Linux; U; Android 14)';
 const WEB_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
+const POSITIVE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const NEGATIVE_CACHE_TTL_MS = 2 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 120;
+const MAX_FIRESTORE_TRANSCRIPT_BYTES = 650_000;
+
+interface CacheEntry {
+  items: TranscriptItem[];
+  blocked: boolean;
+  expiresAt: number;
+}
+
+const transcriptCache = new Map<string, CacheEntry>();
+
+function readCache(videoId: string): CacheEntry | null {
+  const entry = transcriptCache.get(videoId);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    transcriptCache.delete(videoId);
+    return null;
+  }
+  return entry;
+}
+
+function writeCache(videoId: string, items: TranscriptItem[], blocked: boolean) {
+  if (transcriptCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = transcriptCache.keys().next().value;
+    if (oldestKey) transcriptCache.delete(oldestKey);
+  }
+  transcriptCache.set(videoId, {
+    items,
+    blocked,
+    expiresAt: Date.now() + (items.length > 0 ? POSITIVE_CACHE_TTL_MS : NEGATIVE_CACHE_TTL_MS),
+  });
+}
+
+function compactTranscriptForFirestore(items: TranscriptItem[]): TranscriptItem[] | null {
+  try {
+    const withWords = JSON.stringify(items);
+    if (withWords.length <= MAX_FIRESTORE_TRANSCRIPT_BYTES) {
+      return items;
+    }
+    const compact = items.map(({ timestamp, duration, text }) => ({
+      timestamp,
+      ...(typeof duration === 'number' && duration > 0 ? { duration } : {}),
+      text,
+    }));
+    if (JSON.stringify(compact).length <= MAX_FIRESTORE_TRANSCRIPT_BYTES) {
+      return compact;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function readTranscriptFromFirestore(lectureId: string): Promise<TranscriptItem[] | null> {
+  try {
+    const { firestore } = initializeAdminApp();
+    if (!firestore) return null;
+    const snap = await firestore.collection('lectures').doc(lectureId).get();
+    if (!snap.exists) return null;
+    const data = snap.data();
+    const list = data?.transcript;
+    if (Array.isArray(list) && list.length > 0) {
+      return list as TranscriptItem[];
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function persistTranscriptToFirestore(lectureId: string, items: TranscriptItem[]): Promise<void> {
+  try {
+    const { firestore } = initializeAdminApp();
+    if (!firestore || items.length === 0) return;
+    const payload = compactTranscriptForFirestore(items);
+    if (!payload) return;
+    await firestore.collection('lectures').doc(lectureId).set({ transcript: payload }, { merge: true });
+  } catch {
+    // Best-effort cache write; never fail the API response
+  }
+}
+
 interface CaptionTrack {
   baseUrl: string;
   languageCode: string;
   kind?: string;
+}
+
+interface CaptionTrackSet {
+  tracks: CaptionTrack[];
+  ua: string;
+  sendCookie: boolean;
 }
 
 export async function OPTIONS() {
@@ -280,28 +371,41 @@ function extractInlineJsonObject(html: string, regex: RegExp): any {
   return null;
 }
 
-async function fetchCaptionTracks(
+async function fetchCaptionTrackSets(
   videoId: string
-): Promise<{ tracks: CaptionTrack[]; blocked: boolean }> {
+): Promise<{ sets: CaptionTrackSet[]; blocked: boolean }> {
   const cookieHeader = getCookieHeader();
+  const hasCustomCookie = Boolean((process.env.YOUTUBE_COOKIE || '').trim());
+  const sets: CaptionTrackSet[] = [];
   let sawBlocked = false;
 
+  // Try cookie-less mobile Innertube clients FIRST so a stale desktop YOUTUBE_COOKIE
+  // cannot poison mobile API calls with LOGIN_REQUIRED / 403.
   const innertubeClients = [
     {
       ua: IOS_UA,
-      body: { context: { client: { clientName: 'IOS', clientVersion: '20.10.4' } }, videoId },
-      sendCookie: true,
+      body: { context: { client: { clientName: 'IOS', clientVersion: '20.10.4', hl: 'ar' } }, videoId },
+      sendCookie: false,
     },
     {
       ua: ANDROID_UA,
-      body: { context: { client: { clientName: 'ANDROID', clientVersion: '20.10.38' } }, videoId },
-      sendCookie: true,
-    },
-    {
-      ua: IOS_UA,
-      body: { context: { client: { clientName: 'IOS', clientVersion: '20.10.4' } }, videoId },
+      body: { context: { client: { clientName: 'ANDROID', clientVersion: '20.10.38', hl: 'ar' } }, videoId },
       sendCookie: false,
     },
+    ...(hasCustomCookie
+      ? [
+          {
+            ua: IOS_UA,
+            body: { context: { client: { clientName: 'IOS', clientVersion: '20.10.4', hl: 'ar' } }, videoId },
+            sendCookie: true,
+          },
+          {
+            ua: ANDROID_UA,
+            body: { context: { client: { clientName: 'ANDROID', clientVersion: '20.10.38', hl: 'ar' } }, videoId },
+            sendCookie: true,
+          },
+        ]
+      : []),
   ];
 
   for (const client of innertubeClients) {
@@ -325,137 +429,181 @@ async function fetchCaptionTracks(
       }
       const tracks = json?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
       if (Array.isArray(tracks) && tracks.length > 0) {
-        return { tracks, blocked: false };
-      }
-      if (status === 'OK') {
-        // Playable response came back with genuinely 0 caption tracks
-        return { tracks: [], blocked: false };
+        sets.push({ tracks, ua: client.ua, sendCookie: client.sendCookie });
+        // Return immediately once we get playable tracks; we'll still fall back to HTML if timedtext fails
+        break;
       }
     } catch {}
   }
 
-  // Fallback: Watch page HTML with cookie + CONSENT
-  try {
-    const htmlRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=ar`, {
-      headers: {
-        'Accept-Language': 'ar,en;q=0.9',
-        'User-Agent': WEB_UA,
-        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (htmlRes.ok) {
-      const html = await htmlRes.text();
-      if (html.includes('class="g-recaptcha"') || html.includes('sorry/index')) {
-        sawBlocked = true;
-      } else {
+  // Fallback: Watch page HTML (cookie-less first with CONSENT, then with YOUTUBE_COOKIE if configured)
+  if (sets.length === 0) {
+    const htmlModes = hasCustomCookie ? [false, true] : [false];
+    for (const sendCookie of htmlModes) {
+      try {
+        const htmlRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=ar`, {
+          headers: {
+            'Accept-Language': 'ar,en;q=0.9',
+            'User-Agent': WEB_UA,
+            Cookie: sendCookie ? cookieHeader : 'CONSENT=YES+cb.20210328-17-p0.en+FX+999',
+          },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!htmlRes.ok) continue;
+        const html = await htmlRes.text();
+        if (html.includes('class="g-recaptcha"') || html.includes('sorry/index')) {
+          sawBlocked = true;
+          continue;
+        }
         const parsed = extractInlineJsonObject(html, /ytInitialPlayerResponse\s*=\s*\{/);
         const tracks = parsed?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
         if (Array.isArray(tracks) && tracks.length > 0) {
-          return { tracks, blocked: false };
+          sets.push({ tracks, ua: WEB_UA, sendCookie });
+          break;
         }
         const status = parsed?.playabilityStatus?.status;
         if (status === 'LOGIN_REQUIRED') sawBlocked = true;
-        else if (status === 'OK') return { tracks: [], blocked: false };
-      }
+      } catch {}
     }
-  } catch {}
+  }
 
-  return { tracks: [], blocked: sawBlocked };
+  return { sets, blocked: sawBlocked };
 }
 
-function pickBestTrack(tracks: CaptionTrack[]): CaptionTrack | null {
-  if (!tracks || tracks.length === 0) return null;
-  const arStandard = tracks.find((t) => t.languageCode === 'ar' && t.kind !== 'asr');
-  if (arStandard) return arStandard;
-  const arAny = tracks.find((t) => t.languageCode === 'ar');
-  if (arAny) return arAny;
-  const arRegional = tracks.find((t) => t.languageCode?.startsWith('ar'));
-  if (arRegional) return arRegional;
-  return tracks[0];
-}
-
-async function fetchWordLevelTranscript(
-  videoId: string
-): Promise<{ items: TranscriptItem[]; blocked: boolean; hasTracks: boolean }> {
-  const { tracks, blocked } = await fetchCaptionTracks(videoId);
-  if (!tracks || tracks.length === 0) {
-    return { items: [], blocked, hasTracks: false };
-  }
-
-  const chosenTrack = pickBestTrack(tracks);
-  if (!chosenTrack?.baseUrl) {
-    return { items: [], blocked, hasTracks: false };
-  }
-
-  let baseTrackUrl: URL;
-  try {
-    baseTrackUrl = new URL(chosenTrack.baseUrl);
-    if (!baseTrackUrl.hostname.endsWith('.youtube.com')) {
-      return { items: [], blocked: false, hasTracks: false };
-    }
-  } catch {
-    return { items: [], blocked: false, hasTracks: false };
-  }
-
-  const cookieHeader = getCookieHeader();
-  const reqHeaders = {
-    'User-Agent': WEB_UA,
-    ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+function rankTracks(tracks: CaptionTrack[]): CaptionTrack[] {
+  const score = (t: CaptionTrack): number => {
+    if (t.languageCode === 'ar' && t.kind !== 'asr') return 0;
+    if (t.languageCode === 'ar') return 1;
+    if (t.languageCode?.startsWith('ar')) return 2;
+    if (t.kind !== 'asr') return 3;
+    return 4;
   };
+  return [...tracks].filter((t) => Boolean(t?.baseUrl)).sort((a, b) => score(a) - score(b));
+}
 
-  // 1. Try json3 (cleanest word-level tOffsetMs JSON)
+async function tryFetchTrackUrl(
+  baseTrackUrl: URL,
+  headers: Record<string, string>
+): Promise<TranscriptItem[]> {
+  // 1. json3 (word-level tOffsetMs JSON)
   try {
     const jsonUrl = new URL(baseTrackUrl.toString());
     jsonUrl.searchParams.set('fmt', 'json3');
     const jsonRes = await fetch(jsonUrl.toString(), {
-      headers: reqHeaders,
-      signal: AbortSignal.timeout(8000),
+      headers,
+      signal: AbortSignal.timeout(7000),
     });
     if (jsonRes.ok) {
       const txt = await jsonRes.text();
       if (txt.trim().startsWith('{')) {
         const parsed = parseJson3WithWords(txt);
-        if (parsed.length > 0) {
-          return { items: parsed, blocked: false, hasTracks: true };
-        }
+        if (parsed.length > 0) return parsed;
       }
     }
   } catch {}
 
-  // 2. Try srv3 XML (<p>/<s> or <text>)
+  // 2. srv3 XML
   try {
     const srv3Url = new URL(baseTrackUrl.toString());
     srv3Url.searchParams.set('fmt', 'srv3');
     const xmlRes = await fetch(srv3Url.toString(), {
-      headers: reqHeaders,
-      signal: AbortSignal.timeout(8000),
+      headers,
+      signal: AbortSignal.timeout(7000),
     });
     if (xmlRes.ok) {
       const xml = await xmlRes.text();
       const parsed = parseXmlCaptions(xml);
-      if (parsed.length > 0) {
-        return { items: parsed, blocked: false, hasTracks: true };
-      }
+      if (parsed.length > 0) return parsed;
     }
   } catch {}
 
-  // 3. Try raw baseUrl without fmt override
+  // 3. raw baseUrl
   try {
     const rawRes = await fetch(baseTrackUrl.toString(), {
-      headers: reqHeaders,
-      signal: AbortSignal.timeout(8000),
+      headers,
+      signal: AbortSignal.timeout(7000),
     });
     if (rawRes.ok) {
       const xml = await rawRes.text();
       const parsed = parseXmlCaptions(xml);
-      if (parsed.length > 0) {
-        return { items: parsed, blocked: false, hasTracks: true };
-      }
+      if (parsed.length > 0) return parsed;
     }
   } catch {}
 
-  return { items: [], blocked: false, hasTracks: true };
+  return [];
+}
+
+async function fetchDirectTimedText(videoId: string): Promise<TranscriptItem[]> {
+  const candidates = [
+    `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=ar&fmt=json3`,
+    `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=ar&kind=asr&fmt=json3`,
+    `https://www.youtube.com/api/timedtext?v=${encodeURIComponent(videoId)}&lang=ar&fmt=srv3`,
+  ];
+  const headers = { 'User-Agent': WEB_UA, 'Accept-Language': 'ar,en;q=0.9' };
+
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(6000) });
+      if (!res.ok) continue;
+      const txt = await res.text();
+      if (!txt || txt.trim().length === 0) continue;
+      const parsed = txt.trim().startsWith('{') ? parseJson3WithWords(txt) : parseXmlCaptions(txt);
+      if (parsed.length > 0) return parsed;
+    } catch {}
+  }
+  return [];
+}
+
+async function fetchWordLevelTranscript(
+  videoId: string
+): Promise<{ items: TranscriptItem[]; blocked: boolean; hasTracks: boolean }> {
+  const { sets, blocked } = await fetchCaptionTrackSets(videoId);
+  if (sets.length === 0) {
+    const direct = await fetchDirectTimedText(videoId);
+    if (direct.length > 0) {
+      return { items: direct, blocked: false, hasTracks: true };
+    }
+    return { items: [], blocked, hasTracks: false };
+  }
+
+  const cookieHeader = getCookieHeader();
+
+  for (const trackSet of sets) {
+    const ranked = rankTracks(trackSet.tracks).slice(0, 4);
+    // Try matched User-Agent/cookie first, then clean cookie-less matched UA, then WEB_UA fallback
+    const headerVariants: Record<string, string>[] = [
+      {
+        'User-Agent': trackSet.ua,
+        ...(trackSet.sendCookie && cookieHeader ? { Cookie: cookieHeader } : {}),
+      },
+      ...(trackSet.sendCookie ? [{ 'User-Agent': trackSet.ua }] : []),
+      ...(trackSet.ua !== WEB_UA ? [{ 'User-Agent': WEB_UA }] : []),
+    ];
+
+    for (const track of ranked) {
+      let baseTrackUrl: URL;
+      try {
+        baseTrackUrl = new URL(track.baseUrl);
+        if (!baseTrackUrl.hostname.endsWith('.youtube.com')) continue;
+      } catch {
+        continue;
+      }
+
+      for (const reqHeaders of headerVariants) {
+        const items = await tryFetchTrackUrl(baseTrackUrl, reqHeaders);
+        if (items.length > 0) {
+          return { items, blocked: false, hasTracks: true };
+        }
+      }
+    }
+  }
+
+  const direct = await fetchDirectTimedText(videoId);
+  if (direct.length > 0) {
+    return { items: direct, blocked: false, hasTracks: true };
+  }
+
+  return { items: [], blocked, hasTracks: true };
 }
 
 function normalizeTranscriptOffsets(
@@ -506,6 +654,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     const rawInput = String(body?.videoId || body?.youtubeUrl || '').trim();
+    const lectureId = typeof body?.lectureId === 'string' && body.lectureId.trim() ? body.lectureId.trim() : '';
+    const forceRefresh = Boolean(body?.forceRefresh);
     const durationHint = typeof body?.duration === 'number' ? body.duration : undefined;
 
     const videoId =
@@ -520,7 +670,36 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 1. Multi-client YouTube caption extractor (json3 -> srv3 -> raw XML)
+    // 0a. Check persistent Firestore transcript cache first
+    if (!forceRefresh && lectureId) {
+      const stored = await readTranscriptFromFirestore(lectureId);
+      if (stored && stored.length > 0) {
+        writeCache(videoId, stored, false);
+        return NextResponse.json({ transcript: stored, source: 'firestore' }, { headers: corsHeaders });
+      }
+    }
+
+    // 0b. Check in-memory LRU cache to prevent hammering YouTube on repeated page views
+    if (!forceRefresh) {
+      const cached = readCache(videoId);
+      if (cached) {
+        if (cached.items.length > 0) {
+          return NextResponse.json({ transcript: cached.items, source: 'cache' }, { headers: corsHeaders });
+        }
+        return NextResponse.json(
+          {
+            transcript: [],
+            reason: cached.blocked ? 'YOUTUBE_BLOCKED' : 'NO_CAPTIONS',
+            message: cached.blocked
+              ? 'تعذر سحب الترجمة تلقائياً بسبب قيود مؤقتة من يوتيوب على الخادم. يمكنك إعادة المحاولة أو استيراد ملف تفريغ (SRT / VTT / TXT).'
+              : 'هذا المقطع لا يحتوي على ترجمة أو تفريغ نصي مفعّل على يوتيوب.',
+          },
+          { status: 404, headers: corsHeaders }
+        );
+      }
+    }
+
+    // 1. Multi-client YouTube caption extractor (cookie-less first, matched UA/cookies, ranked tracks, direct timedtext)
     const primary = await fetchWordLevelTranscript(videoId);
     let transcript = primary.items;
 
@@ -528,10 +707,14 @@ export async function POST(req: NextRequest) {
     if (transcript.length === 0) {
       let rawTranscript: Array<{ text: string; offset: number; duration?: number }> = [];
       try {
-        rawTranscript = await YoutubeTranscript.fetchTranscript(videoId, { lang: 'ar' });
+        if (typeof YoutubeTranscript?.fetchTranscript === 'function') {
+          rawTranscript = await YoutubeTranscript.fetchTranscript(videoId, { lang: 'ar' });
+        }
       } catch {
         try {
-          rawTranscript = await YoutubeTranscript.fetchTranscript(videoId);
+          if (typeof YoutubeTranscript?.fetchTranscript === 'function') {
+            rawTranscript = await YoutubeTranscript.fetchTranscript(videoId);
+          }
         } catch {
           rawTranscript = [];
         }
@@ -542,6 +725,7 @@ export async function POST(req: NextRequest) {
     if (transcript.length === 0) {
       const apiHasCaptions = await checkHasCaptionsViaDataApi(videoId);
       const isBlocked = primary.blocked || apiHasCaptions === true;
+      writeCache(videoId, [], isBlocked);
       return NextResponse.json(
         {
           transcript: [],
@@ -554,7 +738,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ transcript }, { headers: corsHeaders });
+    writeCache(videoId, transcript, false);
+    if (lectureId) {
+      void persistTranscriptToFirestore(lectureId, transcript);
+    }
+
+    return NextResponse.json({ transcript, source: 'youtube' }, { headers: corsHeaders });
   } catch (error: unknown) {
     console.error('Error fetching YouTube transcript:', error);
     return NextResponse.json(

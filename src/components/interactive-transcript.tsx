@@ -44,6 +44,7 @@ import {
 interface InteractiveTranscriptProps {
   transcript: TranscriptItem[];
   chapters?: LectureChapter[];
+  lectureId?: string;
   lectureTitle?: string;
   programName?: string;
   seriesTitle?: string;
@@ -65,6 +66,7 @@ const FOLLOW_PREF_KEY = 'waqfah_transcript_follow_playback';
 export function InteractiveTranscript({
   transcript,
   chapters = [],
+  lectureId,
   lectureTitle = '',
   programName = '',
   seriesTitle = '',
@@ -156,7 +158,7 @@ export function InteractiveTranscript({
     [transcript, fetchedTranscript]
   );
 
-  const handleFetchTranscript = useCallback(async () => {
+  const handleFetchTranscript = useCallback(async (forceRefresh = false) => {
     if (!youtubeUrl || isFetchingTranscript) return;
     setIsFetchingTranscript(true);
     setFetchError(null);
@@ -164,7 +166,12 @@ export function InteractiveTranscript({
       const res = await fetch(resolveApiUrl('/api/lectures/transcript/'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ youtubeUrl, duration: lectureDuration }),
+        body: JSON.stringify({
+          lectureId,
+          youtubeUrl,
+          duration: lectureDuration,
+          forceRefresh,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !Array.isArray(data.transcript) || data.transcript.length === 0) {
@@ -178,7 +185,7 @@ export function InteractiveTranscript({
     } finally {
       setIsFetchingTranscript(false);
     }
-  }, [youtubeUrl, lectureDuration, isFetchingTranscript, onTranscriptLoaded]);
+  }, [lectureId, youtubeUrl, lectureDuration, isFetchingTranscript, onTranscriptLoaded]);
 
   useEffect(() => {
     hasAttemptedAutoFetchRef.current = false;
@@ -676,7 +683,7 @@ export function InteractiveTranscript({
             <Button
               type="button"
               variant="outline"
-              onClick={handleFetchTranscript}
+              onClick={() => void handleFetchTranscript(true)}
               disabled={isFetchingTranscript}
               className="rounded-xl font-bold gap-2 cursor-pointer"
             >

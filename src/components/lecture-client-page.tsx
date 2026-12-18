@@ -1307,6 +1307,7 @@ export function LectureClientPage({
                   <InteractiveTranscript
                     transcript={effectiveTranscript}
                     chapters={effectiveChapters}
+                    lectureId={lecture.id}
                     lectureTitle={lecture.title}
                     programName={lecture.programName}
                     seriesTitle={lecture.seriesTitle}
