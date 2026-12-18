@@ -32,7 +32,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -601,8 +600,10 @@ function LecturesListInner({
                       className="h-9 pr-8 pl-3 rounded-xl text-xs bg-muted/50 border-border"
                     />
                   </div>
-                  <ScrollArea className="max-h-64 pr-1" dir="rtl">
-                    <div className="space-y-1">
+                  <div
+                    dir="rtl"
+                    className="max-h-64 overflow-y-auto overscroll-contain pl-1 space-y-1 [scrollbar-width:thin]"
+                  >
                       <button
                         type="button"
                         onClick={() => {
@@ -659,8 +660,7 @@ function LecturesListInner({
                             </button>
                           );
                         })}
-                    </div>
-                  </ScrollArea>
+                  </div>
                 </PopoverContent>
               </Popover>
 
