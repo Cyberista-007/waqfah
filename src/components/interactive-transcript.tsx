@@ -158,7 +158,7 @@ export function InteractiveTranscript({
     [transcript, fetchedTranscript]
   );
 
-  const handleFetchTranscript = useCallback(async (forceRefresh = false) => {
+  const handleFetchTranscript = useCallback(async (forceRefresh = false, useAiOnly = false) => {
     if (!youtubeUrl || isFetchingTranscript) return;
     setIsFetchingTranscript(true);
     setFetchError(null);
@@ -171,6 +171,7 @@ export function InteractiveTranscript({
           youtubeUrl,
           duration: lectureDuration,
           forceRefresh,
+          useAiOnly,
         }),
       });
       const data = await res.json();
@@ -680,20 +681,36 @@ export function InteractiveTranscript({
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           {youtubeUrl && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void handleFetchTranscript(true)}
-              disabled={isFetchingTranscript}
-              className="rounded-xl font-bold gap-2 cursor-pointer"
-            >
-              {isFetchingTranscript ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Sparkles className="w-4 h-4 text-primary" />
-              )}
-              <span>محاولة جلب التفريغ من يوتيوب</span>
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void handleFetchTranscript(true, false)}
+                disabled={isFetchingTranscript}
+                className="rounded-xl font-bold gap-2 cursor-pointer"
+              >
+                {isFetchingTranscript ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-primary" />
+                )}
+                <span>محاولة جلب التفريغ من يوتيوب</span>
+              </Button>
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => void handleFetchTranscript(true, true)}
+                disabled={isFetchingTranscript}
+                className="rounded-xl font-bold gap-2 cursor-pointer"
+              >
+                {isFetchingTranscript ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                <span>توليد التفريغ بالذكاء الاصطناعي</span>
+              </Button>
+            </>
           )}
           <Button
             type="button"

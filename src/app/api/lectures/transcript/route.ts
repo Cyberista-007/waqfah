@@ -5,6 +5,7 @@ import { initializeAdminApp } from '@/lib/firebase-admin';
 import type { TranscriptItem, TranscriptWord } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -634,6 +635,157 @@ function normalizeTranscriptOffsets(
     .filter((item) => item.text.length > 0);
 }
 
+const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-2.5-flash'] as const;
+
+function getGeminiApiKey(): string {
+  return (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+}
+
+function parseTimestampToSeconds(raw: string): number {
+  const cleaned = String(raw || '').trim();
+  if (!cleaned) return 0;
+  const parts = cleaned.split(':').map((p) => Number(p.trim()));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0] || 0;
+}
+
+function extractInteractionText(payload: any): string {
+  if (typeof payload?.output_text === 'string' && payload.output_text.trim()) {
+    return payload.output_text;
+  }
+  const steps = Array.isArray(payload?.steps) ? payload.steps : [];
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const step = steps[i];
+    const contents = Array.isArray(step?.content)
+      ? step.content
+      : Array.isArray(step?.outputs)
+        ? step.outputs
+        : Array.isArray(step?.model_output?.content)
+          ? step.model_output.content
+          : [];
+    for (let j = contents.length - 1; j >= 0; j--) {
+      const part = contents[j];
+      if (typeof part?.text === 'string' && part.text.trim()) {
+        return part.text;
+      }
+    }
+    if (typeof step?.text === 'string' && step.text.trim()) {
+      return step.text;
+    }
+  }
+  const outputs = Array.isArray(payload?.outputs) ? payload.outputs : [];
+  for (let i = outputs.length - 1; i >= 0; i--) {
+    if (typeof outputs[i]?.text === 'string' && outputs[i].text.trim()) {
+      return outputs[i].text;
+    }
+  }
+  return '';
+}
+
+async function transcribeWithGemini(
+  videoId: string,
+  durationHintSec?: number
+): Promise<TranscriptItem[]> {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) return [];
+
+  const youtubeUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const prompt = [
+    'استمع إلى هذا المقطع العربي وقدّم تفريغاً نصياً دقيقاً ومنظماً باللغة العربية مع الطوابع الزمنية.',
+    'القواعد:',
+    '1. أخرج فقرات متتابعة من بداية الفيديو حتى نهايته دون حذف الأفكار المهمة.',
+    '2. لكل فقرة ضع الطابع الزمني بصيغة MM:SS أو HH:MM:SS.',
+    '3. التزم بالكلام المنطوق فعلاً داخل الفيديو دون إضافة معلومات من خارج المقطع.',
+    '4. أعد النتيجة بصيغة JSON فقط مطابقة للمخطط المطلوب.',
+  ].join('\n');
+
+  const schema = {
+    type: 'object',
+    properties: {
+      segments: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            timestamp: { type: 'string' },
+            text: { type: 'string' },
+          },
+          required: ['timestamp', 'text'],
+        },
+      },
+    },
+    required: ['segments'],
+  };
+
+  for (const model of GEMINI_MODELS) {
+    try {
+      const res = await fetch(GEMINI_INTERACTIONS_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          model,
+          input: [
+            { type: 'text', text: prompt },
+            { type: 'video', uri: youtubeUrl },
+          ],
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema,
+          },
+        }),
+        signal: AbortSignal.timeout(45000),
+      });
+
+      if (!res.ok) continue;
+      const json = await res.json();
+      const rawText = extractInteractionText(json).trim();
+      if (!rawText) continue;
+
+      const cleanedJson = rawText
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+      const parsed = JSON.parse(cleanedJson);
+      const rawSegments = Array.isArray(parsed?.segments) ? parsed.segments : [];
+      if (rawSegments.length === 0) continue;
+
+      const mapped = rawSegments
+        .map((seg: any) => ({
+          timestamp: Math.max(0, parseTimestampToSeconds(seg?.timestamp)),
+          text: String(seg?.text || '').replace(/\s+/g, ' ').trim(),
+        }))
+        .filter((item: { timestamp: number; text: string }) => item.text.length > 0)
+        .sort((a: { timestamp: number }, b: { timestamp: number }) => a.timestamp - b.timestamp);
+
+      if (mapped.length === 0) continue;
+
+      return mapped.map((item: { timestamp: number; text: string }, idx: number) => {
+        const nextTs = idx + 1 < mapped.length ? mapped[idx + 1].timestamp : undefined;
+        const fallbackEnd =
+          durationHintSec && durationHintSec > item.timestamp ? durationHintSec : item.timestamp + 15;
+        const dur = Math.max(2, (nextTs && nextTs > item.timestamp ? nextTs : fallbackEnd) - item.timestamp);
+        return {
+          timestamp: item.timestamp,
+          duration: dur,
+          text: item.text,
+        };
+      });
+    } catch {
+      // Try next Gemini model candidate
+    }
+  }
+
+  return [];
+}
+
 async function checkHasCaptionsViaDataApi(videoId: string): Promise<boolean | null> {
   const apiKey = (process.env.YOUTUBE_API_KEY || '').trim();
   if (!apiKey) return null;
@@ -656,6 +808,8 @@ export async function POST(req: NextRequest) {
     const rawInput = String(body?.videoId || body?.youtubeUrl || '').trim();
     const lectureId = typeof body?.lectureId === 'string' && body.lectureId.trim() ? body.lectureId.trim() : '';
     const forceRefresh = Boolean(body?.forceRefresh);
+    const useAiOnly = Boolean(body?.useAiOnly);
+    const canUseAi = Boolean(getGeminiApiKey());
     const durationHint = typeof body?.duration === 'number' ? body.duration : undefined;
 
     const videoId =
@@ -680,59 +834,82 @@ export async function POST(req: NextRequest) {
     }
 
     // 0b. Check in-memory LRU cache to prevent hammering YouTube on repeated page views
-    if (!forceRefresh) {
+    if (!forceRefresh && !useAiOnly) {
       const cached = readCache(videoId);
       if (cached) {
         if (cached.items.length > 0) {
-          return NextResponse.json({ transcript: cached.items, source: 'cache' }, { headers: corsHeaders });
+          return NextResponse.json({ transcript: cached.items, source: 'cache', canUseAi }, { headers: corsHeaders });
         }
-        return NextResponse.json(
-          {
-            transcript: [],
-            reason: cached.blocked ? 'YOUTUBE_BLOCKED' : 'NO_CAPTIONS',
-            message: cached.blocked
-              ? 'تعذر سحب الترجمة تلقائياً بسبب قيود مؤقتة من يوتيوب على الخادم. يمكنك إعادة المحاولة أو استيراد ملف تفريغ (SRT / VTT / TXT).'
-              : 'هذا المقطع لا يحتوي على ترجمة أو تفريغ نصي مفعّل على يوتيوب.',
-          },
-          { status: 404, headers: corsHeaders }
-        );
+        if (!canUseAi) {
+          return NextResponse.json(
+            {
+              transcript: [],
+              canUseAi,
+              reason: cached.blocked ? 'YOUTUBE_BLOCKED' : 'NO_CAPTIONS',
+              message: cached.blocked
+                ? 'تعذر سحب الترجمة تلقائياً بسبب قيود مؤقتة من يوتيوب على الخادم. يمكنك إعادة المحاولة أو استيراد ملف تفريغ (SRT / VTT / TXT).'
+                : 'هذا المقطع لا يحتوي على ترجمة أو تفريغ نصي مفعّل على يوتيوب.',
+            },
+            { status: 404, headers: corsHeaders }
+          );
+        }
       }
     }
 
-    // 1. Multi-client YouTube caption extractor (cookie-less first, matched UA/cookies, ranked tracks, direct timedtext)
-    const primary = await fetchWordLevelTranscript(videoId);
-    let transcript = primary.items;
+    let transcript: TranscriptItem[] = [];
+    let source: 'youtube' | 'gemini' = 'youtube';
+    let primaryBlocked = false;
 
-    // 2. Fallback to youtube-transcript package
-    if (transcript.length === 0) {
-      let rawTranscript: Array<{ text: string; offset: number; duration?: number }> = [];
-      try {
-        if (typeof YoutubeTranscript?.fetchTranscript === 'function') {
-          rawTranscript = await YoutubeTranscript.fetchTranscript(videoId, { lang: 'ar' });
-        }
-      } catch {
+    if (!useAiOnly) {
+      // 1. Multi-client YouTube caption extractor (cookie-less first, matched UA/cookies, ranked tracks, direct timedtext)
+      const primary = await fetchWordLevelTranscript(videoId);
+      transcript = primary.items;
+      primaryBlocked = primary.blocked;
+
+      // 2. Fallback to youtube-transcript package
+      if (transcript.length === 0) {
+        let rawTranscript: Array<{ text: string; offset: number; duration?: number }> = [];
         try {
           if (typeof YoutubeTranscript?.fetchTranscript === 'function') {
-            rawTranscript = await YoutubeTranscript.fetchTranscript(videoId);
+            rawTranscript = await YoutubeTranscript.fetchTranscript(videoId, { lang: 'ar' });
           }
         } catch {
-          rawTranscript = [];
+          try {
+            if (typeof YoutubeTranscript?.fetchTranscript === 'function') {
+              rawTranscript = await YoutubeTranscript.fetchTranscript(videoId);
+            }
+          } catch {
+            rawTranscript = [];
+          }
         }
+        transcript = normalizeTranscriptOffsets(rawTranscript, durationHint);
       }
-      transcript = normalizeTranscriptOffsets(rawTranscript, durationHint);
+    }
+
+    // 3. Permanent official fallback via Google Gemini Video Understanding API
+    // (Immune to YouTube datacenter IP blocks; results are saved permanently to Firestore.)
+    if (transcript.length === 0 && canUseAi) {
+      const geminiItems = await transcribeWithGemini(videoId, durationHint);
+      if (geminiItems.length > 0) {
+        transcript = geminiItems;
+        source = 'gemini';
+      }
     }
 
     if (transcript.length === 0) {
-      const apiHasCaptions = await checkHasCaptionsViaDataApi(videoId);
-      const isBlocked = primary.blocked || apiHasCaptions === true;
-      writeCache(videoId, [], isBlocked);
+      const apiHasCaptions = useAiOnly ? null : await checkHasCaptionsViaDataApi(videoId);
+      const isBlocked = primaryBlocked || apiHasCaptions === true;
+      if (!useAiOnly) writeCache(videoId, [], isBlocked);
       return NextResponse.json(
         {
           transcript: [],
-          reason: isBlocked ? 'YOUTUBE_BLOCKED' : 'NO_CAPTIONS',
-          message: isBlocked
-            ? 'تعذر سحب الترجمة تلقائياً بسبب قيود مؤقتة من يوتيوب على الخادم. يمكنك إعادة المحاولة أو استيراد ملف تفريغ (SRT / VTT / TXT).'
-            : 'هذا المقطع لا يحتوي على ترجمة أو تفريغ نصي مفعّل على يوتيوب.',
+          canUseAi,
+          reason: useAiOnly ? 'AI_FAILED' : isBlocked ? 'YOUTUBE_BLOCKED' : 'NO_CAPTIONS',
+          message: useAiOnly
+            ? 'تعذر توليد التفريغ بالذكاء الاصطناعي حالياً. تأكد من صلاحية مفتاح Gemini API أو أن المقطع عام على يوتيوب.'
+            : isBlocked
+              ? 'تعذر سحب الترجمة تلقائياً بسبب قيود مؤقتة من يوتيوب على الخادم. يمكنك إعادة المحاولة أو توليد التفريغ بالذكاء الاصطناعي أو استيراد ملف تفريغ (SRT / VTT / TXT).'
+              : 'هذا المقطع لا يحتوي على ترجمة أو تفريغ نصي مفعّل على يوتيوب.',
         },
         { status: 404, headers: corsHeaders }
       );
@@ -740,10 +917,10 @@ export async function POST(req: NextRequest) {
 
     writeCache(videoId, transcript, false);
     if (lectureId) {
-      void persistTranscriptToFirestore(lectureId, transcript);
+      await persistTranscriptToFirestore(lectureId, transcript);
     }
 
-    return NextResponse.json({ transcript, source: 'youtube' }, { headers: corsHeaders });
+    return NextResponse.json({ transcript, source, canUseAi }, { headers: corsHeaders });
   } catch (error: unknown) {
     console.error('Error fetching YouTube transcript:', error);
     return NextResponse.json(
