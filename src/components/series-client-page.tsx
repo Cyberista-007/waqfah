@@ -6,13 +6,27 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser, useCollection } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { Play, Search, Share2, Clock, ListVideo, Rss, X, Flame, ArrowDownUp } from 'lucide-react';
+import { Play, Search, Share2, Clock, ListVideo, Rss, X, Flame, ArrowDownUp, Sparkles } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { LectureCard } from '@/components/lecture-card';
 import { SeriesCertificate } from './series-certificate';
+import { HighlightedText } from '@/components/search/highlighted-text';
+import { RagAssistant, type RagClientPassage } from '@/components/search/rag-assistant';
+import {
+  chunkTranscriptForRag,
+  evaluateMultiFieldMatch,
+  extractMatchedSnippet,
+  findAdvancedMatchRanges,
+  parseSearchQuery,
+  searchTranscriptItems,
+  type SearchMatchMode,
+  type TranscriptSearchHit,
+} from '@/lib/arabic-search';
+import { formatCompactTimestamp } from '@/lib/transcript-utils';
 import { formatTotalDuration, getVideoIdFromUrl, getInitials, normalizeArabic, cn } from '@/lib/utils';
 import { getPlaceholderImage } from '@/lib/images';
 import { useTranslation } from '@/lib/i18n';
@@ -42,6 +56,10 @@ export function SeriesClientPage({ series, lecturesInSeries, seriesCreator }: Se
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SeriesSort>('order');
+  const [toolTab, setToolTab] = useState<'none' | 'search' | 'rag'>('none');
+  const [deepQuery, setDeepQuery] = useState('');
+  const [matchMode, setMatchMode] = useState<SearchMatchMode>('relevance');
+  const [morph, setMorph] = useState(true);
 
   const listenHistoryPath = user ? `users/${user.uid}/listenHistory` : null;
   const { data: listenHistory } = useCollection<ListenHistoryItem>(listenHistoryPath, {
@@ -82,6 +100,98 @@ export function SeriesClientPage({ series, lecturesInSeries, seriesCreator }: Se
   const totalDuration = useMemo(
     () => lecturesInSeries.reduce((acc, lecture) => acc + (lecture.duration || 0), 0),
     [lecturesInSeries]
+  );
+
+  // Build client-side RAG passages from series episodes so in-series Q&A works even under Firestore quota limits
+  const seriesClientPassages = useMemo<RagClientPassage[]>(() => {
+    const out: RagClientPassage[] = [];
+    for (const lec of lecturesInSeries) {
+      const chunks = chunkTranscriptForRag(lec.transcript, 520);
+      if (chunks.length > 0) {
+        for (const ch of chunks.slice(0, 60)) {
+          out.push({
+            id: `lec:${lec.id}:${ch.timestamp}`,
+            type: 'lectures',
+            docId: lec.id,
+            title: lec.title,
+            subtitle: series.title,
+            href: `/lectures/${lec.slug}?t=${ch.timestamp}`,
+            timestamp: ch.timestamp,
+            text: ch.text,
+            seriesId: series.id,
+            programId: lec.programId,
+            lectureId: lec.id,
+          });
+        }
+      } else if (lec.description || lec.title) {
+        out.push({
+          id: `lec:${lec.id}:meta`,
+          type: 'lectures',
+          docId: lec.id,
+          title: lec.title,
+          subtitle: series.title,
+          href: `/lectures/${lec.slug}`,
+          text: (lec.description || lec.title).slice(0, 650),
+          seriesId: series.id,
+          programId: lec.programId,
+          lectureId: lec.id,
+        });
+      }
+      if (out.length >= 160) break;
+    }
+    return out;
+  }, [lecturesInSeries, series.id, series.title]);
+
+  const seriesTranscriptResults = useMemo(() => {
+    const q = deepQuery.trim();
+    if (!q) return [];
+    const parsed = parseSearchQuery(q);
+    if (!parsed.normPhrase || parsed.tokens.length === 0) return [];
+
+    return lecturesInSeries
+      .map((lec) => {
+        const meta = evaluateMultiFieldMatch(
+          [
+            { text: lec.title || '', weight: 2.5 },
+            { text: lec.description || '', weight: 1.1 },
+          ],
+          parsed,
+          matchMode,
+          morph
+        );
+        const trRes = searchTranscriptItems(lec.transcript, parsed, matchMode, morph, 3);
+        if (!meta.matched && trRes.totalHits === 0) return null;
+
+        const descRanges = lec.description
+          ? findAdvancedMatchRanges(lec.description, q, matchMode, morph)
+          : [];
+        const snippet =
+          meta.matchedFields.includes(1) && lec.description
+            ? extractMatchedSnippet(lec.description, descRanges, 200)
+            : '';
+
+        return {
+          lecture: lec,
+          score: meta.score + trRes.hits.reduce((sum, h) => sum + h.score, 0),
+          matchedByMorph:
+            meta.matchedByMorph || (!meta.matched && trRes.hits.some((h) => h.matchedByMorph)),
+          snippet,
+          hits: trRes.hits as TranscriptSearchHit[],
+          totalHits: trRes.totalHits,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x))
+      .sort((a, b) => b.score - a.score);
+  }, [deepQuery, lecturesInSeries, matchMode, morph]);
+
+  const seriesStarterQuestions = useMemo(
+    () => [
+      `ما أبرز المحاور والأفكار الرئيسية في سلسلة «${series.title}»؟`,
+      `ما الفوائد العلمية والتربوية التي يمكن استخلاصها من «${series.title}»؟`,
+      `كيف رتبت حلقات هذه السلسلة وما الذي تبدأ به؟`,
+      `ما أهم الأدلة أو الشواهد المذكورة في دروس السلسلة؟`,
+    ],
+    [series.title]
   );
 
   const handleShare = async () => {
@@ -229,6 +339,24 @@ export function SeriesClientPage({ series, lecturesInSeries, seriesCreator }: Se
               </Button>
 
               <Button
+                onClick={() => setToolTab((prev) => (prev === 'search' ? 'none' : 'search'))}
+                variant={toolTab === 'search' ? 'default' : 'outline'}
+                className="h-10 px-4 rounded-xl font-bold gap-2 cursor-pointer"
+              >
+                <Search className="w-4 h-4" />
+                <span>ابحث في السلسلة</span>
+              </Button>
+
+              <Button
+                onClick={() => setToolTab((prev) => (prev === 'rag' ? 'none' : 'rag'))}
+                variant={toolTab === 'rag' ? 'default' : 'outline'}
+                className="h-10 px-4 rounded-xl font-bold gap-2 cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>اسأل عن السلسلة</span>
+              </Button>
+
+              <Button
                 onClick={handleSubscribePodcast}
                 variant="outline"
                 className="h-10 px-4 rounded-xl font-bold gap-2"
@@ -257,6 +385,213 @@ export function SeriesClientPage({ series, lecturesInSeries, seriesCreator }: Se
             userName={user?.displayName || 'طالب علم'}
             seriesId={series.id}
           />
+        )}
+
+        {/* Two-Tab In-Series Advanced Search & RAG Tool Panel */}
+        {toolTab !== 'none' && (
+          <section className="bento-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
+              <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-muted/60 border border-border">
+                <button
+                  type="button"
+                  onClick={() => setToolTab('search')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer',
+                    toolTab === 'search'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>ابحث في السلسلة</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setToolTab('rag')}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer',
+                    toolTab === 'rag'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>اسأل عن السلسلة</span>
+                </button>
+              </div>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setToolTab('none')}
+                className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
+                aria-label="إغلاق أداة السلسلة"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {toolTab === 'search' ? (
+              <div className="space-y-4">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-muted-foreground absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    value={deepQuery}
+                    onChange={(e) => setDeepQuery(e.target.value)}
+                    placeholder="ابحث داخل عناوين وأوصاف وتفريغ حلقات هذه السلسلة..."
+                    className="h-11 pr-10 pl-9 rounded-2xl bg-background border-border text-sm"
+                  />
+                  {deepQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setDeepQuery('')}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5 bg-muted/50 p-1 rounded-2xl border border-border/70">
+                    {(
+                      [
+                        { id: 'relevance', label: 'الأقرب صلة' },
+                        { id: 'all', label: 'كل الكلمات' },
+                        { id: 'any', label: 'أي كلمة' },
+                        { id: 'exact', label: 'العبارة نفسها' },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setMatchMode(m.id)}
+                        className={cn(
+                          'px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer',
+                          matchMode === m.id
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <label className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-background border border-border cursor-pointer">
+                    <Switch
+                      checked={morph}
+                      disabled={matchMode === 'exact'}
+                      onCheckedChange={setMorph}
+                    />
+                    <span className="text-xs font-bold text-foreground select-none">
+                      مطابقة صيغ الكلمة
+                    </span>
+                  </label>
+                </div>
+
+                {!deepQuery.trim() ? (
+                  <p className="text-xs text-muted-foreground py-3">
+                    اكتب كلمة أو عبارة للبحث داخل <strong className="text-foreground">{lecturesInSeries.length}</strong> حلقة وتفريغاتها النصية مع روابط زمنية مباشرة.
+                  </p>
+                ) : seriesTranscriptResults.length === 0 ? (
+                  <div className="py-8 text-center rounded-2xl border border-dashed border-border space-y-2">
+                    <p className="text-sm font-bold text-foreground">
+                      لا توجد نتائج مطابقة داخل السلسلة لـ «{deepQuery}»
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setToolTab('rag')}
+                      className="rounded-xl text-xs font-bold gap-1.5 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-primary" />
+                      <span>اسأل المساعد البحثي عن السلسلة</span>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-muted-foreground tabular-nums">
+                      {seriesTranscriptResults.length} حلقة مطابقة داخل السلسلة
+                    </p>
+                    {seriesTranscriptResults.map((res) => (
+                      <div
+                        key={res.lecture.id}
+                        className="rounded-2xl border border-border bg-muted/25 p-4 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Link
+                            href={`/lectures/${res.lecture.slug}`}
+                            className="text-sm sm:text-base font-black text-foreground hover:text-primary transition-colors"
+                          >
+                            <HighlightedText
+                              text={res.lecture.title}
+                              query={deepQuery}
+                              matchMode={matchMode}
+                              morph={morph}
+                            />
+                          </Link>
+                          <div className="flex items-center gap-1.5">
+                            {res.totalHits > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold tabular-nums">
+                                تفريغ نصي ({res.totalHits})
+                              </span>
+                            )}
+                            {res.matchedByMorph && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                                مطابقة صرفية
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {res.snippet && (
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            <HighlightedText
+                              text={res.snippet}
+                              query={deepQuery}
+                              matchMode={matchMode}
+                              morph={morph}
+                            />
+                          </p>
+                        )}
+
+                        {res.hits.length > 0 && (
+                          <div className="space-y-1.5 pt-1">
+                            {res.hits.map((hit, idx) => (
+                              <Link
+                                key={idx}
+                                href={`/lectures/${res.lecture.slug}?t=${hit.timestamp}`}
+                                className="flex items-start gap-2 p-2 rounded-xl bg-background border border-border/70 hover:border-primary/40 transition-colors group"
+                              >
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-muted text-[11px] font-mono font-bold text-primary shrink-0 tabular-nums group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                                  <Clock className="w-3 h-3" />
+                                  {formatCompactTimestamp(hit.timestamp)}
+                                </span>
+                                <span className="text-xs text-foreground/90 leading-relaxed flex-1">
+                                  <HighlightedText text={hit.text} ranges={hit.ranges} />
+                                </span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <RagAssistant
+                initialSeriesId={series.id}
+                lockedScopeLabel={`سلسلة: ${series.title}`}
+                starterQuestions={seriesStarterQuestions}
+                clientPassages={seriesClientPassages}
+                compact
+              />
+            )}
+          </section>
         )}
 
         {/* Episodes Bento Grid (4 cards per row on desktop) */}

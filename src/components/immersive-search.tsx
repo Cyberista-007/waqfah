@@ -19,10 +19,11 @@ import Image from 'next/image';
 import { getPlaceholderImage } from '@/lib/images';
 import { getVideoIdFromUrl } from '@/lib/utils';
 import { SearchSkeleton } from './skeletons';
-import Fuse from 'fuse.js';
 import { ThreeDTilt } from './ui/three-d-tilt';
 import { BookOpen, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import { HighlightedText } from '@/components/search/highlighted-text';
+import { evaluateMultiFieldMatch, parseSearchQuery } from '@/lib/arabic-search';
 
 interface ImmersiveSearchProps {
     isOpen: boolean;
@@ -133,51 +134,66 @@ export function ImmersiveSearch({ isOpen, onClose }: ImmersiveSearchProps) {
         return () => clearTimeout(timer);
     }, [query]);
 
-    const searchIndexes = useMemo(() => {
-        const fuseOptions = {
-            keys: [
-                { name: 'title', weight: 0.9 },
-                { name: 'name', weight: 0.9 },
-                { name: 'description', weight: 0.1 },
-                { name: 'bio', weight: 0.1 }
-            ],
-            threshold: 0.4,
-            distance: 100,
-            includeMatches: true,
-            shouldSort: true,
-            minMatchCharLength: 1,
-            ignoreLocation: true,
-            useExtendedSearch: true
-        };
-
-        return {
-            lectures: new Fuse(allLectures || [], fuseOptions),
-            programs: new Fuse(allPrograms || [], fuseOptions),
-            series: new Fuse(allSeries || [], fuseOptions),
-            books: new Fuse(allBooks || [], fuseOptions),
-            shubuhat: new Fuse(allShubuhat || [], { ...fuseOptions, keys: ['question', 'summary', 'answer'] }),
-            destructiveSins: new Fuse(allDestructiveSins || [], { ...fuseOptions, keys: ['title', 'dialogTitle', 'concept'] }),
-        };
-    }, [allLectures, allPrograms, allSeries, allBooks, allShubuhat, allDestructiveSins]);
-
     useEffect(() => {
         if (!debouncedQuery) {
             setResults({ lectures: [], programs: [], series: [], books: [], shubuhat: [], destructive_sins: [] });
             return;
         }
 
-        const q = debouncedQuery.toLowerCase();
+        const parsed = parseSearchQuery(debouncedQuery);
+        if (!parsed.normPhrase || parsed.tokens.length === 0) {
+            setResults({ lectures: [], programs: [], series: [], books: [], shubuhat: [], destructive_sins: [] });
+            return;
+        }
+
+        const rank = <T,>(items: T[] | null | undefined, getFields: (item: T) => Array<{ text: string; weight: number }>, cap: number): T[] => {
+            if (!items?.length) return [];
+            return items
+                .map((item) => {
+                    const m = evaluateMultiFieldMatch(getFields(item), parsed, 'relevance', true);
+                    return m.matched ? { item, score: m.score } : null;
+                })
+                .filter((x): x is { item: T; score: number } => Boolean(x))
+                .sort((a, b) => b.score - a.score)
+                .slice(0, cap)
+                .map((x) => x.item);
+        };
 
         setResults({
-            lectures: searchIndexes.lectures.search(q).slice(0, 10).map(r => r.item),
-            programs: searchIndexes.programs.search(q).slice(0, 5).map(r => r.item),
-            series: searchIndexes.series.search(q).slice(0, 5).map(r => r.item),
-            books: searchIndexes.books.search(q).slice(0, 5).map(r => r.item),
-            shubuhat: searchIndexes.shubuhat.search(q).slice(0, 5).map(r => r.item),
-            destructive_sins: searchIndexes.destructiveSins.search(q).slice(0, 5).map(r => r.item),
+            lectures: rank(allLectures, (l) => [
+                { text: l.title || '', weight: 2.5 },
+                { text: l.programName || '', weight: 0.9 },
+                { text: l.seriesTitle || '', weight: 0.9 },
+                { text: l.description || '', weight: 0.6 },
+            ], 10),
+            programs: rank(allPrograms, (p) => [
+                { text: p.name || '', weight: 2.5 },
+                { text: p.bio || '', weight: 0.7 },
+            ], 5),
+            series: rank(allSeries, (s) => [
+                { text: s.title || '', weight: 2.5 },
+                { text: s.programName || '', weight: 0.9 },
+                { text: s.description || '', weight: 0.7 },
+            ], 5),
+            books: rank(allBooks, (b) => [
+                { text: b.title || '', weight: 2.5 },
+                { text: b.author || '', weight: 1.2 },
+                { text: b.category || b.programName || '', weight: 0.8 },
+                { text: b.description || '', weight: 0.7 },
+            ], 5),
+            shubuhat: rank(allShubuhat, (s) => [
+                { text: s.question || '', weight: 2.5 },
+                { text: s.summary || '', weight: 1.1 },
+                { text: s.answer || '', weight: 0.9 },
+            ], 5),
+            destructive_sins: rank(allDestructiveSins, (d) => [
+                { text: d.title || '', weight: 2.5 },
+                { text: d.dialogTitle || '', weight: 1.1 },
+                { text: d.concept || '', weight: 0.9 },
+            ], 5),
         });
         setSelectedIndex(-1);
-    }, [debouncedQuery, searchIndexes]);
+    }, [debouncedQuery, allLectures, allPrograms, allSeries, allBooks, allShubuhat, allDestructiveSins]);
 
     const addToRecent = (term: string) => {
         if (!term.trim() || term.startsWith('#')) return;
@@ -198,7 +214,7 @@ export function ImmersiveSearch({ isOpen, onClose }: ImmersiveSearchProps) {
         switch(type) {
             case 'lecture': path = `/lectures/${item.slug}`; break;
             case 'program': path = `/programs/${item.slug}`; break;
-            case 'series': path = `/series/${item.id}`; break;
+            case 'series': path = `/series/${item.slug || item.id}`; break;
             case 'book': path = `/books`; break; // Simple link for now, could be deeper
             case 'shubha': path = `/shubuhat`; break;
             case 'muhlika': path = `/muhlikat`; break; // Keeping route as /muhlikat for URL stability
@@ -242,15 +258,14 @@ export function ImmersiveSearch({ isOpen, onClose }: ImmersiveSearchProps) {
 
     const highlightMatch = (text: string, term: string) => {
         if (!term) return text;
-        const parts = text.split(new RegExp(`(${term})`, 'gi'));
         return (
-            <span>
-                {parts.map((part, i) =>
-                    part.toLowerCase() === term.toLowerCase() ? (
-                        <span key={i} className="text-primary bg-primary/10 px-0.5 rounded">{part}</span>
-                    ) : part
-                )}
-            </span>
+            <HighlightedText
+                text={text}
+                query={term}
+                matchMode="relevance"
+                morph
+                markClassName="text-primary bg-primary/10 px-0.5 rounded ring-0"
+            />
         );
     };
 
@@ -399,6 +414,50 @@ export function ImmersiveSearch({ isOpen, onClose }: ImmersiveSearchProps) {
 
                         {/* Scrollable Results & Discovery Area */}
                         <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-6 text-right">
+                            {/* Quick Jump to Advanced Search & AI Research Assistant */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const q = query.trim();
+                                        if (q) addToRecent(q);
+                                        router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+                                        onClose();
+                                    }}
+                                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-primary/10 hover:bg-primary/15 border border-primary/25 text-xs font-bold text-primary transition-colors cursor-pointer text-right"
+                                >
+                                    <span className="flex items-center gap-2 min-w-0">
+                                        <Search className="w-4 h-4 shrink-0" />
+                                        <span className="truncate">
+                                            {query.trim()
+                                                ? `بحث صرفي وفي التفريغ عن «${query.trim()}»`
+                                                : t('فتح البحث المتقدم (مطابقة الصيغ والتفريغ)', 'Open Advanced Search')}
+                                        </span>
+                                    </span>
+                                    <ArrowRight className="w-3.5 h-3.5 rotate-180 shrink-0" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const q = query.trim();
+                                        if (q) addToRecent(q);
+                                        router.push(q ? `/rag?q=${encodeURIComponent(q)}` : '/rag');
+                                        onClose();
+                                    }}
+                                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-muted/60 hover:bg-primary/10 border border-border hover:border-primary/30 text-xs font-bold text-foreground hover:text-primary transition-colors cursor-pointer text-right"
+                                >
+                                    <span className="flex items-center gap-2 min-w-0">
+                                        <Sparkles className="w-4 h-4 text-primary shrink-0" />
+                                        <span className="truncate">
+                                            {query.trim()
+                                                ? `اسأل المساعد البحثي عن «${query.trim()}»`
+                                                : t('المساعد البحثي الذكي (إجابات بمصادرها)', 'AI Research Assistant')}
+                                        </span>
+                                    </span>
+                                    <ArrowRight className="w-3.5 h-3.5 rotate-180 shrink-0" />
+                                </button>
+                            </div>
+
                             {isSearching ? (
                                 <SearchSkeleton />
                             ) : debouncedQuery ? (

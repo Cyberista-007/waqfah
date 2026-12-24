@@ -150,6 +150,7 @@ const SECONDARY_QUICK_ITEMS: NavItem[] = [
 ]
 
 const MORE_NAV_ITEMS: NavItem[] = [
+  { href: "/rag", label: "المساعد البحثي الذكي", enLabel: "Research Assistant", icon: Sparkles },
   { href: "/live", label: "البث المباشر", enLabel: "Live", icon: Radio, isLive: true },
   { href: "/hadith", label: "الحديث النبوي", enLabel: "Hadith", icon: LogoHadith },
   { href: "/quran", label: "آيات قرآنية", enLabel: "Quran Verses", icon: LogoQuran },

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Search,
   Download,
@@ -602,26 +603,35 @@ export default function BooksPage() {
                   })}
                 </div>
 
-                {/* Desktop Saved Pill */}
-                <button
-                  onClick={() =>
-                    setActiveNav(activeNav === 'favorites' ? 'all' : 'favorites')
-                  }
-                  className={cn(
-                    'hidden lg:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-colors',
-                    activeNav === 'favorites'
-                      ? 'bg-rose-500/10 border-rose-500/30 text-rose-500'
-                      : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <Heart
+                {/* Desktop Saved Pill + Deep Search Link */}
+                <div className="hidden lg:flex items-center gap-2">
+                  <Link
+                    href="/search?type=books"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-primary/25 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-bold transition-colors"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>البحث المتقدم في الكتب</span>
+                  </Link>
+                  <button
+                    onClick={() =>
+                      setActiveNav(activeNav === 'favorites' ? 'all' : 'favorites')
+                    }
                     className={cn(
-                      'w-3.5 h-3.5',
-                      favoriteCount > 0 && 'fill-rose-500 text-rose-500'
+                      'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-colors',
+                      activeNav === 'favorites'
+                        ? 'bg-rose-500/10 border-rose-500/30 text-rose-500'
+                        : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
                     )}
-                  />
-                  <span>المحفوظات ({favoriteCount})</span>
-                </button>
+                  >
+                    <Heart
+                      className={cn(
+                        'w-3.5 h-3.5',
+                        favoriteCount > 0 && 'fill-rose-500 text-rose-500'
+                      )}
+                    />
+                    <span>المحفوظات ({favoriteCount})</span>
+                  </button>
+                </div>
               </div>
 
               {/* Mobile Quick Navigation & Categories */}
