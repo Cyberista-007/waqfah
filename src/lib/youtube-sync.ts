@@ -478,12 +478,15 @@ export async function importNewChannelVideos(
           publishedAt: AdminTimestamp.fromDate(new Date(publishedAtIso)),
         });
         importedTitles.push(draft.title);
+        const vid = getVideoIdFromUrl(draft.youtubeUrl);
         importedEpisodes.push({
           id: docRef.id,
           title: draft.title,
           slug: draft.slug,
           programId: draft.programId,
           programName: draft.programName,
+          youtubeUrl: draft.youtubeUrl,
+          ...(vid ? { thumbnailUrl: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` } : {}),
         });
       }
       await batch.commit();
@@ -497,12 +500,15 @@ export async function importNewChannelVideos(
         publishedAt: new Date(publishedAtIso),
       });
       importedTitles.push(draft.title);
+      const vid = getVideoIdFromUrl(draft.youtubeUrl);
       importedEpisodes.push({
         id: docRef.id,
         title: draft.title,
         slug: draft.slug,
         programId: draft.programId,
         programName: draft.programName,
+        youtubeUrl: draft.youtubeUrl,
+        ...(vid ? { thumbnailUrl: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` } : {}),
       });
     }
   }

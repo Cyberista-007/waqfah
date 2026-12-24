@@ -36,7 +36,7 @@ import {
   useUser,
 } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
+import { cn, getVideoIdFromUrl } from "@/lib/utils";
 import type { Following, Lecture, UserProfile } from "@/lib/types";
 import {
   enableWebPushNotifications,
@@ -52,6 +52,7 @@ type NotificationItem = {
   body: string;
   href: string;
   lectureId?: string | null;
+  thumbnailUrl?: string | null;
   isRead: boolean;
   createdAtMs: number;
   type: "new_lecture" | "series_complete" | "general" | "update";
@@ -177,6 +178,10 @@ export function NotificationBell() {
           body: n.body || "",
           href,
           lectureId: n.lectureId || null,
+          thumbnailUrl:
+            typeof n.thumbnailUrl === "string" && /^https:\/\//i.test(n.thumbnailUrl)
+              ? n.thumbnailUrl.replace(/\/(maxresdefault|sddefault)\.jpg(\?.*)?$/i, "/mqdefault.jpg$2")
+              : null,
           isRead: Boolean(n.isRead),
           createdAtMs: toMillis(n.createdAt) || Date.now(),
           type: n.type || "general",
@@ -215,6 +220,7 @@ export function NotificationBell() {
           readEpisodeIds.has(lec.id) ||
           (readBeforeTs > 0 && createdMs > 0 && createdMs <= readBeforeTs);
 
+        const videoId = getVideoIdFromUrl(lec.youtubeUrl);
         items.push({
           id: lec.id,
           source: "episode",
@@ -222,6 +228,7 @@ export function NotificationBell() {
           body: lec.title,
           href,
           lectureId: lec.id,
+          thumbnailUrl: videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : null,
           isRead,
           createdAtMs: createdMs || now,
           type: "new_lecture",
@@ -381,7 +388,7 @@ export function NotificationBell() {
           aria-label="الإشعارات"
         >
           {unreadCount > 0 ? (
-            <BellRing className="h-4 w-4 text-primary animate-pulse" />
+            <BellRing className="h-4 w-4 text-primary" />
           ) : (
             <Bell className="h-4 w-4 text-muted-foreground" />
           )}
@@ -486,16 +493,29 @@ export function NotificationBell() {
                       setOpen(false);
                     }}
                   >
-                    <div
-                      className={cn(
-                        "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/50",
-                        !notif.isRead
-                          ? "bg-primary/15 text-primary border-primary/30"
-                          : "bg-muted"
-                      )}
-                    >
-                      {getIcon(notif.type)}
-                    </div>
+                    {notif.thumbnailUrl ? (
+                      <div className="mt-0.5 relative h-10 w-16 shrink-0 rounded-lg overflow-hidden border border-border/50 bg-muted">
+                        <img
+                          src={notif.thumbnailUrl}
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        className={cn(
+                          "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/50",
+                          !notif.isRead
+                            ? "bg-primary/15 text-primary border-primary/30"
+                            : "bg-muted"
+                        )}
+                      >
+                        {getIcon(notif.type)}
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0 space-y-1 pe-4">
                       <p className="text-xs font-extrabold leading-snug text-foreground line-clamp-1">
                         {notif.title}

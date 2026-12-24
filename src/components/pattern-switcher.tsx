@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { Check, XCircle } from "lucide-react"
-import { ScrollArea } from "./ui/scroll-area"
 
 type Pattern = {
     name: string;
@@ -51,7 +50,7 @@ export function PatternSwitcherDialog({ isOpen, onOpenChange }: PatternSwitcherD
           </DialogDescription>
         </DialogHeader>
         
-        <ScrollArea className="max-h-[60vh]">
+        <div className="max-h-[60vh] overflow-y-auto overscroll-contain pl-1 [scrollbar-width:thin]">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 py-4 pr-4">
             <div
             onClick={() => setBackground(null)}
@@ -92,7 +91,7 @@ export function PatternSwitcherDialog({ isOpen, onOpenChange }: PatternSwitcherD
             )
             })}
         </div>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   )

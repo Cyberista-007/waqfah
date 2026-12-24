@@ -177,7 +177,7 @@ export const VerseCard = React.memo(function VerseCard({
             </span>
           )}
           <button
-            onClick={() => onPlay?.(verse)}
+            onClick={(e) => { e.stopPropagation(); onPlay?.(verse); }}
             aria-label={isPlaying ? "إيقاف التلاوة" : "تشغيل التلاوة"}
             className={cn(
               "w-11 h-11 rounded-full transition-all duration-200 flex items-center justify-center cursor-pointer",

@@ -367,7 +367,7 @@ export default function RadioPage() {
 
   const renderStationIcon = (icon?: string) => {
     if (icon && (icon.startsWith('http://') || icon.startsWith('https://'))) {
-      return <img src={icon} alt="" className="w-full h-full object-cover" />;
+      return <img src={icon} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />;
     }
     return <span>{icon || '📻'}</span>;
   };

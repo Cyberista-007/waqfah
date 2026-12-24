@@ -14,6 +14,7 @@ export type ForegroundPushPayload = {
   body: string;
   href: string;
   type?: string;
+  thumbnailUrl?: string;
 };
 
 export function isCapacitorEnvironment(): boolean {
@@ -286,7 +287,8 @@ export async function subscribeForegroundMessages(
       const title = raw.notification?.title || raw.data?.title || 'حلقة جديدة على وقفة';
       const body = raw.notification?.body || raw.data?.body || '';
       const href = raw.data?.href || '/lectures';
-      onPayload({ title, body, href, type: raw.data?.type });
+      const thumbnailUrl = raw.data?.thumbnailUrl || raw.notification?.image || undefined;
+      onPayload({ title, body, href, type: raw.data?.type, thumbnailUrl });
     });
   } catch {
     return () => {};

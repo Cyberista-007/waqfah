@@ -177,7 +177,7 @@ export default function KanafParentingPage() {
       {/* Page Title */}
       <div className="text-center mb-12 hide-in-print">
         <HoloBadge className="mb-3">
-          <Heart className="h-3.5 w-3.5 text-primary animate-pulse" />
+          <Heart className="h-3.5 w-3.5 text-primary" />
           <span>التربية والأسرة المسلمة</span>
         </HoloBadge>
         <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-foreground mb-4">
@@ -343,7 +343,7 @@ export default function KanafParentingPage() {
                   onChange={(e) => setNewTaskText(e.target.value)}
                   className="bg-muted/35 border-border rounded-xl text-xs flex-1 text-right"
                 />
-                <Button onClick={addCustomTask} size="sm" className="rounded-xl bg-zinc-900 border border-border text-foreground hover:bg-muted/50 text-xs">
+                <Button onClick={addCustomTask} size="sm" className="rounded-xl bg-muted border border-border text-foreground hover:bg-muted/80 text-xs">
                   <Plus className="h-4 w-4 me-1" /> إضافة
                 </Button>
               </div>
@@ -471,7 +471,7 @@ export default function KanafParentingPage() {
           {/* Daily Kids Adhkar Star Log */}
           <Card className="bg-card/85 backdrop-blur-xl border-border rounded-3xl p-5 shadow-sm text-right">
             <h3 className="text-base font-bold flex items-center gap-2 mb-2 justify-start text-foreground">
-              <Star className="h-5 w-5 text-amber-400 animate-pulse" />
+              <Star className="h-5 w-5 text-amber-400" />
               <span>لوحة أذكار الطفل الملونة</span>
             </h3>
             <p className="text-[10px] text-muted-foreground mb-4">انقر على النجوم لتفعيل التلوين الجميل ومتابعة أذكار طفلك اليومية.</p>
@@ -519,7 +519,7 @@ export default function KanafParentingPage() {
           <Card className="bg-card/85 backdrop-blur-xl border-border rounded-3xl overflow-hidden shadow-sm">
             <CardHeader className="border-b border-border/60 pb-4">
               <CardTitle className="text-lg font-bold flex items-center gap-2">
-                <Music className="h-5 w-5 text-primary animate-pulse" />
+                <Music className="h-5 w-5 text-primary" />
                 <span>حكايات ما قبل النوم</span>
               </CardTitle>
               <CardDescription>قصص الأنبياء والأخلاق النبوية مسموعة للأطفال</CardDescription>

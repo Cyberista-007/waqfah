@@ -304,7 +304,7 @@ export default function AdabPage() {
       {/* Title */}
       <div className="text-center mb-12">
         <HoloBadge className="mb-3">
-          <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
           <span>مدرس السلوك والآداب</span>
         </HoloBadge>
         <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-foreground mb-4">
@@ -378,7 +378,7 @@ export default function AdabPage() {
         <Card className="bg-card/85 border-border rounded-2xl p-4 flex items-center justify-between md:col-span-2 text-right">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-emerald-500/10 rounded-xl">
-              <Smile className="h-6 w-6 text-emerald-400 animate-bounce" />
+              <Smile className="h-6 w-6 text-emerald-400" />
             </div>
             <div className="flex-1">
               <div className="text-[10px] text-emerald-400 font-bold">تحدي الـ 30 يوماً للآداب:</div>
@@ -629,7 +629,7 @@ export default function AdabPage() {
             <NeonBorder color="hsl(var(--primary) / 0.3)">
               <CardHeader className="pb-4 border-b border-border/60">
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-primary animate-pulse" />
+                  <ShieldCheck className="h-5 w-5 text-primary" />
                   <span>القرار والسلوك الأخلاقي</span>
                 </CardTitle>
                 <CardDescription>كيف تتصرف وفق الهدي والآداب النبوية؟</CardDescription>

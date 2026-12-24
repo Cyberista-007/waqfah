@@ -238,7 +238,7 @@ export default function BayanLexiconPage() {
       {/* Title */}
       <div className="text-center mb-12">
         <HoloBadge className="mb-3">
-          <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
           <span>قسم بيان لعلوم القرآن</span>
         </HoloBadge>
         <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-foreground mb-4">
@@ -343,7 +343,7 @@ export default function BayanLexiconPage() {
             <NeonBorder color="hsl(var(--primary) / 0.3)">
               <CardHeader className="pb-2">
                 <div className="flex justify-between items-center">
-                  <CardTitle className="text-lg font-bold flex items-center gap-2 animate-pulse">
+                  <CardTitle className="text-lg font-bold flex items-center gap-2">
                     <HelpCircle className="h-5 w-5 text-primary" />
                     <span>تحدي المفردات الغريبة</span>
                   </CardTitle>

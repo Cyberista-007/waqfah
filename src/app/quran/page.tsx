@@ -276,12 +276,22 @@ export default function QuranPage() {
   // ── ② Virtual Scrolling container refs ──
   const surahsListRef = useRef<HTMLDivElement>(null);
   const versesListRef = useRef<HTMLDivElement>(null);
+  const [versesScrollMargin, setVersesScrollMargin] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      setVersesScrollMargin(versesListRef.current?.offsetTop ?? 0);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [surahContent.length]);
 
   const versesVirtualizer = useWindowVirtualizer({
     count: surahContent.length,
     estimateSize: () => 350,
     overscan: 6,
-    scrollMargin: versesListRef.current?.offsetTop ?? 0,
+    scrollMargin: versesScrollMargin,
   });
 
   // Synchronize Radio & Quran Recitation: pause verse player when radio plays
@@ -2378,10 +2388,10 @@ export default function QuranPage() {
                       searchQuery={searchQuery}
                       isHideRevealMode={isHideRevealMode}
                       quranHideMode={quranHideMode}
-                      onPlay={(e: any) => { e.stopPropagation(); handlePlayVerse(v); }}
-                      onShare={(e: any) => { e.stopPropagation(); handleShare(v); }}
-                      onBookmark={(e: any) => { e.stopPropagation(); toggleBookmark(v); }}
-                      onWordClick={(e: any) => { e.stopPropagation(); handleWordClick(v, 0); }}
+                      onPlay={handlePlayVerse}
+                      onShare={handleShare}
+                      onBookmark={toggleBookmark}
+                      onWordClick={handleWordClick}
                       isPlaying={currentAudio?.id === v.id && isPlaying}
                       isBookmarked={state.favorites?.includes(`quran_${v.id}`)}
                       reciterName={selectedReciter.name}
@@ -3507,6 +3517,8 @@ export default function QuranPage() {
                             <img
                               src={currentRadioStation.icon}
                               alt={currentRadioStation.name}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -4038,7 +4050,7 @@ export default function QuranPage() {
                                 >
                                   <div className="flex gap-3.5 items-start relative z-10">
                                     <div className="w-13 h-13 rounded-2xl overflow-hidden shrink-0 border border-border bg-muted">
-                                      <img src={channel.imageUrl} alt={channel.name} className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" />
+                                      <img src={channel.imageUrl} alt={channel.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-all duration-300" />
                                     </div>
                                     <div className="flex-1 text-right min-w-0">
                                       <h4 className="font-black text-sm text-foreground group-hover:text-primary leading-snug truncate transition-colors">{channel.name}</h4>
@@ -4310,7 +4322,7 @@ export default function QuranPage() {
                                         ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` 
                                         : (station.icon && (station.icon.startsWith('http://') || station.icon.startsWith('https://')) ? station.icon : null);
                                       if (thumbnail) {
-                                        return <img src={thumbnail} alt={station.name} className="w-full h-full object-cover" />;
+                                        return <img src={thumbnail} alt={station.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />;
                                       }
                                       return (
                                         <div className="w-full h-full flex items-center justify-center text-xl">
@@ -4434,7 +4446,7 @@ export default function QuranPage() {
                               isCurrent ? "bento-pastel-mint" : "bg-muted border-border"
                             )}>
                               {station.icon && (station.icon.startsWith('http://') || station.icon.startsWith('https://')) ? (
-                                <img src={station.icon} alt={station.name} className="w-full h-full object-cover rounded-2xl" />
+                                <img src={station.icon} alt={station.name} loading="lazy" decoding="async" className="w-full h-full object-cover rounded-2xl" />
                               ) : (
                                 station.icon
                               )}

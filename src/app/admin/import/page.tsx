@@ -391,6 +391,8 @@ function ImportPageComponent() {
                             slug: lectureSlug,
                             programId: programToUse.id,
                             programName: programNameSafe,
+                            youtubeUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+                            thumbnailUrl: `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`,
                         });
                     } else if (existingLec) {
                         // Video already exists in Firestore: never duplicate; link to this series if unlinked
@@ -484,6 +486,8 @@ function ImportPageComponent() {
                     slug,
                     programId: programToUse!.id,
                     programName: programNameSafe,
+                    youtubeUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+                    thumbnailUrl: `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`,
                 });
             });
 

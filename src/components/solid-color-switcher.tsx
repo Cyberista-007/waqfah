@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { Check, Trash2, Palette } from "lucide-react"
-import { ScrollArea } from "./ui/scroll-area"
 import { Input } from "./ui/input"
 import { Label } from "./ui/label"
 
@@ -67,7 +66,7 @@ export function SolidColorSwitcherDialog({ isOpen, onOpenChange }: SolidColorSwi
           </DialogDescription>
         </DialogHeader>
         
-        <ScrollArea className="max-h-[60vh] px-2">
+        <div className="max-h-[60vh] overflow-y-auto overscroll-contain px-2 [scrollbar-width:thin]">
             <div className="space-y-8 py-4">
                 {/* Clear option */}
                 <div className="flex justify-between items-center gap-4 bg-muted/60 p-4 rounded-2xl border border-border">
@@ -167,7 +166,7 @@ export function SolidColorSwitcherDialog({ isOpen, onOpenChange }: SolidColorSwi
                     </div>
                 </div>
             </div>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   )

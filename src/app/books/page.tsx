@@ -326,6 +326,8 @@ export default function BooksPage() {
                     <img
                       src={user.photoURL}
                       alt={readerName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   ) : (

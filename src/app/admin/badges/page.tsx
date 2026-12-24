@@ -181,13 +181,13 @@ export default function AdminBadgesPage() {
     };
 
     return (
-        <Card className="w-full max-w-5xl mx-auto border-white/5 bg-zinc-950/60 backdrop-blur-md">
+        <Card className="w-full max-w-5xl mx-auto border-border bg-card/85 backdrop-blur-md">
             <CardHeader className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <CardTitle className="text-2xl font-headline flex items-center gap-2 text-white">
+                    <CardTitle className="text-2xl font-headline flex items-center gap-2 text-foreground">
                         <Trophy className="text-amber-500" /> إدارة الأوسمة التفاعلية
                     </CardTitle>
-                    <CardDescription className="text-zinc-400">
+                    <CardDescription className="text-muted-foreground">
                         عرض، تعديل، بذر، أو إنشاء أوسمة مخصصة لنظام النقاط وجدارة المستخدمين.
                     </CardDescription>
                 </div>
@@ -196,7 +196,7 @@ export default function AdminBadgesPage() {
                         variant="outline"
                         onClick={handleSeedBadges} 
                         disabled={isLoading || isSeeding || badgesToSeed.length === 0}
-                        className="border-white/10 hover:bg-white/5 text-white"
+                        className="border-border hover:bg-muted text-foreground"
                     >
                         {isSeeding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Database className="mr-2 h-4 w-4 text-primary" />}
                         {badgesToSeed.length > 0 ? `بذر ${badgesToSeed.length} أوسمة افتراضية` : 'الأوسمة الافتراضية مزروعة'}
@@ -205,25 +205,25 @@ export default function AdminBadgesPage() {
             </CardHeader>
             <CardContent>
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full text-right" dir="rtl">
-                    <TabsList className="bg-white/5 border border-white/5 rounded-xl mb-6 flex justify-start gap-2 h-auto p-1 max-w-xs">
-                        <TabsTrigger value="list" className="px-6 py-2.5 rounded-lg data-[state=active]:bg-white data-[state=active]:text-zinc-950 text-zinc-400 font-bold">
+                    <TabsList className="bg-muted border border-border rounded-xl mb-6 flex justify-start gap-2 h-auto p-1 max-w-xs">
+                        <TabsTrigger value="list" className="px-6 py-2.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-bold">
                             قائمة الأوسمة
                         </TabsTrigger>
-                        <TabsTrigger value="new" className="px-6 py-2.5 rounded-lg data-[state=active]:bg-white data-[state=active]:text-zinc-950 text-zinc-400 font-bold flex items-center gap-1.5">
+                        <TabsTrigger value="new" className="px-6 py-2.5 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground font-bold flex items-center gap-1.5">
                             <Plus className="w-4 h-4" /> وسام جديد
                         </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="list" className="outline-none">
-                        <Table className="border border-white/5 rounded-2xl overflow-hidden">
-                            <TableHeader className="bg-white/5">
-                                <TableRow className="border-b border-white/5 hover:bg-transparent">
-                                    <TableHead className="text-right text-zinc-300 font-black">الوسام</TableHead>
-                                    <TableHead className="text-right text-zinc-300 font-black">الوصف</TableHead>
-                                    <TableHead className="text-right text-zinc-300 font-black">المعيار المطلوب</TableHead>
-                                    <TableHead className="text-right text-zinc-300 font-black">القيمة المطلوبة</TableHead>
-                                    <TableHead className="text-right text-zinc-300 font-black">النقاط الممنوحة</TableHead>
-                                    <TableHead className="text-center text-zinc-300 font-black">إجراءات</TableHead>
+                        <Table className="border border-border rounded-2xl overflow-hidden">
+                            <TableHeader className="bg-muted/60">
+                                <TableRow className="border-b border-border hover:bg-transparent">
+                                    <TableHead className="text-right text-foreground font-black">الوسام</TableHead>
+                                    <TableHead className="text-right text-foreground font-black">الوصف</TableHead>
+                                    <TableHead className="text-right text-foreground font-black">المعيار المطلوب</TableHead>
+                                    <TableHead className="text-right text-foreground font-black">القيمة المطلوبة</TableHead>
+                                    <TableHead className="text-right text-foreground font-black">النقاط الممنوحة</TableHead>
+                                    <TableHead className="text-center text-foreground font-black">إجراءات</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -231,7 +231,7 @@ export default function AdminBadgesPage() {
                                     <TableRow>
                                         <TableCell colSpan={6} className="text-center py-12">
                                             <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
-                                            <p className="text-zinc-500 text-xs mt-2 font-bold">جاري جلب الأوسمة من قاعدة البيانات...</p>
+                                            <p className="text-muted-foreground text-xs mt-2 font-bold">جاري جلب الأوسمة من قاعدة البيانات...</p>
                                         </TableCell>
                                     </TableRow>
                                 ) : existingBadges && existingBadges.length > 0 ? (
@@ -240,8 +240,8 @@ export default function AdminBadgesPage() {
                                         const metricObj = metricOptions.find(opt => opt.value === badge.metric);
                                         
                                         return (
-                                            <TableRow key={badge.id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                                                <TableCell className="font-bold text-white">
+                                            <TableRow key={badge.id} className="border-b border-border hover:bg-muted/35">
+                                                <TableCell className="font-bold text-foreground">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
                                                             <Icon className="h-5 w-5" />
@@ -249,16 +249,16 @@ export default function AdminBadgesPage() {
                                                         <span>{badge.title}</span>
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="text-zinc-300 text-sm">{badge.description}</TableCell>
-                                                <TableCell className="text-zinc-400 font-bold text-xs">{metricObj ? metricObj.label : badge.metric}</TableCell>
-                                                <TableCell className="font-bold text-white tabular-nums">{badge.threshold}</TableCell>
-                                                <TableCell className="font-bold text-amber-400 tabular-nums">+{badge.points}</TableCell>
+                                                <TableCell className="text-muted-foreground text-sm">{badge.description}</TableCell>
+                                                <TableCell className="text-muted-foreground font-bold text-xs">{metricObj ? metricObj.label : badge.metric}</TableCell>
+                                                <TableCell className="font-bold text-foreground tabular-nums">{badge.threshold}</TableCell>
+                                                <TableCell className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">+{badge.points}</TableCell>
                                                 <TableCell className="text-center">
                                                     <Button 
                                                         variant="ghost" 
                                                         size="icon"
                                                         onClick={() => handleDeleteBadge(badge.id, badge.title)}
-                                                        className="text-rose-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg"
+                                                        className="text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 rounded-lg"
                                                     >
                                                         <Trash className="w-4 h-4" />
                                                     </Button>
@@ -268,7 +268,7 @@ export default function AdminBadgesPage() {
                                     })
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={6} className="text-center py-12 text-zinc-500">
+                                        <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
                                             لا توجد أوسمة حالياً في قاعدة البيانات. اضغط على "بذر الأوسمة الافتراضية" أو "وسام جديد" للبدء.
                                         </TableCell>
                                     </TableRow>
@@ -278,36 +278,36 @@ export default function AdminBadgesPage() {
                     </TabsContent>
 
                     <TabsContent value="new" className="outline-none">
-                        <form onSubmit={handleCreateBadge} className="space-y-6 max-w-2xl bg-white/[0.01] border border-white/5 rounded-3xl p-8">
+                        <form onSubmit={handleCreateBadge} className="space-y-6 max-w-2xl bg-muted/35 border border-border rounded-3xl p-8">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="badge-id" className="text-zinc-300 font-bold text-sm">المعرف الفريد (Unique Slug)</Label>
+                                    <Label htmlFor="badge-id" className="text-foreground font-bold text-sm">المعرف الفريد (Unique Slug)</Label>
                                     <Input
                                         id="badge-id"
                                         placeholder="مثال: listener-expert"
                                         value={newBadgeId}
                                         onChange={(e) => setNewBadgeId(e.target.value)}
                                         required
-                                        className="bg-white/5 border-white/10 text-white rounded-xl placeholder:text-zinc-600 focus:border-primary focus:ring-1 focus:ring-primary"
+                                        className="bg-background border-border text-foreground rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                                     />
-                                    <p className="text-[10px] text-zinc-500 font-bold">يجب أن يكون بالإنجليزية وبأحرف صغيرة وبدون مسافات.</p>
+                                    <p className="text-[10px] text-muted-foreground font-bold">يجب أن يكون بالإنجليزية وبأحرف صغيرة وبدون مسافات.</p>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="badge-title" className="text-zinc-300 font-bold text-sm">عنوان الوسام (بالعربية)</Label>
+                                    <Label htmlFor="badge-title" className="text-foreground font-bold text-sm">عنوان الوسام (بالعربية)</Label>
                                     <Input
                                         id="badge-title"
                                         placeholder="مثال: مستمع ذهبي"
                                         value={newBadgeTitle}
                                         onChange={(e) => setNewBadgeTitle(e.target.value)}
                                         required
-                                        className="bg-white/5 border-white/10 text-white rounded-xl placeholder:text-zinc-600 focus:border-primary focus:ring-1 focus:ring-primary"
+                                        className="bg-background border-border text-foreground rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="badge-desc" className="text-zinc-300 font-bold text-sm">الوصف التفصيلي وشروط التخطي</Label>
+                                <Label htmlFor="badge-desc" className="text-foreground font-bold text-sm">الوصف التفصيلي وشروط التخطي</Label>
                                 <Textarea
                                     id="badge-desc"
                                     placeholder="اكتب وصفاً للوسام ليظهر للمستخدمين عند النقر عليه..."
@@ -315,22 +315,22 @@ export default function AdminBadgesPage() {
                                     onChange={(e) => setNewBadgeDesc(e.target.value)}
                                     required
                                     rows={3}
-                                    className="bg-white/5 border-white/10 text-white rounded-xl placeholder:text-zinc-600 focus:border-primary focus:ring-1 focus:ring-primary"
+                                    className="bg-background border-border text-foreground rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                                 />
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <Label className="text-zinc-300 font-bold text-sm">أيقونة الوسام</Label>
+                                    <Label className="text-foreground font-bold text-sm">أيقونة الوسام</Label>
                                     <Select value={newBadgeIcon} onValueChange={setNewBadgeIcon}>
-                                        <SelectTrigger className="bg-white/5 border-white/10 text-white rounded-xl">
+                                        <SelectTrigger className="bg-background border-border text-foreground rounded-xl">
                                             <SelectValue placeholder="اختر أيقونة" />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-zinc-950 border-white/10 text-white">
+                                        <SelectContent className="bg-popover border-border text-popover-foreground">
                                             {Object.keys(iconMap).map((iconKey) => {
                                                 const Icon = iconMap[iconKey];
                                                 return (
-                                                    <SelectItem key={iconKey} value={iconKey} className="hover:bg-white/10 cursor-pointer">
+                                                    <SelectItem key={iconKey} value={iconKey} className="cursor-pointer">
                                                         <span className="flex items-center gap-2">
                                                             <Icon className="w-4 h-4 text-amber-500" />
                                                             {iconKey}
@@ -343,14 +343,14 @@ export default function AdminBadgesPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-zinc-300 font-bold text-sm">معيار القياس الحسابي (Metric)</Label>
+                                    <Label className="text-foreground font-bold text-sm">معيار القياس الحسابي (Metric)</Label>
                                     <Select value={newBadgeMetric} onValueChange={setNewBadgeMetric}>
-                                        <SelectTrigger className="bg-white/5 border-white/10 text-white rounded-xl">
+                                        <SelectTrigger className="bg-background border-border text-foreground rounded-xl">
                                             <SelectValue placeholder="اختر المعيار الحسابي" />
                                         </SelectTrigger>
-                                        <SelectContent className="bg-zinc-950 border-white/10 text-white">
+                                        <SelectContent className="bg-popover border-border text-popover-foreground">
                                             {metricOptions.map((opt) => (
-                                                <SelectItem key={opt.value} value={opt.value} className="hover:bg-white/10 cursor-pointer">
+                                                <SelectItem key={opt.value} value={opt.value} className="cursor-pointer">
                                                     {opt.label}
                                                 </SelectItem>
                                             ))}
@@ -361,7 +361,7 @@ export default function AdminBadgesPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <Label htmlFor="badge-threshold" className="text-zinc-300 font-bold text-sm">القيمة المطلوبة للتخطي (Threshold)</Label>
+                                    <Label htmlFor="badge-threshold" className="text-foreground font-bold text-sm">القيمة المطلوبة للتخطي (Threshold)</Label>
                                     <Input
                                         id="badge-threshold"
                                         type="number"
@@ -370,12 +370,12 @@ export default function AdminBadgesPage() {
                                         value={newBadgeThreshold}
                                         onChange={(e) => setNewBadgeThreshold(e.target.value)}
                                         required
-                                        className="bg-white/5 border-white/10 text-white rounded-xl placeholder:text-zinc-600 focus:border-primary focus:ring-1 focus:ring-primary"
+                                        className="bg-background border-border text-foreground rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="badge-points" className="text-zinc-300 font-bold text-sm">النقاط الممنوحة عند التخطي</Label>
+                                    <Label htmlFor="badge-points" className="text-foreground font-bold text-sm">النقاط الممنوحة عند التخطي</Label>
                                     <Input
                                         id="badge-points"
                                         type="number"
@@ -384,7 +384,7 @@ export default function AdminBadgesPage() {
                                         value={newBadgePoints}
                                         onChange={(e) => setNewBadgePoints(e.target.value)}
                                         required
-                                        className="bg-white/5 border-white/10 text-white rounded-xl placeholder:text-zinc-600 focus:border-primary focus:ring-1 focus:ring-primary"
+                                        className="bg-background border-border text-foreground rounded-xl placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary"
                                     />
                                 </div>
                             </div>
@@ -393,7 +393,7 @@ export default function AdminBadgesPage() {
                                 <Button 
                                     type="submit" 
                                     disabled={isSaving}
-                                    className="bg-primary hover:bg-primary/95 text-white font-black px-8 py-3 rounded-xl flex items-center gap-2"
+                                    className="bg-primary hover:bg-primary/95 text-primary-foreground font-black px-8 py-3 rounded-xl flex items-center gap-2"
                                 >
                                     {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
                                     حفظ وإنشاء الوسام الجديد

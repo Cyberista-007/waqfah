@@ -53,7 +53,7 @@ export interface SinJournalNote {
 export function renderSinIcon(iconName: string, className?: string) {
   const iconClass = cn('w-6 h-6', className);
   if (iconName?.startsWith('http')) {
-    return <img src={iconName} alt="" className={cn(iconClass, 'object-contain')} />;
+    return <img src={iconName} alt="" loading="lazy" decoding="async" className={cn(iconClass, 'object-contain')} />;
   }
   switch (iconName) {
     case 'MessageSquareX':

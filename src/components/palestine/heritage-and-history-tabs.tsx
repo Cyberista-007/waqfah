@@ -337,6 +337,8 @@ export function HeritageAndSymbolsTab() {
                   <img
                     src={sym.image}
                     alt={sym.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-14 h-14 rounded-xl object-cover border border-border shrink-0"
                   />
                 ) : (
@@ -403,6 +405,8 @@ export function HeritageAndSymbolsTab() {
             <img
               src="/palestine_tatreez_detail.png"
               alt="التطريز الفلسطيني"
+              loading="lazy"
+              decoding="async"
               className="w-10 h-10 rounded-lg object-cover border border-border"
             />
           </CardHeader>

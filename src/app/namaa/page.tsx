@@ -223,7 +223,7 @@ export default function NamaaZakatPage() {
       {/* Header Title */}
       <div className="text-center mb-12 hide-in-print">
         <HoloBadge className="mb-3">
-          <Coins className="h-3.5 w-3.5 text-primary animate-pulse" />
+          <Coins className="h-3.5 w-3.5 text-primary" />
           <span>الزكاة والمعاملات المالية</span>
         </HoloBadge>
         <h1 className="text-4xl md:text-5xl font-black font-headline tracking-tight text-foreground mb-4">
@@ -594,8 +594,8 @@ export default function NamaaZakatPage() {
                     {/* Nisab Status */}
                     <div className={`p-4 rounded-2xl border text-xs leading-relaxed ${
                       reachesNisab 
-                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
-                        : 'bg-zinc-900 border-white/10 text-muted-foreground'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300' 
+                        : 'bg-muted/60 border-border text-muted-foreground'
                     }`}>
                       {reachesNisab ? (
                         <div className="flex items-start gap-2">

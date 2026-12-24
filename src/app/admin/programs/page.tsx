@@ -173,6 +173,8 @@ function AdminProgramsContent() {
                 slug,
                 programId: prog.id,
                 programName: prog.name,
+                youtubeUrl: `https://www.youtube.com/watch?v=${video.videoId}`,
+                thumbnailUrl: `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`,
               });
             });
             await batch.commit();

@@ -323,6 +323,7 @@ export function LectureForm({ seriesList, lecture }: LectureFormProps) {
                   slug: newLectureData.slug,
                   programId: newLectureData.programId || undefined,
                   programName: newLectureData.programName || undefined,
+                  youtubeUrl: newLectureData.youtubeUrl || undefined,
                 };
             }
         });

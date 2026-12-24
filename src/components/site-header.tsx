@@ -45,6 +45,8 @@ import {
   Mic2,
   Grid2x2,
   MoreHorizontal,
+  Notebook,
+  HardDrive,
 } from "lucide-react"
 
 import { cn, getInitials } from "@/lib/utils"
@@ -688,6 +690,18 @@ export function SiteHeader() {
                       <Link href="/profile" prefetch={false}>
                         <UserIcon className="me-2 h-4 w-4" />
                         {t("الملف الشخصي", "Profile")}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild className="rounded-lg">
+                      <Link href="/notes" prefetch={false}>
+                        <Notebook className="me-2 h-4 w-4" />
+                        {t("ملاحظاتي ومتابعة التعلّم", "My Notes & Study")}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild className="rounded-lg">
+                      <Link href="/downloads" prefetch={false}>
+                        <HardDrive className="me-2 h-4 w-4" />
+                        {t("التنزيلات بدون إنترنت", "Offline Downloads")}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="rounded-lg">

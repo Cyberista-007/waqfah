@@ -643,7 +643,7 @@ export default function DuplicatesManagerPage() {
         <DialogContent className="bg-[#0b0b0d] border border-white/10 rounded-3xl max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold font-headline text-white flex items-center gap-2">
-              <AlertTriangle className="h-6 w-6 text-destructive animate-bounce" />
+              <AlertTriangle className="h-6 w-6 text-destructive" />
               تأكيد حذف المكرر المجمع
             </DialogTitle>
             <DialogDescription className="text-muted-foreground text-sm leading-relaxed mt-2 text-right">

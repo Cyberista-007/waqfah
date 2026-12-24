@@ -1,4 +1,5 @@
 import { initializeAdminApp } from '@/lib/firebase-admin';
+import { getVideoIdFromUrl } from '@/lib/utils';
 import { Timestamp as AdminTimestamp } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 
@@ -10,6 +11,29 @@ export interface EpisodeAlertInput {
   slug: string;
   programId?: string;
   programName?: string;
+  youtubeUrl?: string;
+  thumbnailUrl?: string;
+}
+
+/**
+ * Resolves a fast, reliable HTTPS thumbnail URL (preferring YouTube hqdefault 480x360)
+ * so Android Chrome Web Push loads it well inside its short image fetch timeout.
+ */
+export function resolveEpisodeThumbnailUrl(ep?: {
+  thumbnailUrl?: string;
+  youtubeUrl?: string;
+}): string | undefined {
+  if (!ep) return undefined;
+  if (typeof ep.thumbnailUrl === 'string' && /^https:\/\//i.test(ep.thumbnailUrl.trim())) {
+    return ep.thumbnailUrl
+      .trim()
+      .replace(/\/(maxresdefault|sddefault)\.jpg(\?.*)?$/i, '/hqdefault.jpg$2');
+  }
+  const videoId = getVideoIdFromUrl(ep.youtubeUrl);
+  if (videoId) {
+    return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  }
+  return undefined;
 }
 
 export interface NotificationDispatchResult {
@@ -35,10 +59,12 @@ function buildPushCopy(group: EpisodeAlertInput[]): {
   href: string;
   programId?: string;
   programName?: string;
+  thumbnailUrl?: string;
 } {
   const lead = group[0];
   const progLabel = lead.programName ? ` • ${lead.programName}` : '';
   const href = lead.slug ? `/lectures/${lead.slug}` : '/lectures';
+  const thumbnailUrl = resolveEpisodeThumbnailUrl(lead);
 
   if (group.length === 1) {
     return {
@@ -47,6 +73,7 @@ function buildPushCopy(group: EpisodeAlertInput[]): {
       href,
       programId: lead.programId,
       programName: lead.programName,
+      thumbnailUrl,
     };
   }
 
@@ -56,6 +83,7 @@ function buildPushCopy(group: EpisodeAlertInput[]): {
     href,
     programId: lead.programId,
     programName: lead.programName,
+    thumbnailUrl,
   };
 }
 
@@ -132,6 +160,7 @@ async function writeInboxNotifications(
       const ref = adminDb.collection('users').doc(uid).collection('notifications').doc(docKey);
       const progLabel = ep.programName ? ` • ${ep.programName}` : '';
 
+      const thumbnailUrl = resolveEpisodeThumbnailUrl(ep) || null;
       operations.push({
         ref,
         data: {
@@ -143,6 +172,7 @@ async function writeInboxNotifications(
           lectureId: ep.id || null,
           programId: ep.programId || null,
           programName: ep.programName || null,
+          thumbnailUrl,
           isRead: false,
           type: 'new_lecture',
           createdAt: AdminTimestamp.now(),
@@ -181,6 +211,7 @@ export async function sendTestEpisodePush(options: {
   title?: string;
   body?: string;
   href?: string;
+  thumbnailUrl?: string;
 }): Promise<{ ok: boolean; reason?: string }> {
   const { app, firestore: adminDb } = initializeAdminApp();
   if (!app || !adminDb) {
@@ -190,6 +221,7 @@ export async function sendTestEpisodePush(options: {
   const title = options.title || 'تجربة إشعارات وقفة 🔔';
   const body = options.body || 'تم تفعيل تنبيهات الحلقات الجديدة بنجاح على هذا الجهاز.';
   const href = options.href || '/lectures';
+  const thumbnailUrl = resolveEpisodeThumbnailUrl({ thumbnailUrl: options.thumbnailUrl });
   const siteUrl = resolvePublicSiteUrl();
 
   if (options.uid) {
@@ -201,6 +233,7 @@ export async function sendTestEpisodePush(options: {
         title,
         body,
         href,
+        thumbnailUrl: thumbnailUrl || null,
         isRead: false,
         type: 'update',
         createdAt: AdminTimestamp.now(),
@@ -211,15 +244,26 @@ export async function sendTestEpisodePush(options: {
     const messaging = getMessaging(app);
     await messaging.send({
       token: options.token,
-      notification: { title, body },
-      data: { type: 'update', title, body, href },
+      notification: {
+        title,
+        body,
+        ...(thumbnailUrl ? { imageUrl: thumbnailUrl } : {}),
+      },
+      data: {
+        type: 'update',
+        title,
+        body,
+        href,
+        thumbnailUrl: thumbnailUrl || '',
+      },
       webpush: {
         headers: { Urgency: 'high' },
         notification: {
           title,
           body,
-          icon: '/icons/icon-192x192.png',
-          badge: '/icons/icon-96x96.png',
+          icon: thumbnailUrl || '/icons/icon-192x192.png',
+          ...(thumbnailUrl ? { image: thumbnailUrl } : {}),
+          badge: '/icons/badge-monochrome.png',
           dir: 'rtl',
           lang: 'ar',
         },
@@ -292,6 +336,24 @@ export async function notifyNewEpisodes(
 
   for (const [programKey, groupEpisodes] of groups.entries()) {
     const copy = buildPushCopy(groupEpisodes);
+    let thumbnailUrl = copy.thumbnailUrl;
+
+    // Fallback: if caller omitted thumbnailUrl/youtubeUrl, look up the lead lecture's youtubeUrl
+    if (!thumbnailUrl && groupEpisodes[0]?.id) {
+      try {
+        const leadDoc = await adminDb.collection('lectures').doc(groupEpisodes[0].id).get();
+        const leadData = leadDoc.exists ? leadDoc.data() : null;
+        if (leadData) {
+          thumbnailUrl = resolveEpisodeThumbnailUrl({
+            thumbnailUrl: typeof leadData.thumbnailUrl === 'string' ? leadData.thumbnailUrl : undefined,
+            youtubeUrl: typeof leadData.youtubeUrl === 'string' ? leadData.youtubeUrl : undefined,
+          });
+        }
+      } catch {
+        // Non-blocking fallback lookup
+      }
+    }
+
     const programTopic = programKey !== '__standalone__' ? getProgramPushTopic(programKey) : null;
     const condition = programTopic
       ? `'${GLOBAL_EPISODES_TOPIC}' in topics || '${programTopic}' in topics`
@@ -303,6 +365,7 @@ export async function notifyNewEpisodes(
         notification: {
           title: copy.title,
           body: copy.body,
+          ...(thumbnailUrl ? { imageUrl: thumbnailUrl } : {}),
         },
         data: {
           type: 'new_lecture',
@@ -310,6 +373,7 @@ export async function notifyNewEpisodes(
           body: copy.body,
           href: copy.href,
           programId: copy.programId || '',
+          thumbnailUrl: thumbnailUrl || '',
         },
         webpush: {
           headers: {
@@ -318,8 +382,9 @@ export async function notifyNewEpisodes(
           notification: {
             title: copy.title,
             body: copy.body,
-            icon: '/icons/icon-192x192.png',
-            badge: '/icons/icon-96x96.png',
+            icon: thumbnailUrl || '/icons/icon-192x192.png',
+            ...(thumbnailUrl ? { image: thumbnailUrl } : {}),
+            badge: '/icons/badge-monochrome.png',
             dir: 'rtl',
             lang: 'ar',
             tag: programTopic || GLOBAL_EPISODES_TOPIC,

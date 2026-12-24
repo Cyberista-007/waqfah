@@ -62,6 +62,7 @@ export async function POST(req: NextRequest) {
         title: typeof body?.title === 'string' ? body.title : undefined,
         body: typeof body?.body === 'string' ? body.body : undefined,
         href: typeof body?.href === 'string' ? body.href : undefined,
+        thumbnailUrl: typeof body?.thumbnailUrl === 'string' ? body.thumbnailUrl : undefined,
       });
       return NextResponse.json(result, { status: 200, headers: corsHeaders });
     }
@@ -85,6 +86,8 @@ export async function POST(req: NextRequest) {
         slug: ep.slug,
         programId: typeof ep.programId === 'string' ? ep.programId : undefined,
         programName: typeof ep.programName === 'string' ? ep.programName : undefined,
+        youtubeUrl: typeof ep.youtubeUrl === 'string' ? ep.youtubeUrl : undefined,
+        thumbnailUrl: typeof ep.thumbnailUrl === 'string' ? ep.thumbnailUrl : undefined,
       }));
 
     const result = await notifyNewEpisodes(episodes);

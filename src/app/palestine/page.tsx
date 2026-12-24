@@ -253,6 +253,7 @@ export default function PalestinePage() {
                       src="/palestine_gallery_jerusalem_old_city.png"
                       alt="أزقة البلدة القديمة والقدس"
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>

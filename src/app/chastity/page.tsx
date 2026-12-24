@@ -1461,6 +1461,8 @@ export default function ChastityPage() {
                           <img
                             src={`https://img.youtube.com/vi/${v.id}/mqdefault.jpg`}
                             alt={v.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                           />
                           <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">

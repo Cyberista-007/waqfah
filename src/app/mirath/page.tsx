@@ -458,7 +458,7 @@ export default function MirathPage() {
       <main className="bg-card/85 backdrop-blur-xl rounded-3xl p-6 md:p-10 border border-border shadow-sm">
         
         {/* Step Progress Tracker */}
-        <div className="flex items-center justify-between max-w-md mx-auto mb-10 border-b border-white/5 pb-6">
+        <div className="flex items-center justify-between max-w-md mx-auto mb-10 border-b border-border pb-6">
           {[1, 2, 3].map((s) => (
             <div key={s} className="flex items-center">
               <div 
@@ -467,19 +467,19 @@ export default function MirathPage() {
                   step === s 
                     ? "bg-primary text-primary-foreground shadow-glow-primary-sm scale-110" 
                     : step > s 
-                      ? "bg-emerald-500 text-white" 
-                      : "bg-white/5 text-muted-foreground border border-white/10"
+                      ? "bg-emerald-600 text-white" 
+                      : "bg-muted text-muted-foreground border border-border"
                 )}
               >
                 {step > s ? <Check className="h-5 w-5" /> : s}
               </div>
               <span className={cn(
                 "mr-3 text-sm font-medium",
-                step === s ? "text-white font-bold" : "text-muted-foreground"
+                step === s ? "text-foreground font-bold" : "text-muted-foreground"
               )}>
                 {s === 1 ? 'البيانات الأساسية' : s === 2 ? 'تحديد الورثة' : 'جدول الأنصبة'}
               </span>
-              {s < 3 && <div className="h-[2px] w-12 bg-white/5 mr-4" />}
+              {s < 3 && <div className="h-[2px] w-12 bg-border mr-4" />}
             </div>
           ))}
         </div>
@@ -500,7 +500,7 @@ export default function MirathPage() {
                 
                 {/* Deceased Gender Selection */}
                 <div className="space-y-3">
-                  <label className="text-white font-bold flex items-center gap-2">
+                  <label className="text-foreground font-bold flex items-center gap-2">
                     جنس المتوفى
                   </label>
                   <div className="grid grid-cols-2 gap-4">
@@ -510,8 +510,8 @@ export default function MirathPage() {
                       className={cn(
                         "py-4 px-6 rounded-2xl border-2 transition-all text-center font-bold flex flex-col items-center gap-2",
                         inputs.deceasedGender === 'male' 
-                          ? "border-primary bg-primary/5 text-white" 
-                          : "border-white/5 bg-white/[0.02] text-muted-foreground hover:border-white/20"
+                          ? "border-primary bg-primary/10 text-foreground" 
+                          : "border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                       )}
                     >
                       <span className="text-2xl">👨</span>
@@ -523,8 +523,8 @@ export default function MirathPage() {
                       className={cn(
                         "py-4 px-6 rounded-2xl border-2 transition-all text-center font-bold flex flex-col items-center gap-2",
                         inputs.deceasedGender === 'female' 
-                          ? "border-primary bg-primary/5 text-white" 
-                          : "border-white/5 bg-white/[0.02] text-muted-foreground hover:border-white/20"
+                          ? "border-primary bg-primary/10 text-foreground" 
+                          : "border-border bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-foreground"
                       )}
                     >
                       <span className="text-2xl">👩</span>
@@ -535,7 +535,7 @@ export default function MirathPage() {
 
                 {/* Estate Value */}
                 <div className="space-y-3">
-                  <label className="text-white font-bold flex items-center gap-2">
+                  <label className="text-foreground font-bold flex items-center gap-2">
                     مقدار التركة الإجمالي
                   </label>
                   <div className="relative">
@@ -543,7 +543,7 @@ export default function MirathPage() {
                       type="number"
                       value={inputs.estateValue}
                       onChange={(e) => setInputs({ ...inputs, estateValue: parseFloat(e.target.value) || 0 })}
-                      className="w-full bg-white/[0.03] border border-white/10 rounded-2xl py-4 pr-12 pl-4 text-white text-lg font-bold focus:outline-none focus:border-primary transition-colors"
+                      className="w-full bg-background border border-border rounded-2xl py-4 pr-12 pl-4 text-foreground text-lg font-bold focus:outline-none focus:border-primary transition-colors"
                       placeholder="أدخل قيمة التركة"
                     />
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -557,11 +557,11 @@ export default function MirathPage() {
 
                 {/* Currency Selection */}
                 <div className="space-y-3">
-                  <label className="text-white font-bold">العملة</label>
+                  <label className="text-foreground font-bold">العملة</label>
                   <select
                     value={inputs.currency}
                     onChange={(e) => setInputs({ ...inputs, currency: e.target.value })}
-                    className="w-full bg-zinc-900 border border-white/10 rounded-2xl py-4 px-4 text-white font-bold focus:outline-none focus:border-primary"
+                    className="w-full bg-background border border-border rounded-2xl py-4 px-4 text-foreground font-bold focus:outline-none focus:border-primary"
                   >
                     <option value="SAR">ريال سعودي (SAR)</option>
                     <option value="AED">درهم إماراتي (AED)</option>
@@ -574,10 +574,10 @@ export default function MirathPage() {
               </div>
 
               {/* Fiqh Tip Banner */}
-              <div className="bg-primary/5 border border-primary/20 rounded-2xl p-5 flex items-start gap-4">
+              <div className="bg-primary/10 border border-primary/20 rounded-2xl p-5 flex items-start gap-4">
                 <Info className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h4 className="text-white font-bold text-sm">تنبيه فقهي هام:</h4>
+                  <h4 className="text-foreground font-bold text-sm">تنبيه فقهي هام:</h4>
                   <p className="text-muted-foreground text-xs leading-relaxed">
                     قبل توزيع الميراث شرعاً، يجب تصفية التركة من أربعة حقوق متعلقة بها بالترتيب: 
                     1) مؤن تجهيز الميت وتكفينه، 2) قضاء الديون والالتزامات، 3) تنفيذ الوصايا الشرعية (في حدود الثلث لغير وارث)، 4) ما تبقى يقسم بين الورثة.
@@ -608,16 +608,16 @@ export default function MirathPage() {
               transition={{ duration: 0.3 }}
               className="space-y-8"
             >
-              <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+              <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                 <Users className="h-6 w-6 text-primary" /> حدد الأقرباء الباقين على قيد الحياة:
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 {/* Spouse Checkbox */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">
+                    <span className="text-foreground font-bold block">
                       {inputs.deceasedGender === 'male' ? 'الزوجة' : 'الزوج'}
                     </span>
                     <span className="text-xs text-muted-foreground block">
@@ -634,7 +634,7 @@ export default function MirathPage() {
                           max="4"
                           value={inputs.spouseCount}
                           onChange={(e) => setInputs({ ...inputs, spouseCount: parseInt(e.target.value) || 1 })}
-                          className="w-12 bg-white/5 border border-white/10 rounded-lg p-1 text-center text-white"
+                          className="w-12 bg-background border border-border rounded-lg p-1 text-center text-foreground"
                         />
                       </div>
                     )}
@@ -642,43 +642,43 @@ export default function MirathPage() {
                       type="checkbox"
                       checked={inputs.hasSpouse}
                       onChange={(e) => setInputs({ ...inputs, hasSpouse: e.target.checked })}
-                      className="h-6 w-6 rounded border-white/10 text-primary focus:ring-primary accent-primary"
+                      className="h-6 w-6 rounded border-border text-primary focus:ring-primary accent-primary"
                     />
                   </div>
                 </div>
 
                 {/* Parents (Father) */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">الأب</span>
+                    <span className="text-foreground font-bold block">الأب</span>
                     <span className="text-xs text-muted-foreground block">الأب للمتوفى على قيد الحياة.</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={inputs.hasFather}
                     onChange={(e) => setInputs({ ...inputs, hasFather: e.target.checked })}
-                    className="h-6 w-6 rounded border-white/10 text-primary focus:ring-primary accent-primary"
+                    className="h-6 w-6 rounded border-border text-primary focus:ring-primary accent-primary"
                   />
                 </div>
 
                 {/* Parents (Mother) */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">الأم</span>
+                    <span className="text-foreground font-bold block">الأم</span>
                     <span className="text-xs text-muted-foreground block">الأم للمتوفى على قيد الحياة.</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={inputs.hasMother}
                     onChange={(e) => setInputs({ ...inputs, hasMother: e.target.checked })}
-                    className="h-6 w-6 rounded border-white/10 text-primary focus:ring-primary accent-primary"
+                    className="h-6 w-6 rounded border-border text-primary focus:ring-primary accent-primary"
                   />
                 </div>
 
                 {/* Sons Count */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">الأبناء الذكور (الابن)</span>
+                    <span className="text-foreground font-bold block">الأبناء الذكور (الابن)</span>
                     <span className="text-xs text-muted-foreground block">عدد الأبناء الذكور المباشرين.</span>
                   </div>
                   <input
@@ -686,14 +686,14 @@ export default function MirathPage() {
                     min="0"
                     value={inputs.sonsCount}
                     onChange={(e) => setInputs({ ...inputs, sonsCount: parseInt(e.target.value) || 0 })}
-                    className="w-16 bg-white/5 border border-white/10 rounded-lg p-2 text-center text-white font-bold"
+                    className="w-16 bg-background border border-border rounded-lg p-2 text-center text-foreground font-bold"
                   />
                 </div>
 
                 {/* Daughters Count */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">البنات الإناث (البنت)</span>
+                    <span className="text-foreground font-bold block">البنات الإناث (البنت)</span>
                     <span className="text-xs text-muted-foreground block">عدد البنات المباشرات للمتوفى.</span>
                   </div>
                   <input
@@ -701,14 +701,14 @@ export default function MirathPage() {
                     min="0"
                     value={inputs.daughtersCount}
                     onChange={(e) => setInputs({ ...inputs, daughtersCount: parseInt(e.target.value) || 0 })}
-                    className="w-16 bg-white/5 border border-white/10 rounded-lg p-2 text-center text-white font-bold"
+                    className="w-16 bg-background border border-border rounded-lg p-2 text-center text-foreground font-bold"
                   />
                 </div>
 
                 {/* Brothers Count */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">الإخوة الأشقاء الذكور</span>
+                    <span className="text-foreground font-bold block">الإخوة الأشقاء الذكور</span>
                     <span className="text-xs text-muted-foreground block">الأشقاء من نفس الأب والأم.</span>
                   </div>
                   <input
@@ -716,14 +716,14 @@ export default function MirathPage() {
                     min="0"
                     value={inputs.fullBrothersCount}
                     onChange={(e) => setInputs({ ...inputs, fullBrothersCount: parseInt(e.target.value) || 0 })}
-                    className="w-16 bg-white/5 border border-white/10 rounded-lg p-2 text-center text-white font-bold"
+                    className="w-16 bg-background border border-border rounded-lg p-2 text-center text-foreground font-bold"
                   />
                 </div>
 
                 {/* Sisters Count */}
-                <div className="p-5 rounded-2xl border border-white/5 bg-white/[0.01] hover:border-white/10 transition-colors flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-border bg-muted/35 hover:border-primary/40 transition-colors flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-white font-bold block">الأخوات الشقيقات</span>
+                    <span className="text-foreground font-bold block">الأخوات الشقيقات</span>
                     <span className="text-xs text-muted-foreground block">الأخوات الإناث الشقيقات.</span>
                   </div>
                   <input
@@ -731,18 +731,18 @@ export default function MirathPage() {
                     min="0"
                     value={inputs.fullSistersCount}
                     onChange={(e) => setInputs({ ...inputs, fullSistersCount: parseInt(e.target.value) || 0 })}
-                    className="w-16 bg-white/5 border border-white/10 rounded-lg p-2 text-center text-white font-bold"
+                    className="w-16 bg-background border border-border rounded-lg p-2 text-center text-foreground font-bold"
                   />
                 </div>
 
               </div>
 
               {/* Navigation Controls */}
-              <div className="flex items-center justify-between pt-6 border-t border-white/5">
+              <div className="flex items-center justify-between pt-6 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="px-6 py-4 rounded-xl border border-white/10 text-white font-bold hover:bg-white/5 transition-colors flex items-center gap-2"
+                  className="px-6 py-4 rounded-xl border border-border text-foreground font-bold hover:bg-muted transition-colors flex items-center gap-2"
                 >
                   <ArrowRight className="h-5 w-5" /> السابق
                 </button>
@@ -772,23 +772,23 @@ export default function MirathPage() {
               {/* Top highlights Card */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 
-                <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
+                <div className="p-6 rounded-2xl bg-muted/40 border border-border text-center">
                   <span className="text-xs text-muted-foreground block mb-2">قيمة التركة الإجمالية</span>
-                  <span className="text-3xl font-black text-white">
+                  <span className="text-3xl font-black text-foreground">
                     {inputs.estateValue.toLocaleString()} <span className="text-lg text-primary">{inputs.currency}</span>
                   </span>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
+                <div className="p-6 rounded-2xl bg-muted/40 border border-border text-center">
                   <span className="text-xs text-muted-foreground block mb-2">حالة المسألة</span>
-                  <span className="text-xl font-bold text-emerald-400 block">
+                  <span className="text-xl font-bold text-emerald-600 dark:text-emerald-400 block">
                     {isAwal ? 'مسألة عائلة (عول)' : isRadd ? 'مسألة مردودة (رد)' : 'عادية (تامة)'}
                   </span>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 text-center">
+                <div className="p-6 rounded-2xl bg-muted/40 border border-border text-center">
                   <span className="text-xs text-muted-foreground block mb-2">نسبة التوزيع الإجمالية</span>
-                  <span className="text-3xl font-black text-white">
+                  <span className="text-3xl font-black text-foreground">
                     {totalDistributedPercentage.toFixed(0)}%
                   </span>
                 </div>
@@ -797,38 +797,38 @@ export default function MirathPage() {
 
               {/* Table of Results */}
               <div className="space-y-4">
-                <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                <h4 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <BookOpen className="h-5 w-5 text-primary" /> تفاصيل أنصبة الورثة الشرعيين:
                 </h4>
 
-                <div className="overflow-x-auto rounded-2xl border border-white/5 bg-white/[0.01]">
+                <div className="overflow-x-auto rounded-2xl border border-border bg-card">
                   <table className="w-full text-right border-collapse">
                     <thead>
-                      <tr className="border-b border-white/5 bg-white/[0.03]">
-                        <th className="p-4 text-white font-bold">الوارث</th>
-                        <th className="p-4 text-white font-bold">نوع الإرث</th>
-                        <th className="p-4 text-white font-bold">النسبة</th>
-                        <th className="p-4 text-white font-bold text-left">قيمة النصيب</th>
+                      <tr className="border-b border-border bg-muted/50">
+                        <th className="p-4 text-foreground font-bold">الوارث</th>
+                        <th className="p-4 text-foreground font-bold">نوع الإرث</th>
+                        <th className="p-4 text-foreground font-bold">النسبة</th>
+                        <th className="p-4 text-foreground font-bold text-left">قيمة النصيب</th>
                       </tr>
                     </thead>
                     <tbody>
                       {results.map((r, index) => (
-                        <tr key={index} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
-                          <td className="p-4 font-bold text-white">{r.heirName}</td>
+                        <tr key={index} className="border-b border-border/60 hover:bg-muted/35 transition-colors">
+                          <td className="p-4 font-bold text-foreground">{r.heirName}</td>
                           <td className="p-4">
                             <span className={cn(
                               "px-3 py-1 rounded-full text-xs font-bold",
                               r.type === 'fardh' 
-                                ? "bg-blue-500/10 text-blue-400 border border-blue-500/20" 
+                                ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20" 
                                 : r.type === 'taaseeb' 
-                                  ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" 
-                                  : "bg-red-500/10 text-red-400 border border-red-500/20"
+                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20" 
+                                  : "bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20"
                             )}>
                               {r.type === 'fardh' ? 'بالفرض' : r.type === 'taaseeb' ? 'بالتعصيب' : 'محجوب'}
                             </span>
                           </td>
-                          <td className="p-4 text-white font-bold">{r.sharePercentage.toFixed(1)}%</td>
-                          <td className="p-4 text-emerald-400 font-black text-left">
+                          <td className="p-4 text-foreground font-bold">{r.sharePercentage.toFixed(1)}%</td>
+                          <td className="p-4 text-emerald-600 dark:text-emerald-400 font-black text-left">
                             {r.shareValue.toLocaleString(undefined, { maximumFractionDigits: 0 })} {inputs.currency}
                           </td>
                         </tr>
@@ -840,18 +840,18 @@ export default function MirathPage() {
 
               {/* Explanations & Quranic Proofs */}
               <div className="space-y-4">
-                <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                <h4 className="text-lg font-bold text-foreground flex items-center gap-2">
                   <Info className="h-5 w-5 text-primary" /> الأدلة الشرعية والبيان العلمي:
                 </h4>
 
                 <div className="space-y-4">
                   {results.map((r, index) => r.sharePercentage > 0 && (
-                    <div key={index} className="p-5 rounded-2xl bg-white/[0.02] border border-white/5 flex gap-4">
+                    <div key={index} className="p-5 rounded-2xl bg-muted/35 border border-border flex gap-4">
                       <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 text-primary font-bold text-sm flex items-center justify-center flex-shrink-0">
                         {index + 1}
                       </div>
                       <div className="space-y-1">
-                        <span className="text-white font-bold text-sm block">{r.heirName}</span>
+                        <span className="text-foreground font-bold text-sm block">{r.heirName}</span>
                         <p className="text-muted-foreground text-xs leading-relaxed">{r.proof}</p>
                       </div>
                     </div>
@@ -861,9 +861,9 @@ export default function MirathPage() {
 
               {/* Technical / Math Steps Accordion */}
               {calculationSteps.length > 0 && (
-                <div className="p-5 rounded-2xl bg-zinc-950/40 border border-white/5 space-y-3">
+                <div className="p-5 rounded-2xl bg-muted/50 border border-border space-y-3">
                   <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-                    <AlertTriangle className="h-4 w-4 text-amber-400" /> خطوات المسألة الرياضية الفقهية:
+                    <AlertTriangle className="h-4 w-4 text-amber-500" /> خطوات المسألة الرياضية الفقهية:
                   </span>
                   <div className="space-y-2">
                     {calculationSteps.map((step, i) => (
@@ -876,11 +876,11 @@ export default function MirathPage() {
               )}
 
               {/* Navigation Controls */}
-              <div className="flex items-center justify-between pt-6 border-t border-white/5">
+              <div className="flex items-center justify-between pt-6 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="px-6 py-4 rounded-xl border border-white/10 text-white font-bold hover:bg-white/5 transition-colors flex items-center gap-2"
+                  className="px-6 py-4 rounded-xl border border-border text-foreground font-bold hover:bg-muted transition-colors flex items-center gap-2"
                 >
                   <ArrowRight className="h-5 w-5" /> تعديل الورثة
                 </button>
