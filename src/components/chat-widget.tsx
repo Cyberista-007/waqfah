@@ -273,6 +273,7 @@ const AVAILABLE_MODELS = [
 export function ChatWidget() {
   const { aiApiKey, setAiApiKey, aiModel, setAiModel, showChatbot } = useAppearance();
   const [isOpen, setIsOpen] = useState(false);
+  const [isHiddenByScroll, setIsHiddenByScroll] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [input, setInput] = useState('');
@@ -479,6 +480,49 @@ export function ChatWidget() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isLoading, showSettings]);
+
+  // Auto-hide floating trigger while scrolling down; reveal on scroll up or when scrolling stops
+  useEffect(() => {
+    if (isOpen) {
+      setIsHiddenByScroll(false);
+      return;
+    }
+
+    let lastY = window.scrollY || 0;
+    let rafId: number | null = null;
+    let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const handleScroll = () => {
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => {
+        setIsHiddenByScroll(false);
+      }, 650);
+
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const currentY = window.scrollY || 0;
+        const delta = currentY - lastY;
+
+        if (currentY <= 40) {
+          setIsHiddenByScroll(false);
+        } else if (delta > 6) {
+          setIsHiddenByScroll(true);
+        } else if (delta < -6) {
+          setIsHiddenByScroll(false);
+        }
+
+        lastY = currentY;
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (stopTimer) clearTimeout(stopTimer);
+    };
+  }, [isOpen]);
 
   if (!showChatbot) return null;
 
@@ -994,7 +1038,7 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-28 left-4 md:bottom-8 md:left-8 z-[100] pointer-events-none chat-widget" dir="rtl">
+    <div className="fixed bottom-20 left-3.5 md:bottom-6 md:left-6 z-[100] pointer-events-none chat-widget" dir="rtl">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -1562,24 +1606,32 @@ export function ChatWidget() {
 
       {/* Trigger Button */}
       <motion.button
-        layout
         onClick={() => setIsOpen(!isOpen)}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
+        animate={{
+          y: isHiddenByScroll && !isOpen ? 64 : 0,
+          opacity: isHiddenByScroll && !isOpen ? 0 : 1,
+          scale: isHiddenByScroll && !isOpen ? 0.9 : 1,
+        }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        whileHover={isHiddenByScroll && !isOpen ? undefined : { scale: 1.06 }}
+        whileTap={isHiddenByScroll && !isOpen ? undefined : { scale: 0.94 }}
         aria-label={isOpen ? "إغلاق المساعد الذكي" : "فتح المساعد الذكي"}
+        aria-hidden={isHiddenByScroll && !isOpen}
+        tabIndex={isHiddenByScroll && !isOpen ? -1 : 0}
         className={cn(
-          "pointer-events-auto w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center transition-all duration-300 relative group cursor-pointer border",
+          "w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-colors duration-200 relative group cursor-pointer border",
+          isHiddenByScroll && !isOpen ? "pointer-events-none" : "pointer-events-auto",
           isOpen
             ? "bg-card text-foreground border-border shadow-xl"
             : "bg-primary text-primary-foreground border-primary/40 shadow-lg"
         )}
       >
         {isOpen ? (
-          <X className="w-6 h-6" />
+          <X className="w-5 h-5 md:w-6 md:h-6" />
         ) : (
           <div className="relative flex items-center justify-center">
-            <MessageSquare className="w-6 h-6 md:w-7 md:h-7" />
-            <Sparkles className="w-3.5 h-3.5 absolute -top-1.5 -right-1.5 text-white animate-pulse" />
+            <MessageSquare className="w-5 h-5 md:w-6 md:h-6" />
+            <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5 absolute -top-1.5 -right-1.5 text-white animate-pulse" />
           </div>
         )}
       </motion.button>
