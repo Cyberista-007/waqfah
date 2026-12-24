@@ -2,10 +2,94 @@
 
 import Link from "next/link";
 import {
-  Heart, Twitter, Youtube, Facebook,
-  MessageCircle, Send, Globe, ArrowUpRight,
+  Heart,
+  Twitter,
+  Youtube,
+  Facebook,
+  Instagram,
+  MessageCircle,
+  Send,
+  Globe,
+  ArrowUpRight,
 } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+
+function SoundCloudIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M11.56 8.87V17h8.76c1.5 0 2.68-1.15 2.68-2.61 0-1.4-1.08-2.55-2.46-2.62-.34-2.16-2.2-3.82-4.46-3.82-1.75 0-3.27.99-4.02 2.45a2.1 2.1 0 0 0-.5-.06ZM9.9 9.7v7.3h.96V9.45a3.7 3.7 0 0 0-.96.25Zm-1.73 1.07V17h.96v-6.64c-.34.11-.66.25-.96.41Zm-1.72 1.11V17h.95v-5.73c-.34.18-.66.38-.95.61Zm-1.73 1.48V17h.95v-4.27a4 4 0 0 0-.95.63Zm-1.72 1.4V17h.95v-2.79c-.34.16-.67.34-.95.55ZM1.4 15.6c0 .77.52 1.4 1.15 1.4h.07v-2.8h-.07c-.63 0-1.15.63-1.15 1.4Z" />
+    </svg>
+  );
+}
+
+function SpotifyIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.62.62 0 0 1-.86.21c-2.36-1.44-5.32-1.77-8.82-.97a.62.62 0 1 1-.28-1.22c3.82-.87 7.1-.5 9.75 1.12a.62.62 0 0 1 .21.86Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.7-1.66-6.82-2.14-10.01-1.17a.78.78 0 1 1-.45-1.49c3.65-1.1 8.19-.57 11.27 1.33.36.22.48.7.26 1.07Zm.1-2.83C14.68 8.95 9.35 8.77 6.26 9.71a.93.93 0 1 1-.54-1.78c3.54-1.07 9.43-.87 13.15 1.34a.93.93 0 0 1-.96 1.6Z" />
+    </svg>
+  );
+}
+
+const SOCIAL_LINKS = [
+  {
+    icon: Youtube,
+    label: "قناة اليوتيوب",
+    href: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE || "",
+    color: "hover:border-red-500/40 hover:text-red-500",
+  },
+  {
+    icon: Send,
+    label: "قناة التليجرام",
+    href: process.env.NEXT_PUBLIC_SOCIAL_TELEGRAM || "",
+    color: "hover:border-sky-500/40 hover:text-sky-500",
+  },
+  {
+    icon: Twitter,
+    label: "حساب إكس (تويتر)",
+    href: process.env.NEXT_PUBLIC_SOCIAL_TWITTER || "",
+    color: "hover:border-blue-500/40 hover:text-blue-500",
+  },
+  {
+    icon: Instagram,
+    label: "حساب إنستغرام",
+    href: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM || "",
+    color: "hover:border-pink-500/40 hover:text-pink-500",
+  },
+  {
+    icon: Facebook,
+    label: "صفحة الفيسبوك",
+    href: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK || "",
+    color: "hover:border-indigo-500/40 hover:text-indigo-500",
+  },
+  {
+    icon: MessageCircle,
+    label: "قناة الواتساب",
+    href: process.env.NEXT_PUBLIC_SOCIAL_WHATSAPP || "",
+    color: "hover:border-green-500/40 hover:text-green-500",
+  },
+  {
+    icon: SoundCloudIcon,
+    label: "حساب ساوند كلاود",
+    href: process.env.NEXT_PUBLIC_SOCIAL_SOUNDCLOUD || "",
+    color: "hover:border-orange-500/40 hover:text-orange-500",
+  },
+  {
+    icon: SpotifyIcon,
+    label: "بودكاست سبوتيفاي",
+    href: process.env.NEXT_PUBLIC_SOCIAL_SPOTIFY || "",
+    color: "hover:border-emerald-500/40 hover:text-emerald-500",
+  },
+];
 
 export function SiteFooter() {
   const { t, isRtl } = useTranslation();
@@ -40,23 +124,37 @@ export function SiteFooter() {
               )}
             </p>
 
-            <div className="flex gap-2.5">
-              {[
-                { icon: Youtube, label: "قناة اليوتيوب", color: "hover:border-red-500/40 hover:text-red-500" },
-                { icon: Twitter, label: "حساب تويتر", color: "hover:border-blue-500/40 hover:text-blue-500" },
-                { icon: Facebook, label: "صفحة الفيسبوك", color: "hover:border-indigo-500/40 hover:text-indigo-500" },
-                { icon: MessageCircle, label: "رابط الواتساب", color: "hover:border-green-500/40 hover:text-green-500" },
-                { icon: Send, label: "قناة التليجرام", color: "hover:border-sky-500/40 hover:text-sky-500" },
-              ].map((social, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  aria-label={social.label}
-                  className={`w-10 h-10 flex items-center justify-center rounded-full bg-muted/60 border border-border text-muted-foreground transition-colors duration-200 ${social.color}`}
-                >
-                  <social.icon className="w-4 h-4" />
-                </a>
-              ))}
+            <div className="flex flex-wrap gap-2.5">
+              {SOCIAL_LINKS.map((social) => {
+                const isExternal = /^https?:\/\//i.test(social.href);
+                if (isExternal) {
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      title={social.label}
+                      className={`w-10 h-10 flex items-center justify-center rounded-full bg-muted/60 border border-border text-muted-foreground transition-colors duration-200 ${social.color}`}
+                    >
+                      <social.icon className="w-4 h-4" />
+                    </a>
+                  );
+                }
+                return (
+                  <Link
+                    key={social.label}
+                    href="/contact"
+                    prefetch={false}
+                    aria-label={social.label}
+                    title={`${social.label} — تواصل معنا`}
+                    className={`w-10 h-10 flex items-center justify-center rounded-full bg-muted/60 border border-border text-muted-foreground transition-colors duration-200 ${social.color}`}
+                  >
+                    <social.icon className="w-4 h-4" />
+                  </Link>
+                );
+              })}
             </div>
           </div>
 

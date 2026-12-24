@@ -177,6 +177,8 @@ function NotificationsView({
   const newPrograms = userProfile?.notificationSettings?.newPrograms ?? true;
   const newPlaylists = userProfile?.notificationSettings?.newPlaylists ?? false;
   const newBooks = userProfile?.notificationSettings?.newBooks ?? true;
+  const newArticles = userProfile?.notificationSettings?.newArticles ?? true;
+  const announcements = userProfile?.notificationSettings?.announcements ?? true;
 
   return (
     <div className="max-w-3xl mx-auto py-6 px-4" dir="rtl">
@@ -246,6 +248,40 @@ function NotificationsView({
             id="switch-new-books"
             checked={newBooks}
             onCheckedChange={(value) => handleSettingChange('newBooks', value)}
+          />
+        </div>
+        <Separator />
+        <div className="flex items-center justify-between p-4 rounded-2xl">
+          <Label htmlFor="switch-new-articles" className="text-sm sm:text-base font-bold cursor-pointer flex items-center gap-3.5">
+            <span className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <MessageSquare className="w-5 h-5" />
+            </span>
+            <div>
+              <span className="block">صدور المقالات الجديدة</span>
+              <span className="block text-xs font-normal text-muted-foreground">تنبيه عند نشر مقالات وفوائد مكتوبة جديدة</span>
+            </div>
+          </Label>
+          <Switch
+            id="switch-new-articles"
+            checked={newArticles}
+            onCheckedChange={(value) => handleSettingChange('newArticles', value)}
+          />
+        </div>
+        <Separator />
+        <div className="flex items-center justify-between p-4 rounded-2xl">
+          <Label htmlFor="switch-announcements" className="text-sm sm:text-base font-bold cursor-pointer flex items-center gap-3.5">
+            <span className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <BellRing className="w-5 h-5" />
+            </span>
+            <div>
+              <span className="block">الإعلانات والتنبيهات العامة</span>
+              <span className="block text-xs font-normal text-muted-foreground">أخبار المنصة وإعلانات الدروس والفعاليات المهمة</span>
+            </div>
+          </Label>
+          <Switch
+            id="switch-announcements"
+            checked={announcements}
+            onCheckedChange={(value) => handleSettingChange('announcements', value)}
           />
         </div>
       </Card>

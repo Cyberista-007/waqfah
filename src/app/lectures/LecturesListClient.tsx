@@ -25,6 +25,8 @@ import {
   Shuffle,
   EyeOff,
   Tag,
+  Calendar,
+  HelpCircle,
 } from "lucide-react";
 
 import {
@@ -32,6 +34,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,7 +62,15 @@ const ITEMS_PER_PAGE = 12;
 
 type DurationBucket = "all" | "short" | "medium" | "long";
 type FormatFilter = "all" | "long" | "shorts";
+type KindFilter = "all" | "lessons" | "qa";
 type ViewMode = "grid" | "list";
+
+function isQALecture(lecture: Lecture): boolean {
+  if (lecture.kind === "qa") return true;
+  if (lecture.kind === "lecture") return false;
+  const hay = `${lecture.title || ""} ${lecture.topic || ""} ${lecture.seriesTitle || ""}`;
+  return /أسئلة\s+وأجوبة|اسئلة\s+واجوبة|سؤال\s+وجواب|فتوى|فتاوى|س\/ج|Q\s*&\s*A|؟/i.test(hay);
+}
 
 interface LecturesListClientProps {
   initialLectures: Lecture[];
@@ -102,6 +119,10 @@ function LecturesListInner({
   const programFilter = searchParams.get("program");
   const topicFilter = searchParams.get("topic") || "all";
   const durationFilter = (searchParams.get("duration") as DurationBucket) || "all";
+  const yearFilter = searchParams.get("year") || "all";
+  const rawKind = searchParams.get("kind");
+  const kindFilter: KindFilter =
+    rawKind === "qa" ? "qa" : rawKind === "lessons" ? "lessons" : "all";
   const rawType = searchParams.get("type");
   const formatFilter: FormatFilter =
     rawType === "shorts" ? "shorts" : rawType === "all" ? "all" : "long";
@@ -209,6 +230,8 @@ function LecturesListInner({
       formatFilter !== "long" ||
       topicFilter !== "all" ||
       durationFilter !== "all" ||
+      yearFilter !== "all" ||
+      kindFilter !== "all" ||
       sortOrder !== "newest" ||
       currentPage > 3
   );
@@ -234,6 +257,8 @@ function LecturesListInner({
       formatFilter !== "long" ||
       topicFilter !== "all" ||
       durationFilter !== "all" ||
+      yearFilter !== "all" ||
+      kindFilter !== "all" ||
       sortOrder !== "newest"
     ) {
       return {
@@ -255,6 +280,8 @@ function LecturesListInner({
     formatFilter,
     topicFilter,
     durationFilter,
+    yearFilter,
+    kindFilter,
     sortOrder,
     currentPage,
   ]);
@@ -329,8 +356,22 @@ function LecturesListInner({
       .sort((a, b) => b.count - a.count);
   }, [allLectures]);
 
+  const availableYears = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const l of allLectures) {
+      const ms = parseTimestampMs(l.publishedAt || l.createdAt);
+      if (ms > 0) {
+        const yr = String(new Date(ms).getFullYear());
+        counts.set(yr, (counts.get(yr) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([year, count]) => ({ year, count }))
+      .sort((a, b) => Number(b.year) - Number(a.year));
+  }, [allLectures]);
+
   const updateParam = (
-    key: "series" | "sort" | "program" | "type" | "topic" | "duration",
+    key: "series" | "sort" | "program" | "type" | "topic" | "duration" | "year" | "kind",
     value: string | null
   ) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
@@ -354,6 +395,8 @@ function LecturesListInner({
     current.delete("type");
     current.delete("topic");
     current.delete("duration");
+    current.delete("year");
+    current.delete("kind");
     current.delete("q");
     current.set("page", "1");
     const qs = current.toString();
@@ -396,6 +439,17 @@ function LecturesListInner({
     } else if (formatFilter === "shorts") {
       lectures = lectures.filter((l) => isShortLecture(l));
     }
+    if (kindFilter === "qa") {
+      lectures = lectures.filter((l) => isQALecture(l));
+    } else if (kindFilter === "lessons") {
+      lectures = lectures.filter((l) => !isQALecture(l));
+    }
+    if (yearFilter !== "all") {
+      lectures = lectures.filter((l) => {
+        const ms = parseTimestampMs(l.publishedAt || l.createdAt);
+        return ms > 0 && String(new Date(ms).getFullYear()) === yearFilter;
+      });
+    }
     if (durationFilter !== "all") {
       lectures = lectures.filter((l) => {
         const d = l.duration || 0;
@@ -416,6 +470,8 @@ function LecturesListInner({
     seriesFilter,
     topicFilter,
     formatFilter,
+    kindFilter,
+    yearFilter,
     durationFilter,
     hideWatched,
     watchedIds,
@@ -478,6 +534,8 @@ function LecturesListInner({
       (seriesFilter && seriesFilter !== "all") ||
       topicFilter !== "all" ||
       durationFilter !== "all" ||
+      yearFilter !== "all" ||
+      kindFilter !== "all" ||
       rawType === "shorts" ||
       rawType === "all" ||
       hideWatched
@@ -763,10 +821,53 @@ function LecturesListInner({
             </div>
           </div>
 
-          {/* Secondary Filter Strip: Duration + Topics + Hide Watched */}
+          {/* Secondary Filter Strip: Kind (Lessons/Q&A) + Year + Duration + Topics + Hide Watched */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-border/50">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
+              {/* Kind Filter: Lessons vs Q&A */}
+              <div className="inline-flex items-center gap-1 p-0.5 bg-muted/60 border border-border rounded-full">
+                {[
+                  { id: "all", label: "الكل" },
+                  { id: "lessons", label: "محاضرات ودروس" },
+                  { id: "qa", label: "أسئلة وأجوبة" },
+                ].map((k) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => updateParam("kind", k.id)}
+                    className={cn(
+                      "px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1",
+                      kindFilter === k.id
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {k.id === "qa" && <HelpCircle className="w-3 h-3" />}
+                    <span>{k.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Publication Year Filter */}
+              <Select
+                value={yearFilter}
+                onValueChange={(v) => updateParam("year", v)}
+              >
+                <SelectTrigger className="h-8 w-auto min-w-[125px] px-3 rounded-full bg-background border-border text-[11px] font-bold gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <SelectValue placeholder="سنة النشر" />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl max-h-64">
+                  <SelectItem value="all">كل السنوات</SelectItem>
+                  {availableYears.map((y) => (
+                    <SelectItem key={y.year} value={y.year}>
+                      {y.year} ({y.count})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1 mr-1">
                 <Clock className="w-3.5 h-3.5" />
                 المدة:
               </span>
@@ -850,6 +951,8 @@ function LecturesListInner({
             <div className="text-xs text-muted-foreground">
               عرض <strong className="text-foreground">{filteredLectures.length}</strong> محاضرة مطابقة
               {selectedProgram ? ` في قناة ${selectedProgram.name}` : ""}
+              {kindFilter === "qa" ? " · أسئلة وأجوبة" : kindFilter === "lessons" ? " · محاضرات ودروس" : ""}
+              {yearFilter !== "all" ? ` · سنة ${yearFilter}` : ""}
               {topicFilter !== "all" ? ` · موضوع: ${topicFilter}` : ""}
             </div>
           )}

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { collection, getDocs, limit, orderBy, query, doc, getDoc } from 'firebase/firestore';
 import {
@@ -24,6 +25,7 @@ import {
   Play,
   Quote,
   Radio,
+  Search,
   Send,
   ShieldCheck,
   Shuffle,
@@ -32,7 +34,7 @@ import {
   Zap,
 } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
+import { cn, getVideoIdFromUrl } from '@/lib/utils';
 import { IMPACTFUL_HADITHS } from '@/data/impactful-hadiths';
 import type {
   HomepageDetailedConfig,
@@ -595,6 +597,59 @@ function InspirationSlider({ customQuote }: { customQuote?: HomepageQuoteConfig 
   );
 }
 
+function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const [display, setDisplay] = useState(value);
+  const ref = useRef<HTMLSpanElement>(null);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    if (value <= 0) {
+      setDisplay(0);
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setDisplay(value);
+      return;
+    }
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setDisplay(value);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || hasAnimatedRef.current) return;
+        hasAnimatedRef.current = true;
+        const duration = 900;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setDisplay(Math.round(value * eased));
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        observer.disconnect();
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [value]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {display.toLocaleString('ar-EG')}
+      {suffix}
+    </span>
+  );
+}
+
 export function HomePageClient({
   latestLectures: initialLectures,
   topPrograms: initialPrograms,
@@ -603,7 +658,10 @@ export function HomePageClient({
   stripLectures = [],
 }: HomePageClientProps) {
   const { t, lang } = useTranslation();
+  const router = useRouter();
   const firestore = useFirestore();
+  const [mediaSearchQuery, setMediaSearchQuery] = useState('');
+  const [globalStats, setGlobalStats] = useState<{ lectures?: number; series?: number; programs?: number } | null>(null);
 
   // Use SSR data immediately; hydrate from client only if SSR yielded empty (e.g., static export)
   const [fallbackLectures, setFallbackLectures] = useState<Lecture[]>(initialLectures);
@@ -655,6 +713,53 @@ export function HomePageClient({
   const [timeGreeting, setTimeGreeting] = useState<string>('طاب يومك بالعلم والإيمان');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSent, setNewsletterSent] = useState(false);
+
+  // Best-effort read of `stats/global` for animated counters (gracefully ignored if unavailable)
+  useEffect(() => {
+    if (!firestore) return;
+    let cancelled = false;
+    getDoc(doc(firestore, 'stats', 'global'))
+      .then((snap) => {
+        if (!cancelled && snap.exists()) {
+          setGlobalStats(snap.data() as { lectures?: number; series?: number; programs?: number });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [firestore]);
+
+  const mediaCollageThumbs = useMemo(() => {
+    const urls: string[] = [];
+    const seen = new Set<string>();
+    for (const lec of [...latestLectures, ...stripLectures]) {
+      const vid = getVideoIdFromUrl(lec.youtubeUrl);
+      if (vid && !seen.has(vid)) {
+        seen.add(vid);
+        urls.push(`https://i.ytimg.com/vi/${vid}/mqdefault.jpg`);
+      }
+      if (urls.length >= 12) break;
+    }
+    return urls;
+  }, [latestLectures, stripLectures]);
+
+  const mediaStats = useMemo(() => {
+    const seriesCount = globalStats?.series || latestSeries.length;
+    const summedSeriesLectures = latestSeries.reduce((s, item) => s + (item.lectureCount || 0), 0);
+    const lecturesCount = Math.max(
+      globalStats?.lectures || 0,
+      summedSeriesLectures,
+      latestLectures.length
+    );
+    const totalSec = latestLectures.reduce((s, item) => s + (item.duration || 0), 0);
+    const seriesDurationSec = latestSeries.reduce((s, item) => s + (item.totalDuration || 0), 0);
+    const hoursCount = Math.max(
+      Math.round(Math.max(totalSec, seriesDurationSec) / 3600),
+      lecturesCount > 0 ? Math.round(lecturesCount * 0.5) : 0
+    );
+    return { seriesCount, lecturesCount, hoursCount };
+  }, [globalStats, latestSeries, latestLectures]);
 
   useEffect(() => {
     try {
@@ -789,42 +894,131 @@ export function HomePageClient({
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════
-          2. TABBED MEDIA DISCOVERY HUB (Lectures, Series, Programs, Shorts, Strips, Recommended)
+          2. TABBED MEDIA DISCOVERY HUB (Collage Banner + Counters + Search + Tabs)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="latest" className="container mx-auto px-4" dir="rtl">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bento-pastel-mint border text-[11px] font-black w-fit">
-              <Headphones className="w-3 h-3" />
-              <span>مكتبة الصوتيات والمرئيات</span>
+      <section id="latest" className="container mx-auto px-4 space-y-6" dir="rtl">
+        {/* Video Thumbnail Collage Showcase Banner with Animated Counters & Inline Search */}
+        <div className="bento-spotlight relative overflow-hidden rounded-[28px] p-6 sm:p-8 lg:p-10">
+          {/* Background Video Thumbnail Collage */}
+          {mediaCollageThumbs.length > 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 p-2 opacity-20 scale-105 -rotate-2"
+            >
+              {mediaCollageThumbs.map((src, i) => (
+                <div key={i} className="rounded-xl overflow-hidden bg-black/40 aspect-video">
+                  <img
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
             </div>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-black font-headline tracking-tight text-foreground">
-              مركز <span className="text-primary">الوسائط والمحاضرات</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl font-medium">
-              تصفح أحدث المحاضرات، السلاسل العلمية، البرامج، والمقاطع القصيرة في مكان واحد منظم.
-            </p>
-          </div>
+          )}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[var(--spotlight-from,#0e3829)]/95 via-[var(--spotlight-from,#0e3829)]/88 to-[var(--spotlight-to,#05120d)]/92"
+          />
 
-          <Link
-            href={
-              activeMediaTab === 'series'
-                ? '/series'
-                : activeMediaTab === 'programs'
-                ? '/programs'
-                : '/lectures'
-            }
-            className="group inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-card border border-border hover:border-primary/40 text-xs sm:text-sm font-bold text-primary transition-colors self-start lg:self-auto shrink-0 shadow-sm"
-          >
-            <span>عرض الكل</span>
-            <span className="bento-arrow-btn !w-6 !h-6">
-              <ArrowUpLeft className="h-3 w-3" />
-            </span>
-          </Link>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="bento-lime-pill inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-black w-fit">
+                <Headphones className="w-3.5 h-3.5" />
+                <span>مكتبة الصوتيات والمرئيات</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black font-headline tracking-tight text-white">
+                مركز <span className="text-spotlight-accent">الوسائط والمحاضرات</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-white/80 max-w-xl font-medium leading-relaxed">
+                تصفح أحدث المحاضرات، السلاسل العلمية، البرامج، والمقاطع القصيرة، أو ابحث مباشرةً داخل التفريغ النصي ومحتوى المنصة.
+              </p>
+
+              {/* Inline Direct Search Bar */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = mediaSearchQuery.trim();
+                  router.push(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
+                }}
+                className="flex flex-col sm:flex-row gap-2 max-w-xl pt-1"
+              >
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-white/60 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={mediaSearchQuery}
+                    onChange={(e) => setMediaSearchQuery(e.target.value)}
+                    placeholder="ابحث في المحاضرات، السلاسل، التفريغ، والكتب..."
+                    className="w-full h-11 pr-10 pl-4 rounded-2xl bg-white/12 border border-white/25 text-white placeholder:text-white/60 text-xs sm:text-sm font-semibold outline-none focus:bg-white/18 focus:border-spotlight-accent backdrop-blur-md transition-colors"
+                  />
+                </div>
+                <div className="flex gap-2 shrink-0">
+                  <Button
+                    type="submit"
+                    className="h-11 px-5 rounded-2xl bento-lime-pill hover:opacity-95 font-black text-xs sm:text-sm border-0 cursor-pointer"
+                  >
+                    بحث
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      const q = mediaSearchQuery.trim();
+                      router.push(q ? `/rag?q=${encodeURIComponent(q)}` : '/rag');
+                    }}
+                    className="h-11 px-3.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-white font-bold text-xs gap-1.5 cursor-pointer"
+                    title="اسأل المساعد البحثي الذكي"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-spotlight-accent" />
+                    <span className="hidden sm:inline">اسأل</span>
+                  </Button>
+                </div>
+              </form>
+            </div>
+
+            {/* Animated Statistical Counters */}
+            <div className="lg:col-span-5 grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md p-3.5 sm:p-4 text-center space-y-1">
+                <p className="text-xl sm:text-3xl font-black text-spotlight-accent leading-none">
+                  <AnimatedCounter value={mediaStats.seriesCount} />
+                </p>
+                <p className="text-[11px] sm:text-xs font-bold text-white/80">سلسلة علمية</p>
+              </div>
+              <div className="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md p-3.5 sm:p-4 text-center space-y-1">
+                <p className="text-xl sm:text-3xl font-black text-spotlight-accent leading-none">
+                  <AnimatedCounter value={mediaStats.lecturesCount} />
+                </p>
+                <p className="text-[11px] sm:text-xs font-bold text-white/80">محاضرة ودرس</p>
+              </div>
+              <div className="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md p-3.5 sm:p-4 text-center space-y-1">
+                <p className="text-xl sm:text-3xl font-black text-spotlight-accent leading-none">
+                  <AnimatedCounter value={mediaStats.hoursCount} suffix="+" />
+                </p>
+                <p className="text-[11px] sm:text-xs font-bold text-white/80">ساعة علم</p>
+              </div>
+
+              <Link
+                href={
+                  activeMediaTab === 'series'
+                    ? '/series'
+                    : activeMediaTab === 'programs'
+                    ? '/programs'
+                    : '/lectures'
+                }
+                className="col-span-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-black text-white transition-colors"
+              >
+                <span>عرض كل {activeMediaTab === 'series' ? 'السلاسل' : activeMediaTab === 'programs' ? 'البرامج' : 'المحاضرات'}</span>
+                <ArrowUpLeft className="h-4 w-4 text-spotlight-accent" />
+              </Link>
+            </div>
+          </div>
         </div>
 
         {/* Media Hub Tab Switcher */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
           {[
             { id: 'lectures' as const, label: 'أحدث المحاضرات', icon: Headphones, count: regularLectures.length },
             { id: 'series' as const, label: 'السلاسل العلمية', icon: Layers, count: latestSeries.length },

@@ -13,6 +13,8 @@ export type NotificationSettings = {
     newPrograms?: boolean;
     newPlaylists?: boolean;
     newBooks?: boolean;
+    newArticles?: boolean;
+    announcements?: boolean;
 };
 
 export type AnnouncementSettings = {
@@ -178,6 +180,7 @@ export type Lecture = Serializable<{
   createdAt: Timestamp; // Firestore timestamp
   language?: string;
   suggestionCount?: number;
+  kind?: 'lecture' | 'qa';
 }>;
 
 export type TranscriptWord = {
@@ -206,6 +209,12 @@ export type Series = Serializable<{
   createdAt: Timestamp;
   language?: string;
   isCompleted?: boolean;
+  isCore?: boolean;
+  isQA?: boolean;
+  category?: string;
+  totalDuration?: number;
+  hasTranscript?: boolean;
+  year?: number;
   youtubePlaylistId?: string;
 }>;
 

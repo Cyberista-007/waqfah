@@ -62,6 +62,15 @@ interface InteractiveTranscriptProps {
 
 const TASHKEEL_PREF_KEY = 'waqfah_transcript_show_tashkeel';
 const FOLLOW_PREF_KEY = 'waqfah_transcript_follow_playback';
+const FONT_LEVEL_PREF_KEY = 'waqfah_transcript_font_level';
+
+const TRANSCRIPT_FONT_CLASSES = [
+  'text-sm leading-[2]',
+  'text-[15px] leading-[2.05]',
+  'text-base sm:text-[17px] leading-[2.15]',
+  'text-lg sm:text-[19px] leading-[2.2]',
+  'text-xl sm:text-[22px] leading-[2.25]',
+] as const;
 
 export function InteractiveTranscript({
   transcript,
@@ -91,6 +100,7 @@ export function InteractiveTranscript({
   const [viewMode, setViewMode] = useState<'text' | 'formats'>('text');
   const [followPlayback, setFollowPlayback] = useState(true);
   const [showTashkeel, setShowTashkeel] = useState(true);
+  const [fontLevel, setFontLevel] = useState<number>(2);
   const [includeExportTimestamps, setIncludeExportTimestamps] = useState(true);
   const [includeExportChapters, setIncludeExportChapters] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -129,8 +139,22 @@ export function InteractiveTranscript({
       if (savedTashkeel !== null) setShowTashkeel(savedTashkeel === 'true');
       const savedFollow = localStorage.getItem(FOLLOW_PREF_KEY);
       if (savedFollow !== null) setFollowPlayback(savedFollow === 'true');
+      const savedFontLevel = Number(localStorage.getItem(FONT_LEVEL_PREF_KEY));
+      if (Number.isInteger(savedFontLevel) && savedFontLevel >= 0 && savedFontLevel < TRANSCRIPT_FONT_CLASSES.length) {
+        setFontLevel(savedFontLevel);
+      }
     } catch {}
   }, []);
+
+  const changeFontLevel = (delta: number) => {
+    setFontLevel((prev) => {
+      const next = Math.max(0, Math.min(TRANSCRIPT_FONT_CLASSES.length - 1, prev + delta));
+      try {
+        localStorage.setItem(FONT_LEVEL_PREF_KEY, String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const toggleTashkeel = () => {
     setShowTashkeel((prev) => {
@@ -824,6 +848,33 @@ export function InteractiveTranscript({
               <span className="font-serif text-sm leading-none">َُِ</span>
               <span>التشكيل</span>
             </button>
+
+            {/* Transcript Font Size Controls (أ- / أ+) */}
+            <div className="inline-flex items-center rounded-xl border border-border bg-muted/50 p-0.5 gap-0.5">
+              <button
+                type="button"
+                onClick={() => changeFontLevel(-1)}
+                disabled={fontLevel <= 0}
+                className="h-7 px-2 rounded-lg text-xs font-black text-foreground hover:bg-card disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-default"
+                title="تصغير حجم خط التفريغ"
+                aria-label="تصغير حجم خط التفريغ"
+              >
+                أ-
+              </button>
+              <span className="text-[10px] font-bold text-muted-foreground px-1 tabular-nums select-none">
+                {Math.round((0.85 + fontLevel * 0.1) * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => changeFontLevel(1)}
+                disabled={fontLevel >= TRANSCRIPT_FONT_CLASSES.length - 1}
+                className="h-7 px-2 rounded-lg text-xs font-black text-foreground hover:bg-card disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-default"
+                title="تكبير حجم خط التفريغ"
+                aria-label="تكبير حجم خط التفريغ"
+              >
+                أ+
+              </button>
+            </div>
           </div>
         </div>
 
@@ -994,7 +1045,12 @@ export function InteractiveTranscript({
                       </button>
 
                       {/* Word-by-Word Interactive Paragraph */}
-                      <p className="flex-1 text-base sm:text-[17px] leading-[2.15] text-foreground/90 font-medium">
+                      <p
+                        className={cn(
+                          'flex-1 text-foreground/90 font-medium transition-all duration-150',
+                          TRANSCRIPT_FONT_CLASSES[fontLevel] || TRANSCRIPT_FONT_CLASSES[2]
+                        )}
+                      >
                         {para.words.map((word, wIdx) => {
                           const isActiveWord = word.globalWordIndex === activeWordIndex;
                           const displayWord = showTashkeel ? word.text : word.plainText;

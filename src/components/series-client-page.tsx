@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useUser, useCollection } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { Play, Search, Share2, Clock, ListVideo, Rss, X, Flame, ArrowDownUp, Sparkles } from 'lucide-react';
+import { Play, Search, Share2, Clock, ListVideo, Rss, X, Flame, ArrowDownUp, Sparkles, LayoutGrid, List, Calendar } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,8 +26,8 @@ import {
   type SearchMatchMode,
   type TranscriptSearchHit,
 } from '@/lib/arabic-search';
-import { formatCompactTimestamp } from '@/lib/transcript-utils';
-import { formatTotalDuration, getVideoIdFromUrl, getInitials, normalizeArabic, cn } from '@/lib/utils';
+import { formatCompactTimestamp, formatLectureDate } from '@/lib/transcript-utils';
+import { formatDuration, formatTotalDuration, getVideoIdFromUrl, getInitials, normalizeArabic, cn } from '@/lib/utils';
 import { getPlaceholderImage } from '@/lib/images';
 import { useTranslation } from '@/lib/i18n';
 import type { Series, Lecture, Program, ListenHistoryItem } from '@/lib/types';
@@ -56,10 +56,29 @@ export function SeriesClientPage({ series, lecturesInSeries, seriesCreator }: Se
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<SeriesSort>('order');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [toolTab, setToolTab] = useState<'none' | 'search' | 'rag'>('none');
   const [deepQuery, setDeepQuery] = useState('');
   const [matchMode, setMatchMode] = useState<SearchMatchMode>('relevance');
   const [morph, setMorph] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('waqfah_series_view_mode');
+      if (saved === 'grid' || saved === 'list') setViewMode(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleViewModeChange = (mode: 'grid' | 'list') => {
+    setViewMode(mode);
+    try {
+      localStorage.setItem('waqfah_series_view_mode', mode);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const listenHistoryPath = user ? `users/${user.uid}/listenHistory` : null;
   const { data: listenHistory } = useCollection<ListenHistoryItem>(listenHistoryPath, {
@@ -660,15 +679,131 @@ export function SeriesClientPage({ series, lecturesInSeries, seriesCreator }: Se
                   </button>
                 )}
               </div>
+
+              {/* Grid / List View Switcher */}
+              <div className="inline-flex items-center p-1 rounded-full bg-muted/50 border border-border shrink-0 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('grid')}
+                  aria-label="عرض شبكي"
+                  title="عرض شبكي"
+                  className={cn(
+                    'p-2 rounded-full transition-colors cursor-pointer',
+                    viewMode === 'grid'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('list')}
+                  aria-label="عرض قائمة"
+                  title="عرض قائمة"
+                  className={cn(
+                    'p-2 rounded-full transition-colors cursor-pointer',
+                    viewMode === 'list'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
           {filteredLectures.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {filteredLectures.map((lecture, index) => (
-                <LectureCard key={lecture.id} lecture={lecture} index={index} />
-              ))}
-            </div>
+            viewMode === 'grid' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {filteredLectures.map((lecture, index) => (
+                  <LectureCard key={lecture.id} lecture={lecture} index={index} />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {filteredLectures.map((lecture, index) => {
+                  const vid = getVideoIdFromUrl(lecture.youtubeUrl);
+                  const thumb = vid
+                    ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`
+                    : getPlaceholderImage(lecture.imageId)?.imageUrl || '';
+                  const history = listenHistory?.find(
+                    (h) => h.lectureId === lecture.id || h.id === lecture.id
+                  );
+                  const progressPct =
+                    history && history.duration > 0
+                      ? Math.min(100, Math.round((history.position / history.duration) * 100))
+                      : 0;
+                  const dateLabel = formatLectureDate(lecture.publishedAt || lecture.createdAt);
+                  return (
+                    <Link
+                      key={lecture.id}
+                      href={`/lectures/${lecture.slug}`}
+                      className="bento-card rounded-2xl p-3 sm:p-4 flex items-center gap-3 sm:gap-4 hover:border-primary/40 hover:bg-muted/30 transition-all group"
+                    >
+                      <span className="w-8 h-8 rounded-xl bg-muted border border-border flex items-center justify-center text-xs font-black text-muted-foreground shrink-0 tabular-nums group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+
+                      <div className="relative w-28 sm:w-36 aspect-video rounded-xl overflow-hidden bg-muted shrink-0 border border-border/50">
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={lecture.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                            <Play className="w-5 h-5" />
+                          </div>
+                        )}
+                        {lecture.duration > 0 && (
+                          <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/80 text-white text-[10px] font-bold tabular-nums">
+                            {formatDuration(lecture.duration)}
+                          </span>
+                        )}
+                        {progressPct > 0 && (
+                          <div className="absolute bottom-0 inset-x-0 h-1 bg-white/25">
+                            <div className="h-full bg-primary" style={{ width: `${progressPct}%` }} />
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <h3 className="text-sm sm:text-base font-black text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                          {lecture.title}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-muted-foreground tabular-nums">
+                          {lecture.duration > 0 && (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-primary" />
+                              {formatDuration(lecture.duration)}
+                            </span>
+                          )}
+                          {dateLabel && (
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="w-3 h-3 text-primary" />
+                              {dateLabel}
+                            </span>
+                          )}
+                          {progressPct > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                              تم مشاهدة {progressPct}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <span className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
+                        <Play className="w-4 h-4 fill-current" />
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )
           ) : (
             <div className="bento-card text-center py-16 rounded-3xl space-y-2">
               <ListVideo className="w-10 h-10 text-muted-foreground/40 mx-auto" />
